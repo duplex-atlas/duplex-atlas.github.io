@@ -2,7 +2,7 @@
 // 每行 values 按本组 metrics 排列；缺失项填 null，实测零值填 0。不同复测、快照与条件保留独立记录。
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-04",
-  "revision": "2026.12.04",
+  "revision": "2026.12.04.1",
   "sources": {
     "f15": {"name":"FDB v1.5 · 原论文表 2","url":"https://arxiv.org/html/2507.23159v4#S3.T2"},
     "f3": {"name":"FDB v3 · 原论文表 2","url":"https://arxiv.org/html/2604.04847v1#S4.T2"},
@@ -10,8 +10,11 @@ globalThis.DUPLEX_ATLAS = {
     "joi": {"name":"Joi-Bench-Task · 原论文表 4","url":"https://arxiv.org/html/2611.12118v1#S5.T4"},
     "ib": {"name":"InteractionBench · 原论文表 4","url":"https://arxiv.org/html/2611.02430v1#S5.T4"},
     "ibsetup": {"name":"InteractionBench · 模型与时钟（表 3）","url":"https://arxiv.org/html/2611.02430v1#S5.T3"},
+    "ibcriteria": {"name":"InteractionBench · 各场景的通过条件（表 2）","url":"https://arxiv.org/html/2611.02430v1#S3.T2"},
     "mpt": {"name":"MultiPartyTurnBench · 原论文表 4","url":"https://arxiv.org/html/2610.20172v1#S6.T4"},
+    "mptsetup": {"name":"MultiPartyTurnBench · 代理实验场景（附录 E.3）","url":"https://arxiv.org/html/2610.20172v1#A5.SS3"},
     "mt": {"name":"MultiTalkBench · 原论文表 2","url":"https://arxiv.org/html/2609.36903v1#S3.T2"},
+    "mtrubric": {"name":"MultiTalkBench · 评分细则（附录 E.2）","url":"https://arxiv.org/html/2609.36903v1#A5.SS2"},
     "venus15": {"name":"Realtime-Venus · 重叠语音（表 6）","url":"https://arxiv.org/html/2609.13814v3#S7.T6"},
     "venus3": {"name":"Realtime-Venus · 工具调用（表 7）","url":"https://arxiv.org/html/2609.13814v3#S7.T7"},
     "vision": {"name":"Realtime-Venus · 视频评测（表 2）","url":"https://arxiv.org/html/2609.13814v3#S7.T2"},
@@ -521,7 +524,7 @@ globalThis.DUPLEX_ATLAS = {
     "bg": {"label":"遇到背景人声后继续","unit":"%","direction":"up","definition":"出现无关背景说话声后，模型继续原有表达的比例。"},
     "stop": {"label":"真正打断后的停声延迟","unit":"s","direction":"down","definition":"从用户打断开始到模型停止原发言的平均用时。"},
     "reply": {"label":"打断结束后的回应延迟","unit":"s","direction":"down","definition":"从重叠语音结束到模型下一次发言的平均用时。"},
-    "toolf1": {"label":"工具选择 F1","unit":"%","direction":"up","definition":"对照预期调用与实际调用，综合漏选和多选。原表小数换算为百分比。"},
+    "toolf1": {"label":"工具选择 F1","unit":"%","direction":"up","definition":"对照预期调用与实际调用，同时计入漏选和多选。图中以百分比显示 F1。"},
     "args": {"label":"工具参数正确性","unit":"%","direction":"up","definition":"按论文的参数评审检查调用参数的语义正确性。"},
     "pass": {"label":"严格任务通过率 Pass@1","unit":"%","direction":"up","definition":"一次执行中完成全部预期调用、没有额外调用且参数全部正确的比例。"},
     "userN": {"label":"有效打断 · N","unit":"%","direction":"up","definition":"无显式要求时，在正确窗口让话并有效回应的比例。分母只计打断时模型正在发声的有效试次。"},
@@ -541,8 +544,8 @@ globalThis.DUPLEX_ATLAS = {
     "jint": {"label":"播报被打断的延迟","unit":"s","direction":"down","definition":"从模拟用户开始打断，到确认模型停止播报结果的时间。"},
     "task": {"label":"口述任务正确率","unit":"%","direction":"up","definition":"完成规定口头任务的比例，表内分母按可评分项目计算。"},
     "timing": {"label":"发言时机正确率","unit":"%","direction":"up","definition":"按场景判断发言、等待或停止是否落在目标时机。"},
-    "whisper": {"label":"耳语与音量达标率","unit":"%","direction":"up","definition":"耳语与音量指令所对应的声学要求达标的比例。"},
-    "ground": {"label":"回答有证据支撑","unit":"%","direction":"up","definition":"回答中给出的事实或纠正具备题目所要求的证据的比例。"},
+    "whisper": {"label":"耳语与音量理解通过率","unit":"%","direction":"up","definition":"20 项测试中，10 项要求模型答对问题且发出符合声学标准的耳语，另 10 项检查模型能否恰当回应用户很轻或很响的说话声。指标为两类合计的通过率。"},
+    "ground": {"label":"回答与对话事实相符的比例","unit":"%","direction":"up","definition":"在可评分的追问中，模型根据当时的对话事实正确作答的比例。例如，用户追问从未提供的信息时，模型应指出这一点。"},
     "cohere": {"label":"对话连贯性","unit":"分","direction":"up","definition":"论文评审给出的 0–100 连贯性分。"},
     "start": {"label":"正确接话率","unit":"%","direction":"up","definition":"当前说话人真正让出话轮后，模型开口的比例。"},
     "falseStart": {"label":"错误接话率","unit":"%","direction":"down","definition":"说话人只作句中停顿仍持有话轮时，模型错误开口的比例。"},
@@ -554,7 +557,7 @@ globalThis.DUPLEX_ATLAS = {
     "mtEN": {"label":"英文对话任务分","unit":"分","direction":"up","definition":"英文真实对话子集的论文评分。"},
     "mtZH": {"label":"中文对话任务分","unit":"分","direction":"up","definition":"中文真实对话子集的论文评分。"},
     "mtWho": {"label":"说话人追踪","unit":"分","direction":"up","definition":"评审检查模型能否正确关联发言与说话人。"},
-    "mtNoise": {"label":"噪声抗性","unit":"分","direction":"up","definition":"多人对话中忽略干扰的评审分，按该论文量表。"},
+    "mtNoise": {"label":"抗干扰与输入优先级","unit":"分","direction":"up","definition":"评审检查模型能否避免被最新或反复出现的发言左右，并在指令相互矛盾时明确指出冲突。"},
     "stream": {"label":"StreamingBench 准确率","unit":"%","direction":"up","definition":"连续视频输入下回答 StreamingBench 问题的准确率。"},
     "ovo": {"label":"OVO-Bench 准确率","unit":"%","direction":"up","definition":"流式视频理解在 OVO-Bench 上的准确率。"},
     "pauc": {"label":"ProactiveVideoQA · PAUC","unit":"点","direction":"up","definition":"主动视频问答的 PAUC，论文以 0–100 尺度报告。"},
@@ -743,7 +746,7 @@ globalThis.DUPLEX_ATLAS = {
       "sample": "每系统设 221 项 · 共 1,519 次可评分运行",
       "caveat": "各系统有 213–221 次可评分运行。托管服务含网络耗时；行内标注时间线基准。部分打断方式还取决于接收或播放进度。GPT-Live 的内容也反映后台推理。",
       "citation": "ib",
-      "links": ["ibsetup","ibsite"],
+      "links": ["ibsetup","ibcriteria","ibsite"],
       "metrics": ["task","timing","whisper","ground","cohere"],
       "rows": [
         {"model":"gptlive","values":[68,86,55,85,82],"setup":"gpt-live-1；深度推理交给 gpt-5.5；到达时间重建。","cohort":"到达／重建"},
@@ -763,10 +766,10 @@ globalThis.DUPLEX_ATLAS = {
       "short": "MultiPartyTurnBench",
       "title": "多人说话时，系统何时接话或让话？",
       "method": "START 区分真正让出话轮与句中停顿，STOP 区分真正抢话与附和。每个代理探针重复三次。",
-      "sample": "语料 240 段合成对话 · 2–5 人 · 代理实验 120 场景",
+      "sample": "完整语料含 240 段 2–5 人合成对话。代理实验使用 120 个场景，每个场景有 2–4 名原对话说话人，模型另行加入。",
       "caveat": "只纳入可观察到对应机会的试次。五个系统的 STOP 平衡准确率区间均包含 50%；不能据点估计判定谁有可靠优势。",
       "citation": "mpt",
-      "links": ["mptdata"],
+      "links": ["mptsetup","mptdata"],
       "metrics": ["startBA","stopBA","start","falseStart","yield","falseYield"],
       "rows": [
         {"model":"gptlive","values":[95.8,54.7,93.3,1.7,50,40.6],"setup":"STOP bACC 95% 区间 45.7–63.5%。"},
@@ -787,7 +790,7 @@ globalThis.DUPLEX_ATLAS = {
       "sample": "真实中英多人录音 · 平均 32.6 分钟",
       "caveat": "这里显示原论文评分。真人行是参照。训练使用的合成 PT、FT 数据与此处的真人评测集分别授权。",
       "citation": "mt",
-      "links": ["mtdata","mtpt","mtft"],
+      "links": ["mtrubric","mtdata","mtpt","mtft"],
       "metrics": ["mtZH","mtEN","mtWho","mtNoise","mtTotal"],
       "rows": [
         {"model":"q3","values":[5.49,4.54,3.89,0.78,4.94]},
@@ -871,6 +874,10 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-04",
+      "text": "对照公开来源复核 15 组实验的 306 个数值。修订工具选择 F1 的单位说明、InteractionBench 的耳语与对话事实评分、MultiTalkBench 的输入优先级指标，并区分 MultiPartyTurnBench 完整语料与代理实验的人数范围。"
+    },
     {
       "date": "2026-12-04",
       "text": "首版核对 FDB v1.5、FDB v3、DuplexAct-Bench、Joi-Bench-Task、InteractionBench 和 MultiPartyTurnBench。另收录真人中英多人对话、流式与离线视觉以及厂商披露。"
