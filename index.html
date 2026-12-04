@@ -25,23 +25,31 @@
 <main id="top">
 <section id="explore" aria-labelledby="scenario-question">
   <div class="scenario-head"><div class="wrap">
-    <p class="scenario-context">Full-duplex speech benchmarks</p>
-    <h1 id="scenario-question" aria-live="polite">How quickly does a model stop when I interrupt?</h1>
+    <div class="scenario-lead">
+      <div class="scenario-copy">
+        <p class="scenario-context">Full-duplex speech benchmarks</p>
+        <h1 id="scenario-question" aria-live="polite">How quickly does a model stop when I interrupt?</h1>
+      </div>
+      <div class="voiceprint" aria-hidden="true"></div>
+    </div>
     <div id="scenario-buttons" role="group" aria-label="Conversation scenario"></div>
   </div></div>
   <div class="wrap results">
     <noscript>Enable JavaScript to explore the results, or <a href="./atlas-data.js">open the dataset</a>.</noscript>
     <div class="panel report-panel">
-      <div class="report-toolbar">
-        <label>Experiment and report<select id="run"></select></label>
-        <label>Sort by metric<select id="metric"></select></label>
-        <label>Model access<select id="access"><option value="">All access types</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label>
-        <label>Find a model<input type="search" id="chart-search" placeholder="Model or team"></label>
-      </div>
       <div class="report-head">
         <h2 id="chart-source"></h2>
         <div class="selection-actions"><span id="selection-status" aria-live="polite">Select two models to compare.</span><button id="clear-selection" type="button" disabled>Clear</button><a id="selection-compare" href="#compare" hidden>Compare models ↓</a></div>
       </div>
+      <details class="report-controls" open>
+        <summary>Report, sorting and filters</summary>
+        <div class="report-toolbar">
+          <label>Experiment and report<select id="run"></select></label>
+          <label>Sort by metric<select id="metric"></select></label>
+          <label>Model access<select id="access"><option value="">All access types</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label>
+          <label>Find a model<input type="search" id="chart-search" placeholder="Model or team"></label>
+        </div>
+      </details>
       <div id="report-table"></div>
     </div>
     <div class="report-notes">

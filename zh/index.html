@@ -26,23 +26,31 @@
 <main id="top">
 <section id="explore" aria-labelledby="scenario-question">
   <div class="scenario-head"><div class="wrap">
-    <p class="scenario-context">全双工语音公开评测</p>
-    <h1 id="scenario-question" aria-live="polite">我插话时，模型多久会停下来？</h1>
+    <div class="scenario-lead">
+      <div class="scenario-copy">
+        <p class="scenario-context">全双工语音公开评测</p>
+        <h1 id="scenario-question" aria-live="polite">我插话时，模型多久会停下来？</h1>
+      </div>
+      <div class="voiceprint" aria-hidden="true"></div>
+    </div>
     <div id="scenario-buttons" role="group" aria-label="对话场景"></div>
   </div></div>
   <div class="wrap results">
     <noscript>请启用 JavaScript 以浏览评测结果，或<a href="../atlas-data.js">查看原始数据</a>。</noscript>
     <div class="panel report-panel">
-      <div class="report-toolbar">
-        <label>实验与报告<select id="run"></select></label>
-        <label>排序指标<select id="metric"></select></label>
-        <label>开放方式<select id="access"><option value="">所有开放方式</option><option>开放权重</option><option>托管 API</option><option>研究基线</option></select></label>
-        <label>查找模型<input type="search" id="chart-search" placeholder="模型或团队"></label>
-      </div>
       <div class="report-head">
         <h2 id="chart-source"></h2>
         <div class="selection-actions"><span id="selection-status" aria-live="polite">勾选两个模型即可对比。</span><button id="clear-selection" type="button" disabled>清除</button><a id="selection-compare" href="#compare" hidden>对比所选模型 ↓</a></div>
       </div>
+      <details class="report-controls" open>
+        <summary>更换报告、排序与筛选</summary>
+        <div class="report-toolbar">
+          <label>实验与报告<select id="run"></select></label>
+          <label>排序指标<select id="metric"></select></label>
+          <label>开放方式<select id="access"><option value="">所有开放方式</option><option>开放权重</option><option>托管 API</option><option>研究基线</option></select></label>
+          <label>查找模型<input type="search" id="chart-search" placeholder="模型或团队"></label>
+        </div>
+      </details>
       <div id="report-table"></div>
     </div>
     <div class="report-notes">

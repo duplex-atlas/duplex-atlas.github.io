@@ -11,6 +11,13 @@
   const runById = new Map(runs.map(run => [run.id, run]));
   const format = new Intl.NumberFormat(language, {maximumFractionDigits: 4});
   const query = new URLSearchParams(location.search);
+  const reportControls = document.querySelector(".report-controls");
+  const compactScreen = window.matchMedia("(max-width: 730px)");
+  function sizeReportControls() {
+    reportControls.open = !compactScreen.matches;
+  }
+  sizeReportControls();
+  compactScreen.addEventListener("change", sizeReportControls);
   let visibleCards = 9;
   let reverseSort = query.get("order") === "reverse";
 
@@ -271,7 +278,7 @@
     });
     const headings = metricKeys.map(id => {
       const metric = metrics[id];
-      const arrow = metric.direction === "up" ? " ↑" : " ↓";
+      const arrow = metric.direction === "up" ? "\u00a0↑" : "\u00a0↓";
       const heading = element("button", "metric-sort", (shortLabels[id] || metric.label) + arrow);
       heading.type = "button";
       heading.dataset.metric = id;
@@ -338,7 +345,17 @@
     byId("chart-source").replaceChildren(source);
     const scenario = scenarios.find(item => item.metrics.includes(key));
     scenarioButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(scenarios[i] === scenario)));
-    byId("scenario-question").textContent = scenario?.metrics[0] === key ? scenario.question : metric.label;
+    const title = scenario?.metrics[0] === key ? scenario.question : metric.label;
+    const heading = byId("scenario-question");
+    if (heading.textContent !== title) {
+      // Keep short Chinese clauses together so the title can wrap at punctuation.
+      const clauses = language === "zh-CN" ? title.match(/[^，]+，?/g) : null;
+      if (clauses && clauses.length > 1) {
+        heading.replaceChildren(...clauses.map(clause => element("span", "title-clause", clause)));
+      } else {
+        heading.textContent = title;
+      }
+    }
     byId("chart-title").textContent = metric.label;
     byId("direction").textContent = metric.direction === "up"
       ? label("↑ Higher is better", "↑ 越高越好") : label("↓ Lower is better", "↓ 越低越好");
