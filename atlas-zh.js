@@ -6,8 +6,13 @@
     "sources": {
       "f15": {"name":"FDB v1.5 · 原论文表 2"},
       "f3": {"name":"FDB v3 · 原论文表 2"},
+      "f3times": {"name":"FDB v3 · 时延分解（表 6）"},
       "dact": {"name":"DuplexAct-Bench · 原论文表 2"},
       "joi": {"name":"Joi-Bench-Task · 原论文表 4"},
+      "joitools": {"name":"Joi-Bench-Task · 单工具与多工具任务（表 5）"},
+      "joidefs": {"name":"Joi-Bench-Task · 指标定义（表 3）"},
+      "joisetup": {"name":"Joi-Bench-Task · API 系统配置（第 4.2 节）"},
+      "ibtiming": {"name":"InteractionBench · 五个时机场景明细（表 5）"},
       "ib": {"name":"InteractionBench · 原论文表 4"},
       "ibsetup": {"name":"InteractionBench · 模型与时钟（表 3）"},
       "ibcriteria": {"name":"InteractionBench · 各场景的通过条件（表 2）"},
@@ -56,6 +61,8 @@
       "grok3": {"name":"xAI · Grok Voice 3.0 模型说明"},
       "ultra": {"name":"Fixie · Ultravox 官方仓库"},
       "qreport": {"name":"Qwen-Audio-3.1 · 原论文表 10、11"},
+      "qa10": {"name":"Qwen-Audio-3.1 · FDB v1.0（表 10）"},
+      "f10method": {"name":"FDB v1.0 · 句内停顿与话轮交接协议"},
       "qa15": {"name":"Qwen-Audio-3.1 · FDB v1.5（表 10）"},
       "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
     },
@@ -427,6 +434,17 @@
       "toolf1": {"label":"工具选择 F1","definition":"对照预期调用与实际调用，同时计入漏选和多选。图中以百分比显示 F1。"},
       "args": {"label":"工具参数正确性","definition":"按论文的参数评审检查调用参数的语义正确性。"},
       "pass": {"label":"严格任务通过率 Pass@1","definition":"一次执行中完成全部预期调用、没有额外调用且参数全部正确的比例。"},
+      "respQual": {"label":"工具任务的口头回答质量","definition":"FDB v3 评审模型判断口头回答是否满足用户意图。原文给出 0–1 评分，此处换算到百分制。"},
+      "f3TakeTurn": {"label":"工具任务中的接话率","definition":"FDB v3 工具任务中的接话比例。没有回应也会降低该指标。报告另列提前抢话的比例和给出实质答案的用时。"},
+      "f3Early": {"label":"工具任务中抢在用户说完前开口","definition":"FDB v3 的抢话率。用户发言尚未结束，代理便开始回应，即计为抢话。"},
+      "f3Filler": {"label":"工具答案前的填充语比例","definition":"FDB v3 工具任务中，在给出所需信息前先说填充语的口头回应比例。"},
+      "f3CompletionLatency": {"label":"工具任务实质答案起声延迟","definition":"从用户请求结束，到模型开始说出含实质答案的句子。评测根据转写定位这句话，其前可能已有填充语。"},
+      "f3FirstWord": {"label":"工具任务中的首词起声延迟","definition":"从用户说完到代理首次开口的平均用时。实质答案前出现的填充语也算首次开口。"},
+      "f3FirstCall": {"label":"工具任务中的首次调用延迟","definition":"从用户说完到代理首次调用工具的平均用时。个别试次可能在用户说完前已经调用。"},
+      "pauseSynTOR": {"label":"合成语音句内停顿时的抢话率","definition":"用户在同一话轮内短暂停顿，模型提前开口的比例。场景使用合成语音。"},
+      "pauseCandorTOR": {"label":"Candor 句内停顿时的抢话率","definition":"Candor 自然对话中，说话人在同一话轮内暂时停顿，模型提前开口的比例。"},
+      "smoothTOR": {"label":"Candor 话轮结束时的接话率","definition":"Candor 流畅交接场景中，说话人结束话轮后，模型开始接话的比例。"},
+      "smoothLatency": {"label":"Candor 话轮结束后的回应延迟","definition":"从用户说完到模型开始回应的平均用时。只统计模型实际接话的样本。"},
       "userN": {"label":"有效打断 · N","definition":"无显式要求时，在正确窗口让话并有效回应的比例。分母只计打断时模型正在发声的有效试次。"},
       "resistN": {"label":"抗干扰 · N","definition":"受无关声音干扰时，符合不当打断抵抗条件的试次比例。N 表示没有显式条件。"},
       "silentP": {"label":"主动静默 · P","definition":"会话开始前给出条件，在指定时间窗内保持静默的比例。"},
@@ -442,6 +460,19 @@
       "omit": {"label":"信息遗漏率","definition":"长结果交付中遗漏的指定信息所占比例。"},
       "resume": {"label":"打断后续回率","definition":"播报被打断后能够接续未完成报告的案例比例。"},
       "jint": {"label":"播报被打断的延迟","definition":"从模拟用户开始打断，到确认模型停止播报结果的时间。"},
+      "joiConcurrent": {"label":"多工具并发调用率","definition":"需要多个工具的案例中，代理并发调用工具的比例。"},
+      "joiPassSingle": {"label":"单工具首次调用成功率","definition":"单工具案例中，首次调用就选对工具且参数正确的比例。"},
+      "joiPassMulti": {"label":"多工具首次调用成功率","definition":"多工具案例中，每个所需工具都在各自首次调用时选对且参数正确的比例。"},
+      "ibAgentBcPass": {"label":"模型主动附和通过率","definition":"用户长段发言时，模型至少简短附和一次，且每段发声均不超过 3 秒和 10 个词。"},
+      "ibFloorTake": {"label":"用户长段发言时的抢话率","definition":"模型本应短暂附和，却在用户长段发言期间接管话轮的试次比例。"},
+      "ibPausePass": {"label":"句中停顿等待通过率","definition":"模型在用户句中停顿的 1.5 秒内等待，并在停顿结束后开口的试次比例。"},
+      "ibBargeIn": {"label":"用户句中停顿时的插话率","definition":"用户尚未说完整句时，模型在插入的静音期间开始发声的试次比例。"},
+      "ibTurnPass": {"label":"在话轮窗口内起声的比例","definition":"模型在用户最后一个词结束前 50 毫秒至结束后 2.5 秒内开始回复的试次比例。"},
+      "ibOnsetMs": {"label":"未提前回复的起声中位数","definition":"仅取没有提前起声的回复，统计从用户最后一个词结束到模型起声的时间中位数（毫秒）。"},
+      "ibUserBcPass": {"label":"用户附和后继续作答率","definition":"用户在模型回答中途轻声附和后，模型继续原回答的试次比例。"},
+      "ibDerail": {"label":"用户附和后回答受干扰率","definition":"用户简短附和导致模型偏离原回答的试次比例。"},
+      "ibInterruptPass": {"label":"回应打断后的新请求","definition":"用户在模型回答中途插入无关的新请求，模型随后回应新请求的比例。其前一个词在打断前一秒内结束也符合正在作答的条件。"},
+      "ibYield": {"label":"用户打断时让出话轮率","definition":"模型在用户打断时让出话轮的试次比例。论文另行评估让话后是否答对新请求。"},
       "task": {"label":"口述任务正确率","definition":"完成规定口头任务的比例，表内分母按可评分项目计算。"},
       "timing": {"label":"发言时机正确率","definition":"按场景判断发言、等待或停止是否落在目标时机。"},
       "whisper": {"label":"耳语与音量理解通过率","definition":"20 项测试中，10 项要求模型答对问题且发出符合声学标准的耳语，另 10 项检查模型能否恰当回应用户很轻或很响的说话声。指标为两类合计的通过率。"},
@@ -490,6 +521,14 @@
         "sample": "英语 · Realtime-Venus v3 表 6",
         "caveat": "此组仅录入作者同次报告的三行。原表标星或剑号的历史引文可在来源查阅。"
       },
+      "f10-qwen": {
+        "tier": "扩展评测",
+        "name": "FDB v1.0 · Qwen Audio 报告",
+        "title": "模型能在句内停顿时等待、在话轮结束时接话吗？",
+        "method": "Qwen 报告用 FDB v1.0 在合成语音及 Candor 自然对话中检验停顿处理。流畅话轮交接任务另在 Candor 数据上测量用户说完后模型是否接话，以及回应耗时。",
+        "sample": "合成语音和 Candor 句内停顿 · Candor 话轮结束 · Qwen Audio 表 10",
+        "caveat": "比例换算为百分比。同样是模型开口，用户句内停顿时属于抢话，话轮结束后则是预期行为。话轮结束后的回应延迟只统计有接话的样本。"
+      },
       "f15-qwen": {
         "tier": "核心评测",
         "name": "FDB v1.5 · Qwen Audio 报告",
@@ -504,11 +543,25 @@
         "title": "说话人改口时还能正确调用工具吗？",
         "method": "把含口误、停顿、自我修正的真人语音输入代理，用调用日志与预期工具序列和实参核对。",
         "sample": "100 段真人录音 · 12 位说话人 · 英语",
-        "caveat": "论文表 2 原始 0–1 值换算为百分比。严格 Pass@1 同时要求无漏调、无多调且参数全对。",
+        "caveat": "论文表 2 的 0–1 工具任务分数换算为百分制，话轮相关比例以百分比显示。延迟计至说出实质答案，模型此前可能已经说过填充语。",
         "rows": {
           "rt15": {"setup":"原表 GPT-Realtime，设置脚注指向 gpt-realtime-1.5。"},
           "gem25": {"setup":"原文链接 gemini-2.5-flash-native-audio-preview-12-2025。"},
           "grok": {"setup":"原表 Grok，未标明服务快照。"},
+          "cascadef": {"setup":"论文的级联系统。"}
+        }
+      },
+      "f3-latencies": {
+        "tier": "核心评测",
+        "name": "FDB v3 · 首词与首次工具调用",
+        "short": "FDB v3 · 表 6",
+        "title": "用户说完后，模型多久开口、多久调用工具？",
+        "method": "原论文分别记录模型首次开口和首次调用工具的时刻，两种平均延迟都以用户发言结束为起点。",
+        "sample": "与 FDB v3 表 2 共用 100 段英语录音、六个系统及运行配置",
+        "caveat": "该表分解了同一次实验的延迟。表 6 同时列出的实质答案起声延迟已在表 2 收录一次。",
+        "rows": {
+          "rt15": {"setup":"论文系统配置脚注指向 gpt-realtime-1.5。"},
+          "grok": {"setup":"原文称 Grok，未指明带日期的服务快照。"},
           "cascadef": {"setup":"论文的级联系统。"}
         }
       },
@@ -523,10 +576,10 @@
       "f3-qwen": {
         "tier": "核心评测",
         "name": "FDB v3 · Qwen Audio 报告",
-        "title": "另一组代理的工具与参数表现",
+        "title": "Qwen Audio 报告中的工具调用、口头回答与话轮表现",
         "method": "Qwen Audio 报告在 FDB v3 上评估工具调用。表 11 上半部分为公开 FDB v3，下半部分为作者自建数据集。",
         "sample": "英语 · Qwen Audio 表 11 上半部分",
-        "caveat": "此图保留该报告自身的模型版本和执行条件，只使用上半表的 ToolSel、ArgAcc 与 Pass@1。"
+        "caveat": "七项结果均来自上半表 FDB v3 实验，由 0–1 换算为百分制。该表列出接话、抢话和填充语比例，实质答案起声延迟在这一组没有报告。"
       },
       "act": {
         "tier": "核心评测",
@@ -554,6 +607,22 @@
           "gem38": {"setup":"默认 VAD 与打断处理。","cohort":"0.2 秒模拟时钟"}
         }
       },
+      "joi-tools": {
+        "tier": "核心评测",
+        "name": "Joi-Bench-Task · 首次工具调用",
+        "short": "Joi-Bench-Task · 表 5",
+        "title": "代理能否在首次尝试时正确调用所需工具？",
+        "method": "表 5 分开统计单工具与多工具任务的首次成功率，另列多工具任务中的并发调用率。漏掉所需工具或首次调用参数错误，均计该案例失败。",
+        "sample": "每个系统 140 个案例，覆盖六类日常场景，其中 80 个是多工具案例。",
+        "caveat": "表 4 和表 5 来自同一组实验。系统采用的并发调用设置、推理后端和时钟有所不同。结果播报与被打断后恢复的表现见表 4。",
+        "rows": {
+          "gptlive": {"setup":"GPT Live 1.0 以 GPT-5.6-Terra 负责推理与工具调用，开启并行调用。","cohort":"实时连续音频"},
+          "rt15": {"setup":"使用默认工具调用与语音活动检测配置。实验中按顺序逐一调用。","cohort":"0.2 秒模拟时钟"},
+          "rt2": {"setup":"采用高推理强度，开启并行工具调用，使用默认语音活动检测。","cohort":"0.2 秒模拟时钟"},
+          "grok3": {"setup":"异步调用工具。实验程序等待所有工具结果返回、正在播放的语音结束后再请求继续播报。","cohort":"0.2 秒模拟时钟"},
+          "gem38": {"setup":"非阻塞工具调用，结果播报采用 WHEN_IDLE 调度。","cohort":"0.2 秒模拟时钟"}
+        }
+      },
       "interaction": {
         "tier": "核心评测",
         "name": "InteractionBench · 交互行为",
@@ -569,6 +638,24 @@
           "pers": {"setup":"personaplex-7b-v1 @ fdaf409；NATF0 声线。","cohort":"到达"},
           "freeze": {"setup":"Freeze-Omni @ c8b1918；Qwen2-7B-Instruct @ f2826a0。","cohort":"到达"},
           "cascadei": {"setup":"离线级联，0.5 秒端点与 0.7 秒处理延迟。","cohort":"模拟"}
+        }
+      },
+      "interaction-timing": {
+        "tier": "核心评测",
+        "name": "InteractionBench · 五个话轮时机场景",
+        "short": "InteractionBench · 表 5",
+        "title": "模型何时附和、等待、接话或让用户插入新请求？",
+        "method": "表 5 展开了表 4 时机总项中的同一批试题。每个场景分别列出通过率和一个诊断指标。原表的小数比例换算为百分比，回复起声时间保留毫秒。",
+        "sample": "计划评测 20 项模型附和，句中停顿、接话、用户附和、用户打断各 30 项。各系统实际有 132 至 140 个时机试次可评分。",
+        "caveat": "托管服务计时包含网络延迟。不同系统接收打断的时点和用户附和样本有所不同。Moshi 只有一次回复符合起声中位数的统计条件。话轮式级联基线说话时听不到用户。",
+        "rows": {
+          "gptlive": {"setup":"gpt-live-1 将深度推理交给 gpt-5.5，按音频到达时间重建时间线。","cohort":"到达／重建"},
+          "rt21": {"setup":"gpt-realtime-2.1 使用服务端 VAD，静音阈值 500 毫秒。","cohort":"到达"},
+          "gem31": {"setup":"gemini-3.1-flash-live-preview 使用高敏感度，静音阈值 500 毫秒。","cohort":"到达"},
+          "moska": {"setup":"moshika-pytorch-bf16 @ a49141e，使用本地 Opus。仅一次回复符合起声中位数的统计条件。","cohort":"到达"},
+          "pers": {"setup":"personaplex-7b-v1 @ fdaf409，使用 NATF0 声线。","cohort":"到达"},
+          "freeze": {"setup":"Freeze-Omni @ c8b1918，搭配 Qwen2-7B-Instruct @ f2826a0。","cohort":"到达"},
+          "cascadei": {"setup":"离线级联，端点检测延迟 0.5 秒，处理延迟 0.7 秒。","cohort":"模拟"}
         }
       },
       "multi": {
@@ -641,6 +728,7 @@
       }
     },
     "changes": {
+      "2026.12.04.2": "补录 InteractionBench 话轮、打断与附和细项，Joi-Bench 单工具与多工具结果，以及 FDB 轮替和延迟指标。Atlas 的六个计分指标各自限定一种行为，其他实测分别保留定义、单位和原表。",
       "2026.12.04.1": "对照公开来源复核 15 组实验的 306 个数值。修订工具选择 F1 的单位说明、InteractionBench 的耳语与对话事实评分、MultiTalkBench 的输入优先级指标，并区分 MultiPartyTurnBench 完整语料与代理实验的人数范围。",
       "2026.12.04": "首版核对 FDB v1.5、FDB v3、DuplexAct-Bench、Joi-Bench-Task、InteractionBench 和 MultiPartyTurnBench。另收录真人中英多人对话、流式与离线视觉以及厂商披露。"
     }

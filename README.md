@@ -6,11 +6,11 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 ## Atlas composite across public benchmarks
 
-Atlas tracks interruption handling, false interruption resistance, turn-taking, interaction latency, dialogue quality and task execution. Of 31 model versions, 28 have enough public evidence for at least one capability estimate and 17 qualify for an overall rank. Each row shows all six capabilities. Select a score to see the raw measurements, conversions, protocol families and sources. Raw results that lack a suitable conversion are marked separately from unmeasured capabilities.
+Atlas organizes public results into six areas. Each score column specifies one reference behavior. The columns use FDB v1.5 response to a new request, FDB v1.5 continuation after a listener backchannel, InteractionBench turn-window pass rate, FDB v1.5 stop latency after interruption, InteractionBench groundedness-probe pass rate, and FDB v3 strict tool-task Pass@1. Stop times are converted relative to the median of the same experiment and clock group. The other five references use the reported percentages.
 
-For each capability, Atlas averages the required measures within an experiment, averages repeat experiments within each protocol family, then averages the contributing families equally. Lower-is-better latency is scaled against the median for the same metric and clock group in that experiment. A model needs at least three scored capabilities across at least two protocol families to rank. Its composite is the mean of the scored capabilities. Changing the sort to a single capability includes versions with evidence for that capability even if they have no overall rank. Access filters preserve global ranks.
+Of 31 model versions, 21 have at least one reference score and 8 qualify for a provisional composite. Eligibility requires at least three references and two protocols. The composite averages available reference scores equally. Open a cell to see the exact behavior, units, configuration and source for each measurement. The site distinguishes scores, related measurements, and cells for which it has no indexed evidence. Models can qualify on different references. Access filters preserve their global rank.
 
-For example, Gemini 3.1 Flash Live Preview scores 77 for turn-taking, 82 for dialogue quality and 54 for task execution. Its Atlas score is **71.0 across 3/6 capabilities**. If all three unknowns were at the bottom or top of the scale, its six-capability mean could range from 35.5 to 85.5. Models can cover different tasks and conditions, so compare coverage alongside rank. [Method, metric mapping and worked example](https://duplex-atlas.github.io/#atlas-method)
+For Gemini 3.1 Flash Live Preview, the reply-window pass rate (96%), groundedness-probe pass rate (88%) and strict tool-task pass rate (54%) give **79.3 across 3/6 scoring references**. The paper also reports interruption pass (100%), user-backchannel pass (83%) and median reply onset (1,115 ms). These appear as separate behaviors alongside the scoring references. [Method and worked example](https://duplex-atlas.github.io/#atlas-method) · [InteractionBench timing scenarios](https://duplex-atlas.github.io/?run=interaction-timing&metric=ibInterruptPass#explore) · [Joi-Bench tool calls](https://duplex-atlas.github.io/?run=joi-tools&metric=joiPassMulti#explore)
 
 ## FDB three-part score
 
@@ -20,7 +20,7 @@ The current snapshot includes 31 model versions (12 open weights, 19 hosted APIs
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
-Cross-report ranks are provisional because test setups can differ. Switch to within-report ranking for a matched comparison. Ties at the displayed one-decimal precision share a rank. The six-capability matrix also includes models with partial coverage. Open a measurement to inspect its original units, conditions and source. A missing value leaves the capability unmeasured, and a measured zero is retained. [Scoring methodology](https://duplex-atlas.github.io/#methodology)
+Cross-report ranks are provisional because test setups can differ. Switch to within-report ranking for a matched comparison. Ties at the displayed one-decimal precision share a rank. The six-capability matrix also includes models with partial coverage. Open a measurement to inspect its original units, conditions and source. An empty cell means the site has no indexed value for that behavior. A measured zero is retained. [Scoring methodology](https://duplex-atlas.github.io/#methodology)
 
 ## Explore and compare results
 
@@ -34,13 +34,13 @@ The model library lists inputs, outputs, training data, training methods, weight
 
 ## Data and maintenance
 
-Snapshot `2026.12.04.1` covers six core benchmark protocols. Including additional benchmarks and vendor reports, it contains 15 experiments, 35 model versions and baselines, and 306 reported values. [Dataset and revision history](./atlas-data.js)
+Snapshot `2026.12.04.2` contains 465 public measurements across 19 result tables and 35 model versions and baselines. Some tables break down the same experiment by behavior. [Dataset and revision history](./atlas-data.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 
 The Chinese edition shares the results and source URLs with the English edition. Update its translated text alongside the English descriptions. [Chinese translations](./atlas-zh.js)
 
-Both editions derive the leaderboard from the same data. When adding a metric, check which capability its measured behavior supports. When adding an FDB evaluation, check the exact versions and conditions before registering the matched experiments. [Ranking calculation and metric mapping](./atlas-ranking.js)
+Both editions derive the leaderboard from the same data. For a new measurement, record the specific behavior, units, denominator or timing boundary and source table. Keep a paper’s aggregate distinguishable from its component results. A scoring input must match its column’s named protocol and measure. When adding an FDB evaluation, check versions and conditions before registering matched experiments. [Ranking calculation and metric mapping](./atlas-ranking.js)
 
 The site uses static HTML, CSS and JavaScript. Open [index.html](./index.html) in a browser to preview it locally.
 

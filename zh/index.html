@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#102b2c">
-  <meta name="description" content="从公开实验估算全双工语音模型的六项能力，查看 Atlas 综合排名、每个版本的实测覆盖和独立的 FDB 三项综合分。">
+  <meta name="description" content="按六个指定指标比较全双工语音模型，查看逐项行为实测、报告来源和独立的 FDB 三项综合分。">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
@@ -31,7 +31,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">跨公开评测比较模型，查看六项能力中哪些有实测依据、哪些仍待评测。</p></div>
+      <p class="board-intro">比较六个指定指标。点开单元格，可查看模型在各次实验中的具体表现。</p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -92,21 +92,21 @@
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
   <div class="method-jumps"><a href="#atlas-method">Atlas 综合榜</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
-    <h2>Atlas 综合榜</h2>
-    <p>Atlas 根据实验中实际观察到的行为，估算受测版本的对应能力。即使缺少完整 FDB 成绩，其他评测也可以提供上榜所需的证据。点击能力分能看到换算过程、测试条件和原始结果。</p>
+    <h2>哪些行为计入 Atlas 综合分？</h2>
+    <p>六个栏目各选一个有公开定义的行为作为计分指标。点开每个单元格，可以分别查看计分依据和其他相关实测。综合分的覆盖项数只统计这六个指定指标。</p>
+    <details class="index-input-list" open><summary>六个计分指标</summary><dl>
+      <dt>真实打断处理 · 接住新请求</dt><dd>FDB v1.5 的真实打断场景中，模型回应用户新请求的比例。让出话轮、恢复被打断的播报另列实测。</dd>
+      <dt>抗误打断 · 听到附和后继续</dt><dd>FDB v1.5 中，听者说“嗯哼”等附和语时，模型继续原话题的比例。旁人交谈与背景人声分别列出。</dd>
+      <dt>话轮时机 · 在规定窗口内开始回复</dt><dd>取 InteractionBench 表 5 话轮专项通过率。表 4 的时机总通过率涵盖这个场景和另外四类场景，只有专项结果计入此列。</dd>
+      <dt>交互延迟 · 打断后停声</dt><dd>取 FDB v1.5 中从用户开始打断到模型停声的平均用时。模型耗时为 <i>t</i>，同一实验、同一计时条件下有数据的非基线版本耗时中位数为 <i>m</i>（含模型自身），得分为 100 × <i>m</i> ÷（<i>m</i> + <i>t</i>）。至少要有两个用时且中位数大于零。50 分代表该组的中位用时。回复起声与工具任务完成耗时保留各自的起止点和单位。</dd>
+      <dt>对话质量 · 回答是否符合已谈到的事实</dt><dd>取 InteractionBench 表 4 的对话事实核查题通过率。对话连贯性、多人长对话质量分别展示。</dd>
+      <dt>任务执行 · 严格完成整道工具题</dt><dd>取 FDB v3 的严格整题通过率 Pass@1。首次调用正确、处理任务变更和播报完成分别按原实验展示。</dd>
+    </dl></details>
     <h3>综合分和名次怎么得出？</h3>
-    <p>先在单次实验内对主指标取平均，再对同一协议的多次实验取平均。同一能力下，各协议等权。一个版本至少有<strong>六项中的三项能力估分，且证据来自至少两个协议</strong>，才进入综合排名。综合分是已覆盖能力分的等权平均，显示一位小数。显示分相同则并列。</p>
-    <p><strong>例子。</strong>Gemini 3.1 Flash Live Preview 在 InteractionBench 的话轮时机得 77 分，对话质量为（72 + 88 + 86）÷ 3 = 82 分。FDB v3 的任务执行得 54 分。因此 Atlas 综合分为（77 + 82 + 54）÷ 3 = <strong>71.0 分</strong>，覆盖 3/6 项。 <a href="https://arxiv.org/html/2611.02430v1#S5.T4">InteractionBench 表 4</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 表 2</a></p>
-    <h3>缺测和区间怎么读？</h3>
-    <p>不同模型可能覆盖不同能力，测试难度、推理后端和运行设置也可能不同，因此综合名次为暂列。表格区分「可换算能力分」「有实测但暂不能换算」「无收录测量」。厂商披露和视觉评测保留为补充证据。</p><p>六项均分的可能范围说明缺项能造成多大影响。上例三项分数之和为 213。如果另外三项都取 0 分或都取 100 分，六项均分的两个端点分别是 <strong>35.5 和 85.5</strong>。这只是数学范围，不能据此判断缺项的实际成绩或统计置信度。</p>
-    <details class="index-input-list"><summary>哪些指标用来估算六项能力？</summary>
-      <p>下表按协议列出每项能力使用的主指标。同一实验中，该项所需的主指标均有值时才换算。百分比和原本采用百分制的评审分保留原量尺。</p><dl><dt>真实打断处理</dt><dd>真实打断应答率（FDB v1.5）、无明确指令时处理打断的比例（DuplexAct）、真正被打断时让出话轮的比例（MultiPartyTurnBench），以及工具播报被打断后能恢复的比例（Joi-Bench）。最后一项衡量打断后的恢复。</dd>
-      <dt>抗误打断</dt><dd>附和、旁人交谈及背景人声三种情况的平均继续率（FDB v1.5），抵抗无关干扰的比例（DuplexAct），以及 100 减去附和时误停的百分比（MultiPartyTurnBench）。</dd>
-      <dt>话轮时机</dt><dd>事先收到指令后保持沉默、对话中收到指令后保持沉默、无明确指令时主动开口三项的均值（DuplexAct），对话时机正确率（InteractionBench），以及开始话轮的平衡准确率（MultiPartyTurnBench）。</dd>
-      <dt>交互延迟</dt><dd>被打断后停声和回复的耗时（FDB v1.5），以及工具播报被打断后停声的耗时（Joi-Bench）。对每个计时指标，取模型耗时 <i>t</i> 和同报告、同一时钟组内非基线版本的耗时中位数 <i>m</i>（含自身）。换算分为 100 × <i>m</i> ÷（<i>m</i> + <i>t</i>）。恰好达到中位数得 50 分。至少有两个受测版本且中位数大于零才能换算。不同计时先分别换算再平均。</dd>
-      <dt>对话质量</dt><dd>口头任务正确率、依据上下文作答、连贯性三项的均值（InteractionBench），以及多人长对话的百分制总分（MultiTalkBench）。</dd>
-      <dt>任务执行</dt><dd>工具任务严格整题通过率 Pass@1（FDB v3），以及变更请求成功率和任务结果完成率的均值（Joi-Bench）。</dd></dl>
-    </details>
+    <p>同一模型版本至少有三个指定指标、覆盖至少两个协议，才计算综合分。同一指标如有重复实测，先对该版本的同指标结果取平均。综合分是已有指标分的等权平均，显示一位小数，同分并列。不同模型可能靠不同指标上榜，因此名次为暂列。</p>
+    <p><strong>算例。</strong>Gemini 3.1 Flash Live Preview 的话轮专项通过率为 96%，对话事实核查题通过率为 88%，工具题严格通过率为 54%。综合分为（96 + 88 + 54）÷ 3 = <strong>79.3</strong>。论文还报告了打断场景通过率 100%、用户附和场景通过率 83%、回复起声中位数 1,115 毫秒。这三条都能在对应栏目查看，其协议或计时起止点与另外三个 FDB 指标不同。 <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 4、5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 表 2</a></p>
+    <h3>怎样看证据和覆盖？</h3>
+    <p>单元格区分已有指定指标分、仅有相关实测、本站尚未收录。点开实测可查具体行为、协议、单位、配置和原表。六项均分的可能范围用来说明缺少指定指标的影响。上例中三个缺项分别取 0 至 100，六项均分的两个端点为 39.7 和 89.7。这个范围没有概率含义。</p>
     <p><a href="?board=atlas#leaderboard">进入 Atlas 综合榜 →</a></p>
   </section>
   <h2 id="fdb-method" class="method-heading">FDB 三项综合分</h2>

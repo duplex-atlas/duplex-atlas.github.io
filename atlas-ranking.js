@@ -4,12 +4,16 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
   const metricGroups = {
-    interrupt: ["interrupt", "userN", "yield", "resume"],
-    continuation: ["bc", "side", "bg", "resistN", "falseYield"],
-    turn: ["timing", "startBA", "stopBA", "start", "falseStart", "silentP", "silentI", "initN"],
-    latency: ["stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM"],
+    interrupt: ["interrupt", "userN", "yield", "resume", "ibInterruptPass", "ibYield"],
+    continuation: ["bc", "side", "bg", "resistN", "falseYield", "ibUserBcPass", "ibDerail"],
+    turn: ["timing", "startBA", "stopBA", "start", "falseStart", "silentP", "silentI", "initN",
+      "ibAgentBcPass", "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
+      "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early"],
+    latency: ["stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
+      "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall"],
     dialogue: ["task", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal"],
-    tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau"]
+    tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
+      "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"]
   };
   const capabilities = Object.keys(metricGroups);
   const capabilityFor = new Map();
@@ -87,16 +91,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
   const models = entries.filter(model => model.access !== "baseline");
   const baselines = entries.filter(model => model.access === "baseline");
 
-  // One complete entry per run and ability. An aggregate and its component
-  // measures never count as separate votes in the same ability.
-  const atlasMeasures = {
-    f15: {interrupt: ["interrupt"], continuation: ["bc", "side", "bg"], latency: ["stop", "reply"]},
-    f3: {tools: ["pass"]},
-    act: {interrupt: ["userN"], continuation: ["resistN"], turn: ["silentP", "silentI", "initN"]},
-    joi: {interrupt: ["resume"], latency: ["jint"], tools: ["change", "finish"]},
-    interaction: {turn: ["timing"], dialogue: ["task", "ground", "cohere"]},
-    multi: {interrupt: ["yield"], continuation: ["falseYield"], turn: ["startBA"]},
-    mtalk: {dialogue: ["mtTotal"]}
+  // Each column uses the same published endpoint for every model. Other
+  // measurements in its topic are available in model.evidence.
+  const referenceMeasures = {
+    interrupt: {family: "f15", metricId: "interrupt"},
+    continuation: {family: "f15", metricId: "bc"},
+    turn: {family: "interaction", metricId: "ibTurnPass"},
+    latency: {family: "f15", metricId: "stop"},
+    dialogue: {family: "interaction", metricId: "ground"},
+    tools: {family: "f3", metricId: "pass"}
   };
   const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
 
@@ -107,7 +110,6 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     const input = {metricId, raw, converted: raw, median: null, peerCount: null, cohort};
     if (ability !== "latency") {
       if (raw > 100) return null;
-      if (metricId === "falseYield") input.converted = 100 - raw;
       return input;
     }
     // A reference time belongs to one endpoint, report and clock. Never pool
@@ -125,24 +127,20 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
   }
 
   function atlasAbility(model, ability) {
-    const byFamily = new Map();
-    for (const run of data.runs) {
-      const metricIds = atlasMeasures[run.family]?.[ability];
-      if (!metricIds) continue;
+    const {family, metricId} = referenceMeasures[ability];
+    const reports = [];
+    for (const reading of model.evidence[ability]) {
+      const run = runs.get(reading.runId);
+      if (run.family !== family || reading.metricId !== metricId) continue;
       const row = run.rows.find(row => row.model === model.id);
-      if (!row) continue;
-      const metrics = metricIds.map(id => atlasInput(run, row, id, ability));
-      if (metrics.some(metric => metric === null)) continue;
-      if (!byFamily.has(run.family)) byFamily.set(run.family, []);
-      byFamily.get(run.family).push({runId: run.id, score: mean(metrics.map(metric => metric.converted)), metrics});
+      const input = atlasInput(run, row, metricId, ability);
+      if (input) reports.push({runId: run.id, score: input.converted, metrics: [input]});
     }
-    const families = Array.from(byFamily, ([family, runs]) => ({
-      family, runs, score: mean(runs.map(run => run.score))
-    }));
-    if (families.length) {
-      return {status: "derived", score: mean(families.map(family => family.score)), families};
+    if (reports.length) {
+      const score = mean(reports.map(report => report.score));
+      return {status: "derived", score, families: [{family, score, runs: reports}]};
     }
-    return {status: model.evidence[ability].length ? "raw-only" : "unmeasured", score: null, families};
+    return {status: model.evidence[ability].length ? "raw-only" : "unmeasured", score: null, families: []};
   }
 
   for (const model of entries) {
@@ -187,6 +185,6 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     return assignRanks(results);
   }
 
-  return {models, baselines, capabilities, reports: suites.map(suite => suite.report), ranked,
+  return {models, baselines, capabilities, referenceMeasures, reports: suites.map(suite => suite.report), ranked,
     atlasRanked: () => atlasResults.slice()};
 };

@@ -134,18 +134,21 @@
 .board-atlas-table th[data-col="overall"] { width: 10% }
 .board-atlas-table thead th:not([data-col="model"]), .board-atlas-table td { text-align: right }
 .board-atlas-table th, .board-atlas-table td { padding-inline: 10px }
+.board-reference-label { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 450 }
 .board-atlas-table [data-col="overall"] { background: #eef5e9 }
 .board-atlas-table td [data-inspect="atlas-score"] { color: var(--teal); font-size: 19px; font-weight: 650 }
 .board-atlas-table [data-status="derived"] button { font-size: 16px; text-decoration: underline dotted #8da998; text-underline-offset: 3px }
 .board-atlas-table [data-status="raw-only"] button { color: var(--teal); text-decoration: underline; font-size: 13px }
 .board-atlas-table .board-missing { font-size: 13px; font-weight: 450 }
 .board-atlas-coverage, .board-atlas-position { display: block; color: var(--muted); font: 450 13px/1.4 var(--sans); margin-top: 3px }
-.board-phone-label { display: none }
+.board-phone-label, .board-phone-reference { display: none }
 .board-matrix-table thead [data-col="model"] { width: 23% }
 .board-matrix-table .board-inspect[data-inspect="capability"] { width: 100%; text-align: left }
 .board-matrix-table .board-inspect strong { display: block; font-size: 16px; font-weight: 620 }
 .board-matrix-table .board-inspect small { display: block; font-size: 13px; line-height: 1.32; color: var(--muted) }
-.board-more { font-size: 12px; color: var(--teal) }
+.board-matrix-measures { margin-top: 6px }
+.board-matrix-measures summary { font-size: 13px; color: var(--teal); line-height: 1.35 }
+.board-matrix-measures .board-inspect { margin-top: 7px; border-top: 1px solid var(--line); padding-top: 5px }
 .board-empty { padding: 16px 12px; color: var(--muted) }
 #board-evidence {
   width: min(665px, calc(100% - 24px));
@@ -198,6 +201,10 @@
 .board-license { margin-top: 18px }
 .board-atlas-detail, .board-atlas-absent { border-block-start: 1px solid var(--line); padding: 9px 0 }
 .board-atlas-detail { margin-top: 7px }
+.board-behavior { margin-block: 9px; border-top: 1px solid var(--line); padding-top: 8px }
+.board-behavior > summary { font-size: 15px; line-height: 1.4 }
+.board-behavior > p { margin-block: 8px }
+.board-dialog-body .board-related-title { margin-top: 21px }
 .board-atlas-absent { font-size: 14px; color: var(--muted) }
 .board-index-run { margin: 8px 0 }
 .board-index-run h4 { margin: 0; font-size: 15px }
@@ -223,6 +230,7 @@
   .board-atlas-table td[data-col="overall"] { grid-column: span 2 }
   .board-atlas-table td[data-capability] { grid-column: span 2; padding-block: 5px 7px; border-block-start: 1px solid #e8eee4 }
   .board-atlas-table .board-phone-label { display: block; color: var(--muted); font: 550 12px/1.25 var(--sans) }
+  .board-atlas-table .board-phone-reference { display: block; color: var(--muted); font: 450 12px/1.3 var(--sans); margin: 2px 0 }
   .board-atlas-table .board-atlas-coverage { font-size: 12px }
 }
 @media (max-width: 580px) {

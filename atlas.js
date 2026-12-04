@@ -24,15 +24,15 @@
   // The metric order here sets the preferred question when a report covers
   // several questions in the same scenario. All values still come from its run.
   const scenarios = [
-    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "reply", "userN", "jint", "resume"],
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "jint", "resume"],
       question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
-    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "falseYield"],
+    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "ibUserBcPass", "ibDerail", "falseYield"],
       question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
     {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg", "resistN"],
       question: label("Does it keep talking when I address someone else?", "我转向别人说话时，模型会继续讲吗？")},
-    {name: label("We take turns", "我们轮流说话"), run: "interaction", metrics: ["timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "initN", "firstAudio"],
-      question: label("Does the model know when to speak, wait or stop?", "模型知道何时该说、该等、该停吗？")},
-    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau"],
+    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "ibOnsetMs", "ibPausePass", "ibBargeIn", "ibAgentBcPass", "ibFloorTake", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "initN", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio"],
+      question: label("Does the reply start within the turn-taking window?", "模型能在规定的话轮窗口内开始回答吗？")},
+    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau"],
       question: label("Can the model complete the task with the right tool calls?", "模型能用正确的工具完成任务吗？")},
     {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise"],
       question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},

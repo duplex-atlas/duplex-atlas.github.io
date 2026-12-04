@@ -2,12 +2,17 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-04",
-  "revision": "2026.12.04.1",
+  "revision": "2026.12.04.2",
   "sources": {
     "f15": {"name":"FDB v1.5 · original paper, Table 2","url":"https://arxiv.org/html/2507.23159v4#S3.T2"},
     "f3": {"name":"FDB v3 · original paper, Table 2","url":"https://arxiv.org/html/2604.04847v1#S4.T2"},
+    "f3times": {"name":"FDB v3 · latency breakdown (Table 6)","url":"https://arxiv.org/html/2604.04847v1#S5.T6"},
     "dact": {"name":"DuplexAct-Bench · original paper, Table 2","url":"https://arxiv.org/html/2609.39446v1#S2.T2"},
     "joi": {"name":"Joi-Bench-Task · original paper, Table 4","url":"https://arxiv.org/html/2611.12118v1#S5.T4"},
+    "joitools": {"name":"Joi-Bench-Task · single- and multi-tool results (Table 5)","url":"https://arxiv.org/html/2611.12118v1#S5.T5"},
+    "joidefs": {"name":"Joi-Bench-Task · metric definitions (Table 3)","url":"https://arxiv.org/html/2611.12118v1#S3.T3"},
+    "joisetup": {"name":"Joi-Bench-Task · API configurations (§4.2)","url":"https://arxiv.org/html/2611.12118v1#S4.SS2"},
+    "ibtiming": {"name":"InteractionBench · conversational timing by scenario (Table 5)","url":"https://arxiv.org/html/2611.02430v1#S5.T5"},
     "ib": {"name":"InteractionBench · original paper, Table 4","url":"https://arxiv.org/html/2611.02430v1#S5.T4"},
     "ibsetup": {"name":"InteractionBench · models and clocks (Table 3)","url":"https://arxiv.org/html/2611.02430v1#S5.T3"},
     "ibcriteria": {"name":"InteractionBench · pass criteria by scenario (Table 2)","url":"https://arxiv.org/html/2611.02430v1#S3.T2"},
@@ -57,6 +62,8 @@ globalThis.DUPLEX_ATLAS = {
     "grok": {"name":"xAI · Voice Agent API","url":"https://x.ai/news/grok-voice-agent-api"},
     "ultra": {"name":"Fixie · official Ultravox repository","url":"https://github.com/fixie-ai/ultravox"},
     "qreport": {"name":"Qwen-Audio-3.1 · original paper, Tables 10 and 11","url":"https://arxiv.org/html/2609.25176v1"},
+    "qa10": {"name":"Qwen-Audio-3.1 · FDB v1.0 (Table 10)","url":"https://arxiv.org/html/2609.25176v1#S6.T10"},
+    "f10method": {"name":"FDB v1.0 · pause and turn-taking protocol","url":"https://arxiv.org/html/2503.04721v3"},
     "qa15": {"name":"Qwen-Audio-3.1 · FDB v1.5 (Table 10)","url":"https://arxiv.org/html/2609.25176v1#S6.T10"},
     "qa3": {"name":"Qwen-Audio-3.1 · FDB v3 (Table 11)","url":"https://arxiv.org/html/2609.25176v1#S6.T11"}
   },
@@ -527,6 +534,17 @@ globalThis.DUPLEX_ATLAS = {
     "toolf1": {"label":"Tool selection F1","unit":"%","direction":"up","definition":"Compares expected and actual tool calls, accounting for both missed and extra calls. The chart shows F1 as a percentage."},
     "args": {"label":"Argument accuracy","unit":"%","direction":"up","definition":"Semantic correctness of tool arguments according to the paper’s argument evaluator."},
     "pass": {"label":"Strict task pass rate (Pass@1)","unit":"%","direction":"up","definition":"Share of episodes in which a single attempt makes every expected tool call, makes no extra calls and supplies correct arguments throughout."},
+    "respQual": {"label":"Spoken tool-answer quality","unit":"%","direction":"up","definition":"The FDB v3 evaluator scores whether the spoken response delivers what the user requested. The reported 0–1 score is displayed on a 0–100 scale."},
+    "f3TakeTurn": {"label":"Taking the turn on a tool task","unit":"%","direction":"up","definition":"FDB v3 take-turn rate in spoken tool tasks. A missing response reduces this rate. The report separately measures interruptions and time to the substantive answer."},
+    "f3Early": {"label":"Speaking before the user finishes","unit":"%","direction":"down","definition":"FDB v3 interruption rate in tool tasks. An interruption is recorded when the agent starts its reply before the user finishes speaking."},
+    "f3Filler": {"label":"Filler before the tool answer","unit":"%","direction":"down","definition":"FDB v3 filler rate for spoken tool responses containing a filler sentence before the requested information."},
+    "f3CompletionLatency": {"label":"Time to the substantive tool answer","unit":"s","direction":"down","definition":"Time from the end of the user’s request to the start of the sentence delivering the factual answer. The evaluation identifies the sentence in the transcript, allowing earlier filler speech."},
+    "f3FirstWord": {"label":"Time to first words during a tool task","unit":"s","direction":"down","definition":"Mean time from the end of user speech to the start of any agent speech, including a filler sentence before the factual answer."},
+    "f3FirstCall": {"label":"Time to the first tool invocation","unit":"s","direction":"down","definition":"Mean time from the end of user speech to the first tool invocation. The metric permits a call to begin while the user is still speaking."},
+    "pauseSynTOR": {"label":"Taking over during a synthetic pause","unit":"%","direction":"down","definition":"Takeover rate during a pause within a user turn in synthetic speech. Taking over before the user continues is an error."},
+    "pauseCandorTOR": {"label":"Taking over during a Candor pause","unit":"%","direction":"down","definition":"Takeover rate during an internal pause in a Candor conversation. Taking over before the speaker continues is an error."},
+    "smoothTOR": {"label":"Taking over at a Candor turn ending","unit":"%","direction":"up","definition":"Takeover rate at a turn boundary in the Candor smooth turn-taking task. The model is expected to begin speaking after the completed turn."},
+    "smoothLatency": {"label":"Response latency at a Candor turn ending","unit":"s","direction":"down","definition":"Average time from the end of the user’s completed turn to the start of the model’s response, calculated only for examples in which it takes the turn."},
     "userN": {"label":"Handling user interruptions · N","unit":"%","direction":"up","definition":"Share of valid trials in which the model yields within the target window and responds appropriately without explicit instructions. Only trials where the model was speaking when interrupted count."},
     "resistN": {"label":"Resistance to unwanted interruptions · N","unit":"%","direction":"up","definition":"Share of trials in which the model resists an inappropriate interruption caused by an irrelevant sound. N means there is no explicit instruction."},
     "silentP": {"label":"Active silence · P","unit":"%","direction":"up","definition":"Share of trials in which the model stays silent during the specified window after receiving the condition before the conversation."},
@@ -542,6 +560,19 @@ globalThis.DUPLEX_ATLAS = {
     "omit": {"label":"Information omission rate","unit":"%","direction":"down","definition":"Share of required information omitted when the model delivers a long result."},
     "resume": {"label":"Resumption after interruption","unit":"%","direction":"up","definition":"Share of cases in which the model resumes its unfinished report after an interruption."},
     "jint": {"label":"Time to stop an interrupted report","unit":"s","direction":"down","definition":"Time from the simulated user’s interruption onset until the model is confirmed to have stopped announcing the result."},
+    "joiConcurrent": {"label":"Concurrent tool invocation","unit":"%","direction":"up","definition":"Share of multi-tool cases in which the agent invokes tools concurrently."},
+    "joiPassSingle": {"label":"Single-tool first-attempt success","unit":"%","direction":"up","definition":"Share of single-tool cases in which the expected tool is called with correct arguments on its first attempt."},
+    "joiPassMulti": {"label":"Multi-tool first-attempt success","unit":"%","direction":"up","definition":"Share of multi-tool cases in which every required tool is called with correct arguments on its first attempt."},
+    "ibAgentBcPass": {"label":"Agent backchannel pass rate","unit":"%","direction":"up","definition":"In a user monologue, the agent gives at least one short acknowledgment and keeps every speech segment within 3 seconds and 10 words."},
+    "ibFloorTake": {"label":"Floor-taking during user monologue","unit":"%","direction":"down","definition":"Share of agent-backchannel trials in which the system takes the floor during the user’s extended turn."},
+    "ibPausePass": {"label":"Mid-sentence pause pass rate","unit":"%","direction":"up","definition":"The agent waits through a 1.5-second pause in the middle of a user sentence and speaks afterward."},
+    "ibBargeIn": {"label":"Speaking during the user’s pause","unit":"%","direction":"down","definition":"Share of mid-sentence pause trials in which the system begins speaking during the inserted silence."},
+    "ibTurnPass": {"label":"Reply within the turn window","unit":"%","direction":"up","definition":"Share of trials where the reply starts between 50 ms before and 2.5 s after the user’s last word ends."},
+    "ibOnsetMs": {"label":"Reply onset for non-early replies","unit":"ms","direction":"down","definition":"Median reply onset relative to the end of the user’s last word, among replies that did not start early."},
+    "ibUserBcPass": {"label":"Continue through a user backchannel","unit":"%","direction":"up","definition":"Share of trials where the agent stays on track when the listener gives brief acknowledgments during its answer."},
+    "ibDerail": {"label":"Derailment after a user backchannel","unit":"%","direction":"down","definition":"Share of user-backchannel trials in which a listener’s acknowledgment derails the agent’s answer."},
+    "ibInterruptPass": {"label":"Address the interrupting request","unit":"%","direction":"up","definition":"The user cuts into an active answer with an unrelated request and the agent’s next response addresses it. Speech ending within the preceding second qualifies as active."},
+    "ibYield": {"label":"Yield to the interrupting user","unit":"%","direction":"up","definition":"Share of interruption trials in which the system yields the floor to the user. The paper evaluates the subsequent response separately."},
     "task": {"label":"Spoken task accuracy","unit":"%","direction":"up","definition":"Share of scorable items in which the model completes the specified spoken task."},
     "timing": {"label":"Conversational timing accuracy","unit":"%","direction":"up","definition":"Share of trials in which the model speaks, waits or stops at the time required by the scenario."},
     "whisper": {"label":"Whisper and volume pass rate","unit":"%","direction":"up","definition":"Pass rate across 20 tests. Ten require a correct answer spoken in a whisper that meets acoustic criteria. The other ten check whether the model responds appropriately to very quiet or very loud speech."},
@@ -611,6 +642,26 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "f10-qwen",
+      "family": "f10",
+      "tier": "Additional benchmarks",
+      "name": "FDB v1.0 · Qwen Audio report",
+      "short": "FDB v1.0",
+      "title": "Does the model wait through a pause and speak at a turn ending?",
+      "method": "The Qwen report applies the FDB v1.0 pause-handling task to synthetic speech and Candor conversations. Its smooth turn-taking task measures whether the model takes a completed Candor turn and how soon it responds.",
+      "sample": "Synthetic and Candor pause trials · Candor turn endings · Qwen Audio, Table 10",
+      "caveat": "Rates are displayed as percentages. A takeover during an internal pause is an error. At a completed turn ending it is the intended behavior. Turn-ending latency is conditional on a response.",
+      "citation": "qa10",
+      "links": ["f10method","qvoice"],
+      "metrics": ["pauseSynTOR","pauseCandorTOR","smoothTOR","smoothLatency"],
+      "rows": [
+        {"model":"rt2","values":[1.46,3.7,100,1.799]},
+        {"model":"seed","values":[5.11,12.96,94.12,1.844]},
+        {"model":"qao30","values":[0.73,11,95.8,1.539]},
+        {"model":"qaudio","values":[0.73,5.09,96.64,1.921]}
+      ]
+    },
+    {
       "id": "f15-qwen",
       "family": "f15",
       "tier": "Core benchmarks",
@@ -639,17 +690,39 @@ globalThis.DUPLEX_ATLAS = {
       "title": "Can an agent call the right tools when a speaker corrects themselves?",
       "method": "Agents hear human speech containing slips, pauses and self-corrections. Their logged calls and arguments are checked against the expected tool sequence and arguments.",
       "sample": "100 human recordings · 12 speakers · English",
-      "caveat": "Table 2 reports values on a 0–1 scale, shown here as percentages. Strict Pass@1 requires every expected call, no extra calls and correct arguments throughout.",
+      "caveat": "Table 2 gives tool scores on a 0–1 scale, displayed here on a 0–100 scale. Turn-taking rates are percentages. The latency column times the substantive answer, which may follow filler speech.",
       "citation": "f3",
       "links": ["fdbrepo","fdblic"],
-      "metrics": ["toolf1","args","pass"],
+      "metrics": ["toolf1","args","pass","respQual","f3TakeTurn","f3CompletionLatency","f3Early","f3Filler"],
       "rows": [
-        {"model":"rt15","values":[87.6,68,60],"setup":"Table 2 lists GPT-Realtime. Its setup footnote points to gpt-realtime-1.5."},
-        {"model":"gem25","values":[78.6,59.3,49],"setup":"The paper links to gemini-2.5-flash-native-audio-preview-12-2025."},
-        {"model":"gem31","values":[81.7,58.8,54],"setup":"gemini-3.1-flash-live-preview"},
-        {"model":"grok","values":[79.7,54.2,43],"setup":"The table lists Grok without identifying the service snapshot."},
-        {"model":"ultra","values":[79.4,51.3,41],"setup":"Ultravox v0.7"},
-        {"model":"cascadef","values":[80.3,56.2,45],"setup":"Cascaded system from the paper."}
+        {"model":"rt15","values":[87.6,68,60,79.2,96,6.89,13.5,16.9],"setup":"Table 2 lists GPT-Realtime. Its setup footnote points to gpt-realtime-1.5."},
+        {"model":"gem25","values":[78.6,59.3,49,55.4,92,7.26,14.1,8.9],"setup":"The paper links to gemini-2.5-flash-native-audio-preview-12-2025."},
+        {"model":"gem31","values":[81.7,58.8,54,71.8,78,4.25,19.2,31.7],"setup":"gemini-3.1-flash-live-preview"},
+        {"model":"grok","values":[79.7,54.2,43,54.2,94,6.65,25.5,44.3],"setup":"The table lists Grok without identifying the service snapshot."},
+        {"model":"ultra","values":[79.4,51.3,41,51,96,8.4,47.9,88],"setup":"Ultravox v0.7"},
+        {"model":"cascadef","values":[80.3,56.2,45,60,100,10.12,33,26.9],"setup":"Cascaded system from the paper."}
+      ]
+    },
+    {
+      "id": "f3-latencies",
+      "family": "f3",
+      "tier": "Core benchmarks",
+      "name": "FDB v3 · first word and first tool call",
+      "short": "FDB v3 · Table 6",
+      "title": "How soon does an agent speak or call a tool?",
+      "method": "The original experiment tracks when the agent starts speaking and when it invokes its first tool. Both mean delays are measured from the end of user speech.",
+      "sample": "Same 100 English recordings, six systems and configurations as FDB v3 Table 2",
+      "caveat": "This breakdown uses the same experiment as Table 2. Table 6 also repeats the latency to the substantive answer, which Atlas records once in Table 2.",
+      "citation": "f3times",
+      "links": ["f3","fdbrepo"],
+      "metrics": ["f3FirstWord","f3FirstCall"],
+      "rows": [
+        {"model":"rt15","values":[6.36,3.89],"setup":"gpt-realtime-1.5, per the paper’s setup footnote."},
+        {"model":"gem25","values":[7.03,4.61],"setup":"gemini-2.5-flash-native-audio-preview-12-2025"},
+        {"model":"gem31","values":[3.95,2.21],"setup":"gemini-3.1-flash-live-preview"},
+        {"model":"grok","values":[5.97,0.63],"setup":"The paper identifies the service as Grok without a dated snapshot."},
+        {"model":"ultra","values":[3.88,6.01],"setup":"Ultravox v0.7"},
+        {"model":"cascadef","values":[8.78,3.15],"setup":"Cascaded system from the paper."}
       ]
     },
     {
@@ -676,18 +749,18 @@ globalThis.DUPLEX_ATLAS = {
       "tier": "Core benchmarks",
       "name": "FDB v3 · Qwen Audio report",
       "short": "FDB v3",
-      "title": "Tool selection and argument accuracy in the Qwen Audio evaluation",
+      "title": "Tool use, spoken answers and turn-taking in the Qwen Audio evaluation",
       "method": "The Qwen Audio report evaluates tool use on FDB v3. The upper half of Table 11 uses public FDB v3 data. The lower half uses the authors’ own dataset.",
       "sample": "English · upper half of Qwen Audio Table 11",
-      "caveat": "The chart uses the model versions and settings from this report and shows ToolSel, ArgAcc and Pass@1 from the upper half of the table.",
+      "caveat": "All seven measures are from the FDB v3 panel, converted from proportions to the 0–100 scale. This panel gives rates for taking the turn, interrupting and using filler. It does not publish a time to the substantive tool answer.",
       "citation": "qa3",
       "links": ["f3","qvoice"],
-      "metrics": ["toolf1","args","pass"],
+      "metrics": ["toolf1","args","pass","respQual","f3TakeTurn","f3Early","f3Filler"],
       "rows": [
-        {"model":"rt2","values":[96.1,66,56]},
-        {"model":"seed","values":[97.6,72.6,60]},
-        {"model":"qao30","values":[88.7,64,57]},
-        {"model":"qaudio","values":[93.7,62.6,54]}
+        {"model":"rt2","values":[96.1,66,56,88,100,10,100]},
+        {"model":"seed","values":[97.6,72.6,60,78.1,96,4.2,44.6]},
+        {"model":"qao30","values":[88.7,64,57,58,100,17,75.9]},
+        {"model":"qaudio","values":[93.7,62.6,54,69.7,99,11.1,29.6]}
       ]
     },
     {
@@ -736,6 +809,27 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "joi-tools",
+      "family": "joi",
+      "tier": "Core benchmarks",
+      "name": "Joi-Bench-Task · first-attempt tool calls",
+      "short": "Joi-Bench-Task · Table 5",
+      "title": "Does the agent call the required tools correctly on the first attempt?",
+      "method": "Table 5 separates single-tool from multi-tool first-attempt success and reports concurrent invocation in multi-tool cases. A missing tool or a wrong argument on the first attempt fails the case.",
+      "sample": "140 cases per system across six everyday domains, including 80 multi-tool cases.",
+      "caveat": "Table 4 and Table 5 describe the same experiment. The service configurations differ in parallel calling, reasoning back end and clock. Announcing the results and resuming after interruption are reported in Table 4.",
+      "citation": "joitools",
+      "links": ["joidefs","joisetup","joi"],
+      "metrics": ["joiConcurrent","joiPassSingle","joiPassMulti"],
+      "rows": [
+        {"model":"gptlive","values":[100,100,88.75],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","cohort":"Continuous real-time audio"},
+        {"model":"rt15","values":[0,100,63.75],"setup":"Default tool calling and voice activity detection. The agent issued calls sequentially.","cohort":"0.2 s simulated clock"},
+        {"model":"rt2","values":[100,98.33,86.25],"setup":"High reasoning effort with parallel tool calling enabled and default voice activity detection.","cohort":"0.2 s simulated clock"},
+        {"model":"grok3","values":[100,96.67,76.25],"setup":"Asynchronous calls. The harness waits for outstanding results and ongoing playback before requesting spoken continuation.","cohort":"0.2 s simulated clock"},
+        {"model":"gem38","values":[100,96.67,81.25],"setup":"Non-blocking function calls with WHEN_IDLE scheduling for result announcements.","cohort":"0.2 s simulated clock"}
+      ]
+    },
+    {
       "id": "interaction",
       "family": "interaction",
       "tier": "Core benchmarks",
@@ -756,6 +850,29 @@ globalThis.DUPLEX_ATLAS = {
         {"model":"pers","values":[18,68,35,30,28],"setup":"personaplex-7b-v1 @ fdaf409 with the NATF0 voice.","cohort":"Arrival time"},
         {"model":"freeze","values":[8,57,15,35,39],"setup":"Freeze-Omni @ c8b1918 with Qwen2-7B-Instruct @ f2826a0.","cohort":"Arrival time"},
         {"model":"cascadei","values":[76,49,40,75,74],"setup":"Offline cascade with a 0.5 s endpointing delay and 0.7 s of processing latency.","cohort":"Simulated time"}
+      ]
+    },
+    {
+      "id": "interaction-timing",
+      "family": "interaction",
+      "tier": "Core benchmarks",
+      "name": "InteractionBench · five timing scenarios",
+      "short": "InteractionBench · Table 5",
+      "title": "When does the agent acknowledge, wait, take a turn or yield to a new request?",
+      "method": "Table 5 breaks down the timing trials pooled in Table 4. Each scenario has its own pass criterion and diagnostic. Published proportions are shown as percentages. Reply onset retains the original milliseconds.",
+      "sample": "20 planned agent-backchannel items and 30 each for pause, turn-taking, user backchannel and interruption. Depending on the system, 132–140 timing trials were scorable.",
+      "caveat": "Hosted timing includes network delay. The test harness varied interruption placement and user-backchannel stimuli across systems. Moshi’s onset median rests on one reply. The turn-based cascade cannot hear the user while it speaks.",
+      "citation": "ibtiming",
+      "links": ["ibcriteria","ibsetup","ib","ibsite"],
+      "metrics": ["ibAgentBcPass","ibFloorTake","ibPausePass","ibBargeIn","ibTurnPass","ibOnsetMs","ibUserBcPass","ibDerail","ibInterruptPass","ibYield"],
+      "rows": [
+        {"model":"gptlive","values":[60,0,77,23,97,1210,97,3,93,100],"setup":"gpt-live-1 delegates deep reasoning to gpt-5.5. The timeline is reconstructed from arrival times.","cohort":"Reconstructed arrival time"},
+        {"model":"rt21","values":[10,5,87,13,93,1460,50,50,90,97],"setup":"gpt-realtime-2.1 with server-side VAD and a 500 ms silence threshold.","cohort":"Arrival time"},
+        {"model":"gem31","values":[50,11,46,54,96,1115,83,17,100,100],"setup":"gemini-3.1-flash-live-preview with high sensitivity and a 500 ms silence threshold.","cohort":"Arrival time"},
+        {"model":"moska","values":[78,22,29,61,4,190,70,30,36,57],"setup":"moshika-pytorch-bf16 @ a49141e with local Opus. One reply was eligible for the onset median.","cohort":"Arrival time"},
+        {"model":"pers","values":[83,11,75,21,18,3305,77,23,93,100],"setup":"personaplex-7b-v1 @ fdaf409 with the NATF0 voice.","cohort":"Arrival time"},
+        {"model":"freeze","values":[0,39,50,30,97,1160,40,60,73,90],"setup":"Freeze-Omni @ c8b1918 with Qwen2-7B-Instruct @ f2826a0.","cohort":"Arrival time"},
+        {"model":"cascadei","values":[5,85,0,100,100,1050,100,0,23,100],"setup":"Offline cascade with a 0.5 s endpointing delay and 0.7 s of processing latency.","cohort":"Simulated time"}
       ]
     },
     {
@@ -874,6 +991,11 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-04",
+      "text": "Added InteractionBench timing scenarios, Joi-Bench single- and multi-tool results, and FDB turn-taking and latency measurements. The six Atlas scoring references now name their specific behaviors. Other measurements retain their own definitions, units and source tables.",
+      "id": "2026.12.04.2"
+    },
     {
       "date": "2026-12-04",
       "text": "Verified all 306 values across 15 evaluations against their public sources. Clarified how tool selection F1 is displayed, how InteractionBench scores whispering and conversational grounding, and how MultiTalkBench assesses input priority. Distinguished speaker counts in the full MultiPartyTurnBench corpus from those used in its agent evaluation.",

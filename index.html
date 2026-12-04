@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#102b2c">
-  <meta name="description" content="Compare full-duplex speech models across public evaluations. Inspect six capability estimates, measured coverage, the Atlas composite and a separate FDB score.">
+  <meta name="description" content="Compare full-duplex speech models on six named scoring references, explore individual behaviors in public evaluations and view the independent FDB score.">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
@@ -30,7 +30,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">Public benchmark snapshot · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex model leaderboard</h1>
-      <p class="board-intro">Compare model versions across public evaluations. See which of six capabilities each score covers.</p></div>
+      <p class="board-intro">Compare six scoring references. Open a cell to see what the model actually did in each experiment.</p></div>
     <a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -91,21 +91,21 @@
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
   <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
-    <h2>Atlas composite</h2>
-    <p>Atlas estimates each capability from behaviors actually measured for that model version. A model can qualify through other evaluations even when it has no complete FDB score. Open a score to trace every input back to its experiment.</p>
-    <h3>How an estimate becomes a rank</h3>
-    <p>We average the primary inputs in each experiment, then average repeat experiments within a protocol family. The contributing families carry equal weight in each capability. A version needs estimates for <strong>at least three of the six capabilities across at least two protocol families</strong> to rank. Its composite is the equal-weight mean of its covered capabilities. Scores are displayed to one decimal place, with ties at the displayed precision.</p>
-    <p><strong>Worked example.</strong> Gemini 3.1 Flash Live Preview scored 77 for turn-taking and (72 + 88 + 86) / 3 = 82 for dialogue quality in InteractionBench. Its FDB v3 tool-task score was 54. Its Atlas composite is (77 + 82 + 54) / 3 = <strong>71.0</strong> across 3/6 capabilities. <a href="https://arxiv.org/html/2611.02430v1#S5.T4">InteractionBench Table 4</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 Table 2</a></p>
-    <h3>How to interpret missing evidence</h3>
-    <p>Different models can qualify with different capabilities, task difficulty, inference back ends and evaluation settings. Treat the overall order as provisional. The table distinguishes a derived score, a raw measurement without an eligible conversion, and a capability with no recorded measurement. Vendor launch results and vision tests remain available as supplementary evidence.</p><p>The six-capability range shows the possible impact of missing evidence. In the example above, the three known scores total 213. Setting each of the three missing scores to 0 or 100 gives endpoints of <strong>35.5 and 85.5</strong> for a six-way mean. These are mathematical bounds. The missing values stay unknown.</p>
-    <details class="index-input-list"><summary>Which measures count?</summary>
-      <p>Each entry below defines the primary measures for one protocol and capability. All inputs in that entry must be present. Percentages and published 0–100 judge scores retain their scale.</p><dl><dt>Interruption handling</dt><dd>Genuine interruption response (FDB v1.5), handling an interruption without instructions (DuplexAct), yielding to a genuine interruption (MultiPartyTurnBench), and resuming an interrupted report (Joi-Bench). The last measure captures recovery after interruption.</dd>
-      <dt>False interruption resistance</dt><dd>Mean continuation across backchannels, side talk and background speech (FDB v1.5), resistance to unwanted interruptions (DuplexAct), and 100 minus the false-yield percentage (MultiPartyTurnBench).</dd>
-      <dt>Turn-taking</dt><dd>Mean of advance-instruction silence, in-conversation instruction silence and unprompted initiation (DuplexAct), conversational timing accuracy (InteractionBench), and turn-start balanced accuracy (MultiPartyTurnBench).</dd>
-      <dt>Interaction latency</dt><dd>Time to stop and time to reply after an interruption (FDB v1.5), and time to stop an interrupted tool-result announcement (Joi-Bench). For each timing, let <i>t</i> be the model’s seconds and <i>m</i> the median for non-baseline versions in the same report and clock group, including the model. We calculate 100 × <i>m</i> / (<i>m</i> + <i>t</i>). The median earns 50. At least two timed versions and a positive median are required. We convert each timing before averaging.</dd>
-      <dt>Dialogue quality</dt><dd>Mean of spoken task accuracy, conversational grounding and coherence (InteractionBench), and the published 0–100 overall long-conversation score (MultiTalkBench).</dd>
-      <dt>Task execution</dt><dd>Strict tool-task Pass@1 (FDB v3), and the mean of changed-request success and result completion (Joi-Bench).</dd></dl>
-    </details>
+    <h2>What goes into the Atlas composite?</h2>
+    <p>Each of the six columns uses one published behavior as its reference. Open a cell to see the scoring input alongside other measurements in that area. Coverage counts for the composite include only the named references.</p>
+    <details class="index-input-list" open><summary>Six scoring references</summary><dl>
+      <dt>Interruption handling · responding to a new request</dt><dd>FDB v1.5, Respond during genuine user interruption. Yielding the floor and resuming an unfinished announcement have their own evidence entries.</dd>
+      <dt>False interruption resistance · continuing after a backchannel</dt><dd>FDB v1.5, Resume when the listener says “mm-hmm” or gives another acknowledgment. Continuing through side talk or background speech is reported separately.</dd>
+      <dt>Turn-taking · starting inside the reply window</dt><dd>InteractionBench Table 5, turn-taking scenario pass rate. The timing aggregate in Table 4 includes this scenario along with four others. Only the dedicated scenario contributes here.</dd>
+      <dt>Interaction latency · time to stop speaking</dt><dd>FDB v1.5, mean time from a user interruption to the model stopping. For a time <i>t</i>, the score is 100 × <i>m</i> / (<i>m</i> + <i>t</i>), where <i>m</i> is the median of reported times for model versions in the same experiment and clock group, including the model itself and excluding baselines. At least two timings and a positive median are required. A score of 50 means the model matched that group’s median. Reply onset and tool completion retain their own clocks and units.</dd>
+      <dt>Dialogue quality · grounding in conversation</dt><dd>InteractionBench Table 4, percentage of groundedness probes passed. Coherence and long, multi-party dialogue remain separate measures.</dd>
+      <dt>Task execution · strict tool-task completion</dt><dd>FDB v3, strict Pass@1. Making the right calls on the first attempt, accepting a changed request and finishing a spoken report are listed with their respective test conditions.</dd>
+    </dl></details>
+    <h3>What counts toward a rank?</h3>
+    <p>A model needs at least three reference scores from at least two protocols. Within each reference, repeat measurements of the same indicator for a version are averaged. The composite is the equal-weight mean of the available reference scores. We round the result to one decimal and give equal displayed scores the same rank. Different models can qualify on different references. The order is provisional.</p>
+    <p><strong>Worked example.</strong> Gemini 3.1 Flash Live Preview passed 96% of turn-taking scenarios, 88% of groundedness probes and 54% of strict tool tasks. Its composite is (96 + 88 + 54) / 3 = <strong>79.3</strong>. InteractionBench also reports a 100% interruption pass rate, an 83% user-backchannel pass rate and a median reply onset of 1,115 ms. All three are visible with their definitions. They use a different protocol or timing boundary from the three FDB references. <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench Tables 4–5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 Table 2</a></p>
+    <h3>Evidence and coverage</h3>
+    <p>A cell may have a reference score, related measurements only, or no result indexed here. Open the evidence to see the measured behavior, protocol, units, settings and source table. The six-way range illustrates how much the missing reference scores could affect an overall mean. In the Gemini example, allowing each of the three missing references to range from 0 to 100 gives endpoints of 39.7 and 89.7. These bounds carry no probability estimate.</p>
     <p><a href="?board=atlas#leaderboard">Open the Atlas leaderboard →</a></p>
   </section>
   <h2 id="fdb-method" class="method-heading">FDB three-part score</h2>
