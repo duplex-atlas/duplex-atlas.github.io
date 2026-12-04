@@ -6,6 +6,8 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 ## Reading the leaderboard
 
+**FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle [overlapping voices in v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) and [spoken tool tasks in v3](https://arxiv.org/html/2604.04847v1#S4.T2). Duplex Atlas defines the three-part composite and its weights using results from those two evaluations. [Formula and worked example](https://duplex-atlas.github.io/#methodology)
+
 The current snapshot includes 31 model versions (12 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Four research or human baselines are available in the scenario explorer and model library.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)

@@ -36,6 +36,7 @@
   const defaults = {board:"fdb", access:"all", sort:"overall", scope:"combined", ability:"all", q:""};
   const state = {...defaults};
   const missingText = t("No reported value", "暂无评测值");
+  const scoringHelp = t("How is this score calculated?", "这个分数怎么算？");
   const number = (value, metric) => rawFormat.format(value) + (metric.unit === "%" ? "%" : " " + metric.unit);
   const scoreKey = key => key === "continue" ? "continuation" : key;
 
@@ -75,6 +76,7 @@
     <div class="board-options">
       <label class="board-fdb-option">${t("Scope", "排名范围")}<select id="board-scope"><option value="combined">${t("Across reports · provisional", "跨报告暂列")}</option><option value="report">${t("Within each report", "报告内排名")}</option></select></label>
       <label class="board-fdb-option">${t("Rank by", "排名指标")}<select id="board-sort"></select></label>
+      <a id="board-score-help" class="board-fdb-option" href="#methodology">${scoringHelp}</a>
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
       <span id="board-count" role="status"></span>
     </div>
@@ -225,7 +227,7 @@
       const ranked = ranking.ranked(scoreKey(state.sort), report).filter(entry => visible.has(entry.id));
       if (!ranked.length) continue;
       ranked.forEach(entry => seen.add(entry.id));
-      const title = report ? reports[report] : t("FDB three-part score", "FDB 三项综合分");
+      const title = report ? reports[report] : t("Atlas three-part score from FDB", "基于 FDB 的 Atlas 三项综合分");
       const note = report ? t("Models with all three measures in this report.", "该报告中具备全部三项结果的模型。")
         : t("Provisional ranking across reports. Test setups can differ.", "跨报告暂列，受测配置可能不同。");
       groups.push(scoreTable(section(title, note), ranked));
@@ -344,6 +346,32 @@
     for (const id of model.profile.sources) sources.append(link(data.sources[id].name + " ↗", data.sources[id].url, true));
     container.append(sources);
   }
+  function addCalculation(container, panel, values, key) {
+    const raw = new Map(values.map(entry => [entry.metricId, entry.value]));
+    const rates = rawScoreMetrics.continue.map(id => raw.get(id));
+    if (!rates.every(Number.isFinite)) return;
+
+    const steps = el("ol", "board-calculation");
+    function step(id, label, formula) {
+      const item = el("li");
+      const line = el("span", "board-formula", formula);
+      line.dataset.step = id;
+      item.append(el("strong", "", label), line);
+      steps.append(item);
+    }
+
+    const mean = "(" + rates.map(value => rawFormat.format(value)).join(" + ") + ") ÷ 3";
+    const shown = Number(panel.continuation.toFixed(3));
+    const relation = shown === panel.continuation ? " = " : " ≈ ";
+    step("continuation", t("Mean continuation rate for backchannels, side talk and background speech", "附和、旁人交谈、背景人声三种场景的平均继续率"),
+      mean + relation + rawFormat.format(shown) + "%");
+    if (key === "overall") {
+      step("overall", t("Equal-weight mean of interruption response, continuation and tool Pass@1", "真实打断应答率、抗误打断率、工具任务通过率的等权平均"),
+        "(" + rawFormat.format(panel.interrupt) + " + " + mean + " + " + rawFormat.format(panel.tools) + ") ÷ 3 → " + panel.overall.toFixed(1));
+    }
+    container.append(steps);
+  }
+
   function showEvidence(button) {
     const {inspect:kind, key, report} = button.dataset;
     const model = models.get(button.dataset.model);
@@ -369,13 +397,16 @@
       const panel = model.panels.find(item => item.report === report);
       const value = panel[scoreKey(key)];
       body.append(el("p", "board-computed", value.toFixed(1) + (key === "overall" ? " / 100" : "%")));
-      if (key === "overall") {
-        body.append(el("p", "board-intro", t("Equal-weight mean of interruption response, appropriate continuation and strict tool task pass rate. Continuation averages backchannel, side talk and background speech.", "真实打断应答率、抗误打断率与工具任务整题通过率等权取平均。抗误打断率取附和、旁人交谈和背景人声三项的平均值。")));
-      } else if (key === "continue") {
-        body.append(el("p", "board-intro", t("Mean continuation rate across backchannels, side talk and background speech.", "附和、旁人交谈与背景人声三项继续说话比例的平均值。")));
-      }
       const allowed = new Set(rawScoreMetrics[key]);
       const values = allReadings(model).filter(e => (e.runId === panel.overlapRunId || e.runId === panel.toolRunId) && allowed.has(e.metricId));
+      if (key === "overall" || key === "continue") {
+        if (key === "overall") {
+          body.append(el("p", "board-intro", t("Duplex Atlas combines five percentages reported for Full-Duplex-Bench (FDB) v1.5 and v3. It carries the original precision through both steps and displays the final score to one decimal place.",
+            "Duplex Atlas 用 Full-Duplex-Bench（FDB）v1.5 和 v3 的五个公开百分比计算综合分。两步计算都使用原始精度，总分保留一位小数。")));
+        }
+        addCalculation(body, panel, values, key);
+      }
+      body.append(link(scoringHelp, "#methodology"));
       addEvidence(body, model, values);
     }
     dialog.showModal();

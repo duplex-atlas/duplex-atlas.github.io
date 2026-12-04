@@ -64,7 +64,6 @@ html:lang(zh-CN) .route-title { font-weight:580;letter-spacing:.01em }
 .scenario-entry span { margin-inline-start:4px }
 .score-guide { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px;margin:22px 0 34px }
 .score-guide section { padding-block-start:13px;border-top:1px solid var(--line) }
-.score-guide section:first-child { grid-row:span 2 }
 .score-guide h2 { font-size:1.55rem }
 .score-guide p,.score-guide ol { margin:10px 0 0;max-width:75ch }
 .score-guide ol { padding-inline-start:1.4em }

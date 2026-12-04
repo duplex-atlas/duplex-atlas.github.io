@@ -30,7 +30,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">Public benchmark snapshot · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex model leaderboard</h1>
-      <p class="board-intro">Compare six speech capabilities and see which model versions have a complete FDB score.</p></div>
+      <p class="board-intro">Explore six speech capabilities. Duplex Atlas calculates its three-part score from Full-Duplex-Bench (FDB) results.</p></div>
     <a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -90,15 +90,23 @@
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
   <div class="score-guide">
-    <section><h2>FDB three-part score</h2>
-      <p>We match the same model version across the overlap and tool-use evaluations in a report series. All five input percentages must be reported. A measured zero counts.</p>
-      <ol><li><strong>Interruption response.</strong> The FDB v1.5 response rate for a genuine user interruption.</li>
-      <li><strong>Appropriate continuation.</strong> The mean of the FDB v1.5 continuation rates for a backchannel, side talk and background speech. Each scenario has equal weight.</li>
-      <li><strong>Tool use.</strong> The strict full-task Pass@1 rate in FDB v3.</li></ol>
-      <p class="score-equation">FDB score = (interruption response + appropriate continuation + tool pass rate) / 3</p>
-      <p>We calculate from the reported precision. Scores are shown to one decimal place on a 0–100 scale. Equal displayed scores share a rank, and the next rank reflects how many models precede it.</p>
+    <section><h2>What does FDB mean?</h2>
+      <p><strong>FDB stands for Full-Duplex-Bench.</strong> It is a benchmark series for speech models that can listen while speaking. <a href="https://arxiv.org/html/2507.23159v4#S3.T2">FDB v1.5</a> measures what a model does when someone talks over it. <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3</a> measures how it uses tools in a spoken task.</p>
+      <p>Duplex Atlas defines the composite and its weights. We combine five published percentages into three equally weighted components.</p>
+      <ol><li><strong>Interruption response.</strong> How often the model responds to a new request when the user interrupts (v1.5).</li>
+      <li><strong>Appropriate continuation.</strong> How often it keeps speaking when the listener acknowledges it, talks to someone else, or when speech is heard in the background. We average these three v1.5 rates.</li>
+      <li><strong>Tool task pass rate.</strong> How often one attempt makes all required tool calls with the correct arguments and no extra calls (v3 strict Pass@1).</li></ol>
+      <p class="score-equation">Atlas score = (interruption response + appropriate continuation + tool task pass rate) ÷ 3</p>
+      <p>Each component contributes one third of the score. Each of the three continuation scenarios therefore contributes one ninth.</p>
+    </section>
+    <section><h2>Worked example</h2>
+      <p><strong>Qwen-Audio-3.1-Realtime</strong> responded to 84.5% of genuine interruptions and passed 54% of tool tasks. Its continuation rates were 96.94% for acknowledgments, 96% for side talk and 87% for background speech.</p>
+      <ol><li>First average the continuation rates. (96.94 + 96 + 87) ÷ 3 = 93.313…%.</li>
+      <li>Then use the unrounded average in the composite. (84.5 + 93.313… + 54) ÷ 3 = 77.271… → <strong>77.3 / 100</strong>.</li></ol>
+      <p><a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen Audio Table 10 · overlapping speech</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Table 11 · tool use</a></p>
     </section>
     <section><h2>What a rank means</h2>
+      <p>A model version qualifies when the matched v1.5 and v3 experiments in a report series contain all five input rates. A measured zero counts. We round only the final score to one decimal on a 0–100 scale. Models with the same displayed score tie (for example, 1st, 1st, 3rd).</p>
       <p>The cross-report order is provisional. The Qwen and Realtime-Venus reports test different versions and configurations. Choose the within-report view to compare models evaluated together. Access filters preserve the rank and score in the selected scope.</p>
       <p>Weights, model snapshots and evaluation settings can affect the order. Open a score for its inputs and the original tables. Incomplete FDB results remain available as individual measurements. Research baselines and the human reference appear in the scenario explorer and model library.</p>
     </section>

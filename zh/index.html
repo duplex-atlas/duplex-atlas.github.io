@@ -31,7 +31,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">比较六项对话能力，查看模型版本在同一套 FDB 指标下的综合表现。</p></div>
+      <p class="board-intro">查看六项对话能力。Duplex Atlas 根据全双工语音评测基准 Full-Duplex-Bench（FDB）的公开结果计算三项综合分。</p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -91,15 +91,23 @@
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
   <div class="score-guide">
-    <section><h2>FDB 三项综合分</h2>
-      <p>在同一报告系列中，按受测模型版本匹配重叠语音实验和工具实验。五个输入百分比全部有值的版本可以计算综合分，实测零值参与计算。</p>
-      <ol><li><strong>真实打断应答率。</strong>取 FDB v1.5 中模型正确回应用户真实打断的比例。</li>
-      <li><strong>抗误打断率。</strong>取 FDB v1.5 中模型在用户附和、转向旁人说话、出现背景人声时继续原话题的三个比例，等权平均。</li>
-      <li><strong>工具任务通过率。</strong>取 FDB v3 中整道任务严格通过的比例 Pass@1。</li></ol>
-      <p class="score-equation">FDB 综合分 =（真实打断应答率 + 抗误打断率 + 工具任务通过率）÷ 3</p>
-      <p>使用报告原始精度计算，总分采用 0–100 分制，显示一位小数。显示分数相同时并列，下一名按排在前面的模型总数确定。</p>
+    <section><h2>为什么叫 FDB？</h2>
+      <p><strong>FDB 是 Full-Duplex-Bench 的缩写</strong>，是一套面向能边听边说的语音模型的公开评测基准。<a href="https://arxiv.org/html/2507.23159v4#S3.T2">v1.5</a> 测试模型说话时遇到插话或其他人声会怎样回应。<a href="https://arxiv.org/html/2604.04847v1#S4.T2">v3</a> 测试模型听取口头请求后能否正确调用工具。</p>
+      <p>三项综合分的公式和权重由 Duplex Atlas 定义。我们取报告中的五个百分比，合成三个等权分项。</p>
+      <ol><li><strong>真实打断应答率。</strong>用户打断并提出新要求时，模型回应新要求的比例（v1.5）。</li>
+      <li><strong>抗误打断率。</strong>分别取用户轻声附和、转头与旁人交谈、出现背景人声时，模型继续原话题的比例，再将三者平均（v1.5）。</li>
+      <li><strong>工具任务通过率。</strong>一次尝试中，该调的工具全部调用、参数正确、没有多余调用，整道任务才算通过（v3 严格 Pass@1）。</li></ol>
+      <p class="score-equation">Atlas 综合分 =（真实打断应答率 + 抗误打断率 + 工具任务通过率）÷ 3</p>
+      <p>三个分项各占总分的三分之一。抗误打断率中的三个场景各占总分的九分之一。</p>
+    </section>
+    <section><h2>77.3 分是怎样算出来的？</h2>
+      <p><strong>Qwen-Audio-3.1-Realtime</strong> 的真实打断应答率为 84.5%，工具任务通过率为 54%。遇到附和、旁人交谈、背景人声时，继续原话题的比例依次为 96.94%、96%、87%。</p>
+      <ol><li>抗误打断率 =（96.94 + 96 + 87）÷ 3 = 93.313…%。</li>
+      <li>总分 =（84.5 + 93.313… + 54）÷ 3 = 77.271…，使用未舍入的抗误打断率计算，最终显示为 <strong>77.3 分</strong>。</li></ol>
+      <p><a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen Audio 表 10 · 重叠语音</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">表 11 · 工具任务</a></p>
     </section>
     <section><h2>如何读排名</h2>
+      <p>同一模型版本在同一报告系列的 v1.5 和 v3 配套实验中有全部五个百分比，才会获得综合名次。实测零值参与计算。总分采用百分制，最后保留一位小数。显示分数相同则并列，例如第 1、第 1、第 3。</p>
       <p>跨报告排名为暂列顺序。Qwen 和 Realtime-Venus 报告评测的模型版本和设置各有差异。切换到报告内排名可以查看同一报告中的对比。开放方式筛选会保留所选范围内的分数和名次。</p>
       <p>权重分配、模型快照和评测设置都会影响名次。点开分数可核对输入值和原表。FDB 指标缺失的模型仍可查看已有单项结果。研究基线和人类参照可在场景评测与模型资料中查看。</p>
     </section>

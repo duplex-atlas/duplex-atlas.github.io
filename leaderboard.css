@@ -57,6 +57,7 @@
 }
 .board-options select { width: auto; min-height: 35px; margin: 0; padding: 4px 7px; font-size: 15px }
 .board-options [hidden] { display: none }
+#board-score-help { font-size: 14px; font-weight: 600 }
 #board-count { margin-left: auto; color: var(--muted); font-size: 14px }
 .board-section {
   min-width: 0;
@@ -169,6 +170,10 @@
 .board-dialog-body { padding: 15px 20px 22px }
 .board-dialog-body h3 { font: 640 18px/1.3 var(--sans); margin-bottom: 4px }
 .board-computed { color: var(--teal); font: 600 29px/1.25 var(--sans); margin-bottom: 6px }
+.board-calculation { margin: 12px 0; padding: 10px 14px 10px 36px; background: #f1f5ec; border-radius: 7px }
+.board-calculation li + li { margin-top: 9px }
+.board-calculation strong { font-size: 14px; font-weight: 600 }
+.board-formula { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .board-intro, .board-source p { color: var(--muted); font-size: 15px; line-height: 1.55 }
 .board-source { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px }
 .board-source:first-child { margin-top: 0; padding-top: 0; border-top: none }
@@ -195,7 +200,7 @@
   .board-options label { display: block }
   .board-options label[hidden] { display: none }
   .board-options select { width: 100%; margin-top: 2px }
-  .board-options .board-matrix-option, #board-count { grid-column: 1 / -1 }
+  .board-options .board-matrix-option, #board-score-help, #board-count { grid-column: 1 / -1 }
   .board-section-head p { font-size: 13px }
   .board-score-table thead [data-col="rank"] { width: 12%; white-space: nowrap; padding-inline: 3px; overflow-wrap: normal }
   .board-score-table thead [data-col="model"] { width: 54% }
