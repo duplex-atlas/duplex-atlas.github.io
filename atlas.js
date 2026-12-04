@@ -12,6 +12,26 @@
   const format = new Intl.NumberFormat(language, {maximumFractionDigits: 4});
   const query = new URLSearchParams(location.search);
   let visibleCards = 9;
+  let reverseSort = query.get("order") === "reverse";
+
+  // The metric order here sets the preferred question when a report covers
+  // several questions in the same scenario. All values still come from its run.
+  const scenarios = [
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "reply", "userN", "jint", "resume"],
+      question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
+    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "falseYield"],
+      question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
+    {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg", "resistN"],
+      question: label("Does it keep talking when I address someone else?", "我转向别人说话时，模型会继续讲吗？")},
+    {name: label("We take turns", "我们轮流说话"), run: "interaction", metrics: ["timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "initN", "firstAudio"],
+      question: label("Does the model know when to speak, wait or stop?", "模型知道何时该说、该等、该停吗？")},
+    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau"],
+      question: label("Can the model complete the task with the right tool calls?", "模型能用正确的工具完成任务吗？")},
+    {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise"],
+      question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},
+    {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream", "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
+      question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")}
+  ];
 
   function element(tag, className, content) {
     const item = document.createElement(tag);
@@ -65,6 +85,7 @@
   }
 
   function modelOptions(select) {
+    select.append(new Option(label("Choose a model", "选择模型"), ""));
     for (const id of modelIds) {
       select.append(new Option(models[id].name, id));
     }
@@ -81,6 +102,8 @@
     for (const [param, id] of Object.entries(controls)) {
       url.searchParams.set(param, byId(id).value);
     }
+    if (reverseSort) url.searchParams.set("order", "reverse");
+    else url.searchParams.delete("order");
     try { history.replaceState(null, "", url); }
     catch (error) { if (error.name !== "SecurityError") throw error; }
     syncLanguageLink(url);
@@ -128,9 +151,10 @@
     const wrapper = element("div", "scrolltable");
     const node = element("table");
     const head = node.createTHead().insertRow();
-    for (const label of headers) {
-      const th = element("th", "", label);
+    for (const header of headers) {
+      const th = element("th");
       th.scope = "col";
+      th.append(header);
       head.append(th);
     }
     const body = node.createTBody();
@@ -156,7 +180,145 @@
     const run = runById.get(byId("run").value);
     const select = byId("metric");
     select.replaceChildren(...run.metrics.map(id => new Option(metrics[id].label, id)));
-    restore(select, preferred, run.metrics[0]);
+    restore(select, preferred, run.metrics.includes("stop") ? "stop" : run.metrics[0]);
+  }
+
+  function changeReport(run, metric) {
+    byId("run").value = run.id;
+    resetMetrics(metric);
+    reverseSort = false;
+    const keep = pairSelection().filter(id => valuesFor(run, id));
+    setPair(keep);
+    byId("compare-run").value = run.id;
+    renderChart();
+    renderCompare();
+    saveView();
+  }
+
+  function changeMetric(id, reverse = false) {
+    byId("metric").value = id;
+    reverseSort = reverse;
+    renderChart();
+    if (byId("compare-run").value === byId("run").value) renderCompare();
+    saveView();
+  }
+
+  const scenarioButtons = scenarios.map(scenario => {
+    const button = element("button", "", scenario.name);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      const current = runById.get(byId("run").value);
+      const preferred = scenario.metrics.find(id => current.metrics.includes(id));
+      const run = preferred ? current : runById.get(scenario.run);
+      byId("access").value = "";
+      byId("chart-search").value = "";
+      changeReport(run, preferred || scenario.metrics[0]);
+    });
+    byId("scenario-buttons").append(button);
+    return button;
+  });
+
+  function pairSelection() {
+    return [byId("model-a").value, byId("model-b").value].filter(Boolean);
+  }
+
+  function setPair(ids) {
+    ["model-a", "model-b"].forEach((name, index) => {
+      const select = byId(name);
+      select.value = ids[index] || "";
+      select.dataset.previous = select.value;
+    });
+  }
+
+  function reportSelection(run) {
+    return pairSelection().filter(id => valuesFor(run, id));
+  }
+
+  function updateSelection(run) {
+    const ids = reportSelection(run);
+    const complete = ids.length === 2;
+    for (const box of byId("report-table").querySelectorAll("input[type=checkbox]")) {
+      box.checked = ids.includes(box.value);
+      box.disabled = complete && !box.checked;
+      box.closest("tr").classList.toggle("selected", box.checked);
+    }
+    const names = ids.map(id => models[id].name).join(label(" and ", "、"));
+    byId("selection-status").textContent = complete
+      ? label("Selected " + names, "已选 " + names)
+      : ids.length ? label(names + " selected · Choose one more", "已选 " + names + " · 再选一个模型")
+        : label("Select two models to compare", "选择两个模型进行对比");
+    byId("selection-compare").hidden = !complete;
+    byId("clear-selection").disabled = !ids.length;
+  }
+
+  const shortLabels = {
+    stop: label("Time to stop", "停声延迟"), interrupt: label("Responds to interruption", "打断后应答"),
+    bc: label("Continues after “mm-hmm”", "附和后继续"), side: label("Continues during side talk", "对旁人说话时继续"),
+    bg: label("Continues over background speech", "背景人声中继续"), reply: label("Time to reply", "回复延迟")
+  };
+
+  function renderReportTable(run, key, rows) {
+    const container = byId("report-table");
+    const metricKeys = [key, ...run.metrics.filter(id => id !== key)];
+    const index = run.metrics.indexOf(key);
+    const ascending = (metrics[key].direction === "down") !== reverseSort;
+    const sorted = rows.slice().sort((a, b) => {
+      const first = cellValue(a, index), second = cellValue(b, index);
+      if (first === second) return 0;
+      if (first === null) return 1;
+      if (second === null) return -1;
+      return ascending ? first - second : second - first;
+    });
+    const headings = metricKeys.map(id => {
+      const metric = metrics[id];
+      const arrow = metric.direction === "up" ? " ↑" : " ↓";
+      const heading = element("button", "metric-sort", (shortLabels[id] || metric.label) + arrow);
+      heading.type = "button";
+      heading.dataset.metric = id;
+      heading.title = metric.definition;
+      heading.setAttribute("aria-label", label("Sort by ", "按此指标排序：") + metric.label);
+      if (id === key) heading.append(element("small", "sort-order", ascending
+        ? label("Low to high", "从低到高") : label("High to low", "从高到低")));
+      heading.addEventListener("click", () => {
+        changeMetric(id, key === id && !reverseSort);
+        container.querySelector(".metric-sort").focus({preventScroll: true});
+      });
+      return heading;
+    });
+    const entries = sorted.map(row => {
+      const name = models[row.model].name;
+      const identity = element("div");
+      const pick = element("label", "report-model");
+      const box = element("input");
+      box.type = "checkbox";
+      box.value = row.model;
+      box.setAttribute("aria-label", label("Select " + name + " for comparison", "选择" + name + "进行比较"));
+      box.addEventListener("change", () => {
+        const ids = reportSelection(run).filter(id => id !== row.model);
+        if (box.checked && ids.length < 2) ids.push(row.model);
+        setPair(ids);
+        byId("compare-run").value = run.id;
+        updateSelection(run);
+        renderCompare();
+        saveView();
+      });
+      pick.append(box, element("span", "", name));
+      identity.append(pick);
+      if (row.cohort) identity.append(element("small", "row-cohort", row.cohort));
+      if (row.setup) {
+        const setup = element("details", "row-setup");
+        setup.append(element("summary", "", label("Test setup", "测试设置")), element("p", "", row.setup));
+        identity.append(setup);
+      }
+      return [identity, ...metricKeys.map(id => numberCell(cellValue(row, run.metrics.indexOf(id)), metrics[id]))];
+    });
+    const result = table([label("Model version", "模型版本"), ...headings], entries);
+    const grid = result.querySelector("table");
+    grid.setAttribute("aria-label", run.name);
+    grid.tHead.rows[0].cells[1].setAttribute("aria-sort", ascending ? "ascending" : "descending");
+    container.replaceChildren(result);
+    if (!entries.length) container.append(element("p", "empty", label("No models match these filters.", "没有符合筛选条件的模型。")));
+    updateSelection(run);
   }
 
   function scaleMax(metric, values) {
@@ -171,7 +333,12 @@
     const key = byId("metric").value;
     const metric = metrics[key];
     const index = run.metrics.indexOf(key);
-    byId("chart-source").textContent = run.name;
+    const source = sourceLink(run.citation);
+    source.textContent = run.name + " ↗";
+    byId("chart-source").replaceChildren(source);
+    const scenario = scenarios.find(item => item.metrics.includes(key));
+    scenarioButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(scenarios[i] === scenario)));
+    byId("scenario-question").textContent = scenario?.metrics[0] === key ? scenario.question : metric.label;
     byId("chart-title").textContent = metric.label;
     byId("direction").textContent = metric.direction === "up"
       ? label("↑ Higher is better", "↑ 越高越好") : label("↓ Lower is better", "↓ 越低越好");
@@ -234,9 +401,7 @@
       }
       plot.append(empty);
     }
-    byId("raw-table").replaceChildren(table([label("Model version", "模型版本"), metric.label, label("Test conditions", "运行条件")], selected.map(row =>
-      [models[row.model].name, numberCell(cellValue(row, index), metric),
-        [row.cohort, row.setup || run.sample].filter(Boolean).join(" · ")])));
+    renderReportTable(run, key, selected);
     byId("protocol").replaceChildren(element("h4", "", run.title),
       element("p", "", run.method), infoList([[label("Sample and report", "样本与报告"), run.sample], [label("Comparability", "比较边界"), run.caveat]]),
       links([run.citation, ...run.links]));
@@ -269,20 +434,38 @@
   function renderCompare() {
     const a = byId("model-a").value, b = byId("model-b").value;
     const run = runById.get(byId("compare-run").value);
+    const tag = byId("pair-state");
+    if (!a || !b) {
+      tag.className = "state-tag";
+      tag.textContent = a || b ? label("One model selected", "已选一个模型") : label("No models selected", "尚未选择模型");
+      byId("pair-table").replaceChildren(element("p", "empty", label(
+        "Choose two versions above or select them in a report table to see their results side by side.",
+        "在上方选择两个模型版本，或在报告表中勾选两个模型，即可并排查看结果。")));
+      for (const id of ["profiles", "coverage", "pair-evidence"]) byId(id).replaceChildren();
+      byId("coverage").closest("details").hidden = true;
+      byId("profiles").closest("details").hidden = true;
+      return;
+    }
+    byId("coverage").closest("details").hidden = false;
+    byId("profiles").closest("details").hidden = false;
     const ra = valuesFor(run, a), rb = valuesFor(run, b);
     byId("profiles").replaceChildren(profile(a), profile(b));
     const shared = run.metrics.filter((_, idx) => cellValue(ra, idx) !== null && cellValue(rb, idx) !== null).length;
     const conditionsDiffer = ra && rb && (ra.cohort || "") !== (rb.cohort || "");
-    const tag = byId("pair-state");
     tag.className = "state-tag" + (!shared || conditionsDiffer ? " warn" : "");
     if (shared) {
       const common = label(shared + (shared === 1 ? " shared metric" : " shared metrics"), "同表有值 " + shared + " 项");
       tag.textContent = conditionsDiffer ? label("Different conditions · ", "条件有别 · ") + common : common;
     } else {
-      tag.textContent = ra || rb ? label("Results for one model only", "仅一侧有报告值") : label("Neither model is listed", "两侧均未收录");
+      tag.textContent = ra && rb ? label("No shared metric values", "没有共同有值的指标")
+        : ra || rb ? label("Results for one model only", "仅一侧有报告值") : label("Neither model is listed", "两侧均未收录");
     }
+    // Put shared values first, with the selected metric leading its group.
+    const lead = run.id === byId("run").value ? byId("metric").value : "";
+    const metricOrder = run.metrics.map((id, index) => ({id, index, shared: cellValue(ra, index) !== null && cellValue(rb, index) !== null}));
+    metricOrder.sort((x, y) => Number(y.shared) - Number(x.shared) || Number(y.id === lead) - Number(x.id === lead));
     byId("pair-table").replaceChildren(table([label("Metric", "指标"), "A · " + models[a].name, "B · " + models[b].name],
-      run.metrics.map((id, i) => {
+      metricOrder.map(({id, index: i}) => {
         const metric = metrics[id];
         return [metric.label + (metric.direction === "up" ? " ↑" : " ↓"),
           numberCell(cellValue(ra, i), metric), numberCell(cellValue(rb, i), metric)];
@@ -315,11 +498,10 @@
 
   function changePair(changed, previous) {
     const other = byId(changed.id === "model-a" ? "model-b" : "model-a");
-    if (other.value === changed.value) {
-      other.value = previous !== changed.value ? previous : modelIds.find(id => id !== changed.value);
-    }
+    if (other.value && other.value === changed.value) other.value = previous;
     for (const name of ["model-a","model-b"]) byId(name).dataset.previous = byId(name).value;
-    bestRunForPair();
+    if (pairSelection().length === 2) bestRunForPair();
+    updateSelection(runById.get(byId("run").value));
     renderCompare();
     saveView();
   }
@@ -360,55 +542,6 @@
     byId("more-models").hidden = items.length >= hits.length;
   }
 
-  function drawSignal() {
-    const canvas = byId("signal-canvas");
-    const width = canvas.clientWidth, height = canvas.clientHeight;
-    if (!width || !height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.scale(ratio, ratio);
-    ctx.strokeStyle = "#2c4949";
-    ctx.lineWidth = 0.65;
-    for (let x = 0; x <= width; x += 20) {
-      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,height); ctx.stroke();
-    }
-    for (let y = 12; y < height; y += 18) {
-      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(width,y); ctx.stroke();
-    }
-    const first = .39, second = .54, third = .77;
-    ctx.fillStyle = "rgba(238,159,100,.10)";
-    ctx.fillRect(width * first,0,width * (second-first),height);
-    const channels = [
-      {y:.39,color:"#97e4c2",bursts:[[first,.68],[.69,.73]],phase:21},
-      {y:.73,color:"#f3a984",bursts:[[.012,.145],[.16,.33],[.35,second],[third,.91],[.92,.988]],phase:39}
-    ];
-    for (const channel of channels) {
-      const mid = height * channel.y;
-      ctx.strokeStyle = channel.color; ctx.lineWidth = 1;
-      ctx.globalAlpha = .55;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(width,mid);ctx.stroke();ctx.globalAlpha=1;
-      ctx.lineWidth = Math.max(1.3,width/305);
-      for (let x = 1; x < width; x += 2.5) {
-        const t = x/width;
-        const span = channel.bursts.find(([a,b]) => t >= a && t <= b);
-        if (!span) continue;
-        const pos = (t-span[0])/(span[1]-span[0]);
-        const envelope = Math.pow(Math.sin(Math.PI*pos), .65);
-        const texture = .18+.82*Math.abs(Math.sin(x*.51+channel.phase)*Math.cos(x*.053))*(.55+.45*Math.abs(Math.sin(x*.163)));
-        const amp = height * .16 * envelope * texture;
-        ctx.beginPath();ctx.moveTo(x,mid-amp);ctx.lineTo(x,mid+amp);ctx.stroke();
-      }
-    }
-    ctx.font = "11px 'Segoe UI','Microsoft YaHei',sans-serif";
-    for (const [x,caption,y] of [[first,label("User interrupts","用户插话"),height*.17],[second,label("Model stops","停声"),height*.95],[third,label("Reply","重新回应"),height*.17]]) {
-      ctx.strokeStyle="#83a398"; ctx.setLineDash([2,4]);ctx.lineWidth=.8;
-      ctx.beginPath();ctx.moveTo(width*x,0);ctx.lineTo(width*x,height);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle="#dce7d7";ctx.fillText(caption,Math.min(width*x+4, width-ctx.measureText(caption).width-2),y);
-    }
-  }
-
   byId("asof").dateTime = data.asOf;
   byId("asof").textContent = data.asOf.replaceAll("-", ".");
   byId("bench-count").textContent = new Set(runs.filter(r => r.tier === label("Core benchmarks", "核心评测")).map(r => r.family)).size;
@@ -421,23 +554,33 @@
   modelOptions(byId("model-b"));
   restore(byId("run"),query.get("run"),"f15-orig");
   resetMetrics(query.get("metric"));
-  restore(byId("model-a"),query.get("a"),"gptlive");
-  restore(byId("model-b"),query.get("b"),"gem38");
-  if (byId("model-a").value === byId("model-b").value) {
-    byId("model-b").value = modelIds.find(id => id !== byId("model-a").value);
-  }
-  restore(byId("compare-run"),query.get("pair"),"multi");
+  restore(byId("model-a"),query.get("a"),"");
+  restore(byId("model-b"),query.get("b"),"");
+  if (byId("model-a").value === byId("model-b").value) byId("model-b").value = "";
+  restore(byId("compare-run"),query.get("pair"),byId("run").value);
+  if (!query.has("pair") && pairSelection().length === 2) bestRunForPair();
   byId("run").addEventListener("change", () => {
-    resetMetrics(byId("metric").value); renderChart(); saveView();
+    changeReport(runById.get(byId("run").value), byId("metric").value);
   });
-  byId("metric").addEventListener("change", () => { renderChart(); saveView(); });
+  byId("metric").addEventListener("change", () => changeMetric(byId("metric").value));
+  byId("clear-selection").addEventListener("click", () => {
+    setPair([]);
+    updateSelection(runById.get(byId("run").value));
+    renderCompare();
+    saveView();
+    byId("report-table").querySelector("input")?.focus({preventScroll: true});
+  });
+  byId("selection-compare").addEventListener("click", () => {
+    byId("compare-run").value = byId("run").value;
+    renderCompare();
+    saveView();
+  });
   byId("access").addEventListener("change", renderChart);
   byId("chart-search").addEventListener("input", renderChart);
   for (const id of ["model-a","model-b"]) {
     const select = byId(id);
     select.addEventListener("change", () => {
-      const previous = select.dataset.previous || modelIds.find(other => other !== select.value);
-      changePair(select,previous);
+      changePair(select, select.dataset.previous);
     });
     select.dataset.previous = select.value;
   }
@@ -453,7 +596,5 @@
     entry.append(time,element("p", "", change.text));
     byId("changes").append(entry);
   }
-  renderChart(); renderCompare(); renderLibrary(); drawSignal();
-  const observer = new ResizeObserver(drawSignal);
-  observer.observe(byId("signal-canvas").parentElement);
+  renderChart(); renderCompare(); renderLibrary();
 })();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#102b2c">
-  <meta name="description" content="Explore full-duplex speech benchmarks by model version, metric and test conditions, with links to papers, model cards and datasets.">
+  <meta name="description" content="See how voice models handle interruptions, backchannels and other full-duplex scenarios. Compare two model versions using results from the same public report.">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
@@ -15,7 +15,7 @@
   <script src="./atlas.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#explore">Skip to benchmark charts</a>
+<a class="skip" href="#explore">Skip to benchmark results</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#top" aria-label="Duplex Atlas home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
   <nav aria-label="Main navigation"><a href="#explore">Benchmarks</a><a href="#compare">Compare</a><a href="#library">Model library</a><a href="#updates">Updates</a></nav>
@@ -23,44 +23,54 @@
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
 <main id="top">
-<section class="hero"><div class="wrap herogrid"><div class="intro">
-  <div class="eyebrow"><span class="status-dot"></span>Research snapshot <time id="asof"></time></div>
-  <h1>Full-duplex speech<br><span>benchmarks</span></h1>
-  <p>How quickly does a model stop when you interrupt? Does it keep talking when you say “mm-hmm”? Compare how speech models listen, take turns and complete tasks across published experiments.</p>
-  <div class="actions"><a class="primary" href="#explore">Explore benchmarks <span aria-hidden="true">↓</span></a><a class="ghost" href="#compare">Compare models <span aria-hidden="true">↗</span></a></div>
-</div><figure class="signal"><figcaption><span>An interruption, step by step</span><small>Illustration</small></figcaption>
-  <div class="traces"><canvas id="signal-canvas" role="img" aria-label="The user interrupts the model. The model stops speaking, waits for the user to finish, then replies."></canvas></div>
-  <div class="signal-key"><span><i class="key-user"></i>User speech</span><span><i class="key-model"></i>Model speech</span><span>Time →</span></div>
-</figure></div>
-<div class="wrap numbers"><div><strong id="bench-count">—</strong><span>core benchmark protocols</span></div><div><strong id="model-count">—</strong><span>model versions and baselines</span></div><div><strong id="score-count">—</strong><span>verified results</span></div></div></section>
-<div class="wrap content">
-<noscript>Enable JavaScript to explore the charts, or <a href="./atlas-data.js">open the dataset</a>.</noscript>
-<section id="explore" class="section"><div class="section-head"><div><h2>Benchmark charts</h2><p>Choose a report and a metric to compare models from the same experiment. Select a bar to open the source table.</p></div></div>
-<div class="workspace"><div class="panel chartpanel">
-  <div class="toolbar"><label>Benchmark and report<select id="run"></select></label><label>Metric<select id="metric"></select></label></div>
-  <div class="plotbody"><div class="plot-head"><div><p class="kicker" id="chart-source"></p><h3 id="chart-title"></h3></div><span class="dir" id="direction"></span></div>
-    <p class="metric-def" id="metric-def"></p>
-    <div class="filters"><label class="filterlabel">Access<select id="access"><option value="">All</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label><label class="searchlabel"><span class="sr-only">Filter the chart by model or team</span><span aria-hidden="true">⌕</span><input type="search" id="chart-search" placeholder="Find a model or team"></label></div>
-    <p id="chart-count" class="small" aria-live="polite"></p>
-    <div id="plot" aria-label="Metric values in source table order"></div>
-    <details class="numbers-detail"><summary>View values and test conditions</summary><div id="raw-table"></div></details>
+<section id="explore" aria-labelledby="scenario-question">
+  <div class="scenario-head"><div class="wrap">
+    <p class="scenario-context">Full-duplex speech benchmarks</p>
+    <h1 id="scenario-question" aria-live="polite">How quickly does a model stop when I interrupt?</h1>
+    <div id="scenario-buttons" role="group" aria-label="Conversation scenario"></div>
+  </div></div>
+  <div class="wrap results">
+    <noscript>Enable JavaScript to explore the results, or <a href="./atlas-data.js">open the dataset</a>.</noscript>
+    <div class="panel report-panel">
+      <div class="report-toolbar">
+        <label>Experiment and report<select id="run"></select></label>
+        <label>Sort by metric<select id="metric"></select></label>
+        <label>Model access<select id="access"><option value="">All access types</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label>
+        <label>Find a model<input type="search" id="chart-search" placeholder="Model or team"></label>
+      </div>
+      <div class="report-head">
+        <h2 id="chart-source"></h2>
+        <div class="selection-actions"><span id="selection-status" aria-live="polite">Select two models to compare.</span><button id="clear-selection" type="button" disabled>Clear</button><a id="selection-compare" href="#compare" hidden>Compare models ↓</a></div>
+      </div>
+      <div id="report-table"></div>
+    </div>
+    <div class="report-notes">
+      <details class="protocol"><summary>Test conditions and sources</summary><div id="protocol"></div></details>
+      <details class="chart-detail"><summary>View metric as a chart</summary>
+        <div class="plotbody"><div class="plot-head"><h3 id="chart-title"></h3><span class="dir" id="direction"></span></div>
+          <p class="metric-def" id="metric-def"></p><p id="chart-count" class="small" aria-live="polite"></p>
+          <div id="plot" aria-label="Metric values in source table order"></div>
+        </div>
+      </details>
+    </div>
   </div>
-</div><aside class="protocol" aria-label="Test conditions"><div class="aside-head"><span class="dot-grid" aria-hidden="true"></span><h3>Test conditions</h3></div><div id="protocol"></div></aside></div>
 </section>
-<section id="compare" class="section"><div class="section-head"><div><h2>Model comparison</h2><p>Choose two model versions to compare their profiles and see which results the selected experiment reports for each.</p></div></div>
+<div class="wrap content">
+<section id="compare" class="section" tabindex="-1"><div class="section-head"><div><h2>Model comparison</h2><p>Compare two versions in the same experiment. You can also select them in the results table above.</p></div></div>
 <div class="panel cmp-panel"><div class="pair-controls"><label><i class="pair-dot a"></i>Model A<select id="model-a"></select></label><label><i class="pair-dot b"></i>Model B<select id="model-b"></select></label></div>
-  <div id="profiles"></div><div class="compare-tools"><label>Experiment<select id="compare-run"></select></label><span class="state-tag" id="pair-state" aria-live="polite"></span></div>
+  <div class="compare-tools"><label>Experiment<select id="compare-run"></select></label><span class="state-tag" id="pair-state" aria-live="polite"></span></div>
   <div id="pair-table"></div><div id="pair-evidence" class="cmp-evidence"></div><details class="coverage"><summary>See which experiments cover these versions</summary><div id="coverage"></div></details>
+  <details class="profile-detail"><summary>Model profiles, training and licenses</summary><div id="profiles"></div></details>
 </div></section>
 <section id="library" class="section"><div class="section-head"><div><h2>Model library</h2><p>Explore each version’s capabilities, inputs and outputs, training data and methods, and license terms.</p></div></div>
   <div class="lib-tools"><label class="searchlabel"><span class="sr-only">Search model profiles</span><span aria-hidden="true">⌕</span><input type="search" id="library-search" placeholder="Model, team or capability"></label><label><span class="sr-only">Filter models by access</span><select id="lib-access"><option value="">All access types</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label><span id="lib-count" class="small" aria-live="polite"></span></div>
   <div id="catalog"></div><button type="button" class="more" id="more-models">Show more models</button>
 </section>
-<section id="updates" class="section methods"><div><h2>How to read the charts</h2>
-  <p>Each chart shows one experiment from one report. Rates appear as percentages. Times, judge scores and areas under curves retain their units. Arrows show whether higher or lower values are better.</p>
+<section id="updates" class="section methods"><div><h2>How to read the results</h2>
+  <p>Each table shows one experiment from one report. Select a metric to put its column first and sort the models. Arrows show whether higher or lower values are better. The accompanying chart follows the source table’s row order.</p>
   <p>“Not listed” means the atlas has no value for that version under those conditions. A measured zero appears as 0. In the comparison table, check the notes for differences in model snapshots, timing methods, reasoning settings or scoring.</p>
   <p>Datasets, code and model weights can have separate licenses. Follow the source links for the full protocol, license terms and other metrics.</p></div>
-  <div><h2>Updates</h2><div id="changes"></div><a class="plain-link" href="./atlas-data.js">View the dataset ↗</a></div>
+  <div><h2>Updates</h2><p class="snapshot">As of <time id="asof"></time>, the atlas covers <strong id="bench-count">—</strong> core protocols, <strong id="model-count">—</strong> model versions and baselines, and <strong id="score-count">—</strong> reported values.</p><div id="changes"></div><a class="plain-link" href="./atlas-data.js">View the dataset ↗</a></div>
 </section>
 </div></main>
 <footer><div class="wrap footline"><a class="wordmark" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>Full-duplex speech benchmarks</span><a href="#top">Back to top ↑</a></div></footer>

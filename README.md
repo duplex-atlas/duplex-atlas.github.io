@@ -2,13 +2,17 @@
 
 English · [简体中文](./README.zh-CN.md)
 
-How quickly does a voice model stop when you interrupt? Does it keep talking when you say “mm-hmm”? Duplex Atlas brings together full-duplex speech benchmarks from public research papers and vendor reports. Each chart links to the source of its figures. [Explore Duplex Atlas](https://duplex-atlas.github.io/)
+How quickly does a voice model stop when you interrupt? Does it keep talking when you say “mm-hmm”? Duplex Atlas lets you explore those questions using results from public research papers and vendor reports. The English homepage opens on interruption stop time. [Explore Duplex Atlas](https://duplex-atlas.github.io/) · [中文版](https://duplex-atlas.github.io/zh/)
 
-## Reading the charts
+## Explore and compare results
 
-- Under **Benchmarks**, choose a report and a metric. Bars follow the order of the source table. For example, FDB v1.5 measures how long a model takes to stop speaking after an interruption and how long it takes to reply once the user finishes. [Explore interruption stop latency](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore)
-- Under **Compare**, select two model versions and an experiment. Check the model snapshot, timing method and inference settings before comparing results. “Not listed” means the atlas has no figure for that model under those conditions. A measured zero appears as 0.
-- The **Model library** lists inputs, outputs, training data, training methods, weight availability and licensing, with links to the original documentation.
+1. **Choose a conversation scenario.** Try interrupting the model, then switch to saying “mm-hmm” while it speaks. The first question measures time to stop in seconds. The second measures how often the model keeps talking through a listener’s acknowledgment. [Interruption results](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore) · [Backchannel results](https://duplex-atlas.github.io/?run=f15-orig&metric=bc#explore)
+2. **Read one report at a time.** Each row is a tested model version, and each metric has its own column. Select a metric heading to sort by it. Arrows show whether higher or lower values are better. Use the report selector to explore another evaluation and its test conditions. “Not listed” marks a missing figure. Measured zeros appear as 0.
+3. **Check two model rows to compare them.** Open the comparison to see their values side by side for that report. Check the model snapshots, timing method and settings alongside the source, especially when the models were tested under different conditions. [Compare GPT-4o Realtime and Nova Sonic v1 in FDB v1.5](https://duplex-atlas.github.io/?run=f15-orig&metric=stop&a=gpt4o&b=sonic&pair=f15-orig#compare)
+
+## Model library
+
+The model library lists inputs, outputs, training data, training methods, weight availability and licensing, with links to the original documentation. [Browse model profiles](https://duplex-atlas.github.io/#library)
 
 ## Data and maintenance
 

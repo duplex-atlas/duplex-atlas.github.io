@@ -2,13 +2,17 @@
 
 [English](./README.md) · 简体中文
 
-Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。你可以查看模型在用户插话后多久停声、听到附和时能否继续说话，以及它在对话中能否正确调用工具。[打开中文网站](https://duplex-atlas.github.io/zh/)
+Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。你可以查看模型在用户插话后多久停声、听到“嗯哼”时是否继续说话，以及它能否在对话中完成任务。首页默认展示真实插话后的停声时间。[打开中文网站](https://duplex-atlas.github.io/zh/) · [英文首页](https://duplex-atlas.github.io/)
 
-## 如何读图
+## 按场景查看和对比结果
 
-- 在「评测图表」中先选报告，再选指标。图表保留原表顺序，点击条形可打开出处。例如，FDB v1.5 把模型的停声延迟和再次开口的延迟分开测量。[查看停声延迟](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop#explore)
-- 在「模型对照」中选两个版本，查看它们在同一组实验中的结果。比较前请留意模型快照、计时方式和推理设置。「未收录」表示当前图谱缺少该版本在该条件下的数值，实测零值显示为 0。
-- 「模型资料」列出各版本的输入输出、训练资料、权重和使用许可，并链接到原始文档。
+1. **选择对话场景。** 试试打断模型，再切换到它说话时轻声附和。前者看模型多少秒后停声，后者看模型听到附和后继续说话的比例。[查看停声时间](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop#explore) · [查看附和结果](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=bc#explore)
+2. **在一张表里读同一份报告。** 每行是一个受测模型版本，每个指标各占一列。点列头可按该指标排序，箭头标明越高越好或越低越好。切换报告可以查看另一次评测及其实验条件。「未收录」表示缺少数值，实测的零值显示为 0。
+3. **直接勾选两行模型进行对比。** 打开对比即可并排查看两个版本在该报告里的成绩。遇到不同测试条件时，可对照模型快照、计时方式、推理设置和原始出处。[对比 GPT-4o Realtime 与 Nova Sonic v1 在 FDB v1.5 中的表现](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop&a=gpt4o&b=sonic&pair=f15-orig#compare)
+
+## 模型资料
+
+模型资料列出各版本的输入输出、训练资料、权重和使用许可，并链接到原始文档。[浏览模型资料](https://duplex-atlas.github.io/zh/#library)
 
 ## 数据与维护
 
