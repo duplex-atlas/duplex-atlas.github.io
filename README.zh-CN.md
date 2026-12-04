@@ -2,11 +2,19 @@
 
 [English](./README.md) · 简体中文
 
-Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。英文和中文首页均展示模型排行榜，网站默认语言为英文。[中文排行榜](https://duplex-atlas.github.io/zh/) · [六项能力矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
+Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [六项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
-## 如何读排行榜
+## 跨评测的 Atlas 综合分
 
-**FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。[v1.5 测重叠语音](https://arxiv.org/html/2507.23159v4#S3.T2)，[v3 测口头工具任务](https://arxiv.org/html/2604.04847v1#S4.T2)。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[查看公式与算例](https://duplex-atlas.github.io/zh/#methodology)
+Atlas 评估真实打断处理、抗误打断、话轮时机、交互延迟、对话质量与任务执行。31 个模型版本中，28 个至少有一项能力可以估分，17 个达到综合排名门槛。每行都列出六项能力，点开分数可查原始实测、换算过程、评测协议和来源。只有原始记录、尚不能换算的项目，与没有实测记录的项目分别标注。
+
+每项能力先对一组实验所需的指标取平均，再在同一协议内平均多次实验结果，最后让每种协议等权。时延按同一实验、同一指标、同一计时条件下的中位数换算。至少三项能力有分、且证据来自至少两种评测协议时，才计算综合分，取已覆盖能力的等权平均。切换到单项能力排序，可以查看有该项估分但尚无综合名次的模型。按开放方式筛选会保留全榜名次。
+
+例如，Gemini 3.1 Flash Live Preview 的话轮时机为 77、对话质量为 82、任务执行为 54，得到 **71.0 分，覆盖 3/6 项**。若其余三项全取 0 或全取 100，六项平均的两个端点分别是 35.5 和 85.5。不同模型参与的任务、覆盖的能力和测试条件可能不同，比较名次时应同时查看覆盖范围。[评分公式、指标映射与算例](https://duplex-atlas.github.io/zh/#atlas-method)
+
+## FDB 三项综合分
+
+**FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
 当前快照包含 31 个模型版本，其中 12 个开放权重、19 个托管 API，6 个具备计算 FDB 三项综合分所需的完整数据。徽章标明受测版本的开放方式，按开放方式筛选会保留所选排名范围内的分数和名次。另有 4 个研究基线或人类参照，可在场景评测与模型资料中查看。
 

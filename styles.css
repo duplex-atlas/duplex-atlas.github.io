@@ -62,6 +62,17 @@ html:lang(zh-CN) .route-title { font-weight:580;letter-spacing:.01em }
 .board-intro { color:var(--muted);line-height:1.45 }
 .scenario-entry { display:inline-block;color:var(--teal);font-weight:600;text-underline-offset:4px;white-space:nowrap }
 .scenario-entry span { margin-inline-start:4px }
+.method-jumps { display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 22px }
+.method-jumps a { font-weight:600 }
+.index-method { max-width:84ch;margin-bottom:2.5rem }
+.index-method p { margin:8px 0 14px }
+.index-method h3 { margin-top:22px;font-size:1.22rem }
+.index-input-list { border-block:1px solid var(--line);margin:16px 0;padding:5px 0 }
+.index-input-list summary { font-weight:600 }
+.index-input-list dl { margin:12px 0 }
+.index-input-list dt { font-weight:650 }
+.index-input-list dd { margin:3px 0 12px }
+.method-heading { border-top:1px solid var(--line);padding-top:20px }
 .score-guide { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px;margin:22px 0 34px }
 .score-guide section { padding-block-start:13px;border-top:1px solid var(--line) }
 .score-guide h2 { font-size:1.55rem }

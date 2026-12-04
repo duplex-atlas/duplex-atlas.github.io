@@ -57,7 +57,7 @@
 }
 .board-options select { width: auto; min-height: 35px; margin: 0; padding: 4px 7px; font-size: 15px }
 .board-options [hidden] { display: none }
-#board-score-help { font-size: 14px; font-weight: 600 }
+#board-score-help, #board-atlas-help { font-size: 14px; font-weight: 600 }
 #board-count { margin-left: auto; color: var(--muted); font-size: 14px }
 .board-section {
   min-width: 0;
@@ -129,6 +129,18 @@
 .board-score-table td .board-inspect { min-width: 3ch; font-size: 17px; font-weight: 540 }
 .board-active-score .board-inspect { font-weight: 660 !important }
 .board-missing { color: #65766b }
+.board-atlas-table th[data-col="rank"] { width: 5% }
+.board-atlas-table th[data-col="model"] { width: 22%; text-align: left }
+.board-atlas-table th[data-col="overall"] { width: 10% }
+.board-atlas-table thead th:not([data-col="model"]), .board-atlas-table td { text-align: right }
+.board-atlas-table th, .board-atlas-table td { padding-inline: 10px }
+.board-atlas-table [data-col="overall"] { background: #eef5e9 }
+.board-atlas-table td [data-inspect="atlas-score"] { color: var(--teal); font-size: 19px; font-weight: 650 }
+.board-atlas-table [data-status="derived"] button { font-size: 16px; text-decoration: underline dotted #8da998; text-underline-offset: 3px }
+.board-atlas-table [data-status="raw-only"] button { color: var(--teal); text-decoration: underline; font-size: 13px }
+.board-atlas-table .board-missing { font-size: 13px; font-weight: 450 }
+.board-atlas-coverage, .board-atlas-position { display: block; color: var(--muted); font: 450 13px/1.4 var(--sans); margin-top: 3px }
+.board-phone-label { display: none }
 .board-matrix-table thead [data-col="model"] { width: 23% }
 .board-matrix-table .board-inspect[data-inspect="capability"] { width: 100%; text-align: left }
 .board-matrix-table .board-inspect strong { display: block; font-size: 16px; font-weight: 620 }
@@ -184,6 +196,15 @@
 .board-raw td { text-align: right; white-space: nowrap; font-size: 16px }
 .board-profile-sources { gap: 3px 12px; margin-top: 10px }
 .board-license { margin-top: 18px }
+.board-atlas-detail, .board-atlas-absent { border-block-start: 1px solid var(--line); padding: 9px 0 }
+.board-atlas-detail { margin-top: 7px }
+.board-atlas-absent { font-size: 14px; color: var(--muted) }
+.board-index-run { margin: 8px 0 }
+.board-index-run h4 { margin: 0; font-size: 15px }
+.board-index-inputs { padding-inline-start: 19px; margin: 8px 0 }
+.board-index-inputs li+li { margin-top: 6px }
+.board-index-inputs li { font-size: 15px }
+.board-index-source .board-index-run p { font-size: 14px }
 @media (max-width: 760px) {
   #ranking-board { padding-top: 13px }
   #board-count { width: 100%; margin: 1px 0 0 }
@@ -192,6 +213,17 @@
   .board-scroll th, .board-scroll td { padding: 8px }
   .board-matrix-table:has(th:nth-child(3)) { min-width: 800px }
   .board-matrix-table th:first-child { position: sticky; left: 0; z-index: 1; width: 155px; box-shadow: 1px 0 var(--line) }
+  .board-atlas-table, .board-atlas-table tbody { display: block }
+  .board-atlas-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .board-atlas-table tbody tr { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); border-block-start: 1px solid var(--line) }
+  .board-atlas-table tbody td, .board-atlas-table tbody th { width: auto; min-width: 0; border: 0; padding: 8px; text-align: left }
+  .board-atlas-table td[data-col="rank"] { grid-column: span 1; color: var(--muted); text-align: center }
+  .board-atlas-table tr[data-rank] td[data-col="rank"]::before { content: "#" }
+  .board-atlas-table .board-model { grid-column: span 3 }
+  .board-atlas-table td[data-col="overall"] { grid-column: span 2 }
+  .board-atlas-table td[data-capability] { grid-column: span 2; padding-block: 5px 7px; border-block-start: 1px solid #e8eee4 }
+  .board-atlas-table .board-phone-label { display: block; color: var(--muted); font: 550 12px/1.25 var(--sans) }
+  .board-atlas-table .board-atlas-coverage { font-size: 12px }
 }
 @media (max-width: 580px) {
   .board-tabs { gap: 16px }
@@ -200,7 +232,7 @@
   .board-options label { display: block }
   .board-options label[hidden] { display: none }
   .board-options select { width: 100%; margin-top: 2px }
-  .board-options .board-matrix-option, #board-score-help, #board-count { grid-column: 1 / -1 }
+  .board-options .board-matrix-option, #board-score-help, #board-atlas-help, #board-count { grid-column: 1 / -1 }
   .board-section-head p { font-size: 13px }
   .board-score-table thead [data-col="rank"] { width: 12%; white-space: nowrap; padding-inline: 3px; overflow-wrap: normal }
   .board-score-table thead [data-col="model"] { width: 54% }

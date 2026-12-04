@@ -2,11 +2,19 @@
 
 English · [简体中文](./README.zh-CN.md)
 
-Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the model leaderboard. [Leaderboard](https://duplex-atlas.github.io/) · [Capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
+Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the Atlas composite leaderboard. [Atlas leaderboard](https://duplex-atlas.github.io/) · [FDB leaderboard](https://duplex-atlas.github.io/?board=fdb#leaderboard) · [Raw capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
 
-## Reading the leaderboard
+## Atlas composite across public benchmarks
 
-**FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle [overlapping voices in v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) and [spoken tool tasks in v3](https://arxiv.org/html/2604.04847v1#S4.T2). Duplex Atlas defines the three-part composite and its weights using results from those two evaluations. [Formula and worked example](https://duplex-atlas.github.io/#methodology)
+Atlas tracks interruption handling, false interruption resistance, turn-taking, interaction latency, dialogue quality and task execution. Of 31 model versions, 28 have enough public evidence for at least one capability estimate and 17 qualify for an overall rank. Each row shows all six capabilities. Select a score to see the raw measurements, conversions, protocol families and sources. Raw results that lack a suitable conversion are marked separately from unmeasured capabilities.
+
+For each capability, Atlas averages the required measures within an experiment, averages repeat experiments within each protocol family, then averages the contributing families equally. Lower-is-better latency is scaled against the median for the same metric and clock group in that experiment. A model needs at least three scored capabilities across at least two protocol families to rank. Its composite is the mean of the scored capabilities. Changing the sort to a single capability includes versions with evidence for that capability even if they have no overall rank. Access filters preserve global ranks.
+
+For example, Gemini 3.1 Flash Live Preview scores 77 for turn-taking, 82 for dialogue quality and 54 for task execution. Its Atlas score is **71.0 across 3/6 capabilities**. If all three unknowns were at the bottom or top of the scale, its six-capability mean could range from 35.5 to 85.5. Models can cover different tasks and conditions, so compare coverage alongside rank. [Method, metric mapping and worked example](https://duplex-atlas.github.io/#atlas-method)
+
+## FDB three-part score
+
+**FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
 The current snapshot includes 31 model versions (12 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Four research or human baselines are available in the scenario explorer and model library.
 

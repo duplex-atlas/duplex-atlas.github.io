@@ -131,8 +131,10 @@
   // experiment or pair in the query string, without an anchor.
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
-    library: "library", methodology: "methodology", updates: "methodology"
+    library: "library", methodology: "methodology", "atlas-method": "methodology",
+    "fdb-method": "methodology", updates: "methodology"
   };
+  const innerAnchors = ["compare", "updates", "atlas-method", "fdb-method"];
   const homeTitle = document.title;
   function showPage(scroll) {
     const hash = location.hash.slice(1);
@@ -156,7 +158,7 @@
     document.querySelector(".skip").href = "#" + (target === "top" ? "leaderboard" : target);
     syncLanguageLink();
     if (scroll) {
-      if (target === "compare" || target === "updates") byId(target).scrollIntoView({behavior:"instant"});
+      if (innerAnchors.includes(target)) byId(target).scrollIntoView({behavior:"instant"});
       else window.scrollTo({top:0, behavior:"instant"});
     }
   }
@@ -650,7 +652,7 @@
     byId("changes").append(entry);
   }
   renderChart(); renderCompare(); renderLibrary();
-  if (location.hash === "#compare" || location.hash === "#updates") {
+  if (innerAnchors.includes(location.hash.slice(1))) {
     requestAnimationFrame(() => showPage(true));
   }
 })();
