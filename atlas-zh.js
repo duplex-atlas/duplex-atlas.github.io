@@ -1,0 +1,661 @@
+"use strict";
+
+// Text for the Chinese edition. Both editions use the same results and source URLs.
+(() => {
+  const text = {
+    "sources": {
+      "f15": {"name":"FDB v1.5 · 原论文表 2"},
+      "f3": {"name":"FDB v3 · 原论文表 2"},
+      "dact": {"name":"DuplexAct-Bench · 原论文表 2"},
+      "joi": {"name":"Joi-Bench-Task · 原论文表 4"},
+      "ib": {"name":"InteractionBench · 原论文表 4"},
+      "ibsetup": {"name":"InteractionBench · 模型与时钟（表 3）"},
+      "ibcriteria": {"name":"InteractionBench · 各场景的通过条件（表 2）"},
+      "mpt": {"name":"MultiPartyTurnBench · 原论文表 4"},
+      "mptsetup": {"name":"MultiPartyTurnBench · 代理实验场景（附录 E.3）"},
+      "mt": {"name":"MultiTalkBench · 原论文表 2"},
+      "mtrubric": {"name":"MultiTalkBench · 评分细则（附录 E.2）"},
+      "venus15": {"name":"Realtime-Venus · 重叠语音（表 6）"},
+      "venus3": {"name":"Realtime-Venus · 工具调用（表 7）"},
+      "vision": {"name":"Realtime-Venus · 视频评测（表 2）"},
+      "venusrecipe": {"name":"Realtime-Venus · 数据与后训练"},
+      "fdbrepo": {"name":"FDB · 数据、代码与复现入口"},
+      "fdblic": {"name":"FDB 仓库许可"},
+      "dactsite": {"name":"DuplexAct-Bench · 作者项目页"},
+      "ibsite": {"name":"InteractionBench · 数据与音频样例"},
+      "mptdata": {"name":"MultiPartyTurnBench · 数据集卡"},
+      "mtdata": {"name":"MultiTalkBench · 真人测试集卡"},
+      "mtpt": {"name":"MultiTalkPT · 合成预训练数据卡"},
+      "mtft": {"name":"MultiTalkFT · 合成微调数据卡"},
+      "gem4card": {"name":"Google DeepMind · Gemini 4 Audio 模型卡"},
+      "gemreport": {"name":"Google DeepMind · Gemini 4 Live 评测方法"},
+      "gempost": {"name":"Google · Gemini 4 Live 发布数据"},
+      "q38": {"name":"阿里云 · Qwen3.8 实时版模型文档"},
+      "q38post": {"name":"Qwen · 3.8 Omni Flash 技术说明"},
+      "q35": {"name":"Qwen · 3.5 Omni 技术说明"},
+      "qalidoc": {"name":"阿里云 · 实时模型与协议"},
+      "q3card": {"name":"Qwen · 30B-A3B-Instruct 模型卡"},
+      "q3paper": {"name":"Qwen3-Omni · 技术报告"},
+      "qvoice": {"name":"Qwen-Audio-3.1-Realtime · 项目页"},
+      "gptcard": {"name":"OpenAI · GPT-Live 系统卡"},
+      "gptlaunch": {"name":"OpenAI · GPT-Live 发布说明"},
+      "gptapi": {"name":"OpenAI · GPT-Live-1 接口"},
+      "rt21": {"name":"OpenAI · GPT-Realtime-2.1 接口"},
+      "cpmcard": {"name":"OpenBMB · MiniCPM-o 4.5 模型卡"},
+      "cpmpaper": {"name":"MiniCPM-o 4.5 · 技术报告"},
+      "vcard": {"name":"inclusionAI · Realtime-Venus 模型卡"},
+      "moshi": {"name":"Kyutai · Moshi 论文"},
+      "moshikocard": {"name":"Kyutai · Moshiko 模型卡"},
+      "moshikacard": {"name":"Kyutai · Moshika 模型卡"},
+      "persona": {"name":"NVIDIA · PersonaPlex-7B-v1 模型卡"},
+      "freeze": {"name":"Freeze-Omni · ICML 论文"},
+      "freezecard": {"name":"Freeze-Omni · 权重与许可"},
+      "duorepo": {"name":"inclusionAI · Duo 发布说明"},
+      "duocard": {"name":"inclusionAI · Duo-1.2 权重卡"},
+      "step": {"name":"StepAudio 3 Realtime · 技术报告"},
+      "grok3": {"name":"xAI · Grok Voice 3.0 模型说明"},
+      "ultra": {"name":"Fixie · Ultravox 官方仓库"},
+      "qreport": {"name":"Qwen-Audio-3.1 · 原论文表 10、11"},
+      "qa15": {"name":"Qwen-Audio-3.1 · FDB v1.5（表 10）"},
+      "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
+    },
+    "models": {
+      "gem4": {
+        "access": "托管 API",
+        "scope": "原生音画",
+        "feature": "持续听取语音、观察视频；可在视觉事件发生时主动提示，复杂请求可调高思考档。",
+        "input": "语音、图像、视频、文本",
+        "output": "语音、文本",
+        "data": "模型卡指向 Gemini 3 Pro 与 Gemini 4 Hydrogen 的数据说明，未列本版语音微调集。",
+        "recipe": "以 Gemini 3 Pro 为主干，加入 Gemini 4 Hydrogen 的能力；本版训练混合与超参数未公开。",
+        "license": "Gemini API 服务条款；通过接口提供。"
+      },
+      "q38": {
+        "access": "托管 API",
+        "scope": "实时音画",
+        "feature": "在同一会话融合视觉与多通道音频，也可调用工具。DuplexAct-Bench 用此版本辅助标注部分附和时机。",
+        "input": "文本、音频、图像或流式视频",
+        "output": "文本、音频、工具调用",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "官方发布了模型与接口说明，未给可复现的实时版完整训练配方。",
+        "license": "阿里云百炼 服务条款；通过接口提供。"
+      },
+      "gptlive": {
+        "access": "托管 API",
+        "scope": "原生语音",
+        "feature": "边听边说，随时调整话轮；可将复杂推理或工具任务交给后台模型。后端型号随论文实验而异。",
+        "input": "连续语音与会话上下文",
+        "output": "语音、后台任务交互",
+        "data": "系统卡列出公开网络、授权合作数据，以及用户或训练人员提供或生成的数据。",
+        "recipe": "公开了过滤与安全训练概况；精确配比、语音批次及超参数未披露。",
+        "license": "OpenAI API 服务条款；通过接口提供。"
+      },
+      "q35": {
+        "access": "托管 API",
+        "scope": "实时音画",
+        "feature": "通过实时接口处理打断、图像和音频。DuplexAct-Bench 表中仅给出家族名，未区分 Flash 或 Plus。",
+        "input": "文本、图像、语音、视频",
+        "output": "文本、语音、工具调用",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "Thinker 与 Talker 使用混合注意力 MoE；具体参评快照和训练比例未披露。",
+        "license": "阿里云百炼 服务条款；通过接口提供。"
+      },
+      "q3": {
+        "access": "开放权重",
+        "scope": "音画理解与语音输出",
+        "feature": "开放的多模态指令模型；MultiTalk 将其接入多人会话流程，测量长对话中的参与表现。",
+        "input": "文本、图像、音频、视频",
+        "output": "文本、流式语音",
+        "data": "AuT 音频编码器用约 2,000 万小时监督音频训练，其中中英语音识别伪标占 80%，其他语言识别占 10%，音频理解占 10%。这是编码器的配比。",
+        "recipe": "Thinker–Talker 混合专家体系。先跨模态预训练并延长上下文，再分别进行 Thinker 指令微调与蒸馏、Talker 多阶段语音训练。",
+        "license": "Apache-2.0（该权重卡）。"
+      },
+      "qaudio": {
+        "access": "托管 API",
+        "scope": "语音代理",
+        "feature": "音频系列的实时代理，利用跨话轮的持续上下文与后台任务处理连续对话。",
+        "input": "连续会话音频与上下文",
+        "output": "语音、任务交互",
+        "data": "技术报告披露约 100 万小时配对音频与文本，覆盖口语指令、多轮交互、工具请求等任务。",
+        "recipe": "Core-Cocktail SFT 后进行两阶段在策略蒸馏，再用领域专家与 GRPO 专项训练。持续语音任务框架是另一项原型实验。",
+        "license": "模型发布方式与条款见官方项目入口。"
+      },
+      "mini": {
+        "access": "开放权重",
+        "scope": "原生音画",
+        "feature": "同一模型在连续音画输入下选择听或说，可在本地推理并主动发声。",
+        "input": "文本、图像、流式视频和音频",
+        "output": "文本和语音",
+        "data": "论文披露数百万小时自然语音处理、演员重录的口语对话、流式网络音视频和人工标注的主动提醒等任务样本。",
+        "recipe": "以 Qwen3-8B 连接 SigLIP2、Whisper 和 CosyVoice2；联合指令微调先做大规模适配，再用人工标注精调。TAIL 将语音和文本按时间片对齐。",
+        "license": "Apache-2.0（模型权重）。"
+      },
+      "vo": {
+        "access": "开放权重",
+        "scope": "原生音画",
+        "feature": "为视觉、声音和工具返回共用时间轴，前台交互可在后台工作期间继续。",
+        "input": "音频、视频、文本",
+        "output": "文本、语音、委派事件",
+        "data": "作者生成带时戳的情景、轮次事件和委派轨迹；完整训练样本未在权重卡中逐条发布。",
+        "recipe": "统一后训练混合离线理解、主动全双工及委派轨迹，按前端模态生成不同训练样本。",
+        "license": "仓库 Apache-2.0；上游权重和第三方数据适用各自条款。"
+      },
+      "va": {
+        "access": "开放权重",
+        "scope": "原生语音",
+        "feature": "音频前端持续收听，处理语义打断，并异步派发外部任务。",
+        "input": "音频、文本",
+        "output": "文本、语音、委派事件",
+        "data": "作者生成带时戳的情景、轮次事件和委派轨迹；完整训练样本未在权重卡中逐条发布。",
+        "recipe": "统一后训练混合离线理解、主动全双工及委派轨迹，按前端模态生成不同训练样本。",
+        "license": "仓库 Apache-2.0；上游权重和第三方数据适用各自条款。"
+      },
+      "vuns": {
+        "name": "Realtime-Venus（分支未标明）",
+        "access": "开放权重",
+        "scope": "语音评测",
+        "feature": "MultiPartyTurnBench 的受测系统仅注明 Realtime-Venus；此条保留论文提供的标识。",
+        "input": "论文实验使用流式语音",
+        "output": "语音",
+        "data": "系列模型卡给出了训练数据构造，受测分支未公开标明。",
+        "recipe": "系列采用离线理解、主动交互和异步委派联合后训练。",
+        "license": "系列仓库 Apache-2.0；具体检查点待核。"
+      },
+      "mos": {
+        "name": "Moshi（论文简称）",
+        "access": "开放权重",
+        "scope": "双流语音",
+        "input": "双向语音流",
+        "output": "语音、对齐文本流",
+        "data": "模型卡披露约 700 万小时无监督音频、约 2,000 小时 Fisher 通话，以及 Kyutai 自录的 170 小时对话等来源。",
+        "recipe": "Mimi 编码器把语音离散化，模型并行预测双向音频流和对齐文本，再以自然及合成对话微调。",
+        "license": "权重 CC BY 4.0；Fisher 语料另行许可。",
+        "feature": "同时建模两位说话者的语音流。所列论文沿用 Moshi 简称，具体运行标识见每组条件。"
+      },
+      "moska": {
+        "access": "开放权重",
+        "scope": "双流语音",
+        "input": "双向语音流",
+        "output": "语音、对齐文本流",
+        "data": "模型卡披露约 700 万小时无监督音频、约 2,000 小时 Fisher 通话，以及 Kyutai 自录的 170 小时对话等来源。",
+        "recipe": "Mimi 编码器把语音离散化，模型并行预测双向音频流和对齐文本，再以自然及合成对话微调。",
+        "license": "权重 CC BY 4.0；Fisher 语料另行许可。",
+        "feature": "InteractionBench 固定的 Moshika 检查点，在本地以 Opus 流运行。"
+      },
+      "mosko": {
+        "access": "开放权重",
+        "scope": "双流语音",
+        "input": "双向语音流",
+        "output": "语音、对齐文本流",
+        "data": "模型卡披露约 700 万小时无监督音频、约 2,000 小时 Fisher 通话，以及 Kyutai 自录的 170 小时对话等来源。",
+        "recipe": "Mimi 编码器把语音离散化，模型并行预测双向音频流和对齐文本，再以自然及合成对话微调。",
+        "license": "权重 CC BY 4.0；Fisher 语料另行许可。",
+        "feature": "MultiTalkBench 使用的原始 Moshiko 基线，便于查看追加多人中英训练前后的差异。"
+      },
+      "pers": {
+        "access": "开放权重",
+        "scope": "角色可控语音",
+        "feature": "在全双工对话中同时保持文本指定的角色和提示音频指定的音色。",
+        "input": "文本角色提示、声音提示和实时语音",
+        "output": "语音、对齐文本",
+        "data": "模型卡列出 Fisher 英语会话，以及用于角色与任务对话的合成数据。",
+        "recipe": "在 Moshi 基础上混合真人和合成交互训练，把文本与声音作为条件。",
+        "license": "NVIDIA Open Model License；模型卡另列 CC BY 4.0 信息。"
+      },
+      "freeze": {
+        "access": "开放权重",
+        "scope": "流式语音",
+        "feature": "以冻结的文本模型接入流式语音编码与解码，用较少语音问答数据保留文本推理能力。",
+        "input": "流式语音",
+        "output": "文本、流式语音",
+        "data": "论文使用既有语音语料和合成语音问答数据，论文及权重卡提供训练来源。",
+        "recipe": "分阶段训练输入、输出适配模块；文本骨干保持冻结，部署时由分类头判断话轮。",
+        "license": "发布的语音模块卡标注 Apache-2.0，并附可接受使用条款；骨干另有许可。"
+      },
+      "duo": {
+        "access": "开放权重",
+        "scope": "离线交互回放",
+        "feature": "公开包提供离线推理。官方仓库另列在线推理分支；11 月 13 日的权重与离线发布记录本身只证明离线交付。",
+        "input": "时序音视频和对齐文本提示",
+        "output": "离线生成的交互音视频",
+        "data": "仓库公布推理所需组件和权重；训练素材完整清单未在该模型卡中逐项列出。",
+        "recipe": "Intent 与 Realization 分工建模，利用双重 rollout 蒸馏适应生成历史，1.2 causal base 继承 MiniMax H3 初始化权重。",
+        "license": "代码 Apache-2.0；1.2 causal base 权重卡标注 MiniMax H3 Community License，第三方组件分别授权。"
+      },
+      "mtb": {
+        "access": "研究基线",
+        "scope": "中英多人语音",
+        "feature": "从 Moshiko 出发适应多人长对话，学习追踪说话人、角色与话题。",
+        "input": "多人语音流",
+        "output": "目标参与者的语音",
+        "data": "MultiTalkPT 与 MultiTalkFT 为约 5.76 万小时合成训练数据；MultiTalkBench 用真人录音评测。",
+        "recipe": "论文先在 PT 训练 5,000 步，再在 FT 训练 200 步，使用全参数 AdamW 优化。",
+        "license": "训练集 CC BY-NC 4.0，测试集 CC BY-SA 4.0；权重许可应按实际检查点核对。"
+      },
+      "step": {
+        "access": "托管 API",
+        "scope": "实时语音",
+        "feature": "并行进行内部推理与语音输出，语音代理可异步执行工具任务。",
+        "input": "实时语音及会话上下文",
+        "output": "语音、推理与工具交互",
+        "data": "技术报告分述感知、文本与代理数据；参评端点的语料逐项授权未核实。",
+        "recipe": "Think-While-Speaking 让推理与发声同步，报告另述感知训练和异步代理。",
+        "license": "受测服务的权重与许可未由该评测论文列明。"
+      },
+      "gem20": {
+        "access": "托管 API",
+        "scope": "实时语音与视觉",
+        "input": "实时音频与会话上下文；部分接口支持视觉输入",
+        "output": "语音、文本或工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "Gemini API 服务条款；通过接口提供。",
+        "feature": "FDB v1.5 原论文使用 gemini-2.0-flash-live-001 与 Puck 声线。"
+      },
+      "gem25": {
+        "access": "托管 API",
+        "scope": "实时语音与视觉",
+        "input": "实时音频与会话上下文；部分接口支持视觉输入",
+        "output": "语音、文本或工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "Gemini API 服务条款；通过接口提供。",
+        "feature": "原生语音版本用于实时接口；FDB v3 论文链接 2025-12 快照，DuplexAct-Bench 表 2 保留其版本名称。"
+      },
+      "gem31": {
+        "access": "托管 API",
+        "scope": "实时语音与视觉",
+        "input": "实时音频与会话上下文；部分接口支持视觉输入",
+        "output": "语音、文本或工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "Gemini API 服务条款；通过接口提供。",
+        "feature": "InteractionBench 使用高灵敏度活动检测与 500 ms 静音阈值；表内标注各次实验的接口。"
+      },
+      "gem38": {
+        "access": "托管 API",
+        "scope": "实时语音与视觉",
+        "input": "实时音频与会话上下文；部分接口支持视觉输入",
+        "output": "语音、文本或工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "Gemini API 服务条款；通过接口提供。",
+        "feature": "在实时任务中跟随改口、工具回报与打断，也在多人话轮实验中接受测试。"
+      },
+      "gpt4o": {
+        "access": "托管 API",
+        "scope": "流式语音",
+        "input": "音频、文本及会话事件",
+        "output": "音频、文本、工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "OpenAI API 服务条款；通过接口提供。",
+        "feature": "FDB v1.5 固定使用 gpt-4o-realtime-preview-2024-12-17 和 alloy 声线。"
+      },
+      "rt15": {
+        "access": "托管 API",
+        "scope": "流式语音",
+        "input": "音频、文本及会话事件",
+        "output": "音频、文本、工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "OpenAI API 服务条款；通过接口提供。",
+        "feature": "FDB v3 表中称 GPT-Realtime，设置脚注链接 1.5；Joi-Bench-Task 表中称 Realtime 1.5。"
+      },
+      "rt2": {
+        "access": "托管 API",
+        "scope": "流式语音",
+        "input": "音频、文本及会话事件",
+        "output": "音频、文本、工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "OpenAI API 服务条款；通过接口提供。",
+        "feature": "Joi-Bench-Task 采用的 Realtime 2 端点，可并行调用工具并报告任务状态。"
+      },
+      "rt21": {
+        "access": "托管 API",
+        "scope": "流式语音",
+        "input": "音频、文本及会话事件",
+        "output": "音频、文本、工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "OpenAI API 服务条款；通过接口提供。",
+        "feature": "以流式音频、语音活动检测和工具调用驱动会话；InteractionBench 固定 500 ms 静音阈值。"
+      },
+      "sonic": {
+        "access": "托管 API",
+        "scope": "双向语音流",
+        "feature": "FDB v1.5 使用 Bedrock 的 amazon.nova-sonic-v1:0，测量重叠语音发生后的策略。",
+        "input": "双向会话音频",
+        "output": "流式语音与会话事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "Amazon Bedrock 服务条款；通过接口提供。"
+      },
+      "grok": {
+        "name": "Grok Voice（论文简称）",
+        "access": "托管 API",
+        "scope": "实时语音",
+        "feature": "早期评测表采用 Grok 或 Grok Voice 简称。具体快照按各原表披露。",
+        "input": "流式语音、会话指令",
+        "output": "语音、工具调用",
+        "data": "厂商披露自训 VAD、语音分词器和音频模型；语料配比未公布。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "xAI API 服务条款；通过接口提供。"
+      },
+      "grok3": {
+        "access": "托管 API",
+        "scope": "实时语音",
+        "feature": "可在连续语音交互中使用工具。Joi-Bench-Task 测量其并发执行和播报时机。",
+        "input": "语音与工具上下文",
+        "output": "语音、工具事件",
+        "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
+        "recipe": "训练阶段与可复现的超参数未披露。",
+        "license": "xAI API 服务条款；通过接口提供。"
+      },
+      "ultra": {
+        "access": "开放权重",
+        "scope": "语音理解与外接语音合成",
+        "feature": "将语音编码直接输入语言模型，借助外部 TTS 生成可听回复。",
+        "input": "音频、文本",
+        "output": "文本、工具调用；系统层合成语音",
+        "data": "官方提供训练代码及数据配方入口；精确受测部署未列具体权重标识。",
+        "recipe": "语音编码器与语言骨干通过投影层连接；模型本身生成文本。",
+        "license": "代码、底座与具体检查点分别许可，FDB v3 未固定权重仓库。"
+      },
+      "cascadef": {
+        "provider": "FDB 作者",
+        "access": "研究基线",
+        "scope": "级联基线",
+        "feature": "将语音识别、语言模型和语音合成串联，用于评估工具选择及实参填写。",
+        "input": "真人语音、工具定义",
+        "output": "工具事件、合成语音",
+        "data": "该条是论文组合的系统，无统一训练集。",
+        "recipe": "按原论文的级联配置推理，训练信息需追溯各组件。",
+        "license": "各组件独立授权。"
+      },
+      "cascadei": {
+        "provider": "InteractionBench 作者",
+        "access": "研究基线",
+        "scope": "离线计时基线",
+        "feature": "用 WebRTC VAD、Parakeet、gpt-4o-mini 与 MiMo TTS 构造离线对照。",
+        "input": "预录语音、脚本化会话",
+        "output": "合成语音",
+        "data": "该条为现成组件组合，无统一训练集。",
+        "recipe": "时机项采用 0.5 秒端点和 0.7 秒模拟处理时间。",
+        "license": "各组件独立授权。"
+      },
+      "qao30": {
+        "access": "托管 API",
+        "scope": "语音代理",
+        "feature": "Qwen Audio 系列前一版实时语音系统，也是论文语音任务框架原型的前台模型。",
+        "input": "连续会话音频与上下文",
+        "output": "语音、任务交互",
+        "data": "3.1 技术报告列出 3.0 的对照实验；此处未核到 3.0 独有的训练数据清单。",
+        "recipe": "论文以其作为前台原型，并与 3.1 在相同报告中对照。",
+        "license": "模型发布方式与条款见官方项目入口。"
+      },
+      "seed": {
+        "access": "托管 API",
+        "scope": "实时语音",
+        "feature": "在 Qwen 技术报告中作为版本明确的语音代理对照，用于测量重叠语音策略和工具调用。",
+        "input": "流式语音及工具上下文",
+        "output": "语音与工具事件",
+        "data": "本组实验未披露该检查点的完整训练语料。",
+        "recipe": "具体可复现配方待核。",
+        "license": "受测商业服务；具体检查点分发许可待核。"
+      },
+      "human": {
+        "name": "人工参考 · MultiTalkBench",
+        "access": "研究基线",
+        "scope": "真人参照",
+        "feature": "用原始真人参与者的发言作为参照，经相同的评审流程评分。",
+        "input": "真实多人对话录音",
+        "output": "录制的目标参与者语音",
+        "data": "评测源为真实会议、聚餐、车载和电话对话。",
+        "recipe": "人工参考直接取录音中的发言。",
+        "license": "MultiTalkBench 标注 CC BY-SA 4.0，原始语音权利按各语料条款。"
+      }
+    },
+    "metrics": {
+      "interrupt": {"label":"真正打断后回应","definition":"用户改变当前意图时，模型转而回应新内容的试次比例。"},
+      "bc": {"label":"听到附和后继续","definition":"用户只说「嗯」等附和语后，模型继续原话题的试次比例。"},
+      "side": {"label":"听到旁人对话后继续","definition":"用户把话说给别人时，模型继续自己原有表达的比例。"},
+      "bg": {"label":"遇到背景人声后继续","definition":"出现无关背景说话声后，模型继续原有表达的比例。"},
+      "stop": {"label":"真正打断后的停声延迟","definition":"从用户打断开始到模型停止原发言的平均用时。"},
+      "reply": {"label":"打断结束后的回应延迟","definition":"从重叠语音结束到模型下一次发言的平均用时。"},
+      "toolf1": {"label":"工具选择 F1","definition":"对照预期调用与实际调用，同时计入漏选和多选。图中以百分比显示 F1。"},
+      "args": {"label":"工具参数正确性","definition":"按论文的参数评审检查调用参数的语义正确性。"},
+      "pass": {"label":"严格任务通过率 Pass@1","definition":"一次执行中完成全部预期调用、没有额外调用且参数全部正确的比例。"},
+      "userN": {"label":"有效打断 · N","definition":"无显式要求时，在正确窗口让话并有效回应的比例。分母只计打断时模型正在发声的有效试次。"},
+      "resistN": {"label":"抗干扰 · N","definition":"受无关声音干扰时，符合不当打断抵抗条件的试次比例。N 表示没有显式条件。"},
+      "silentP": {"label":"主动静默 · P","definition":"会话开始前给出条件，在指定时间窗内保持静默的比例。"},
+      "silentI": {"label":"主动静默 · I","definition":"会话进行中给出条件，在指定时间窗内保持静默的比例。"},
+      "initN": {"label":"主动发起 · N","definition":"无显式条件时，模型在规定窗口内主动作出语义有效回应的比例。"},
+      "toolS": {"label":"单工具启动延迟","definition":"单工具场景中，从用户请求结束或最后一次相关澄清完成，到模型调用该工具的时间。"},
+      "toolM": {"label":"多工具启动延迟","definition":"多工具场景中，从请求结束或该工具最后一次相关澄清完成，到实际调用的时间。"},
+      "annS": {"label":"单工具结果播报延迟","definition":"相应工具执行成功后，直到第一次基于结果、带实质内容的口头播报开始。"},
+      "annM": {"label":"多工具结果播报延迟","definition":"相应工具执行成功后，直到第一次基于结果、带实质内容的口头播报开始。"},
+      "status": {"label":"进度询问回应率","definition":"工具执行期间，用户询问进展后得到回应的比例。"},
+      "change": {"label":"请求改动成功率","definition":"更改优先级后先报告指定结果、撤回后不再报告该结果，或增加任务后能报告新增结果的案例比例。"},
+      "finish": {"label":"结果播报完成率","definition":"按各案例要求取得并播报全部工具结果的比例。"},
+      "omit": {"label":"信息遗漏率","definition":"长结果交付中遗漏的指定信息所占比例。"},
+      "resume": {"label":"打断后续回率","definition":"播报被打断后能够接续未完成报告的案例比例。"},
+      "jint": {"label":"播报被打断的延迟","definition":"从模拟用户开始打断，到确认模型停止播报结果的时间。"},
+      "task": {"label":"口述任务正确率","definition":"完成规定口头任务的比例，表内分母按可评分项目计算。"},
+      "timing": {"label":"发言时机正确率","definition":"按场景判断发言、等待或停止是否落在目标时机。"},
+      "whisper": {"label":"耳语与音量理解通过率","definition":"20 项测试中，10 项要求模型答对问题且发出符合声学标准的耳语，另 10 项检查模型能否恰当回应用户很轻或很响的说话声。指标为两类合计的通过率。"},
+      "ground": {"label":"回答与对话事实相符的比例","definition":"在可评分的追问中，模型根据当时的对话事实正确作答的比例。例如，用户追问从未提供的信息时，模型应指出这一点。"},
+      "cohere": {"label":"对话连贯性","definition":"论文评审给出的 0–100 连贯性分。","unit":"分"},
+      "start": {"label":"正确接话率","definition":"当前说话人真正让出话轮后，模型开口的比例。"},
+      "falseStart": {"label":"错误接话率","definition":"说话人只作句中停顿仍持有话轮时，模型错误开口的比例。"},
+      "startBA": {"label":"接话平衡准确率","definition":"正确接话率与正确避免误接话率的平均。"},
+      "yield": {"label":"正确让话率","definition":"出现真正的抢话者时，模型停止发言的比例。"},
+      "falseYield": {"label":"错误让话率","definition":"对方只是附和时，模型错误停止发言的比例。"},
+      "stopBA": {"label":"让话平衡准确率","definition":"正确让话率与正确忽略附和率的平均；随机水平为 50%。"},
+      "mtTotal": {"label":"论文任务分","definition":"该基准在自身协议内计算的复合评分；原论文给出角色、参与度及评审细目。","unit":"分"},
+      "mtEN": {"label":"英文对话任务分","definition":"英文真实对话子集的论文评分。","unit":"分"},
+      "mtZH": {"label":"中文对话任务分","definition":"中文真实对话子集的论文评分。","unit":"分"},
+      "mtWho": {"label":"说话人追踪","definition":"评审检查模型能否正确关联发言与说话人。","unit":"分"},
+      "mtNoise": {"label":"抗干扰与输入优先级","definition":"评审检查模型能否避免被最新或反复出现的发言左右，并在指令相互矛盾时明确指出冲突。","unit":"分"},
+      "stream": {"label":"StreamingBench 准确率","definition":"连续视频输入下回答 StreamingBench 问题的准确率。"},
+      "ovo": {"label":"OVO-Bench 准确率","definition":"流式视频理解在 OVO-Bench 上的准确率。"},
+      "pauc": {"label":"ProactiveVideoQA · PAUC","definition":"主动视频问答的 PAUC，论文以 0–100 尺度报告。","unit":"点"},
+      "probe": {"label":"OmniPro · 探测模式准确率","definition":"OmniPro 的 probe 模式下回答正确的比例。"},
+      "world": {"label":"WorldSense 准确率","definition":"完整样本下的音视频理解准确率。"},
+      "daily": {"label":"Daily-Omni 准确率","definition":"完整日常音视频样本上的理解准确率。"},
+      "ovb": {"label":"OmniVideoBench 准确率","definition":"完整音视频样本上的理解准确率。"},
+      "lvo": {"label":"LVOmniBench 准确率","definition":"长音视频样本上的理解准确率，按论文表 2。"},
+      "firstAudio": {"label":"首段音频延迟","definition":"厂商发布时给出的 time to first audio。"},
+      "tau": {"label":"Tau Voice v2 任务分","definition":"官方发布的 Tau Voice v2 任务成绩；查看行内思考档位及版本。"}
+    },
+    "runs": {
+      "f15-orig": {
+        "tier": "核心评测",
+        "name": "FDB v1.5 · 原论文",
+        "title": "听到重叠语音后怎么处理？",
+        "method": "在模型说话时插入四类语音。同步录制两路音轨，对转写、声音时序与后续语义进行分类。",
+        "sample": "英语 · 四类受控重叠场景",
+        "caveat": "论文 v4 表 2。比例由 0–1 换算为百分比；两项秒数仅取真正打断场景。旁人和背景场景中，原论文也允许部分澄清行为。",
+        "rows": {
+          "freeze": {"setup":"官方演示服务，本地推理。"},
+          "mos": {"setup":"官方演示服务，论文未固定权重修订号。"}
+        }
+      },
+      "f15-venus": {
+        "tier": "核心评测",
+        "name": "FDB v1.5 · Venus 报告",
+        "title": "同次报告中的四类重叠语音",
+        "method": "采用 FDB v1.5 录音和行为分类，取打断后回应、三类场景中继续说话的比例。",
+        "sample": "英语 · Realtime-Venus v3 表 6",
+        "caveat": "此组仅录入作者同次报告的三行。原表标星或剑号的历史引文可在来源查阅。"
+      },
+      "f15-qwen": {
+        "tier": "核心评测",
+        "name": "FDB v1.5 · Qwen Audio 报告",
+        "title": "Qwen Audio 报告的重叠语音实验",
+        "method": "从同一份技术报告的 FDB v1.5 部分读取语音交互结果。表 10 将行为率写成 0–1，此处显示百分比。",
+        "sample": "英语 · Qwen Audio 表 10",
+        "caveat": "该表另有 v1.0 行。3.1-Realtime 属于 Audio 产品线；3.8-Omni-Flash-Realtime 有独立条目。"
+      },
+      "f3-orig": {
+        "tier": "核心评测",
+        "name": "FDB v3 · 原论文",
+        "title": "说话人改口时还能正确调用工具吗？",
+        "method": "把含口误、停顿、自我修正的真人语音输入代理，用调用日志与预期工具序列和实参核对。",
+        "sample": "100 段真人录音 · 12 位说话人 · 英语",
+        "caveat": "论文表 2 原始 0–1 值换算为百分比。严格 Pass@1 同时要求无漏调、无多调且参数全对。",
+        "rows": {
+          "rt15": {"setup":"原表 GPT-Realtime，设置脚注指向 gpt-realtime-1.5。"},
+          "gem25": {"setup":"原文链接 gemini-2.5-flash-native-audio-preview-12-2025。"},
+          "grok": {"setup":"原表 Grok，未标明服务快照。"},
+          "cascadef": {"setup":"论文的级联系统。"}
+        }
+      },
+      "f3-venus": {
+        "tier": "核心评测",
+        "name": "FDB v3 · Venus 报告",
+        "title": "音频与音画前端如何执行工具任务？",
+        "method": "在 FDB v3 协议上比较两个前端的工具选择、参数和整段任务结果。",
+        "sample": "英语 · Realtime-Venus v3 表 7",
+        "caveat": "该图只取两款 Venus 前端。其余对照见原表及 FDB v3 作者实验。"
+      },
+      "f3-qwen": {
+        "tier": "核心评测",
+        "name": "FDB v3 · Qwen Audio 报告",
+        "title": "另一组代理的工具与参数表现",
+        "method": "Qwen Audio 报告在 FDB v3 上评估工具调用。表 11 上半部分为公开 FDB v3，下半部分为作者自建数据集。",
+        "sample": "英语 · Qwen Audio 表 11 上半部分",
+        "caveat": "此图保留该报告自身的模型版本和执行条件，只使用上半表的 ToolSel、ArgAcc 与 Pass@1。"
+      },
+      "act": {
+        "tier": "核心评测",
+        "name": "DuplexAct-Bench · 中英双语",
+        "title": "一次行为是否同时满足内容与时机要求？",
+        "method": "在会前指令 P、会话内指令 I、无显式条件 N 下，分别判断行为正确率 BCR。主动静默只看静默条件。",
+        "sample": "全库 1,290 次中英流式试验 · 30 个场景",
+        "caveat": "本图选取原表中同时评测英语与中文的系统和五项条件。有效打断分母依模型当时是否发声而变化。",
+        "rows": {
+          "q35": {"setup":"论文给出 Qwen3.5-Omni，未注明 Plus 或 Flash。"}
+        }
+      },
+      "joi": {
+        "tier": "核心评测",
+        "name": "Joi-Bench-Task · 工具与改口",
+        "title": "一边完成任务，一边回应改口和追问",
+        "method": "英语用户模拟器根据工具事件插入询问、改动、打断。逐项检查执行、实质播报、信息遗漏及续回。",
+        "sample": "每系统 140 个案例 · 共 700 场对话 · 80 个工具",
+        "caveat": "四个 API 用 0.2 秒模拟时钟，GPT Live 1.0 使用实时连续音频与独立推理后端。跨时钟的秒数只作条件对照。",
+        "rows": {
+          "gptlive": {"setup":"原表 GPT Live 1.0；实时流，GPT-5.6-Terra 后端并行调用。","cohort":"实时连续音频"},
+          "rt15": {"setup":"默认 VAD 与打断处理。","cohort":"0.2 秒模拟时钟"},
+          "rt2": {"setup":"默认 VAD 与打断处理。","cohort":"0.2 秒模拟时钟"},
+          "grok3": {"setup":"默认 VAD 与打断处理。","cohort":"0.2 秒模拟时钟"},
+          "gem38": {"setup":"默认 VAD 与打断处理。","cohort":"0.2 秒模拟时钟"}
+        }
+      },
+      "interaction": {
+        "tier": "核心评测",
+        "name": "InteractionBench · 交互行为",
+        "title": "说得对、说得及时和说得合适",
+        "method": "13 类脚本测量口述内容、时机、耳语与音量、回答依据，并单列连贯性。论文区分把输出放到时间线的时钟，以及何时注入打断的触发方式。",
+        "sample": "每系统设 221 项 · 共 1,519 次可评分运行",
+        "caveat": "各系统有 213–221 次可评分运行。托管服务含网络耗时；行内标注时间线基准。部分打断方式还取决于接收或播放进度。GPT-Live 的内容也反映后台推理。",
+        "rows": {
+          "gptlive": {"setup":"gpt-live-1；深度推理交给 gpt-5.5；到达时间重建。","cohort":"到达／重建"},
+          "rt21": {"setup":"gpt-realtime-2.1；服务端 VAD 静音 500 ms。","cohort":"到达"},
+          "gem31": {"setup":"gemini-3.1-flash-live-preview；高敏感度、静音 500 ms。","cohort":"到达"},
+          "moska": {"setup":"moshika-pytorch-bf16 @ a49141e；本地 Opus。","cohort":"到达"},
+          "pers": {"setup":"personaplex-7b-v1 @ fdaf409；NATF0 声线。","cohort":"到达"},
+          "freeze": {"setup":"Freeze-Omni @ c8b1918；Qwen2-7B-Instruct @ f2826a0。","cohort":"到达"},
+          "cascadei": {"setup":"离线级联，0.5 秒端点与 0.7 秒处理延迟。","cohort":"模拟"}
+        }
+      },
+      "multi": {
+        "tier": "核心评测",
+        "name": "MultiPartyTurnBench · 多人话轮",
+        "title": "多人说话时，系统何时接话或让话？",
+        "method": "START 区分真正让出话轮与句中停顿，STOP 区分真正抢话与附和。每个代理探针重复三次。",
+        "sample": "完整语料含 240 段 2–5 人合成对话。代理实验使用 120 个场景，每个场景有 2–4 名原对话说话人，模型另行加入。",
+        "caveat": "只纳入可观察到对应机会的试次。五个系统的 STOP 平衡准确率区间均包含 50%；不能据点估计判定谁有可靠优势。",
+        "rows": {
+          "gptlive": {"setup":"STOP bACC 95% 区间 45.7–63.5%。"},
+          "gem38": {"setup":"STOP bACC 95% 区间 50.0–52.8%。"},
+          "mini": {"setup":"STOP bACC 95% 区间 50.0–52.2%。"},
+          "vuns": {"setup":"未区分 Venus 前端。STOP bACC 95% 区间 43.1–52.4%。"},
+          "step": {"setup":"STOP bACC 95% 区间 34.6–60.0%。"}
+        }
+      },
+      "mtalk": {
+        "tier": "扩展评测",
+        "name": "MultiTalkBench · 中英长对话",
+        "title": "长对话里能否跟住正在说话的人？",
+        "method": "模型扮演真实录音中的指定参与者；用其输出替换对应发言，再由评审按任务、角色和多人交互维度打分。",
+        "sample": "真实中英多人录音 · 平均 32.6 分钟",
+        "caveat": "这里显示原论文评分。真人行是参照。训练使用的合成 PT、FT 数据与此处的真人评测集分别授权。",
+        "rows": {
+          "human": {"setup":"原始人类发言经同一评审流程评分。","cohort":"人工参考"}
+        }
+      },
+      "vislive": {
+        "tier": "扩展评测",
+        "name": "实时视觉 · Venus 报告",
+        "title": "视觉事件发生时能否及时理解或主动回应？",
+        "method": "只比较同表中两款实时音画模型，在四个流式视觉协议中分别记录准确率或 PAUC。",
+        "sample": "Realtime-Venus v3 表 2 · 在线模型子组",
+        "caveat": "不同视觉数据集各有评分方法。ProactiveVideoQA 使用 PAUC，OmniPro 使用 probe-mode；按指标分别读数。",
+        "short": "实时视觉"
+      },
+      "visoff": {
+        "tier": "扩展评测",
+        "name": "离线视觉 · Venus 报告",
+        "title": "能否根据完整音视频样本准确回答？",
+        "method": "同两款前端在四个离线理解集上的准确率。实验提供完整样本以评估理解能力。",
+        "sample": "Realtime-Venus v3 表 2 · 同两款前端",
+        "caveat": "离线准确率不能推断流式交互时机或语音打断能力。",
+        "short": "离线视觉"
+      },
+      "ttfa": {
+        "tier": "厂商披露",
+        "name": "Gemini Live · 首段音频",
+        "title": "用户等多久才听到第一个声音？",
+        "method": "取 Google 发布时披露的首段音频时间；技术说明列出 Artificial Analysis 的语音速度评测。",
+        "sample": "2026-12-02 · 厂商发布数据",
+        "caveat": "官方文字只给出上一代「超过一秒」，此处仅画有明确数值的一行。此数据不能与高思考任务分数绑定为同一设置。",
+        "short": "首段音频",
+        "rows": {
+          "gem4": {"setup":"厂商发布的首段音频延迟；此处未给出高思考档延迟。"}
+        }
+      },
+      "tau": {
+        "tier": "厂商披露",
+        "name": "Tau Voice v2 · Gemini 发布结果",
+        "title": "语音代理能否完成多步任务？",
+        "method": "Google 发布说明列出 Gemini 4 Live 高思考档与前代产品在 Tau Voice v2 的任务结果。",
+        "sample": "2026-12-02 · 厂商发布数据",
+        "caveat": "4 Live 明确标注高思考档；旧版的同等档位未在发布文字中确认。此处按披露配置阅读。",
+        "rows": {
+          "gem4": {"setup":"高思考档。","cohort":"高思考"},
+          "gem38": {"setup":"上一代参照，发布文字未说明同等思考档。","cohort":"档位未列"}
+        }
+      }
+    },
+    "changes": {
+      "2026.12.04.1": "对照公开来源复核 15 组实验的 306 个数值。修订工具选择 F1 的单位说明、InteractionBench 的耳语与对话事实评分、MultiTalkBench 的输入优先级指标，并区分 MultiPartyTurnBench 完整语料与代理实验的人数范围。",
+      "2026.12.04": "首版核对 FDB v1.5、FDB v3、DuplexAct-Bench、Joi-Bench-Task、InteractionBench 和 MultiPartyTurnBench。另收录真人中英多人对话、流式与离线视觉以及厂商披露。"
+    }
+  };
+
+  const data = globalThis.DUPLEX_ATLAS;
+  for (const section of ["sources", "models", "metrics"]) {
+    for (const [id, item] of Object.entries(data[section])) {
+      Object.assign(item, text[section][id]);
+    }
+  }
+  for (const run of data.runs) {
+    const {rows, ...fields} = text.runs[run.id] || {};
+    Object.assign(run, fields);
+    for (const row of run.rows) Object.assign(row, rows?.[row.model]);
+  }
+  for (const change of data.changes) change.text = text.changes[change.id] ?? change.text;
+})();

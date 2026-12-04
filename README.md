@@ -1,17 +1,21 @@
-# Duplex Atlas · 全双工语音评测图谱
+# Duplex Atlas
 
-Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。你可以查看模型在用户插话后多久停声、听到附和时能否继续说话，以及它在对话中能否正确调用工具。[打开评测网站](https://duplex-atlas.github.io/)
+English · [简体中文](./README.zh-CN.md)
 
-## 如何读图
+How quickly does a voice model stop when you interrupt? Does it keep talking when you say “mm-hmm”? Duplex Atlas brings together full-duplex speech benchmarks from public research papers and vendor reports. Each chart links to the source of its figures. [Explore Duplex Atlas](https://duplex-atlas.github.io/)
 
-- 在「评测图表」中先选报告，再选指标。图表保留原表顺序，点击条形可打开出处。例如，FDB v1.5 把模型的停声延迟和再次开口的延迟分开测量。[查看停声延迟](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore)
-- 在「模型对照」中选两个版本，查看它们在同一组实验中的结果。比较前请留意模型快照、计时方式和推理设置。「未收录」表示该版本在该条件下缺少公开数值，实测零值显示为 0。
-- 「模型资料」列出各版本的输入输出、训练资料、权重和使用许可，并链接到原始文档。
+## Reading the charts
 
-## 数据与维护
+- Under **Benchmarks**, choose a report and a metric. Bars follow the order of the source table. For example, FDB v1.5 measures how long a model takes to stop speaking after an interruption and how long it takes to reply once the user finishes. [Explore interruption stop latency](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore)
+- Under **Compare**, select two model versions and an experiment. Check the model snapshot, timing method and inference settings before comparing results. “Not listed” means the atlas has no figure for that model under those conditions. A measured zero appears as 0.
+- The **Model library** lists inputs, outputs, training data, training methods, weight availability and licensing, with links to the original documentation.
 
-`2026.12.04.1` 快照收录 6 个核心评测协议，连同扩展评测和厂商披露共 15 组实验、35 个模型版本与基线条目、306 个数值。数据版本和修订记录见 [atlas-data.js](./atlas-data.js)。
+## Data and maintenance
 
-维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。
+Snapshot `2026.12.04.1` covers six core benchmark protocols. Including additional benchmarks and vendor reports, it contains 15 experiments, 35 model versions and baselines, and 306 reported values. [Dataset and revision history](./atlas-data.js)
 
-站点由静态 HTML、CSS 和 JavaScript 组成。在本地用浏览器打开 [index.html](./index.html) 即可预览。
+Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
+
+The Chinese edition shares the results and source URLs with the English edition. Update its translated text alongside the English descriptions. [Chinese translations](./atlas-zh.js)
+
+The site uses static HTML, CSS and JavaScript. Open [index.html](./index.html) in a browser to preview it locally.

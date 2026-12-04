@@ -3,10 +3,13 @@
 (() => {
   const data = globalThis.DUPLEX_ATLAS;
   const byId = (id) => document.getElementById(id);
+  const language = document.documentElement.lang;
+  const label = (en, zh) => language === "zh-CN" ? zh : en;
+  const missing = label("Not listed", "未收录");
   const {models, metrics, runs, sources} = data;
   const modelIds = Object.keys(models);
   const runById = new Map(runs.map(run => [run.id, run]));
-  const format = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 4});
+  const format = new Intl.NumberFormat(language, {maximumFractionDigits: 4});
   const query = new URLSearchParams(location.search);
   let visibleCards = 9;
 
@@ -27,7 +30,7 @@
   }
 
   function measure(value, metric) {
-    if (value === null) return "未收录";
+    if (value === null) return missing;
     const separator = metric.unit === "%" ? "" : " ";
     return format.format(value) + separator + metric.unit;
   }
@@ -80,7 +83,22 @@
     }
     try { history.replaceState(null, "", url); }
     catch (error) { if (error.name !== "SecurityError") throw error; }
+    syncLanguageLink(url);
   }
+
+  // Keep shared benchmark and model selections when readers switch languages.
+  const languageLink = byId("language-switch");
+  const alternatePage = new URL(languageLink.href);
+  function syncLanguageLink(view = new URL(location.href)) {
+    const target = new URL(alternatePage);
+    if (target.protocol === "file:" && target.pathname.endsWith("/")) target.pathname += "index.html";
+    if (/^https?:$/.test(target.protocol)) target.pathname = target.pathname.replace(/\/index\.html$/, "/");
+    target.search = view.search;
+    target.hash = view.hash;
+    languageLink.href = target.href;
+  }
+  syncLanguageLink();
+  window.addEventListener("hashchange", () => syncLanguageLink());
 
   function matchText(values, input) {
     const words = input.normalize("NFKC").trim().toLowerCase().split(/\s+/);
@@ -89,8 +107,8 @@
   }
 
   function accessClass(access) {
-    if (access === "托管 API") return "hosted";
-    if (access === "研究基线") return "baseline";
+    if (access === label("Hosted API", "托管 API")) return "hosted";
+    if (access === label("Research baseline", "研究基线")) return "baseline";
     return "open";
   }
 
@@ -155,7 +173,8 @@
     const index = run.metrics.indexOf(key);
     byId("chart-source").textContent = run.name;
     byId("chart-title").textContent = metric.label;
-    byId("direction").textContent = metric.direction === "up" ? "↑ 越高越好" : "↓ 越低越好";
+    byId("direction").textContent = metric.direction === "up"
+      ? label("↑ Higher is better", "↑ 越高越好") : label("↓ Lower is better", "↓ 越低越好");
     byId("metric-def").textContent = metric.definition;
     const access = byId("access").value;
     const term = byId("chart-search").value;
@@ -169,7 +188,7 @@
     const plot = byId("plot");
     plot.replaceChildren();
     byId("chart-count").textContent = reported.length + " / " + run.rows.length +
-      " 个实验条目有匹配数值 · 按原表顺序";
+      label(" entries shown in source order", " 个实验条目有匹配数值 · 按原表顺序");
     if (reported.length) {
       const legend = element("span", "plot-legend");
       for (const type of new Set(reported.map(row => models[row.model].access))) {
@@ -183,8 +202,8 @@
         bar.href = sources[run.citation].url;
         bar.rel = "noopener noreferrer";
         bar.target = "_blank";
-        bar.title = [model.name, measure(value, metric), row.setup || run.sample, "打开原表"].join(" · ");
-        bar.setAttribute("aria-label", model.name + "，" + model.access + "，" + measure(value, metric) + "，查看原表");
+        bar.title = [model.name, measure(value, metric), row.setup || run.sample, label("Open source", "打开原表")].join(" · ");
+        bar.setAttribute("aria-label", [model.name, model.access, measure(value, metric), label("View source", "查看原表")].join(label(", ", "，")));
         const cell = element("span", "bar-cell");
         const fill = element("span", value === 0 ? "bar-zero" : "bar-fill");
         if (value > 0) fill.style.width = Math.min(100, 100 * value / max) + "%";
@@ -201,9 +220,9 @@
       plot.append(axisRow);
     } else {
       const empty = element("div", "empty");
-      empty.append(element("p", "", "当前筛选下没有已报告数值。"));
+      empty.append(element("p", "", label("No reported values match these filters.", "当前筛选下没有已报告数值。")));
       if (access || term) {
-        const clear = element("button", "use-in-pair", "清除筛选");
+        const clear = element("button", "use-in-pair", label("Clear filters", "清除筛选"));
         clear.type = "button";
         clear.addEventListener("click", () => {
           byId("access").value = "";
@@ -215,17 +234,17 @@
       }
       plot.append(empty);
     }
-    byId("raw-table").replaceChildren(table(["模型版本", metric.label, "运行条件"], selected.map(row =>
+    byId("raw-table").replaceChildren(table([label("Model version", "模型版本"), metric.label, label("Test conditions", "运行条件")], selected.map(row =>
       [models[row.model].name, numberCell(cellValue(row, index), metric),
         [row.cohort, row.setup || run.sample].filter(Boolean).join(" · ")])));
     byId("protocol").replaceChildren(element("h4", "", run.title),
-      element("p", "", run.method), infoList([["样本与报告", run.sample], ["比较边界", run.caveat]]),
+      element("p", "", run.method), infoList([[label("Sample and report", "样本与报告"), run.sample], [label("Comparability", "比较边界"), run.caveat]]),
       links([run.citation, ...run.links]));
   }
 
   const profileFields = model => [
-    ["输入", model.input], ["输出", model.output], ["训练数据", model.data],
-    ["训练方法", model.recipe], ["权重与许可", model.license]
+    [label("Inputs", "输入"), model.input], [label("Outputs", "输出"), model.output], [label("Training data", "训练数据"), model.data],
+    [label("Training method", "训练方法"), model.recipe], [label("Weights and license", "权重与许可"), model.license]
   ];
 
   function profile(id) {
@@ -233,7 +252,7 @@
     const box = element("article", "profile");
     box.append(badge(model), element("h3", "", model.name), element("p", "", model.feature));
     const details = element("details");
-    details.append(element("summary", "", "输入输出、训练与许可"), infoList(profileFields(model)), links(model.sources));
+    details.append(element("summary", "", label("Inputs, outputs, training and license", "输入输出、训练与许可")), infoList(profileFields(model)), links(model.sources));
     box.append(details);
     return box;
   }
@@ -256,9 +275,13 @@
     const conditionsDiffer = ra && rb && (ra.cohort || "") !== (rb.cohort || "");
     const tag = byId("pair-state");
     tag.className = "state-tag" + (!shared || conditionsDiffer ? " warn" : "");
-    tag.textContent = shared ? (conditionsDiffer ? "条件有别 · 同表有值 " : "同表有值 ") + shared + " 项"
-      : ra || rb ? "仅一侧有报告值" : "两侧均未收录";
-    byId("pair-table").replaceChildren(table(["指标", "A · " + models[a].name, "B · " + models[b].name],
+    if (shared) {
+      const common = label(shared + (shared === 1 ? " shared metric" : " shared metrics"), "同表有值 " + shared + " 项");
+      tag.textContent = conditionsDiffer ? label("Different conditions · ", "条件有别 · ") + common : common;
+    } else {
+      tag.textContent = ra || rb ? label("Results for one model only", "仅一侧有报告值") : label("Neither model is listed", "两侧均未收录");
+    }
+    byId("pair-table").replaceChildren(table([label("Metric", "指标"), "A · " + models[a].name, "B · " + models[b].name],
       run.metrics.map((id, i) => {
         const metric = metrics[id];
         return [metric.label + (metric.direction === "up" ? " ↑" : " ↓"),
@@ -273,11 +296,11 @@
     }
     evidence.append(sourceLink(run.citation));
     const coverageLabel = (row, r) => {
-      if (!row) return "未收录";
+      if (!row) return missing;
       const count = row.values.filter(v => Number.isFinite(v)).length;
-      return count ? count + " / " + r.metrics.length + " 项" : "未收录";
+      return count ? count + " / " + r.metrics.length + label(" reported", " 项") : missing;
     };
-    byId("coverage").replaceChildren(table(["实验组", "模型 A", "模型 B"], runs.map(r => {
+    byId("coverage").replaceChildren(table([label("Experiment", "实验组"), label("Model A", "模型 A"), label("Model B", "模型 B")], runs.map(r => {
       const choose = element("button", "use-in-pair", r.name);
       choose.type = "button";
       choose.addEventListener("click", () => {
@@ -309,7 +332,7 @@
     tags.append(badge(model), element("span", "card-toggle", "+"));
     summary.append(tags, element("span", "card-name", model.name),
       element("span", "card-overview", model.provider + " · " + model.scope));
-    const compare = element("button", "use-in-pair", "放入对照栏 A");
+    const compare = element("button", "use-in-pair", label("Compare as model A", "放入对照栏 A"));
     compare.type = "button";
     compare.addEventListener("click", () => {
       const select = byId("model-a");
@@ -332,8 +355,8 @@
         matchText([model.name, model.provider, model.scope, model.feature], term);
     });
     const items = hits.slice(0, visibleCards).map(modelCard);
-    byId("catalog").replaceChildren(...(items.length ? items : [element("p", "empty", "没有匹配的条目。")]));
-    byId("lib-count").textContent = "显示 " + items.length + " / " + hits.length + " 条";
+    byId("catalog").replaceChildren(...(items.length ? items : [element("p", "empty", label("No matching models.", "没有匹配的条目。"))]));
+    byId("lib-count").textContent = label("Showing ", "显示 ") + items.length + label(" of ", " / ") + hits.length + label("", " 条");
     byId("more-models").hidden = items.length >= hits.length;
   }
 
@@ -379,16 +402,16 @@
       }
     }
     ctx.font = "11px 'Segoe UI','Microsoft YaHei',sans-serif";
-    for (const [x,label,y] of [[first,"用户插话",height*.17],[second,"停声",height*.95],[third,"重新回应",height*.17]]) {
+    for (const [x,caption,y] of [[first,label("User interrupts","用户插话"),height*.17],[second,label("Model stops","停声"),height*.95],[third,label("Reply","重新回应"),height*.17]]) {
       ctx.strokeStyle="#83a398"; ctx.setLineDash([2,4]);ctx.lineWidth=.8;
       ctx.beginPath();ctx.moveTo(width*x,0);ctx.lineTo(width*x,height);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle="#dce7d7";ctx.fillText(label,width*x+4,y);
+      ctx.fillStyle="#dce7d7";ctx.fillText(caption,Math.min(width*x+4, width-ctx.measureText(caption).width-2),y);
     }
   }
 
   byId("asof").dateTime = data.asOf;
   byId("asof").textContent = data.asOf.replaceAll("-", ".");
-  byId("bench-count").textContent = new Set(runs.filter(r => r.tier === "核心评测").map(r => r.family)).size;
+  byId("bench-count").textContent = new Set(runs.filter(r => r.tier === label("Core benchmarks", "核心评测")).map(r => r.family)).size;
   byId("model-count").textContent = modelIds.length;
   byId("score-count").textContent = runs.reduce((sum,r) => sum + r.rows.reduce((n,row) =>
     n + row.values.filter(v => Number.isFinite(v)).length,0),0);
