@@ -2,11 +2,19 @@
 
 English · [简体中文](./README.zh-CN.md)
 
-How quickly does a voice model stop when you interrupt? Does it keep talking when you say “mm-hmm”? Duplex Atlas lets you explore those questions using results from public research papers and vendor reports. The English homepage opens on interruption stop time. [Explore Duplex Atlas](https://duplex-atlas.github.io/) · [中文版](https://duplex-atlas.github.io/zh/)
+Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the model leaderboard. [Leaderboard](https://duplex-atlas.github.io/) · [Capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
+
+## Reading the leaderboard
+
+The current snapshot includes 31 model versions (12 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Four research or human baselines are available in the scenario explorer and model library.
+
+The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
+
+Cross-report ranks are provisional because test setups can differ. Switch to within-report ranking for a matched comparison. Ties at the displayed one-decimal precision share a rank. The six-capability matrix also includes models with partial coverage. Open a measurement to inspect its original units, conditions and source. A missing value leaves the capability unmeasured, and a measured zero is retained. [Scoring methodology](https://duplex-atlas.github.io/#methodology)
 
 ## Explore and compare results
 
-1. **Choose a conversation scenario.** Try interrupting the model, then switch to saying “mm-hmm” while it speaks. The first question measures time to stop in seconds. The second measures how often the model keeps talking through a listener’s acknowledgment. [Interruption results](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore) · [Backchannel results](https://duplex-atlas.github.io/?run=f15-orig&metric=bc#explore)
+1. **Open Scenarios and choose a conversation scenario.** Try interrupting the model, then switch to saying “mm-hmm” while it speaks. The first question measures time to stop in seconds. The second measures how often the model keeps talking through a listener’s acknowledgment. [Interruption results](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore) · [Backchannel results](https://duplex-atlas.github.io/?run=f15-orig&metric=bc#explore)
 2. **Read one report at a time.** Each row is a tested model version, and each metric has its own column. Select a metric heading to sort by it. Arrows show whether higher or lower values are better. Use the report selector to explore another evaluation and its test conditions. “Not listed” marks a missing figure. Measured zeros appear as 0. On a phone, expand **Report, sorting and filters** to change these options.
 3. **Check two model rows to compare them.** Open the comparison to see their values side by side for that report. Check the model snapshots, timing method and settings alongside the source, especially when the models were tested under different conditions. [Compare GPT-4o Realtime and Nova Sonic v1 in FDB v1.5](https://duplex-atlas.github.io/?run=f15-orig&metric=stop&a=gpt4o&b=sonic&pair=f15-orig#compare)
 
@@ -21,6 +29,8 @@ Snapshot `2026.12.04.1` covers six core benchmark protocols. Including additiona
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 
 The Chinese edition shares the results and source URLs with the English edition. Update its translated text alongside the English descriptions. [Chinese translations](./atlas-zh.js)
+
+Both editions derive the leaderboard from the same data. When adding a metric, check which capability its measured behavior supports. When adding an FDB evaluation, check the exact versions and conditions before registering the matched experiments. [Ranking calculation and metric mapping](./atlas-ranking.js)
 
 The site uses static HTML, CSS and JavaScript. Open [index.html](./index.html) in a browser to preview it locally.
 

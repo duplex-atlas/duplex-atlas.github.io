@@ -127,8 +127,44 @@
     target.hash = view.hash;
     languageLink.href = target.href;
   }
-  syncLanguageLink();
-  window.addEventListener("hashchange", () => syncLanguageLink());
+  // A bare URL opens the leaderboard. Historical shares can specify only an
+  // experiment or pair in the query string, without an anchor.
+  const routes = {
+    leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    library: "library", methodology: "methodology", updates: "methodology"
+  };
+  const homeTitle = document.title;
+  function showPage(scroll) {
+    const hash = location.hash.slice(1);
+    const params = new URLSearchParams(location.search);
+    let target = Object.hasOwn(routes, hash) ? hash : "leaderboard";
+    if (!hash && !params.has("board")) {
+      if (params.has("run") || params.has("metric")) target = "explore";
+      else if (params.has("pair") || params.has("a") || params.has("b")) target = "compare";
+    }
+    const page = routes[target];
+    for (const section of document.querySelectorAll("main section[data-page]")) {
+      section.hidden = section.dataset.page !== page;
+    }
+    for (const link of document.querySelectorAll(".navline nav a")) {
+      if (link.hash === "#" + page) {
+        link.setAttribute("aria-current", "page");
+        document.title = page === "leaderboard" ? homeTitle : link.textContent + " · Duplex Atlas";
+      } else link.removeAttribute("aria-current");
+    }
+    byId("back-to-top").href = "#" + page;
+    document.querySelector(".skip").href = "#" + (target === "top" ? "leaderboard" : target);
+    syncLanguageLink();
+    if (scroll) {
+      if (target === "compare" || target === "updates") byId(target).scrollIntoView({behavior:"instant"});
+      else window.scrollTo({top:0, behavior:"instant"});
+    }
+  }
+  byId("board-date").dateTime = data.asOf;
+  byId("board-date").textContent = data.asOf;
+  showPage(false);
+  window.addEventListener("hashchange", () => showPage(true));
+  window.addEventListener("atlas:boardchange", event => syncLanguageLink(new URL(event.detail)));
 
   function matchText(values, input) {
     const words = input.normalize("NFKC").trim().toLowerCase().split(/\s+/);
@@ -614,4 +650,7 @@
     byId("changes").append(entry);
   }
   renderChart(); renderCompare(); renderLibrary();
+  if (location.hash === "#compare" || location.hash === "#updates") {
+    requestAnimationFrame(() => showPage(true));
+  }
 })();

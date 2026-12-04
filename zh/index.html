@@ -5,26 +5,39 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#102b2c">
-  <meta name="description" content="按打断、附和等对话场景查看全双工语音模型的表现。勾选两个版本，对比同一份公开报告中的实测结果。">
+  <meta name="description" content="按六项关键能力、FDB 三项综合分和权重开放方式比较全双工语音模型。每个结果都可以追溯到公开实验和原始报告。">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
-  <title>Duplex Atlas · 全双工语音评测图谱</title>
+  <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../leaderboard.css">
   <script src="../atlas-data.js" defer></script>
   <script src="../atlas-zh.js" defer></script>
+  <script src="../atlas-ranking.js" defer></script>
   <script src="../atlas.js" defer></script>
+  <script src="../leaderboard.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#explore">跳至评测结果</a>
+<a class="skip" href="#leaderboard">跳至主要内容</a>
 <header class="top"><div class="wrap navline">
-  <a class="wordmark" href="#top" aria-label="Duplex Atlas 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="站内导航"><a href="#explore">评测结果</a><a href="#compare">模型对照</a><a href="#library">模型资料</a><a href="#updates">更新记录</a></nav>
+  <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
+  <nav aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a></nav>
   <a id="language-switch" lang="en" hreflang="en" href="../index.html">English</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
 <main id="top">
-<section id="explore" aria-labelledby="scenario-question">
+<section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
+  <div class="board-mast"><div class="wrap board-mast-inner">
+    <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
+      <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
+      <p class="board-intro">比较六项对话能力，查看模型版本在同一套 FDB 指标下的综合表现。</p></div>
+    <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
+  </div></div>
+  <div id="ranking-board" class="wrap"></div>
+  <noscript><div class="wrap">请启用 JavaScript 查看排行榜，或 <a href="../atlas-data.js">打开公开数据文件</a>。</div></noscript>
+</section>
+<section id="explore" data-page="explore" hidden aria-labelledby="scenario-question">
   <div class="scenario-head"><div class="wrap">
     <div class="scenario-lead">
       <div class="scenario-copy">
@@ -65,22 +78,44 @@
   </div>
 </section>
 <div class="wrap content">
-<section id="compare" class="section" tabindex="-1"><div class="section-head"><div><h2>模型并排对照</h2><p>查看两个版本在同一实验中的各项结果。也可以在上方结果表中直接勾选两个模型。</p></div></div>
+<section id="compare" data-page="explore" hidden class="section" tabindex="-1"><div class="section-head"><div><h2>模型并排对照</h2><p>查看两个版本在同一实验中的各项结果。也可以在上方结果表中直接勾选两个模型。</p></div></div>
 <div class="panel cmp-panel"><div class="pair-controls"><label><i class="pair-dot a"></i>模型 A<select id="model-a"></select></label><label><i class="pair-dot b"></i>模型 B<select id="model-b"></select></label></div>
   <div class="compare-tools"><label>对照实验<select id="compare-run"></select></label><span class="state-tag" id="pair-state" aria-live="polite"></span></div>
   <div id="pair-table"></div><div id="pair-evidence" class="cmp-evidence"></div><details class="coverage"><summary>查看这两个版本在各组实验的覆盖情况</summary><div id="coverage"></div></details>
   <details class="profile-detail"><summary>模型资料、训练与许可</summary><div id="profiles"></div></details>
 </div></section>
-<section id="library" class="section"><div class="section-head"><div><h2>模型资料</h2><p>查阅各版本解决的问题、输入输出、训练数据、训练方法、权重与使用许可。</p></div></div>
+<section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>模型资料</h2><p>查阅各版本解决的问题、输入输出、训练数据、训练方法、权重与使用许可。</p></div></div>
   <div class="lib-tools"><label class="searchlabel"><span class="sr-only">搜索模型资料</span><span aria-hidden="true">⌕</span><input type="search" id="library-search" placeholder="模型名、团队或能力"></label><label><span class="sr-only">模型资料开放方式</span><select id="lib-access"><option value="">所有开放方式</option><option>开放权重</option><option>托管 API</option><option>研究基线</option></select></label><span id="lib-count" class="small" aria-live="polite"></span></div>
   <div id="catalog"></div><button type="button" class="more" id="more-models">显示更多模型</button>
 </section>
-<section id="updates" class="section methods"><div><h2>如何读表</h2>
+<section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
+  <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
+  <div class="score-guide">
+    <section><h2>FDB 三项综合分</h2>
+      <p>在同一报告系列中，按受测模型版本匹配重叠语音实验和工具实验。五个输入百分比全部有值的版本可以计算综合分，实测零值参与计算。</p>
+      <ol><li><strong>真实打断应答率。</strong>取 FDB v1.5 中模型正确回应用户真实打断的比例。</li>
+      <li><strong>抗误打断率。</strong>取 FDB v1.5 中模型在用户附和、转向旁人说话、出现背景人声时继续原话题的三个比例，等权平均。</li>
+      <li><strong>工具任务通过率。</strong>取 FDB v3 中整道任务严格通过的比例 Pass@1。</li></ol>
+      <p class="score-equation">FDB 综合分 =（真实打断应答率 + 抗误打断率 + 工具任务通过率）÷ 3</p>
+      <p>使用报告原始精度计算，总分采用 0–100 分制，显示一位小数。显示分数相同时并列，下一名按排在前面的模型总数确定。</p>
+    </section>
+    <section><h2>如何读排名</h2>
+      <p>跨报告排名为暂列顺序。Qwen 和 Realtime-Venus 报告评测的模型版本和设置各有差异。切换到报告内排名可以查看同一报告中的对比。开放方式筛选会保留所选范围内的分数和名次。</p>
+      <p>权重分配、模型快照和评测设置都会影响名次。点开分数可核对输入值和原表。FDB 指标缺失的模型仍可查看已有单项结果。研究基线和人类参照可在场景评测与模型资料中查看。</p>
+    </section>
+    <section><h2>六项能力</h2>
+      <p>能力矩阵涵盖真实打断处理、抗误打断、话轮时机、交互延迟、对话质量和任务执行。各单元格可查看支持该项能力的指标、单位、测试条件与来源。覆盖度按至少有一项实测值的能力数计算。</p>
+      <p>停声、回复和首段音频的计时起止点各异；模拟时钟和实时音频的测量条件也不同。请结合原实验解读延迟。视觉实验单独列为补充结果。</p>
+      <p><a href="?board=capabilities#leaderboard">查看六项能力矩阵 →</a></p>
+    </section>
+  </div>
+</section>
+<section id="updates" data-page="methodology" hidden class="section methods"><div><h2>如何读表</h2>
   <p>每张表对应一份报告中的一次实验。选择排序指标后，该项数值移到模型名旁边，模型也按这项指标排列。箭头标出数值越高还是越低越好。下方条形图保留原表的行序。</p>
   <p>「未收录」表示当前资料没有该版本、该条件下的数值。实测零分保留为 0。模型快照、时钟、推理档位或评审方式有差异时，并排表会提示具体条件。</p>
   <p>数据集、代码与模型权重可能分别授权。各条目保留原始链接，可查完整协议、许可与表中其余维度。</p></div>
   <div><h2>更新记录</h2><p class="snapshot">截至 <time id="asof"></time>，共收录 <strong id="bench-count">—</strong> 个核心协议、<strong id="model-count">—</strong> 个模型版本与基线，以及 <strong id="score-count">—</strong> 项公开实测数值。</p><div id="changes"></div><a class="plain-link" href="../atlas-data.js">查看站点数据文件 ↗</a></div>
 </section>
 </div></main>
-<footer><div class="wrap footline"><a class="wordmark" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>全双工语音评测图谱</span><a href="#top">回到顶部 ↑</a></div></footer>
+<footer><div class="wrap footline"><a class="wordmark" href="#leaderboard"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>全双工语音评测图谱</span><a id="back-to-top" href="#leaderboard">回到顶部 ↑</a></div></footer>
 </body></html>

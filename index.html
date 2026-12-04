@@ -5,25 +5,38 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#102b2c">
-  <meta name="description" content="See how voice models handle interruptions, backchannels and other full-duplex scenarios. Compare two model versions using results from the same public report.">
+  <meta name="description" content="Compare full-duplex speech models by six capabilities, FDB composite score and model access. Trace each result to its reported test and source.">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
-  <title>Duplex Atlas · Full-duplex speech benchmarks</title>
+  <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./leaderboard.css">
   <script src="./atlas-data.js" defer></script>
+  <script src="./atlas-ranking.js" defer></script>
   <script src="./atlas.js" defer></script>
+  <script src="./leaderboard.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#explore">Skip to benchmark results</a>
+<a class="skip" href="#leaderboard">Skip to main content</a>
 <header class="top"><div class="wrap navline">
-  <a class="wordmark" href="#top" aria-label="Duplex Atlas home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="Main navigation"><a href="#explore">Benchmarks</a><a href="#compare">Compare</a><a href="#library">Model library</a><a href="#updates">Updates</a></nav>
+  <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
+  <nav aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#library">Model library</a><a href="#methodology">Methodology</a></nav>
   <a id="language-switch" lang="zh-CN" hreflang="zh-CN" href="./zh/index.html">中文</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
 <main id="top">
-<section id="explore" aria-labelledby="scenario-question">
+<section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
+  <div class="board-mast"><div class="wrap board-mast-inner">
+    <div><p class="board-date">Public benchmark snapshot · <time id="board-date"></time></p>
+      <h1 id="board-title" class="route-title">Full-duplex model leaderboard</h1>
+      <p class="board-intro">Compare six speech capabilities and see which model versions have a complete FDB score.</p></div>
+    <a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a>
+  </div></div>
+  <div id="ranking-board" class="wrap"></div>
+  <noscript><div class="wrap">Enable JavaScript to sort the leaderboard, or <a href="./atlas-data.js">open the public dataset</a>.</div></noscript>
+</section>
+<section id="explore" data-page="explore" hidden aria-labelledby="scenario-question">
   <div class="scenario-head"><div class="wrap">
     <div class="scenario-lead">
       <div class="scenario-copy">
@@ -64,22 +77,44 @@
   </div>
 </section>
 <div class="wrap content">
-<section id="compare" class="section" tabindex="-1"><div class="section-head"><div><h2>Model comparison</h2><p>Compare two versions in the same experiment. You can also select them in the results table above.</p></div></div>
+<section id="compare" data-page="explore" hidden class="section" tabindex="-1"><div class="section-head"><div><h2>Model comparison</h2><p>Compare two versions in the same experiment. You can also select them in the results table above.</p></div></div>
 <div class="panel cmp-panel"><div class="pair-controls"><label><i class="pair-dot a"></i>Model A<select id="model-a"></select></label><label><i class="pair-dot b"></i>Model B<select id="model-b"></select></label></div>
   <div class="compare-tools"><label>Experiment<select id="compare-run"></select></label><span class="state-tag" id="pair-state" aria-live="polite"></span></div>
   <div id="pair-table"></div><div id="pair-evidence" class="cmp-evidence"></div><details class="coverage"><summary>See which experiments cover these versions</summary><div id="coverage"></div></details>
   <details class="profile-detail"><summary>Model profiles, training and licenses</summary><div id="profiles"></div></details>
 </div></section>
-<section id="library" class="section"><div class="section-head"><div><h2>Model library</h2><p>Explore each version’s capabilities, inputs and outputs, training data and methods, and license terms.</p></div></div>
+<section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>Model library</h2><p>Explore each version’s capabilities, inputs and outputs, training data and methods, and license terms.</p></div></div>
   <div class="lib-tools"><label class="searchlabel"><span class="sr-only">Search model profiles</span><span aria-hidden="true">⌕</span><input type="search" id="library-search" placeholder="Model, team or capability"></label><label><span class="sr-only">Filter models by access</span><select id="lib-access"><option value="">All access types</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label><span id="lib-count" class="small" aria-live="polite"></span></div>
   <div id="catalog"></div><button type="button" class="more" id="more-models">Show more models</button>
 </section>
-<section id="updates" class="section methods"><div><h2>How to read the results</h2>
+<section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
+  <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
+  <div class="score-guide">
+    <section><h2>FDB three-part score</h2>
+      <p>We match the same model version across the overlap and tool-use evaluations in a report series. All five input percentages must be reported. A measured zero counts.</p>
+      <ol><li><strong>Interruption response.</strong> The FDB v1.5 response rate for a genuine user interruption.</li>
+      <li><strong>Appropriate continuation.</strong> The mean of the FDB v1.5 continuation rates for a backchannel, side talk and background speech. Each scenario has equal weight.</li>
+      <li><strong>Tool use.</strong> The strict full-task Pass@1 rate in FDB v3.</li></ol>
+      <p class="score-equation">FDB score = (interruption response + appropriate continuation + tool pass rate) / 3</p>
+      <p>We calculate from the reported precision. Scores are shown to one decimal place on a 0–100 scale. Equal displayed scores share a rank, and the next rank reflects how many models precede it.</p>
+    </section>
+    <section><h2>What a rank means</h2>
+      <p>The cross-report order is provisional. The Qwen and Realtime-Venus reports test different versions and configurations. Choose the within-report view to compare models evaluated together. Access filters preserve the rank and score in the selected scope.</p>
+      <p>Weights, model snapshots and evaluation settings can affect the order. Open a score for its inputs and the original tables. Incomplete FDB results remain available as individual measurements. Research baselines and the human reference appear in the scenario explorer and model library.</p>
+    </section>
+    <section><h2>Six capabilities</h2>
+      <p>The capability matrix covers genuine interruptions, resistance to false interruptions, turn-taking, latency, dialogue quality and task execution. Each cell leads to the supporting measures, their units, test conditions and source. Coverage counts how many capabilities have at least one reported value.</p>
+      <p>Stop time, reply time and time to first audio use different timing boundaries. Simulated and real-time clocks also differ. Read these values in their original settings. Vision tests remain available as supplementary results.</p>
+      <p><a href="?board=capabilities#leaderboard">Open the capability matrix →</a></p>
+    </section>
+  </div>
+</section>
+<section id="updates" data-page="methodology" hidden class="section methods"><div><h2>How to read the results</h2>
   <p>Each table shows one experiment from one report. Select a metric to put its column first and sort the models. Arrows show whether higher or lower values are better. The accompanying chart follows the source table’s row order.</p>
   <p>“Not listed” means the atlas has no value for that version under those conditions. A measured zero appears as 0. In the comparison table, check the notes for differences in model snapshots, timing methods, reasoning settings or scoring.</p>
   <p>Datasets, code and model weights can have separate licenses. Follow the source links for the full protocol, license terms and other metrics.</p></div>
   <div><h2>Updates</h2><p class="snapshot">As of <time id="asof"></time>, the atlas covers <strong id="bench-count">—</strong> core protocols, <strong id="model-count">—</strong> model versions and baselines, and <strong id="score-count">—</strong> reported values.</p><div id="changes"></div><a class="plain-link" href="./atlas-data.js">View the dataset ↗</a></div>
 </section>
 </div></main>
-<footer><div class="wrap footline"><a class="wordmark" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>Full-duplex speech benchmarks</span><a href="#top">Back to top ↑</a></div></footer>
+<footer><div class="wrap footline"><a class="wordmark" href="#leaderboard"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>Full-duplex speech benchmarks</span><a id="back-to-top" href="#leaderboard">Back to top ↑</a></div></footer>
 </body></html>

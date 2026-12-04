@@ -1,0 +1,210 @@
+#ranking-board {
+  padding-top: 20px;
+  padding-bottom: 46px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.board-tabs, .board-controls, .board-options, .board-access,
+.board-section-head, .board-dialog-head, .board-profile-sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.board-tabs {
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.board-tabs button {
+  min-height: 42px;
+  padding: 0 0 8px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: clamp(16px, 1.6vw, 19px);
+  font-weight: 580;
+}
+.board-tabs button[aria-pressed="true"] {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+.board-controls {
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 15px 0 11px;
+}
+.board-access { gap: 5px }
+.board-access button {
+  padding: 5px 14px;
+  min-height: 34px;
+  border: 1px solid #beccc0;
+  border-radius: 22px;
+  color: #304f41;
+  background: var(--panel);
+  font-size: 15px;
+  font-weight: 570;
+}
+.board-access button:hover { background: #eaf1e5 }
+.board-access button[aria-pressed="true"] { color: #fff; background: #215443; border-color: #215443 }
+.board-search-label { width: min(100%, 225px) }
+.board-search-label input { min-height: 35px; padding-block: 5px }
+.board-options { gap: 7px 18px; margin-bottom: 14px }
+.board-options label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 14px;
+}
+.board-options select { width: auto; min-height: 35px; margin: 0; padding: 4px 7px; font-size: 15px }
+.board-options [hidden] { display: none }
+#board-count { margin-left: auto; color: var(--muted); font-size: 14px }
+.board-section {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.board-section + .board-section { margin-top: 22px }
+.board-section-head { gap: 2px 18px; padding: 14px 17px 12px }
+.board-section-head h2 { font: 640 clamp(20px, 2.2vw, 25px)/1.2 var(--sans); letter-spacing: -.018em }
+.board-section-head p { font-size: 14px; color: var(--muted); line-height: 1.45 }
+.board-scroll { overflow: auto; overscroll-behavior-x: contain; border-radius: 0 0 11px 11px }
+.board-scroll:focus-visible { outline-offset: -3px }
+.board-scroll table { width: 100%; table-layout: fixed; border-collapse: collapse }
+.board-scroll th, .board-scroll td {
+  color: var(--ink);
+  border-bottom: 1px solid #e0e7dc;
+  padding: 8px 13px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.board-scroll thead th {
+  background: #eef2e9;
+  color: #40574b;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 605;
+  line-height: 1.35;
+}
+.board-score-table thead th, .board-score-table td { text-align: right }
+.board-score-table thead [data-col="rank"], .board-score-table td[data-col="rank"] {
+  text-align: center;
+  width: 6%;
+  color: var(--muted);
+}
+.board-score-table thead [data-col="model"] { width: 31%; text-align: left }
+.board-scroll thead th[aria-sort] { background: #dfeadd; color: #244d39 }
+.board-scroll tbody th { background: var(--panel); text-align: left; font-weight: 540 }
+.board-scroll tbody tr:last-child > * { border-bottom: 0 }
+.board-scroll tbody tr:hover > * { background: #f5f7f0 }
+.board-score-table td.board-active-score { background: #f0f6ec; color: #18593f }
+.board-scroll .board-inspect {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.board-scroll .board-inspect:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 3px }
+.board-model .board-inspect:first-child {
+  display: block;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.board-scroll .board-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-top: 3px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font: 580 12px/1.45 var(--sans);
+}
+.board-scroll .board-open { background: #e7f0e2; color: #2c5941 }
+.board-scroll .board-hosted { background: #f6e9df; color: #7c4932 }
+.board-report-name, .board-coverage { margin-left: 6px; font: 450 12px/1.3 var(--sans); color: var(--muted) }
+.board-score-table td .board-inspect { min-width: 3ch; font-size: 17px; font-weight: 540 }
+.board-active-score .board-inspect { font-weight: 660 !important }
+.board-missing { color: #65766b }
+.board-matrix-table thead [data-col="model"] { width: 23% }
+.board-matrix-table .board-inspect[data-inspect="capability"] { width: 100%; text-align: left }
+.board-matrix-table .board-inspect strong { display: block; font-size: 16px; font-weight: 620 }
+.board-matrix-table .board-inspect small { display: block; font-size: 13px; line-height: 1.32; color: var(--muted) }
+.board-more { font-size: 12px; color: var(--teal) }
+.board-empty { padding: 16px 12px; color: var(--muted) }
+#board-evidence {
+  width: min(665px, calc(100% - 24px));
+  max-height: 86vh;
+  max-height: 86dvh;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #a9bcac;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 18px 72px #19342932;
+}
+#board-evidence::backdrop { background: #152d26a6 }
+.board-dialog-head {
+  position: sticky;
+  top: 0;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.board-dialog-head h2 { font: 620 clamp(18px, 2.3vw, 23px)/1.25 var(--sans); overflow-wrap: anywhere }
+.board-close {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 12px;
+  background: #f1f5ec;
+}
+.board-dialog-body { padding: 15px 20px 22px }
+.board-dialog-body h3 { font: 640 18px/1.3 var(--sans); margin-bottom: 4px }
+.board-computed { color: var(--teal); font: 600 29px/1.25 var(--sans); margin-bottom: 6px }
+.board-intro, .board-source p { color: var(--muted); font-size: 15px; line-height: 1.55 }
+.board-source { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 14px }
+.board-source:first-child { margin-top: 0; padding-top: 0; border-top: none }
+.board-source p { margin-top: 6px }
+.board-source > a, .board-profile-sources a { font-size: 14px }
+.board-raw { margin-block: 9px; width: 100%; table-layout: auto }
+.board-raw th { width: 77%; font-size: 14px; background: #f3f6ee }
+.board-raw td { text-align: right; white-space: nowrap; font-size: 16px }
+.board-profile-sources { gap: 3px 12px; margin-top: 10px }
+.board-license { margin-top: 18px }
+@media (max-width: 760px) {
+  #ranking-board { padding-top: 13px }
+  #board-count { width: 100%; margin: 1px 0 0 }
+  .board-controls { gap: 8px; padding-block: 10px }
+  .board-section-head { padding: 12px }
+  .board-scroll th, .board-scroll td { padding: 8px }
+  .board-matrix-table:has(th:nth-child(3)) { min-width: 800px }
+  .board-matrix-table th:first-child { position: sticky; left: 0; z-index: 1; width: 155px; box-shadow: 1px 0 var(--line) }
+}
+@media (max-width: 580px) {
+  .board-tabs { gap: 16px }
+  .board-search-label { width: 100% }
+  .board-options { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 7px 10px }
+  .board-options label { display: block }
+  .board-options label[hidden] { display: none }
+  .board-options select { width: 100%; margin-top: 2px }
+  .board-options .board-matrix-option, #board-count { grid-column: 1 / -1 }
+  .board-section-head p { font-size: 13px }
+  .board-score-table thead [data-col="rank"] { width: 12%; white-space: nowrap; padding-inline: 3px; overflow-wrap: normal }
+  .board-score-table thead [data-col="model"] { width: 54% }
+  .board-score-table thead [data-col]:not([data-col="rank"], [data-col="model"], [aria-sort]),
+  .board-score-table td[data-col]:not([data-col="rank"], .board-active-score) { display: none }
+  .board-coverage, .board-report-name { display: block; margin: 3px 0 0 }
+  .board-dialog-head, .board-dialog-body { padding-inline: 14px }
+}
+@media (pointer: coarse) {
+  .board-access button, .board-tabs button, .board-options select, .board-close { min-height: 44px }
+  .board-score-table td .board-inspect { min-height: 35px; min-width: 44px }
+}

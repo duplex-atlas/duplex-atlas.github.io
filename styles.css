@@ -50,6 +50,35 @@ nav a,.repo,#language-switch,.footline a:last-child { color:var(--ink);text-deco
 nav a:hover,.repo:hover,#language-switch:hover,.footline a:last-child:hover { color:var(--teal);text-decoration:underline }
 #language-switch { white-space:nowrap }
 .repo { border-left:1px solid var(--line);padding-left:23px }
+[data-page][hidden] { display:none }
+.navline nav a[aria-current="page"] { color:var(--teal);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px }
+.board-mast { background:#edf3e9;border-bottom:1px solid #cfdacb;padding:24px 0 }
+.board-mast-inner { display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap }
+.board-date { font-size:13px;font-weight:600;color:#406251 }
+.board-date time { font-variant-numeric:tabular-nums }
+.route-title { color:#16382e;font:500 clamp(2.2rem,4vw,3.2rem)/1.1 var(--serif);letter-spacing:-.035em }
+html:lang(zh-CN) .route-title { font-weight:580;letter-spacing:.01em }
+.board-mast .route-title { margin:5px 0 }
+.board-intro { color:var(--muted);line-height:1.45 }
+.scenario-entry { display:inline-block;color:var(--teal);font-weight:600;text-underline-offset:4px;white-space:nowrap }
+.scenario-entry span { margin-inline-start:4px }
+.score-guide { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px;margin:22px 0 34px }
+.score-guide section { padding-block-start:13px;border-top:1px solid var(--line) }
+.score-guide section:first-child { grid-row:span 2 }
+.score-guide h2 { font-size:1.55rem }
+.score-guide p,.score-guide ol { margin:10px 0 0;max-width:75ch }
+.score-guide ol { padding-inline-start:1.4em }
+.score-guide li+li { margin-block-start:6px }
+.score-guide .score-equation { background:#eaf2e8;color:#214a39;font-weight:600;padding:12px 15px;border-inline-start:3px solid #75a787 }
+@media(max-width:730px) {
+  .score-guide { grid-template-columns:1fr }
+  .board-mast { padding:16px 0 }
+  .board-mast .route-title { font-size:clamp(1.95rem,6.8vw,2.6rem) }
+}
+@media(max-width:380px) {
+  .navline nav { gap:4px }
+  .navline nav a { font-size:13px }
+}
 .scenario-head { background:linear-gradient(110deg,#f2f6ed,#edf3e9 72%,#f5f2e7);border-bottom:1px solid #cfdacb;padding:23px 0 18px }
 .scenario-lead { display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,24%);align-items:center;gap:32px }
 .scenario-context { color:#366c58;font-size:13px;line-height:1.4;font-weight:650;letter-spacing:.075em;text-transform:uppercase }
