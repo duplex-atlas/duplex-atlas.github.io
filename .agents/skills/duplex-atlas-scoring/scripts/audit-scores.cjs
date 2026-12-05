@@ -37,13 +37,28 @@ const testsPerBehavior = {
 function auditRow(row, basis) {
   const label = `${basis}/${row.id}`;
   const sourceKeys = new Set(), sourceFamilies = new Set();
-  let measured = 0, estimated = 0, axesUsed = 0;
+  let measured = 0, estimated = 0, axesUsed = 0, measuredAxes = 0;
   let measuredWeight = 0, estimatedWeight = 0, measuredPerformance = 0, estimatedPerformance = 0;
   for (const [id, counts] of Object.entries(testsPerBehavior)) {
     const axis = row.abilities[id];
     const numBehaviors = Object.keys(counts).length;
     const behaviorWeight = 1 / (6 * numBehaviors);
     assert.deepEqual(axis.scenarios.map(s => s.id), Object.keys(counts), label);
+    const evidenceKeys = new Set();
+    for (const witness of axis.measuredEvidence) {
+      const run = runs.get(witness.runId);
+      assert.ok(run && data.sources[run.citation]?.url, `${label} lacks public endorsement source`);
+      assert.equal(ranking.endorsementAxes.get(run.family + "/" + witness.metricId), id, label);
+      const key = JSON.stringify([witness.runId, witness.metricId]);
+      assert.ok(!evidenceKeys.has(key), `${label} repeats endorsement ${key}`);
+      evidenceKeys.add(key);
+      close(witness.raw, observed(row.id, witness.runId, witness.metricId), label);
+      sourceFamilies.add(run.family);
+    }
+    const credited = evidenceKeys.size > 0;
+    const axisCredit = credited ? 10 / 6 : 0;
+    if (credited) measuredAxes++;
+    close(axis.coverageCredit, axisCredit, label);
     let used = 0, axisPoints = 0;
     for (const scenario of axis.scenarios) {
       const testCount = counts[scenario.id];
@@ -69,12 +84,10 @@ function auditRow(row, basis) {
         close(input.score, score, label);
         close(input.weight, weight, label);
         const performance = 0.9 * score * weight;
-        let credit = 0;
         if (input.kind === "observed") {
           measured++;
           measuredWeight += weight;
           measuredPerformance += performance;
-          credit = 10 * weight;
           close(input.raw, source, label);
         } else {
           assert.equal(input.kind, "estimated", label);
@@ -88,23 +101,25 @@ function auditRow(row, basis) {
           estimatedWeight += weight;
           estimatedPerformance += performance;
         }
-        close(input.coveragePoints, credit, label);
+        close(input.coveragePoints, 0, label);
         close(input.performancePoints, performance, label);
-        close(input.contribution, performance + credit, label);
-        points += performance + credit;
+        close(input.contribution, performance, label);
+        points += performance;
       }
-      close(scenario.score, points / behaviorWeight, label);
+      close(scenario.score, points / (0.9 * behaviorWeight), label);
       axisPoints += points;
     }
     assert.equal(axis.coveredScenarios, used, label);
-    if (used) {
+    close(axis.performancePoints, axisPoints, label);
+    if (used || credited) {
       axesUsed++;
-      close(axis.score, 6 * axisPoints, label);
+      close(axis.score, 6 * (axisPoints + axisCredit), label);
     } else {
       assert.equal(axis.score, null, label);
     }
   }
   assert.equal(row.axisCount, axesUsed, label);
+  assert.equal(row.measuredAxisCount, measuredAxes, label);
   assert.equal(row.observedCount, measured, label);
   assert.equal(row.estimatedCount, estimated, label);
   assert.deepEqual(new Set(row.sourceFamilies), sourceFamilies, label);
@@ -115,7 +130,8 @@ function auditRow(row, basis) {
   assert.ok(unknownWeight >= -1e-8, label);
   close(row.measuredPerformance, measuredPerformance, label);
   close(row.estimatedPerformance, estimatedPerformance, label);
-  close(row.coverageCredit, 10 * measuredWeight, label);
+  const coverageCredit = 10 * measuredAxes / 6;
+  close(row.coverageCredit, coverageCredit, label);
   if (!axesUsed || row.configurationConflict) {
     assert.equal(row.tier, "unscored", label);
     assert.equal(row.score, null, label);
@@ -124,30 +140,71 @@ function auditRow(row, basis) {
     return;
   }
   assert.equal(row.tier, "composite", label);
-  const total = measuredPerformance + estimatedPerformance + 10 * measuredWeight;
+  const total = measuredPerformance + estimatedPerformance + coverageCredit;
   close(row.score, total, label);
   close(row.fullCoverageRange[0], total, label);
-  close(row.fullCoverageRange[1], total + 100 * unknownWeight, label);
+  close(row.fullCoverageRange[1], Math.min(100, total + 90 * unknownWeight + 10 - coverageCredit), label);
 }
 
-// Drop one known result while preserving every other input to the model.
-function auditWithheldObservation(modelId, runId, metricId, raw, weight) {
+// Use one published run at a time so later independent measurements cannot fill the same slot.
+function isolatedRow(modelId, runId, values) {
   const copy = structuredClone(data);
   const run = copy.runs.find(r => r.id === runId);
   const model = run.rows.find(r => r.model === modelId);
-  const index = run.metrics.indexOf(metricId);
-  assert.ok(index >= 0, metricId);
-  // Isolate this report from future repeat studies that could substitute another reading.
+  model.values = run.metrics.map(metric => values[metric] ?? null);
   copy.runs = [run];
   copy.transferSpecs = [];
-  const rowWith = value => {
-    model.values[index] = value;
-    return globalThis.buildAtlasRanking(copy).atlasBoard("measured").find(r => r.id === modelId);
-  };
-  const published = rowWith(raw), withheld = rowWith(null);
-  const label = `withheld/${modelId}/${metricId}`;
-  close(published.measuredWeight - withheld.measuredWeight, weight, label);
-  close(published.score - withheld.score, weight * (0.9 * raw + 10), label);
+  // Retain the verified original FDB partition even though this fixture contains a single run.
+  const subsetOnly = {rows: [], byModel: new Map(), fdbSingleStepShare: estimates.fdbSingleStepShare};
+  return globalThis.buildAtlasRanking(copy, subsetOnly).atlasBoard("measured").find(r => r.id === modelId);
+}
+
+function auditEndorsements() {
+  const first = isolatedRow("mini", "act", {initN: 0});
+  close(first.score, 10 / 6, "first direct zero");
+  close(first.measuredPerformance, 0, "zero-success performance");
+  assert.equal(first.measuredAxisCount, 1);
+  assert.equal(isolatedRow("mini", "act", {}).score, null);
+
+  // A second direct test of the same ability improves the evidence without repeating the credit.
+  const silent = observed("mini", "act", "silentP");
+  const once = isolatedRow("mini", "act", {silentP: silent});
+  const twice = isolatedRow("mini", "act", {silentP: silent, initN: 0});
+  assert.equal(twice.abilities.control.measuredEvidence.length, 2);
+  close(twice.score, once.score, "additional zero in an already tested ability");
+  close(twice.coverageCredit, 10 / 6, "one credit for both tests");
+
+  const other = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82});
+  const weak = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82, bg: 26});
+  close(weak.coverageCredit, other.coverageCredit, "same continuation credit");
+  close(weak.score - other.score, 0.9 * 26 / 18, "weak result adds performance");
+
+  const rawOnly = isolatedRow("grok3", "joi-tools", {joiPassSingle: 96.67});
+  assert.equal(rawOnly.inputs.length, 0, "Joi single tool is outside the fixed performance grid");
+  close(rawOnly.measuredWeight, 0, "raw-only evidence");
+  close(rawOnly.score, 10 / 6, "raw-only tool result establishes the ability");
+  assert.equal(rawOnly.abilities.tools.measuredEvidence[0].metricId, "joiPassSingle");
+
+  const tau = isolatedRow("gem4", "tau", {tau: observed("gem4", "tau", "tau")});
+  assert.equal(tau.inputs.length, 0, "Tau Voice v2 has no fixed-grid tool performance slot");
+  assert.equal(tau.abilities.tools.measuredEvidence[0].metricId, "tau");
+  close(tau.score, 10 / 6, "verified Tau Voice tool-task result endorses task execution");
+
+  const easy = isolatedRow("rt15", "f3-difficulty", {f3EasyPass: 75});
+  close(easy.measuredWeight, 0.36 / 18, "36 of 100 original FDB cases");
+  close(easy.measuredPerformance, 0.9 * 75 * 0.36 / 18, "single-step performance scope");
+  close(easy.coverageCredit, 10 / 6, "full task-execution credit from one direct subset");
+  assert.equal(isolatedRow("qao30", "f15-qwen", {stop: 0.5}).score, null, "timing alone");
+
+  const mixed = ranking.atlasBoard("mixed");
+  for (const measured of ranking.atlasBoard("measured")) {
+    const counterpart = mixed.find(r => r.id === measured.id);
+    assert.equal(counterpart.measuredAxisCount, measured.measuredAxisCount, measured.id);
+    close(counterpart.coverageCredit, measured.coverageCredit, measured.id);
+    for (const axis of ranking.boardScoreAxes) {
+      assert.deepEqual(counterpart.abilities[axis].measuredEvidence, measured.abilities[axis].measuredEvidence, measured.id);
+    }
+  }
 }
 
 function auditRanks(rows) {
@@ -182,13 +239,14 @@ function explain(row, basis) {
   console.log(`Sources: ${row.observedCount} observed, ${row.estimatedCount} estimated; tested protocols: ${row.sourceFamilies.join(", ") || "—"}`);
   if (row.configurationConflict) console.log("Conflicting reported configurations suppress the composite.");
   if (row.fullCoverageRange) {
-    console.log(`Performance: ${fmt(row.measuredPerformance)} measured + ${fmt(row.estimatedPerformance)} estimated; coverage credit: ${fmt(row.coverageCredit)} points`);
-    console.log(`Fixed test weight: ${fmt(100 * row.measuredWeight)}% measured, ${fmt(100 * row.estimatedWeight)}% estimated, ${fmt(100 * row.unknownWeight)}% unknown`);
-    console.log("Current total to perfect direct results on all remaining tests:", row.fullCoverageRange.map(fmt).join(" to "));
+    console.log(`Performance: ${fmt(row.measuredPerformance)} measured + ${fmt(row.estimatedPerformance)} estimated; ability credit: ${fmt(row.coverageCredit)} points (${row.measuredAxisCount}/6 directly evidenced)`);
+    console.log(`Fixed performance-test weight: ${fmt(100 * row.measuredWeight)}% measured, ${fmt(100 * row.estimatedWeight)}% estimated, ${fmt(100 * row.unknownWeight)}% unknown`);
+    console.log("Current total to perfect results on unknown tests and evidence for every remaining ability:", row.fullCoverageRange.map(fmt).join(" to "));
   }
   for (const axis of ranking.boardScoreAxes) {
     const ability = row.abilities[axis];
     console.log(`  ${axis} ${fmt(ability.score)} (${ability.coveredScenarios}/${ability.scenarios.length} behaviors)`);
+    for (const witness of ability.measuredEvidence) console.log(`    direct ability evidence · ${witness.runId}/${witness.metricId} · raw ${witness.raw}`);
     for (const item of ability.inputs) {
       const source = item.estimateId ? ` from ${item.sourceRunId}/${item.sourceMetricId} via ${item.estimateId}` : "";
       console.log(`    ${item.scenarioId} · ${item.runId}/${item.metricId} · ${item.kind}${source} · raw ${item.raw} · score ${fmt(item.score)} · weight ${(100 * item.weight).toFixed(2)}% · points ${item.contribution.toFixed(3)}`);
@@ -210,9 +268,8 @@ for (const basis of ["mixed", "measured"]) {
   if (args.length) explain(rows.find(row => row.id === args[0]), basis);
   console.log(`Verified ${rows.length} ${basis} board rows.`);
 }
-auditWithheldObservation("mini", "act", "initN", 0, 1/18);
-auditWithheldObservation("qao30", "f15-qwen", "bg", 26, 1/18);
-console.log("Verified withholding a measured zero or a weak result removes its fixed points.");
+auditEndorsements();
+console.log("Verified first direct zero, same-ability repeats, weak measurements, off-grid evidence and identical credit on both boards.");
 auditFdb();
 if (args.length) {
   const item = ranking.ranked().find(entry => entry.id === args[0]);

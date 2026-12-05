@@ -352,7 +352,8 @@
     return (estimated ? "≈ " : "") + score.toFixed(1);
   }
   function inputCounts(observed, estimated) {
-    return t(observed + " measured · " + estimated + " estimated", observed + " 项实测 · " + estimated + " 项推算");
+    return t("Performance inputs · " + observed + " measured · " + estimated + " estimated",
+      "表现分输入 · " + observed + " 项实测 · " + estimated + " 项推算");
   }
   const conditionLabels = {
     silentP:t("Silence instruction given before the conversation (P)", "对话前给出静默指令（P）"),
@@ -362,7 +363,10 @@
     return (families[input.family] || input.family) + " · " + (conditionLabels[input.metricId] || data.metrics[input.metricId].label);
   }
   function coverageText(ability) {
-    return ability.coveredScenarios + "/" + ability.scenarios.length + t(" behaviors scored", " 个行为有分");
+    return ability.coveredScenarios + "/" + ability.scenarios.length + t(" behaviors with performance data", " 个行为有表现数据");
+  }
+  function measuredAbilities(row) {
+    return row.measuredAxisCount + "/" + ranking.boardScoreAxes.length + t(" abilities directly tested", " 项能力有实测背书");
   }
   function coverageSummary(row) {
     const summary = el("div", "board-fixed-coverage");
@@ -379,12 +383,21 @@
       meter.append(segment);
       labels.push((100 * weight).toFixed(1) + "% " + label);
     }
-    summary.append(meter, el("small", "board-coverage-key", labels.join(" · ")));
+    summary.append(el("small", "board-coverage-key", t("Coverage of the performance tests", "表现分所用测试的加权覆盖率")),
+      meter, el("small", "board-coverage-key", labels.join(" · ")));
     return summary;
   }
   function lowestMeasurement(row) {
     const inputs = row.inputs.filter(input => input.kind === "observed");
-    if (!inputs.length) return null;
+    if (!inputs.length) {
+      const reading = ranking.boardScoreAxes.flatMap(key => row.abilities[key].measuredEvidence)[0];
+      if (!reading) return null;
+      const metric = data.metrics[reading.metricId];
+      const line = link(t("Qualifying result · ", "背书实测 · ") + metric.label + " " + number(reading.raw, metric),
+        metricLink(reading.runId, reading.metricId, row.id));
+      line.className = "board-lowest-result";
+      return line;
+    }
     const lowest = inputs.reduce((low, input) => input.score < low.score ? input : low);
     const metric = data.metrics[lowest.metricId];
     const lowerIsBetter = metric.direction === "down";
@@ -392,22 +405,22 @@
       lowerIsBetter ? metric.label : compactBehaviors[lowest.scenarioId] || metric.label;
     const unit = lowest.metricId === "respQual" ? "/100" : "%";
     const value = estimateFormat.format(lowest.raw) + unit + (lowerIsBetter ? " ↓" : "");
-    const line = link(t("Lowest measured · ", "最低实测 · ") + name + " " + value, metricLink(lowest.runId, lowest.metricId, row.id));
+    const line = link(t("Lowest measured performance input · ", "计表现分的最低实测 · ") + name + " " + value, metricLink(lowest.runId, lowest.metricId, row.id));
     line.className = "board-lowest-result";
-    line.title = inputName(lowest) + " · " + t("Lowest measured performance after aligning score directions",
-      "按统一的得分方向选出表现最低的实测项") + (lowerIsBetter ? t(" · raw value, lower is better", " · 原始值，越低越好") : "");
+    line.title = inputName(lowest) + " · " + t("Lowest direct result among the performance inputs after aligning score directions",
+      "在计表现分的直接实测中，按统一得分方向选出最低项") + (lowerIsBetter ? t(" · raw value, lower is better", " · 原始值，越低越好") : "");
     return line;
   }
   function atlasTable(title, note, entries) {
     const group = section(title, note);
     group.dataset.tier = entries[0].tier;
-    const columns = [["rank", t("Rank", "名次")], ["model", t("Model & weighted coverage", "模型与加权覆盖率")],
+    const columns = [["rank", t("Rank", "名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
       ["overall", indexName], ...ranking.capabilities.map(key => [key, dimensions[key]])];
     const {scroller, body} = makeTable(title, columns, "atlas", "overall");
     for (const row of entries) {
       const {model} = row;
       const tr = body.insertRow();
-      Object.assign(tr.dataset, {model:model.id, tier:row.tier, coverage:row.axisCount,
+      Object.assign(tr.dataset, {model:model.id, tier:row.tier, coverage:row.axisCount, measuredAbilities:row.measuredAxisCount,
         measured:row.observedCount, estimated:row.estimatedCount, families:row.sourceFamilies.length});
       const rankCell = tr.insertCell(); rankCell.dataset.col = "rank";
       if (row.rank) {
@@ -416,15 +429,13 @@
         rankCell.textContent = String(row.rank);
       } else rankCell.append(emptyCell());
       const identity = modelHeader(model);
-      const covered = row.axisCount + "/" + ranking.boardScoreAxes.length + t(" abilities", " 项能力");
       const counts = Object.values(row.abilities).reduce((count, ability) => ({
         used:count.used + ability.coveredScenarios, total:count.total + ability.scenarios.length
       }), {used:0,total:0});
       tr.dataset.coveredScenarios = counts.used;
       tr.dataset.totalScenarios = counts.total;
-      identity.append(el("small", "board-atlas-coverage", covered + " · " + counts.used + "/" + counts.total + t(" behaviors", " 个行为")));
+      identity.append(el("small", "board-atlas-coverage", measuredAbilities(row)));
       if (Number.isFinite(row.score)) {
-        identity.append(coverageSummary(row));
         const lowest = lowestMeasurement(row);
         if (lowest) identity.append(lowest);
       }
@@ -440,7 +451,7 @@
         total.append(button);
         const performance = (row.measuredPerformance + row.estimatedPerformance).toFixed(1);
         total.append(el("small", "board-score-basis", t(performance + " performance", "表现 " + performance)),
-          el("small", "board-score-basis", t(row.coverageCredit.toFixed(1) + " coverage", "实测覆盖 " + row.coverageCredit.toFixed(1))));
+          el("small", "board-score-basis", t(row.coverageCredit.toFixed(1) + " ability credit", "能力实测 " + row.coverageCredit.toFixed(1))));
       } else total.append(el("span", "board-missing", t("Unranked", "未入榜")));
       for (const key of ranking.capabilities) {
         const ability = row.abilities[key];
@@ -467,7 +478,14 @@
           cell.dataset.status = "unmeasured";
           cell.append(el("span", "board-missing", statusText.unmeasured));
         }
-        if (ability.scenarios.length) cell.append(el("small", "board-scenario-count", coverageText(ability)));
+        if (ability.scenarios.length) {
+          cell.dataset.directlyTested = String(ability.measuredEvidence.length > 0);
+          if (Number.isFinite(ability.score)) {
+            const status = ability.inputs.length === 0 ? t("Ability credit only", "仅能力实测分") :
+              ability.measuredEvidence.length ? t("Directly tested", "有实测背书") : t("Estimated only", "仅推算");
+            cell.append(el("small", "board-scenario-count", status));
+          }
+        }
         if (ability.inputs.some(input => input.metricId === "f3EasyPass"))
           cell.append(el("small", "board-scenario-caption", t("FDB single-step subset", "FDB 单步子集")));
         if (state.basis === "mixed") appendEstimateButtons(cell, model, key);
@@ -486,8 +504,8 @@
     const groups = [];
     if (sorted.length) {
       const group = atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
-        t("Performance earns up to 90 points and direct test coverage earns up to 10. Every model faces the same six abilities and fixed test weights. Select a score for its breakdown.",
-          "总分由表现（90 分）和实测覆盖（10 分）组成。所有模型共用六项能力和同一套测试权重。点开分数可查看各项贡献。"), sorted);
+        t("Performance earns up to 90 points. Any accepted direct test of an ability earns its full share of the other 10 points, once per ability. Open a score to see the reports.",
+          "表现占 90 分。其余 10 分由六项能力均分。每项能力只要有一份认可的直接实测，就拿到该项完整的实测分。点开分数可看出处。"), sorted);
       group.querySelector(".board-section-head").append(link(t("Qwen 3.0 and 3.1 score breakdown", "Qwen 3.0 与 3.1 计分对照"), "#atlas-method"));
       groups.push(group);
     }
@@ -1005,7 +1023,7 @@
       const label = estimated ? estimateLabel(calculation) : t("Measured", "实测");
       const unit = input.metricId === "respQual" ? " / 100" : "%";
       const value = (estimated ? "≈ " : "") + estimateFormat.format(input.raw) + unit;
-      const weight = t("Weight in this score ", "总分权重 ") + estimateFormat.format(100 * input.weight) + "%";
+      const weight = t("Share of performance weight ", "表现权重占比 ") + estimateFormat.format(100 * input.weight) + "%";
       item.append(el("strong", "", inputName(input)),
         el("small", "", label + " · " + (Number.isFinite(row.score) ? weight : t("No composite", "无综合分"))));
       const isError = data.metrics[input.metricId].direction === "down";
@@ -1029,9 +1047,9 @@
       }
       if (isError) item.append(el("small", "", t("Higher-is-better score ", "换算成越高越好的得分 ") + expression));
       if (Number.isFinite(row.score)) {
-        const equation = estimateFormat.format(input.weight * 100) + "% × (0.90 × " +
-          estimateFormat.format(input.score) + (estimated ? ")" : " + 10)") + " ≈ " +
-          estimateFormat.format(input.contribution) + t(" points", " 分");
+        const equation = estimateFormat.format(input.weight * 100) + "% × 0.90 × " +
+          estimateFormat.format(input.score) + " ≈ " + estimateFormat.format(input.performancePoints) +
+          t(" performance points", " 表现分");
         item.append(el("small", "board-input-equation", equation));
         if (input.metricId === "f3EasyPass") {
           const share = estimateFormat.format(100 * input.scope);
@@ -1047,11 +1065,37 @@
     container.append(list);
   }
 
+  function addMeasurementCredit(container, row, key) {
+    const evidence = row.abilities[key].measuredEvidence;
+    if (!evidence.length) {
+      container.append(el("p", "board-intro", t("Direct ability credit pending an accepted measurement.",
+        "尚无认可的直接实测，本项能力暂未取得实测分。")));
+      return;
+    }
+    const detail = el("details", "board-coverage-sensitivity");
+    detail.dataset.endorsement = key;
+    const credit = estimateFormat.format(10 / ranking.boardScoreAxes.length);
+    const reportNames = [...new Set(evidence.map(item => runs.get(item.runId).short))];
+    const awarded = Number.isFinite(row.score) ? "+" + credit + t(" points", " 分") : t("Unranked", "未入榜");
+    detail.append(el("summary", "", t("Directly tested · ", "实测背书 · ") + awarded + " · " + reportNames.join(t(", ", "、"))));
+    const list = el("ul", "board-sensitivity-list");
+    for (const item of evidence) {
+      const run = runs.get(item.runId), metric = data.metrics[item.metricId];
+      const entry = el("li");
+      entry.append(link(run.short + " · " + metric.label + " · " + number(item.raw, metric),
+        metricLink(run.id, item.metricId, row.id)), " · ", sourceLink(run));
+      list.append(entry);
+    }
+    detail.append(list);
+    container.append(detail);
+  }
+
   function addScenarios(container, row, key) {
     const ability = row.abilities[key];
     const section = el("section", "board-scored-behaviors");
     section.dataset.axis = key;
     section.append(el("h3", "", dimensions[key] + " · " + coverageText(ability)));
+    addMeasurementCredit(section, row, key);
     for (const scenario of ability.scenarios) {
       const covered = Number.isFinite(scenario.score);
       const block = el("div", "board-scored-behavior");
@@ -1060,10 +1104,10 @@
       const title = el("h4", "", t(...scenario.label));
       if (covered) {
         const estimated = scenario.inputs.some(input => input.kind === "estimated");
-        title.append(" · " + scoreText(scenario.score, estimated));
+        title.append(" · " + scoreText(scenario.score, estimated) + t(" performance", " 表现分"));
         block.append(title);
         const weight = scenario.inputs[0].scenarioWeight;
-        if (Number.isFinite(row.score)) block.append(el("small", "", t("Behavior’s share of total ", "此行为占总分 ") +
+        if (Number.isFinite(row.score)) block.append(el("small", "", t("Behavior’s share of performance weight ", "此行为的表现权重占比 ") +
           estimateFormat.format(weight * 100) + "%"));
         block.append(el("small", "", t(" · " + scenario.inputs.length + "/" + scenario.testCount + " prescribed tests with evidence",
           " · " + scenario.inputs.length + "/" + scenario.testCount + " 项指定测试有依据")));
@@ -1083,8 +1127,11 @@
       const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
       container.append(el("p", "board-computed", scoreText(ability.score, estimated) + " / 100"),
         el("p", "board-intro", inputCounts(ability.inputs.length - estimated, estimated) + " · " +
-          t("Score on this ability’s full test set; each ability accounts for one sixth of the total.",
-            "按该能力完整的指定测试计分，每项能力占总分的六分之一。")));
+          t("Ability score out of 100. The performance component uses the prescribed tests. One qualifying measurement earns the ability’s full direct-test credit.",
+            "单项能力满分 100 分。表现分按指定测试计算，任一认可的实测即可取得该能力完整的实测分。")));
+      if (Number.isFinite(row.score)) container.append(el("p", "board-calculation",
+        t("Contribution to the composite · ", "计入总分 · ") + estimateFormat.format(ability.performancePoints) +
+        t(" performance + ", " 表现分 ＋ ") + estimateFormat.format(ability.coverageCredit) + t(" ability credit", " 能力实测分")));
     }
     if (ability.scenarios.length) addScenarios(container, row, key);
     if (key === "latency") container.append(el("p", "board-intro", t(
@@ -1101,30 +1148,30 @@
   function addAtlasComposite(container, model) {
     const row = boardRows[state.basis].get(model.id);
     container.append(el("p", "board-computed", scoreText(row.score, row.estimatedCount) + " / 100"),
-      el("p", "", t("Overall rank ", "综合排名 ") + "#" + row.rank + " · " + inputCounts(row.observedCount, row.estimatedCount)),
+      el("p", "", t("Overall rank ", "综合排名 ") + "#" + row.rank + " · " + measuredAbilities(row)),
       coverageSummary(row));
     const breakdown = el("dl", "board-point-breakdown");
     for (const [label, points] of [
       [t("Measured performance", "实测表现"), row.measuredPerformance],
       [t("Estimated performance", "推算表现"), row.estimatedPerformance],
-      [t("Direct test coverage", "实测覆盖"), row.coverageCredit]
+      [t("Abilities directly tested", "能力实测分"), row.coverageCredit]
     ]) {
       const part = el("div");
       part.append(el("dt", "", label), el("dd", "", estimateFormat.format(points) + t(" pts", " 分")));
       breakdown.append(part);
     }
     container.append(breakdown, el("p", "", t(
-      "Six abilities have equal weight. In each ability, its behaviors share the weight equally, then each behavior’s prescribed tests share its weight equally. Missing tests earn zero points and keep their original weight. A measured zero earns coverage credit. Estimates earn performance points only.",
-      "六项能力等权，各能力内的行为平分权重，每个行为内的指定测试再平分权重。缺项保留原有权重，当前得零分。实测零分仍获覆盖分；推算只贡献表现分。")),
+      "Each ability with an accepted direct measurement earns 10/6 points once, including when the measurement is zero. More tests can supply performance results. An estimate contributes to performance, and its original measurement can independently support the ability it actually tested.",
+      "每项能力只要有认可的直接实测，就获得一次 10/6 分，实测为零同样有效。其他测试可以补充表现数据。推算只贡献表现分，其来源实测可以为实际测过的能力提供背书。")),
       el("p", "board-calculation", t("Performance ", "表现 ") + estimateFormat.format(row.measuredPerformance + row.estimatedPerformance) +
-        t(" / 90 + coverage ", " / 90 ＋实测覆盖 ") + estimateFormat.format(row.coverageCredit) + " / 10 → " + scoreText(row.score, row.estimatedCount)));
+        " + (" + row.measuredAxisCount + "/" + ranking.boardScoreAxes.length + " × 10) → " + scoreText(row.score, row.estimatedCount)));
     const covered = ranking.boardScoreAxes.filter(axis => Number.isFinite(row.abilities[axis]?.score));
-    if (row.fullCoverageRange && row.unknownWeight > 1e-10) {
+    if (row.fullCoverageRange && row.fullCoverageRange[1] - row.score > 1e-10) {
       const [low,high] = row.fullCoverageRange.map(value => value.toFixed(1));
       const detail = el("details", "board-coverage-sensitivity");
       detail.append(el("summary", "", t("Points available from missing tests · ", "缺项对总分的影响 · ") + low + "–" + high),
-        el("p", "", t("The lower end is today’s total. The upper end assumes perfect direct measurements for all the currently unknown weight. Both keep every existing input and estimate fixed. These endpoints describe scoring headroom.",
-          "下端是本次总分。上端假定当前缺失的全部权重都取得满分实测。两端均固定当前已有实测与推算值，表示尚可获得的分数空间。")));
+        el("p", "", t("The lower end is today’s total. At the upper end, every missing performance test earns full marks and each untested ability gains direct evidence. Existing measurements and estimates are held fixed.",
+          "下端是当前总分。上端假设所有缺失的表现测试取得满分，各项尚无背书的能力均获得直接实测。已有实测和推算保持当前取值。")));
       container.append(detail);
     }
     container.append(weightSensitivity(row));
@@ -1144,15 +1191,16 @@
 
   function weightSensitivity(row) {
     const detail = el("details", "board-coverage-sensitivity");
-    detail.append(el("summary", "", t("How does coverage credit affect the rank?", "实测覆盖分的占比如何影响名次？")),
-      el("p", "", t("Keep the tests and inputs fixed. Change the maximum points for direct coverage and assign the rest of the 100 points to performance. Models with the same one-decimal score share a rank.",
-        "固定所有测试和输入，只调整实测覆盖的满分，其余分值用于表现。得分四舍五入到一位小数相同的模型并列。")));
+    detail.append(el("summary", "", t("How does credit for tested abilities affect the rank?", "能力实测分的占比如何影响名次？")),
+      el("p", "", t("Vary the points shared by the six abilities for direct measurement. The remaining points reward performance on the same tests. Totals tied at one decimal share a rank.",
+        "调整由六项能力平分的实测分上限，其余分值用于相同测试上的表现。得分保留一位小数后相同的模型并列。")));
     const ranked = [...boardRows[state.basis].values()].filter(candidate => Number.isFinite(candidate.score));
     const list = el("ul", "board-sensitivity-list");
     for (const coverageMax of [5, 10, 15]) {
       const results = ranked.map(candidate => {
         const performance = candidate.measuredPerformance + candidate.estimatedPerformance;
-        const total = coverageMax === 10 ? candidate.score : performance * (100 - coverageMax) / 90 + candidate.measuredWeight * coverageMax;
+        const total = coverageMax === 10 ? candidate.score : performance * (100 - coverageMax) / 90 +
+          candidate.measuredAxisCount / ranking.boardScoreAxes.length * coverageMax;
         return {id:candidate.id, model:candidate.model, shown:Number(total.toFixed(1))};
       });
       const own = results.find(result => result.id === row.id).shown;
@@ -1160,7 +1208,7 @@
       const high = Math.max(...results.map(result => result.shown));
       const leaders = results.filter(result => result.shown === high).map(result => result.model.name).join(t(", ", "、"));
       const item = el("li");
-      item.append(el("strong", "", t(coverageMax + " coverage points", "实测覆盖占 " + coverageMax + " 分")),
+      item.append(el("strong", "", t(coverageMax + " points for tested abilities", "能力实测占 " + coverageMax + " 分")),
         " · #" + rank + " (" + own.toFixed(1) + ") · " + t("Leader ", "榜首 ") + leaders);
       list.append(item);
     }

@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.7",
+  "revision": "2026.12.05.8",
   "sources": {
     "dfPause": {"name":"Diffuplex · pause and smooth turn-taking results (Table 2)","url":"https://arxiv.org/html/2610.17780v1#S5.T2"},
     "f10original": {"name":"FDB v1.0 · original turn-taking results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
@@ -1372,6 +1372,11 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05",
+      "id":"2026.12.05.8",
+      "text":"Award measurement credit once per ability when any recognized public benchmark provides a direct result for the model. Show the supporting sources separately from the fixed performance tests."
+    },
     {
       "date":"2026-12-05",
       "id":"2026.12.05.7",

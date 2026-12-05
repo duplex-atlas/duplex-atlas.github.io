@@ -215,6 +215,29 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   const performanceFraction = 0.9;
   const measuredCredit = 10;
 
+  // Evidence that an ability was tested can be narrower, on a different scale,
+  // or use a different scorer than one of the fixed performance tests.
+  const endorsementAxes = new Map();
+  for (const [axis, scenarios] of Object.entries(boardScenarios)) {
+    for (const scenario of scenarios) for (const {family, metricId} of scenario.protocols.flat()) {
+      endorsementAxes.set(family + "/" + metricId, axis);
+    }
+  }
+  const additionalEvidence = {
+    interrupt: {act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"]},
+    continuation: {act:["resistN"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"]},
+    turn: {f10:["pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR"],
+      f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"]},
+    dialogue: {interaction:["cohere"], mtalk:["mtWho"], joi:["omit"]},
+    tools: {f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"], tau:["tau"]},
+    control: {interaction:["ibFloorTake"]}
+  };
+  for (const [axis, families] of Object.entries(additionalEvidence)) {
+    for (const [family, metricIds] of Object.entries(families)) {
+      for (const metricId of metricIds) endorsementAxes.set(family + "/" + metricId, axis);
+    }
+  }
+
   function isAttributedCopy(reading, modelId) {
     const row = runs.get(reading.runId).rows.find(row => row.model === modelId);
     if (!row?.citedFromRun) return false;
@@ -269,7 +292,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return null;
   }
 
-  function boardRow(model, includeEstimates) {
+  function selectPerformance(model, includeEstimates) {
     const abilities = {};
     const inputs = [];
     for (const axis of capabilities) {
@@ -283,43 +306,95 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
           reading.scenarioWeight = scenarioWeight;
           reading.weight = scenarioWeight * reading.scope / protocols.length;
           reading.performancePoints = reading.weight * performanceFraction * reading.score;
-          reading.coveragePoints = reading.kind === "observed" ? reading.weight * measuredCredit : 0;
-          reading.contribution = reading.performancePoints + reading.coveragePoints;
+          reading.coveragePoints = 0;
+          reading.contribution = reading.performancePoints;
           points += reading.contribution;
         }
-        const score = readings.length ? points / scenarioWeight : null;
+        const score = readings.length ? points / (performanceFraction * scenarioWeight) : null;
         return {id, label, score, testCount:protocols.length, inputs:readings};
       });
       const available = scenarios.filter(item => item.inputs.length);
-      const score = available.length ? available.reduce((sum, item) => sum + item.score, 0) / definitions.length : null;
       const axisInputs = available.flatMap(item => item.inputs);
-      abilities[axis] = {score, inputs:axisInputs, scenarios, coveredScenarios:available.length};
+      abilities[axis] = {score:null, inputs:axisInputs, scenarios, coveredScenarios:available.length};
       inputs.push(...axisInputs);
     }
-    const covered = Object.values(abilities).filter(entry => entry.inputs.length);
-    const axisCount = covered.length;
-    const sourceFamilies = [...new Set(inputs.map(item => runs.get(item.sourceRunId).family))];
-    const configs = inputs.map(item => globalThis.atlasConditions?.configFor(runs.get(item.sourceRunId), model.id, item.sourceMetricId) ||
-      runs.get(item.sourceRunId).rows.find(row => row.model === model.id)?.inferenceConfig);
-    const configurationConflict = ["backend","revision","precision","quantization","quantizationScope"].some(key =>
+    return {abilities, inputs};
+  }
+
+  function setup(modelId, runId, metricId) {
+    const run = runs.get(runId);
+    return globalThis.atlasConditions?.configFor(run, modelId, metricId) ||
+      run.rows.find(row => row.model === modelId)?.inferenceConfig;
+  }
+  function conflicting(configs) {
+    return ["backend","revision","precision","quantization","quantizationScope"].some(key =>
       new Set(configs.map(cfg => cfg?.[key]).filter(Boolean)).size > 1);
+  }
+
+  // Resolve credit from direct observations once, before considering any
+  // transfer. A repeated result may establish participation even when it has
+  // no uniquely comparable performance score.
+  const endorsementCache = new Map();
+  function directEndorsements(model, directInputs) {
+    const configs = directInputs.map(i => setup(model.id, i.runId, i.metricId));
+    const selected = new Set(directInputs.map(i => i.runId + "/" + i.metricId));
+    const candidates = [];
+    for (const reading of [...Object.values(model.evidence).flat(), ...model.auxiliary]) {
+      const {runId, metricId, value:raw} = reading;
+      const run = runs.get(runId);
+      const axis = endorsementAxes.get(run.family + "/" + metricId);
+      if (!axis || !data.sources[run.citation]?.url || raw < 0 ||
+          (data.metrics[metricId].unit === "%" && raw > 100) || isAttributedCopy(reading, model.id)) continue;
+      const config = setup(model.id, runId, metricId);
+      const scored = selected.has(runId + "/" + metricId);
+      if (scored || !conflicting([...configs, config])) candidates.push({axis, runId, metricId, raw, config, scored});
+    }
+    // When no scored source resolves a disagreement between additional
+    // deployments, withhold those conflicting sources instead of choosing one.
+    return candidates.filter(item => item.scored || candidates.every(other => !conflicting([item.config, other.config])))
+      .map(({axis, runId, metricId, raw}) => ({axis, runId, metricId, raw}));
+  }
+
+  function boardRow(model, includeEstimates) {
+    const {abilities, inputs} = selectPerformance(model, includeEstimates);
+    if (!endorsementCache.has(model.id)) {
+      const directInputs = includeEstimates ? selectPerformance(model, false).inputs : inputs;
+      endorsementCache.set(model.id, directEndorsements(model, directInputs));
+    }
+    const evidence = endorsementCache.get(model.id);
+    const total = (items, key) => items.reduce((sum, item) => sum + item[key], 0);
+    for (const [axis, ability] of Object.entries(abilities)) {
+      ability.measuredEvidence = evidence.filter(item => item.axis === axis);
+      ability.coverageCredit = ability.measuredEvidence.length ? measuredCredit / boardScoreAxes.length : 0;
+      ability.performancePoints = total(ability.inputs, "performancePoints");
+      if (ability.inputs.length || ability.measuredEvidence.length)
+        ability.score = (ability.performancePoints + ability.coverageCredit) * boardScoreAxes.length;
+    }
+    const measuredAxisCount = boardScoreAxes.filter(axis => abilities[axis].measuredEvidence.length).length;
+    const axisCount = boardScoreAxes.filter(axis => abilities[axis].score !== null).length;
+    const sourceRunIds = [...inputs.map(i => i.sourceRunId), ...evidence.map(e => e.runId)];
+    const sourceFamilies = [...new Set(sourceRunIds.map(runId => runs.get(runId).family))];
+    const configurationConflict = conflicting([
+      ...inputs.map(i => setup(model.id, i.sourceRunId, i.sourceMetricId)),
+      ...evidence.map(e => setup(model.id, e.runId, e.metricId))
+    ]);
     const observed = inputs.filter(item => item.kind === "observed");
     const estimated = inputs.filter(item => item.kind === "estimated");
-    const total = (items, key) => items.reduce((sum, item) => sum + item[key], 0);
     const measuredWeight = total(observed, "weight");
     const estimatedWeight = total(estimated, "weight");
     const unknownWeight = Math.max(0, 1 - measuredWeight - estimatedWeight);
     const measuredPerformance = total(observed, "performancePoints");
     const estimatedPerformance = total(estimated, "performancePoints");
-    const coverageCredit = total(observed, "coveragePoints");
+    const coverageCredit = measuredCredit * measuredAxisCount / boardScoreAxes.length;
     const score = axisCount && !configurationConflict ? measuredPerformance + estimatedPerformance + coverageCredit : null;
     const tier = score === null ? "unscored" : "composite";
-    // Conditional on retaining the current measured and estimated inputs. Only
-    // the still unknown fraction can earn new performance and measurement credit.
-    const fullCoverageRange = score === null ? null : [score, Math.min(100, score + 100 * unknownWeight)];
+    // Hold scored inputs fixed. Outstanding performance slots and each still
+    // unendorsed ability can earn their remaining points independently.
+    const fullCoverageRange = score === null ? null : [score, Math.min(100,
+      score + 100 * performanceFraction * unknownWeight + measuredCredit - coverageCredit)];
     return {id:model.id, model, abilities, inputs, axisCount, sourceFamilies, configurationConflict,
       estimatedCount:estimated.length, observedCount:observed.length, tier, score, fullCoverageRange, rank:null,
-      measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, coverageCredit};
+      measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, measuredAxisCount, coverageCredit};
   }
 
   const boards = new Map();
@@ -402,5 +477,5 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   }
 
   return {models, baselines, capabilities, scoreAxes, boardScoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
-    atlasBoard, atlasRanked: () => atlasResults.slice()};
+    atlasBoard, endorsementAxes, atlasRanked: () => atlasResults.slice()};
 };
