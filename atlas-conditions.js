@@ -22,6 +22,7 @@ globalThis.atlasConditions = (() => {
     act: {freeze:"local", mini:"local", mos:"local", pers:"local", q35:"api", grok:"api", rt21:"api", gem25:"api"},
     multi: {gptlive:"api", gem38:"api", step:"api", mini:"h100", vuns:"h100"},
     mtalk: {human:"human"},
+    "tau-i18n": {gptlive:"api"},
     ttfa: {gem4:"api"}
   };
   function pathFor(run, id) {
@@ -61,6 +62,7 @@ globalThis.atlasConditions = (() => {
     vislive:["Streaming video evaluation: read each dataset, access mode and metric separately, including accuracy, PAUC and probe-mode accuracy.", "流式视频评测按数据集、访问方式和指标分别比较，包含准确率、PAUC 和探测模式准确率。"],
     visoff:["Offline video evaluation provides the complete sample. Each score uses the original dataset's criteria.", "离线视频评测提供完整样本，每个分数使用该数据集自己的标准。"],
     ttfa:["Google's launch result gives time to first audio. The methods describe the Artificial Analysis speech-speed evaluation. Only one numerical result is indexed for this endpoint.", "Google 发布结果提供首段音频延迟。方法说明引用 Artificial Analysis 语音速度测试。本站仅收录一个该端点的确切数值。"],
+    "tau-i18n":["Sierra’s archived voice-v2 task-completion score uses six languages and three service domains. GPT Live 1 used the gpt-6-astra reasoning backend at medium effort.", "Sierra 的 voice-v2 任务完成率汇总六种语言、三个客服领域的归档试次。GPT Live 1 使用 gpt-6-astra 后端和中推理档。"],
     tau:["Vendor-reported Tau Voice v2 completion. High thinking is specified for Gemini 4 Live. An equivalent setting for the comparator is unconfirmed.", "厂商报告的 Tau Voice v2 任务完成成绩。Gemini 4 Live 明确采用高思考档。对照版本的对应设置尚未核实。"]
   };
   // Stable English keys refer to primary sources in the shared dataset.
@@ -71,7 +73,8 @@ globalThis.atlasConditions = (() => {
     "f15-qwen":["f15"], "f15-venus":["f15"], "f10-qwen":["f10method"],
     "f3-qwen":["f3"], "f3-venus":["f3"], "f3-latencies":["f3"],
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
-    multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"]
+    multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"],
+    "tau-i18n":["tauGptTrials","tauGptSetup"]
   };
 
   // Only panels explicitly tied to one tested system in the paper share a
@@ -336,7 +339,7 @@ globalThis.atlasConditions = (() => {
     if (run.family === "multi" || (run.family === "act" && metric === "userN"))
       return say("conditional","Only trials with an observable opportunity enter this measure, so systems can have different denominators.","只有形成可观察机会的试验才计入该指标，各系统的分母可能不同。");
     if (isJoi(run)) return say("conditional","Case definitions and tools match. Reasoning, parallel calls, delivery scheduling and clocks are service specific.","用例与工具相同。推理、并发调用、交付调度和时钟取决于具体服务。");
-    if (run.family === "tau") return say("insufficient","An equivalent thinking setting for the two services is unconfirmed.","目前无法核实这两个服务采用等效的思考档位。");
+    if (run.id === "tau") return say("insufficient","An equivalent thinking setting for the two services is unconfirmed.","目前无法核实这两个服务采用等效的思考档位。");
     if (run.family === "mtalk" && pa !== "human" && pb !== "human")
       return say("matched","Same recorded group-conversation benchmark, language slice and role rubric for this reported measure.","此指标使用相同的录制多人对话评测、语言分组与角色评分规则。");
     if (run.family === "act") return say("matched","Compare the same graded behavior and instruction condition in the bilingual panel.","此列比较双语结果中同一行为、同一指令条件下的成绩。");

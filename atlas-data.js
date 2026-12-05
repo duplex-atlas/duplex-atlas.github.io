@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.8",
+  "revision": "2026.12.05.9",
   "sources": {
     "dfPause": {"name":"Diffuplex · pause and smooth turn-taking results (Table 2)","url":"https://arxiv.org/html/2610.17780v1#S5.T2"},
     "f10original": {"name":"FDB v1.0 · original turn-taking results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
@@ -60,6 +60,11 @@ globalThis.DUPLEX_ATLAS = {
     "gem4card": {"name":"Google DeepMind · Gemini 4 Audio model card","url":"https://deepmind.google/models/model-cards/gemini-4-audio/"},
     "gemreport": {"name":"Google DeepMind · Gemini 4 Live evaluation methods","url":"https://deepmind.google/models/evals-methodology/gemini-4-live/"},
     "gempost": {"name":"Google · Gemini 4 Live launch results","url":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"},
+    "tauSierra": {"name":"Sierra · τ-i18n task completion across six languages","url":"https://sierra.ai/blog/tau-i18n"},
+    "tauGptTrials": {"name":"Sierra · GPT Live 1 voice-v2 trial frame and summary","url":"https://github.com/sierra-research/tau2-bench/blob/65e418bb7cea9cbf546811ac9ec96e7f4468e6c4/web/leaderboard/public/submissions/gpt-live-1_openai_2026-10-20/benchmark-submission.json"},
+    "tauGptSetup": {"name":"Sierra · GPT Live 1 voice-v2 configuration","url":"https://github.com/sierra-research/tau2-bench/blob/65e418bb7cea9cbf546811ac9ec96e7f4468e6c4/web/leaderboard/public/submissions/gpt-live-1_openai_2026-10-20/benchmark-metadata.json"},
+    "tauGemTrials": {"name":"Sierra · Gemini 3.8 extended-thinking voice-v2 trial frame and summary","url":"https://github.com/sierra-research/tau2-bench/blob/65e418bb7cea9cbf546811ac9ec96e7f4468e6c4/web/leaderboard/public/submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/benchmark-submission.json"},
+    "tauGemSetup": {"name":"Sierra · Gemini 3.8 extended-thinking configuration and rerun provenance","url":"https://github.com/sierra-research/tau2-bench/blob/65e418bb7cea9cbf546811ac9ec96e7f4468e6c4/web/leaderboard/public/submissions/gemini-3-8-live-extended-thinking_google_2026-10-07/benchmark-metadata.json"},
     "q38": {"name":"Alibaba Cloud · Qwen3.8 real-time model documentation","url":"https://www.alibabacloud.com/help/en/model-studio/qwen3-8-omni-flash-realtime"},
     "q38post": {"name":"Qwen · 3.8 Omni Flash technical overview","url":"https://qwen.ai/blog?id=qwen3.8-omni-flash"},
     "q35": {"name":"Qwen · 3.5 Omni technical overview","url":"https://qwen.ai/blog?id=qwen3.5-omni"},
@@ -725,7 +730,7 @@ globalThis.DUPLEX_ATLAS = {
     "ovb": {"label":"OmniVideoBench accuracy","unit":"%","direction":"up","definition":"Understanding accuracy on complete audiovisual samples."},
     "lvo": {"label":"LVOmniBench accuracy","unit":"%","direction":"up","definition":"Understanding accuracy on long audiovisual samples, as reported in Table 2."},
     "firstAudio": {"label":"Time to first audio","unit":"s","direction":"down","definition":"Time to first audio as reported by the vendor at launch."},
-    "tau": {"label":"Tau Voice v2 task score","unit":"%","direction":"up","definition":"Task score on Tau Voice v2 as reported at launch. Each row gives the model version and any disclosed thinking setting."}
+    "tau": {"label":"Tau Voice v2 task completion","unit":"%","direction":"up","definition":"Reported success in completing the caller’s customer-service task. Each report identifies the evaluated model and disclosed settings."}
   },
   "runs": [
     {
@@ -1303,6 +1308,23 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id":"tau-i18n",
+      "family":"tau",
+      "tier":"Additional benchmarks",
+      "name":"Tau Voice v2 · Sierra multilingual release",
+      "short":"Sierra · τ-i18n",
+      "title":"Can a voice agent complete customer-service tasks across six languages?",
+      "method":"Sierra’s voice-v2 release uses one trial per task, regular speech complexity and a GPT-5.5 caller at low reasoning effort. The task-completion summary covers six languages and three domains. Interaction and generation quality have separate scores.",
+      "sample":"2026-10-02 frozen calls · 900 planned per model across airline, retail and telecom",
+      "caveat":"Sierra also reports 68.5% for Gemini 3.8 Live Extended Thinking at high thinking, with 898 scored trials and two errors after a telecom rerun and recovery of infrastructure calls. This separate configuration is retained here as context. Google’s 65.1% comparison leaves the thinking setting unspecified. Sierra’s Grok Voice Think Fast 2.0 is a distinct snapshot from the Grok versions indexed in Atlas.",
+      "citation":"tauSierra",
+      "links":["tauGptTrials","tauGptSetup","tauGemTrials","tauGemSetup"],
+      "metrics":["tau"],
+      "rows":[
+        {"model":"gptlive","values":[79.9],"setup":"GPT Live 1 with gpt-6-astra, medium reasoning and the Marin voice. Sierra scored 891 trials and recorded nine errors. Its release announcement rounds the archived summary to 79.9%.","cohort":"Six-language voice-v2 release","inferenceConfig":{"sourceIds":["tauGptSetup"],"backend":"gpt-6-astra (medium)"}}
+      ]
+    },
+    {
       "id": "tau",
       "family": "tau",
       "tier": "Vendor reports",
@@ -1372,6 +1394,11 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05",
+      "id":"2026.12.05.9",
+      "text":"Score two overlap behaviors from one registered native protocol apiece. Add Tau Voice v2 end-to-end task completion to the four task-execution behaviors. Publish a 36-version score comparison and ranks using only FDB for the two overlap behaviors."
+    },
     {
       "date":"2026-12-05",
       "id":"2026.12.05.8",

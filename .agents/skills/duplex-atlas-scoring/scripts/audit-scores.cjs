@@ -24,13 +24,13 @@ function observed(model, runId, metricId) {
   return run?.rows.find(row => row.model === model)?.values[run.metrics.indexOf(metricId)];
 }
 
-// Published definitions for the fixed board, including tests missing from every model.
+// Fixed conditions per behavior. Equivalent native routes compete for a single condition.
 const testsPerBehavior = {
-  interrupt: {newRequest: 2, selectiveYield: 1},
-  continuation: {acknowledgment: 2, sideTalk: 1, backgroundSpeech: 1},
+  interrupt: {newRequest: 1, selectiveYield: 1},
+  continuation: {acknowledgment: 1, sideTalk: 1, backgroundSpeech: 1},
   turn: {replyWindow: 1, naturalPause: 1, naturalEnding: 1, scriptedPause: 1, groupStart: 1},
   dialogue: {grounding: 1, spokenResult: 1},
-  tools: {strictCalls: 1, multiTool: 1, changedRequest: 1},
+  tools: {strictCalls: 1, multiTool: 1, changedRequest: 1, endToEndTask: 1},
   control: {instructedSilence: 2, proactiveStart: 1, listenerFeedback: 1},
 };
 
@@ -178,6 +178,7 @@ function auditEndorsements() {
   const weak = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82, bg: 26});
   close(weak.coverageCredit, other.coverageCredit, "same continuation credit");
   close(weak.score - other.score, 0.9 * 26 / 18, "weak result adds performance");
+  close(weak.measuredPerformance, 10.3, "98%, 82%, 26% fill all three continuation behaviors");
 
   const rawOnly = isolatedRow("grok3", "joi-tools", {joiPassSingle: 96.67});
   assert.equal(rawOnly.inputs.length, 0, "Joi single tool is outside the fixed performance grid");
@@ -185,14 +186,17 @@ function auditEndorsements() {
   close(rawOnly.score, 10 / 6, "raw-only tool result establishes the ability");
   assert.equal(rawOnly.abilities.tools.measuredEvidence[0].metricId, "joiPassSingle");
 
-  const tau = isolatedRow("gem4", "tau", {tau: observed("gem4", "tau", "tau")});
-  assert.equal(tau.inputs.length, 0, "Tau Voice v2 has no fixed-grid tool performance slot");
+  const tau = isolatedRow("gem4", "tau", {tau: 79.6});
+  assert.equal(tau.inputs.length, 1, "one native end-to-end performance result");
   assert.equal(tau.abilities.tools.measuredEvidence[0].metricId, "tau");
-  close(tau.score, 10 / 6, "verified Tau Voice tool-task result endorses task execution");
+  assert.equal(tau.inputs[0].scenarioId, "endToEndTask");
+  close(tau.measuredPerformance, 2.985, "79.6% earns its share of the 3.75 end-to-end task points");
+  close(tau.coverageCredit, 10 / 6, "one task-execution credit");
+  close(tau.score, 2.985 + 10 / 6, "Tau native task performance and ability credit");
 
   const easy = isolatedRow("rt15", "f3-difficulty", {f3EasyPass: 75});
-  close(easy.measuredWeight, 0.36 / 18, "36 of 100 original FDB cases");
-  close(easy.measuredPerformance, 0.9 * 75 * 0.36 / 18, "single-step performance scope");
+  close(easy.measuredWeight, 0.36 / 24, "36 of 100 original FDB cases");
+  close(easy.measuredPerformance, 0.9 * 75 * 0.36 / 24, "single-step performance scope");
   close(easy.coverageCredit, 10 / 6, "full task-execution credit from one direct subset");
   assert.equal(isolatedRow("qao30", "f15-qwen", {stop: 0.5}).score, null, "timing alone");
 
@@ -205,6 +209,58 @@ function auditEndorsements() {
       assert.deepEqual(counterpart.abilities[axis].measuredEvidence, measured.abilities[axis].measuredEvidence, measured.id);
     }
   }
+}
+
+function auditNativeRoutes() {
+  const copy = structuredClone(data);
+  const primary = copy.runs.find(run => run.id === "f15-orig");
+  const secondary = copy.runs.find(run => run.id === "interaction-timing");
+  copy.runs = [primary, secondary];
+  copy.transferSpecs = [];
+  for (const run of copy.runs) {
+    run.rows = run.rows.filter(row => row.model === "freeze");
+    run.rows[0].values.fill(null);
+  }
+  const set = (run, id, value) => { run.rows[0].values[run.metrics.indexOf(id)] = value; };
+  const select = (mode = "measured", prediction) => globalThis.buildAtlasRanking(copy, prediction)
+    .atlasBoard(mode).find(row => row.id === "freeze");
+  for (const [metricId, otherMetric, weight] of [
+    ["interrupt", "ibInterruptPass", 1 / 12], ["bc", "ibUserBcPass", 1 / 18]
+  ]) {
+    set(primary, metricId, 0);
+    set(secondary, otherMetric, 95);
+    const both = select();
+    assert.equal(both.inputs.length, 1, "two reports fill one behavior");
+    assert.equal(both.inputs[0].metricId, metricId, "registered primary wins even at zero");
+    close(both.inputs[0].weight, weight, "full behavior share");
+    close(both.measuredPerformance, 0, "zero remains visible");
+    assert.equal(both.inputs[0].alternateRoutes[0].metricId, otherMetric);
+    close(both.inputs[0].alternateRoutes[0].raw, 95, "secondary result stays inspectable");
+    set(primary, metricId, null);
+    const alternate = select();
+    assert.equal(alternate.inputs[0].metricId, otherMetric, "secondary alone supplies the native result");
+    close(alternate.measuredPerformance, 0.9 * 95 * weight, "no penalty for absent primary");
+    close(alternate.coverageCredit, both.coverageCredit, "duplicate reports do not raise endorsement");
+    const transfer = {id: "audit-only", value: 99, transfer: {
+      source: {runId: secondary.id, metricId: otherMetric}, target: {runId: primary.id, metricId}
+    }};
+    const prediction = {rows: [transfer], byModel: new Map([["freeze", [transfer]]])};
+    assert.equal(select("mixed", prediction).inputs[0].metricId, otherMetric, "direct secondary precedes estimated primary");
+    set(secondary, otherMetric, null);
+  }
+  set(primary, "bc", 34);
+  const repeat = structuredClone(primary);
+  repeat.id = "audit-repeat";
+  repeat.rows[0].values[repeat.metrics.indexOf("bc")] = 88;
+  copy.runs.push(repeat);
+  assert.equal(select().inputs.length, 0, "conflicting independent repeats do not yield a best-of result");
+  repeat.rows[0].values[repeat.metrics.indexOf("bc")] = 34;
+  repeat.rows[0].citedFromRun = primary.id;
+  assert.equal(select().inputs.length, 1, "an explicitly attributed copy does not occupy another route");
+  const pre = isolatedRow("mini", "act", {silentP: 100});
+  const preAndIn = isolatedRow("mini", "act", {silentP: 100, silentI: 100});
+  close(pre.measuredPerformance, 2.5, "pre-session silence is one of two distinct conditions");
+  close(preAndIn.measuredPerformance, 5, "both distinct silence conditions fill the behavior");
 }
 
 function auditRanks(rows) {
@@ -270,6 +326,8 @@ for (const basis of ["mixed", "measured"]) {
 }
 auditEndorsements();
 console.log("Verified first direct zero, same-ability repeats, weak measurements, off-grid evidence and identical credit on both boards.");
+auditNativeRoutes();
+console.log("Verified native route precedence, held-out reports, estimates, conflicting repeats, silence conditions and end-to-end task points.");
 auditFdb();
 if (args.length) {
   const item = ranking.ranked().find(entry => entry.id === args[0]);

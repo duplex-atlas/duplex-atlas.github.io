@@ -60,6 +60,11 @@
       "gem4card": {"name":"Google DeepMind · Gemini 4 Audio 模型卡"},
       "gemreport": {"name":"Google DeepMind · Gemini 4 Live 评测方法"},
       "gempost": {"name":"Google · Gemini 4 Live 发布数据"},
+      "tauSierra": {"name":"Sierra · τ-i18n 六种语言任务完成评测"},
+      "tauGptTrials": {"name":"Sierra · GPT Live 1 voice-v2 试次及汇总成绩"},
+      "tauGptSetup": {"name":"Sierra · GPT Live 1 voice-v2 受测配置"},
+      "tauGemTrials": {"name":"Sierra · Gemini 3.8 扩展思考版 voice-v2 试次及汇总成绩"},
+      "tauGemSetup": {"name":"Sierra · Gemini 3.8 扩展思考版配置与复测记录"},
       "q38": {"name":"阿里云 · Qwen3.8 实时版模型文档"},
       "q38post": {"name":"Qwen · 3.8 Omni Flash 技术说明"},
       "q35": {"name":"Qwen · 3.5 Omni 技术说明"},
@@ -598,7 +603,7 @@
       "ovb": {"label":"OmniVideoBench 准确率","definition":"完整音视频样本上的理解准确率。"},
       "lvo": {"label":"LVOmniBench 准确率","definition":"长音视频样本上的理解准确率，按论文表 2。"},
       "firstAudio": {"label":"首段音频延迟","definition":"厂商发布时给出的 time to first audio。"},
-      "tau": {"label":"Tau Voice v2 任务分","definition":"官方发布的 Tau Voice v2 任务成绩；查看行内思考档位及版本。"}
+      "tau": {"label":"Tau Voice v2 任务完成率","definition":"语音客服代理完成来电者任务的公开成绩。各份报告标明受测版本和已披露的设置。"}
     },
     "runs": {
       "f10-original": {
@@ -933,6 +938,16 @@
           "gem4": {"setup":"厂商发布的首段音频延迟；此处未给出高思考档延迟。"}
         }
       },
+      "tau-i18n": {
+        "tier":"补充评测",
+        "name":"Tau Voice v2 · Sierra 多语种评测",
+        "short":"Sierra · τ-i18n",
+        "title":"语音代理能否在六种语言中完成客服任务？",
+        "method":"Sierra 的 voice-v2 评测每题运行一次，使用常规语音复杂度，来电者由低推理档 GPT-5.5 模拟。任务完成率涵盖六种语言和三个领域。交互与生成质量另行评分。",
+        "sample":"2026-10-02 冻结的通话 · 每模型计划 900 次，覆盖航空、零售和电信",
+        "caveat":"Sierra 另测了高思考档的 Gemini 3.8 Live Extended Thinking，包括一次电信场景复测与基础设施故障恢复后的通话，共 898 次计分、两次错误，成绩为 68.5%。此配置在这里单独说明。Google 发布的 65.1% 对照值未披露思考档位。Sierra 的 Grok Voice Think Fast 2.0 与 Atlas 已收录的 Grok 版本不同。",
+        "rows":{"gptlive":{"setup":"GPT Live 1 搭配 gpt-6-astra 后端、中推理档和 Marin 声音。Sierra 对 891 次试次计分、记录九次错误，发布说明将归档汇总值四舍五入为 79.9%。","cohort":"六种语言 voice-v2 评测"}}
+      },
       "tau": {
         "tier": "厂商披露",
         "name": "Tau Voice v2 · Gemini 发布结果",
@@ -947,6 +962,7 @@
       }
     },
     "changes": {
+      "2026.12.05.9":"两个重叠语音行为各取一份认可的原协议实测。任务执行含四种行为，新增 Tau Voice v2 端到端任务完成。公布全部 36 个模型版本的新旧得分，并核算这两个行为仅用 FDB 时的排名。",
       "2026.12.05.8":"每项能力只需一项认可的公开实测即可获得完整的实测背书分，同一能力只计一次。能力明细分开展示背书来源与表现测项。",
       "2026.12.05.7":"主榜统一采用 100 分制，表现占 90 分，直接实测覆盖占 10 分。缺项的权重保留，实测为零也获得覆盖分。FDB 只测单步题时，按其在原始任务中的占比计分。",
       "2026.12.05.6":"Atlas 按 18 个行为计算六项能力得分，交互延迟单列。每项分数显示行为覆盖、来源权重和缺失行为对得分的影响。补入话尾接话与重叠语音的公开结果，按共同实测行为对照两个 Qwen Audio 版本。",

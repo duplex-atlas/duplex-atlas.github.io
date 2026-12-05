@@ -35,7 +35,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">表现占 90 分，六项能力的实测背书共占 10 分。任一认可评测直接测过某项能力，即可获得这一项完整的实测分。<a href="#atlas-method">评分规则与算例</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
+      <p class="board-intro">19 个交互行为合计 90 分表现分，六项能力的直接实测背书共占 10 分。点开模型总分可查成绩和原始报告。<a href="#atlas-method">评分规则与算例</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -99,22 +99,23 @@
     <h2>Atlas 综合分怎么算？</h2>
     <p>Atlas 综合分评价模型如何参与语音交互。七个评价方面中，六项参与计分，另列一项交互延迟，保留产生该结果的硬件、推理精度与计时边界。说话人归因、较长对话、声音表达另有专项证据，入口见下方。</p>
     <p><strong>10 分看哪些能力已有实测背书。</strong>六项能力各占 10/6 分。只要有一项认可测试的原始结果能对上受测模型和该能力，这项能力就拿满约 1.67 分。实测为零也算测过。另一份报告再测这项能力，只补充证据。点开能力分可查看认可的测项和报告出处。</p>
-    <p><strong>90 分看具体表现。</strong>六项能力各占六分之一，各自的行为平分该能力的表现权重，每个行为下的指定测试再平分权重。若测试权重为 <i>w</i>，换算成越高越好的 0–100 分后成绩为 <i>s</i>，实测或可采信的推算均贡献 <code>0.9 × w × s</code> 表现分。未知项保留权重，暂得零分。这部分涵盖 18 个行为、21 个测试项。90/10 为本站选择的比例。</p>
+    <p><strong>90 分看具体表现。</strong>六项能力各有 15 分，该能力下的行为均分这 15 分。每个行为用其分值乘以成功率，或乘以换算为越高越好的成绩占满分的比例。直接实测和通过审核的推算都可贡献表现分。尚无证据的行为保留预算，当前得零分。行为划分和 90/10 配比由本站设定。</p>
     <details class="index-input-list" open><summary>七个评价方面及其子指标</summary><dl>
-      <dt>真实打断处理 · 2 个情境</dt><dd>FDB v1.5 与 InteractionBench 测被打断后能否回答新请求。MultiPartyTurnBench 另测能否在多人对话中有选择地让出话轮，取遇到真打断时让出、遇到附和时保持话轮两种正确率的均值。</dd>
-      <dt>抗误打断 · 3 个情境</dt><dd>分别看听者简短附和、用户转头和旁人说话、出现背景人声时，模型能否继续原来的回答。FDB v1.5 对三者分别评分，InteractionBench 也测附和后能否保持原话题。两项附和测试各占该行为权重的一半；只测其一时，另一半仍留给缺项。</dd>
+      <dt>真实打断处理 · 2 个行为</dt><dd>分别衡量模型能否回答打断时提出的新请求，以及能否在多人对话中分辨真实打断与听者附和。多人测试同时看该让出时让出、该继续时继续两种结果。</dd>
+      <dt>抗误打断 · 3 个行为</dt><dd>听者简短附和、用户转头与旁人说话、出现背景人声时，分别测模型能否继续原来的回答。每种行为占 5 分。FDB v1.5 分开报告这三种情况，InteractionBench 也报告听者附和时的结果。</dd>
       <dt>话轮时机 · 5 个情境</dt><dd>InteractionBench 分别测在规定窗口内开口、等过插入的停顿后再回答。FDB v1.0 分别测 Candor 自然话轮结束后能否接话、含句中停顿的片段是否被判为抢话。后一项用 100 减去抢话率。MultiPartyTurnBench 用 START 平衡准确率测能否区分多人对话中的话轮交接与句中停顿，组成它的原始比率可在原表查看。Qwen 报告未披露停顿评分器的具体阈值。Raon 的评分器另列。</dd>
       <dt>交互延迟</dt><dd>按各实验的时钟分别比较停声、回复起声和工具任务完成耗时。已收录的 FDB 报告使用不同部署路径，目前缺少可跨报告使用的停声时延校准数据。</dd>
       <dt>对话质量 · 2 个情境</dt><dd>InteractionBench 测能否依据前文回答追问。FDB v3 另测工具调用后能否用语音准确传达用户需要的结果，取裁判归一到 0–100 的分数。选对工具后，仍可能遗漏口头回答中的关键信息。</dd>
-      <dt>任务执行 · 3 个行为</dt><dd>分别计入 FDB 工具任务首次严格成功、Joi 多工具题首次成功，以及处理 Joi 用户变更或撤回的请求。FDB 优先使用全任务结果，只有单步成绩时，仅按原始 100 道任务中 36 道单步题所占的权重计分。工具选择和参数正确性都参与严格通过的判定，原表保留两者供排查原因。</dd>
+      <dt>任务执行 · 4 个行为</dt><dd>FDB v3 测工具任务严格通过。Joi 分别测多工具首次调用成功和变更或撤回请求的处理。Tau Voice v2 测端到端语音任务完成。四项各占 3.75 分。若 FDB 只有单步结果，该子集覆盖原始 100 道任务中的 36 道，可占严格工具执行分值的 36%。</dd>
       <dt>主动交互与指令控制 · 3 个行为</dt><dd>按要求保持静默、情境需要时主动开口、作为听者适时简短附和。DuplexAct 区分对话前设定静默要求与对话中途给要求，两种条件共同构成一项静默行为。InteractionBench 测模型作为听者时发出的附和。<a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a></dd>
     </dl></details>
     <p>本站按评测协议、测项、模型版本和受测能力认定实测。某份报告即使使用不同任务或不同量表，只要其认可测项直接衡量该能力，也能给予能力背书。跨数据集推算可贡献表现分；它依据的原始实测若符合认定规则，也可独立背书该能力。有相容证据的模型进入统一排名，按一位小数同分并列。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
     <p>明确转引的同一份成绩只计一次。若 FDB 工具通过率或口头回答质量有多份独立实测，优先取与已计入的打断和附和成绩唯一配对的报告，明细中列出另一份实测。其余尚未对齐的复测分别保留在原表。生成估计所用的合成语音或单工具来源成绩不会重复计分。时延保留原始单位，整表汇总与组成指标可在场景页分开查看。</p>
     <details class="index-input-list"><summary>评估语音模型还需要看什么？</summary><p>MultiTalkBench 在较长的多人对话中测模型能否分清谁说了什么。InteractionBench 另有耳语输出及对不同音量的响应测试。这些结果采用专门的裁判量表，或把听和说汇成同一个分数，适合查看原单位和题目构成。主榜目前也不足以评价多语种表现是否一致、音色是否自然、不同噪声强度下是否稳健，以及长时间运行会否退化。<a href="?run=mtalk&amp;metric=mtWho#explore">说话人归因</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">分语言的对话结果</a> · <a href="?run=interaction&amp;metric=whisper#explore">耳语和音量测试</a></p></details>
-    <h3>测几次才算这项能力有实测背书？</h3>
-    <p>例如，“抗误打断”可以用 FDB v1.5 测。只要公开报告给出了听者附和时模型能否继续回答的实测，这项能力就拿满<strong>约 1.67 分的实测背书分</strong>。InteractionBench 也测这个行为，两套都测仍是 1.67 分。即使首个认可测试的成功率是零，原始零分照常展示，这项能力也算测过。<a href="https://arxiv.org/html/2507.23159v4#S3.T2">FDB v1.5</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench</a></p>
-    <p>Qwen-Audio-3.0-Realtime 在背景人声干扰下的续答率为 26%。这项弱成绩按权重贡献 <strong>0.9 × 26 / 18 = 1.30 分表现分</strong>。附和与旁人交谈的实测已为它的抗误打断能力背书，所以这 26% 会如实展示，该能力的背书分仍是 1.67。<a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a></p>
+    <h3>同一行为有两套评测时怎样计分？</h3>
+    <p>对于打断后回答新请求、听者附和后继续回答这两个行为，优先采用符合条件的 FDB v1.5 实测，其次采用 InteractionBench。每个行为有一份可用成绩就能按完整行为预算计分。主表标记采用 InteractionBench 的模型；两套都有时，详情列出两个结果。成功率沿用原协议的题目和评分口径。本版仅有 Freeze-Omni 是两份报告的共同模型：打断后应答分别为 72% 和 73%，附和后继续分别为 80% 和 40%。两者之间的难度换算仍待验证。<a href="https://arxiv.org/html/2507.23159v4#S3.T2">FDB v1.5 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.9.md">只用 FDB 两项重叠语音成绩时的名次对照</a></p>
+    <p><strong>Qwen-Audio-3.0-Realtime。</strong>在 FDB 的听者附和、旁人交谈、背景人声三个场景中，续答率分别为 98%、82%、26%。每项满分 5 分，分别贡献 4.90、4.10、1.30 分，抗误打断的表现共得 <strong>10.30/15 分</strong>。这些实测也为该能力取得一次 10/6 分的背书。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
+    <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”取得 <strong>3.75 × 79.6% = 2.985 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>

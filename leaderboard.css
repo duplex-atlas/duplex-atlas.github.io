@@ -169,6 +169,7 @@
 .board-weight-unknown { background:#e1e6de }
 .board-coverage-key { display:block; margin-top:3px; font:500 12px/1.35 var(--sans); color:var(--muted); font-variant-numeric:tabular-nums }
 .board-lowest-result { display:inline-block; margin-top:4px; color:var(--teal); font:500 12px/1.35 var(--sans); text-decoration:underline; text-decoration-color:#a8bdac; text-underline-offset:2px }
+.board-native-protocol { display:block; width:fit-content; margin:4px 0 0; color:var(--teal); font:600 12px/1.35 var(--sans); text-decoration:underline; text-underline-offset:2px }
 .board-scenario-count { display:block; margin:3px 0; color:var(--muted); font:550 12px/1.35 var(--sans) }
 .board-scenario-caption { display:block; margin:3px 0; color:var(--muted); font:450 12px/1.35 var(--sans); overflow-wrap:anywhere }
 .board-atlas-table [data-status="estimated"] > .board-inspect:first-of-type { color:#474568; font-size:16px; text-decoration:underline dotted; text-underline-offset:3px }

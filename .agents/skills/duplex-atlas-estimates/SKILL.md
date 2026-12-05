@@ -9,6 +9,8 @@ Work from the Duplex Atlas checkout containing `atlas-data.js`. The linked sourc
 
 Start with the exact model version, target dataset, behavior, metric, scorer and population. Search the public result tables for the target across reports in its protocol family. Keep the table's original unit and direction. A measured zero is evidence. A blank stays `null` in the source row even when Atlas can calculate a reference estimate elsewhere. [Source registry and runs](../../../atlas-data.js)
 
+First distinguish an observed native result from a prediction. Selecting a registered native protocol for a shared behavior leaves other benchmarks’ raw cells missing. To publish a number for a different target protocol, use the calibration rules below.
+
 Choose the method supported by the evidence.
 
 - **Published parts of the same experiment.** Recover counts only when the case totals, printed precision and complete partition identify a unique answer. Keep reconstructed and reweighted results labeled separately. [Count recovery and reweighting](references/estimation-rules.md#recover-a-result-within-one-protocol)

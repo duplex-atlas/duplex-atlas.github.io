@@ -11,6 +11,7 @@
   const t = (en, cn) => zh ? cn : en;
   const rawFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 8});
   const estimateFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 2});
+  const pointsFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 3});
   const singleAnchorFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 0});
   const multiAnchorFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 1});
   const models = new Map(ranking.models.map(model => [model.id, model]));
@@ -41,7 +42,7 @@
     groupStart:t("Group handoff", "多人话轮交接"), grounding:t("Grounded reply", "上下文追问"),
     spokenResult:t("Judged spoken answer", "口头答复裁判分"),
     strictCalls:t("FDB full task", "FDB 整题"), multiTool:t("Multi-tool", "多工具调用"),
-    changedRequest:t("Changed request", "请求变更"),
+    changedRequest:t("Changed request", "请求变更"), endToEndTask:t("End-to-end voice task", "端到端语音任务"),
     instructedSilence:t("Silence on request", "按指令静默"),
     proactiveStart:t("Proactive response", "情境触发后开口"),
     listenerFeedback:t("Give a backchannel", "模型发出附和")
@@ -383,7 +384,7 @@
       meter.append(segment);
       labels.push((100 * weight).toFixed(1) + "% " + label);
     }
-    summary.append(el("small", "board-coverage-key", t("Coverage of the performance tests", "表现分所用测试的加权覆盖率")),
+    summary.append(el("small", "board-coverage-key", t("Share of the performance budget", "表现分预算占比")),
       meter, el("small", "board-coverage-key", labels.join(" · ")));
     return summary;
   }
@@ -436,6 +437,13 @@
       tr.dataset.totalScenarios = counts.total;
       identity.append(el("small", "board-atlas-coverage", measuredAbilities(row)));
       if (Number.isFinite(row.score)) {
+        const ibOverlap = row.inputs.filter(input => input.routeStatus === "alternate");
+        if (ibOverlap.length) {
+          const native = link(t("Overlap scored on InteractionBench", "重叠语音采用 InteractionBench 成绩"), "#atlas-method");
+          native.className = "board-native-protocol";
+          native.title = ibOverlap.map(input => compactBehaviors[input.scenarioId]).join(t(" and ", "、"));
+          identity.append(native);
+        }
         const lowest = lowestMeasurement(row);
         if (lowest) identity.append(lowest);
       }
@@ -504,9 +512,9 @@
     const groups = [];
     if (sorted.length) {
       const group = atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
-        t("Performance earns up to 90 points. Any accepted direct test of an ability earns its full share of the other 10 points, once per ability. Open a score to see the reports.",
-          "表现占 90 分。其余 10 分由六项能力均分。每项能力只要有一份认可的直接实测，就拿到该项完整的实测分。点开分数可看出处。"), sorted);
-      group.querySelector(".board-section-head").append(link(t("Qwen 3.0 and 3.1 score breakdown", "Qwen 3.0 与 3.1 计分对照"), "#atlas-method"));
+        t("Each of six abilities offers 15 performance points. Open a score to see which behaviors earned them and which reports provide the evidence.",
+          "六项能力各有 15 分表现预算。点开分数，可看每个行为实际得了几分、采用哪一份报告。"), sorted);
+      group.querySelector(".board-section-head").append(link(t("Qwen and Gemini scoring examples", "Qwen 与 Gemini 计分算例"), "#atlas-method"));
       groups.push(group);
     }
     if (other.length) groups.push(atlasTable(t("Without a comparable score", "暂无可比总分"),
@@ -1047,8 +1055,8 @@
       }
       if (isError) item.append(el("small", "", t("Higher-is-better score ", "换算成越高越好的得分 ") + expression));
       if (Number.isFinite(row.score)) {
-        const equation = estimateFormat.format(input.weight * 100) + "% × 0.90 × " +
-          estimateFormat.format(input.score) + " ≈ " + estimateFormat.format(input.performancePoints) +
+        const equation = pointsFormat.format(90 * input.weight) + " × " +
+          estimateFormat.format(input.score) + "% ≈ " + pointsFormat.format(input.performancePoints) +
           t(" performance points", " 表现分");
         item.append(el("small", "board-input-equation", equation));
         if (input.metricId === "f3EasyPass") {
@@ -1056,6 +1064,16 @@
           item.append(el("small", "", t("The single-step subset covers " + share + "% of the strict-task test weight.",
             "单步题子集覆盖完整工具任务测试权重的 " + share + "%。")));
         }
+      }
+      if (input.alternateRoutes?.length) {
+        const alternate = el("small", "", t("Additional measurement of this behavior · ", "同一行为的其他实测 · "));
+        for (const [index, other] of input.alternateRoutes.entries()) {
+          if (index) alternate.append(" · ");
+          const run = runs.get(other.runId);
+          alternate.append(link(run.short + " · " + number(other.raw, data.metrics[other.metricId]),
+            metricLink(run.id, other.metricId, row.id)));
+        }
+        item.append(alternate);
       }
       if (input.metricId === "respQual") item.append(el("small", "", t(
         "Evaluator rating of the spoken answer, expressed on a 0–100 scale.",
@@ -1106,14 +1124,20 @@
         const estimated = scenario.inputs.some(input => input.kind === "estimated");
         title.append(" · " + scoreText(scenario.score, estimated) + t(" performance", " 表现分"));
         block.append(title);
-        const weight = scenario.inputs[0].scenarioWeight;
-        if (Number.isFinite(row.score)) block.append(el("small", "", t("Behavior’s share of performance weight ", "此行为的表现权重占比 ") +
-          estimateFormat.format(weight * 100) + "%"));
-        block.append(el("small", "", t(" · " + scenario.inputs.length + "/" + scenario.testCount + " prescribed tests with evidence",
-          " · " + scenario.inputs.length + "/" + scenario.testCount + " 项指定测试有依据")));
+        const budget = scenario.inputs[0].scenarioWeight * 90;
+        const earned = scenario.inputs.reduce((sum, input) => sum + input.performancePoints, 0);
+        if (Number.isFinite(row.score)) block.append(el("small", "",
+          t("Contribution to total · ", "对总分的贡献 · ") + pointsFormat.format(earned) + " / " + pointsFormat.format(budget)));
+        if (scenario.testCount > 1) block.append(el("small", "", t(" · " + scenario.inputs.length + "/" + scenario.testCount + " distinct conditions covered",
+          " · " + scenario.inputs.length + "/" + scenario.testCount + " 个不同条件有结果")));
+        if (scenario.routeOrder?.length) {
+          block.append(el("small", "", t("Atlas uses the FDB v1.5 result when eligible, then InteractionBench. The selected report keeps its native scoring method.",
+            "优先采用可计分的 FDB v1.5 实测，其次采用 InteractionBench。成绩沿用所选报告的评分口径。")));
+        }
         addScoreInputs(block, row, scenario.inputs);
       } else {
-        block.append(title, el("small", "", t("No scoring input in this view", "当前口径缺少可计分数据")));
+        block.append(title, el("small", "", t("Awaiting performance evidence · ", "尚缺表现证据 · ") + "0 / " +
+          pointsFormat.format(15 / ability.scenarios.length)));
       }
       section.append(block);
     }
@@ -1127,8 +1151,8 @@
       const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
       container.append(el("p", "board-computed", scoreText(ability.score, estimated) + " / 100"),
         el("p", "board-intro", inputCounts(ability.inputs.length - estimated, estimated) + " · " +
-          t("Ability score out of 100. The performance component uses the prescribed tests. One qualifying measurement earns the ability’s full direct-test credit.",
-            "单项能力满分 100 分。表现分按指定测试计算，任一认可的实测即可取得该能力完整的实测分。")));
+          t("Ability score out of 100. Behaviors split the ability’s 15 performance points. A recognized direct result earns the ability’s full measurement credit.",
+            "单项能力按百分制展示。下属行为平分 15 分表现预算，任一认可的直接测试可取得该能力全部实测背书分。")));
       if (Number.isFinite(row.score)) container.append(el("p", "board-calculation",
         t("Contribution to the composite · ", "计入总分 · ") + estimateFormat.format(ability.performancePoints) +
         t(" performance + ", " 表现分 ＋ ") + estimateFormat.format(ability.coverageCredit) + t(" ability credit", " 能力实测分")));
@@ -1175,6 +1199,18 @@
       container.append(detail);
     }
     container.append(weightSensitivity(row));
+    if (row.inputs.some(input => input.routeStatus === "alternate")) {
+      const comparison = ranking.atlasOverlapSensitivity(state.basis).find(entry => entry.id === row.id);
+      const detail = el("details", "board-coverage-sensitivity");
+      detail.append(el("summary", "", t("How much does the overlap protocol affect this rank?", "重叠语音评测的选择对名次有多大影响？")),
+        el("p", "", t("Using only FDB v1.5 for the two overlap behaviors leaves this model with ",
+          "若两项重叠语音行为只接受 FDB v1.5，模型总分为 ") +
+          scoreText(comparison.score, row.estimatedCount) + t(" points · #", " 分 · 第 ") + comparison.rank + t(". ", " 名。") +
+          t("This check keeps its other performance points and all ability credit.", "其他表现分和能力背书分照常计入。")),
+        link(t("All models in the December 5 sensitivity check", "12 月 5 日全模型对照"),
+          "https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.9.md"));
+      container.append(detail);
+    }
     for (const axis of covered) addScenarios(container, row, axis);
     const missing = ranking.boardScoreAxes.filter(axis => !Number.isFinite(row.abilities[axis].score));
     if (missing.length) container.append(el("p", "board-intro",
