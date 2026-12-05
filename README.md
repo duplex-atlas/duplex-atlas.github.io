@@ -69,6 +69,8 @@ The model library lists inputs, outputs, training data, training methods, weight
 
 ## Data and maintenance
 
+Two repository skills document the calculations and include read-only Node.js audits. Use `$duplex-atlas-estimates` to decide whether a missing result can be inferred and inspect its held-out errors. Use `$duplex-atlas-scoring` to trace a model from the original measurements through its behavior weights, Atlas rank and separate FDB score. Each skill includes a worked example and a command to reproduce it. [Missing-result estimates](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [Scores and rankings](./.agents/skills/duplex-atlas-scoring/SKILL.md)
+
 Snapshot `2026.12.05.6` covers 580 published values in 32 evaluation tables across 36 model versions and eight baselines. The board can use all three cross-dataset estimates at their respective endpoints. Fifteen within-protocol calculations are available to inspect. The hardware calculator contains seven measured RTF values and one out-of-memory result. Daily-Omni records four deployment measures for each of two configurations. [Dataset and revision history](./atlas-data.js) · [Scoring](./atlas-ranking.js) · [Estimates](./atlas-transfer.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.

@@ -1,0 +1,26 @@
+---
+name: duplex-atlas-estimates
+description: Maintain Duplex Atlas missing benchmark results (缺项估算、跨数据集推算). Use for recovering published counts, calibrating a target measure with shared model versions, auditing held-out error, or replacing an estimate with a measurement.
+---
+
+# Estimate a missing Duplex Atlas result
+
+Work from the Duplex Atlas checkout containing `atlas-data.js`. The linked source files and commands refer to that repository.
+
+Start with the exact model version, target dataset, behavior, metric, scorer and population. Search the public result tables for the target across reports in its protocol family. Keep the table's original unit and direction. A measured zero is evidence. A blank stays `null` in the source row even when Atlas can calculate a reference estimate elsewhere. [Source registry and runs](../../../atlas-data.js)
+
+Choose the method supported by the evidence.
+
+- **Published parts of the same experiment.** Recover counts only when the case totals, printed precision and complete partition identify a unique answer. Keep reconstructed and reweighted results labeled separately. [Count recovery and reweighting](references/estimation-rules.md#recover-a-result-within-one-protocol)
+- **A different dataset tests the same behavior.** Register an explicit source-to-target pair, identify version-matched anchors measured on both, and evaluate how well the adjustment predicts withheld results. Use only original observations as inputs. Document differences in samples, task difficulty, scoring and deployment in both languages. Leave the target empty if the evidence fails the applicable checks. [Anchor selection, validation and examples](references/estimation-rules.md#calibrate-a-cross-dataset-transfer)
+- **Time or hardware.** Use the capability result's own deployment and inference precision. Compare published times at the same workload, timing boundary, statistic and clock. For a device conversion, require measured calibration for that endpoint and matching inference settings. Streaming real-time factor can estimate processing duration for the calibrated workload. It cannot establish interruption or reply latency. [Deployment matching](../../../atlas-conditions.js) · [Hardware calculator](../../../atlas-calibration.js)
+- **A wholly untested behavior.** Keep its score missing. The leaderboard can show how much the total could vary by assigning every missing behavior 0 or 100. Treat those endpoints as a coverage sensitivity range. [Ranking implementation](../../../atlas-ranking.js)
+
+From the repository root, run the audit after changing a source, configuration or transfer specification. Supply the specification ID to inspect one pair.
+
+```sh
+node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs
+node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs transferCandorFromSynthetic
+```
+
+Check the affected model in the mixed and measured-only boards. A transfer belongs only in its registered target slot and only in mixed mode. Inspect the measured source, anchors, formula, errors or single-anchor limitation, and the target's measurement status in both languages. If a new report measures the target, enter the original result and verify that the estimate disappears automatically. [Audit helper](scripts/audit-transfers.cjs) · [Leaderboard scoring skill](../duplex-atlas-scoring/SKILL.md)

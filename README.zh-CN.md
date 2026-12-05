@@ -69,6 +69,8 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 ## 数据与维护
 
+仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
+
 `2026.12.05.6` 快照收录 32 张评测表中的 580 个公开数值，覆盖 36 个模型版本和 8 个基线。三项跨数据集估计均可在对应指标上计分，另有 15 项同一协议内的推算结果可供查看。硬件换算工具收录 7 个实测 RTF 和 1 个显存不足结果。Daily-Omni 部署实验包含两种配置，每种列出四项实测。[数据与修订记录](./atlas-data.js) · [评分代码](./atlas-ranking.js) · [估计代码](./atlas-transfer.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
