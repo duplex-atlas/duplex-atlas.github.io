@@ -7,8 +7,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     interrupt: ["interrupt", "userN", "yield", "resume", "ibInterruptPass", "ibYield"],
     continuation: ["bc", "side", "bg", "resistN", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown"],
-    turn: ["timing", "startBA", "stopBA", "start", "falseStart", "silentP", "silentI", "initN",
-      "ibAgentBcPass", "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
+    turn: ["timing", "startBA", "stopBA", "start", "falseStart",
+      "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early"],
     latency: ["stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
@@ -16,7 +16,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     dialogue: ["task", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal"],
     tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
       "f3EasyPass", "f3MediumPass", "f3HardPass",
-      "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"]
+      "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"],
+    control: ["silentP", "silentI", "initN", "ibAgentBcPass"]
   };
   const capabilities = Object.keys(metricGroups);
   const capabilityFor = new Map();
@@ -104,11 +105,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     turn: {family: "interaction", metricId: "ibTurnPass"},
     latency: {family: "f15", metricId: "stop"},
     dialogue: {family: "interaction", metricId: "ground"},
-    tools: {family: "f3", metricId: "pass"}
+    tools: {family: "f3", metricId: "pass"},
+    control: {family: "act", metricId: "silentI"}
   };
   // A stop time in seconds has no validated cross-report percentage scale.
   // Its native value can still be ranked inside a verified timing group.
-  const scoreAxes = capabilities.filter(key => key !== "latency");
+  // Preserve the original five-reference index for its existing callers.
+  const scoreAxes = ["interrupt", "continuation", "turn", "dialogue", "tools"];
+  const boardScoreAxes = capabilities.filter(key => key !== "latency");
 
   function atlasAbility(model, ability) {
     const {family, metricId} = referenceMeasures[ability];
@@ -164,14 +168,45 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     .map(model => ({id: model.id, model, score: model.atlas.overall, rank: null})));
   for (const item of atlasResults) item.model.atlas.rank = item.rank;
 
-  // Inputs sharing a set of cases are alternatives within one slot. Average
-  // independent endpoints within each ability before weighting the abilities.
-  const boardSlots = {
-    interrupt: [[referenceMeasures.interrupt]],
-    continuation: [[referenceMeasures.continuation]],
-    turn: [[referenceMeasures.turn], [{family:"f10", metricId:"pauseCandorTOR"}]],
-    dialogue: [[referenceMeasures.dialogue]],
-    tools: [[referenceMeasures.tools, {family:"f3", metricId:"f3EasyPass"}], [{family:"joi", metricId:"joiPassMulti"}]]
+  // Each entry is one predefined test condition. An array offers alternatives
+  // for the same condition (e.g. full tool suite or its single-step subset).
+  const metric = (family, metricId) => ({family, metricId});
+  const scenario = (id, en, zh, ...protocols) => ({id, label:[en, zh], protocols});
+  const boardScenarios = {
+    interrupt: [
+      scenario("newRequest", "Answer the interrupting request", "回应打断时提出的新请求",
+        referenceMeasures.interrupt, metric("interaction", "ibInterruptPass")),
+      scenario("selectiveYield", "Distinguish an interruption from a backchannel in group speech", "多人对话中分辨打断与附和",
+        metric("multi", "stopBA"))
+    ],
+    continuation: [
+      scenario("acknowledgment", "Stay on track after a listener acknowledgment", "听者附和后继续回答",
+        referenceMeasures.continuation, metric("interaction", "ibUserBcPass")),
+      scenario("sideTalk", "Continue when the user addresses someone else", "用户转向旁人说话时继续回答", metric("f15", "side")),
+      scenario("backgroundSpeech", "Continue through background speech", "出现背景人声时继续回答", metric("f15", "bg"))
+    ],
+    turn: [
+      scenario("replyWindow", "Start inside the reply window", "在规定窗口内开口", referenceMeasures.turn),
+      scenario("naturalPause", "Hold through a natural Candor pause", "Candor 自然停顿时不抢话", metric("f10", "pauseCandorTOR")),
+      scenario("naturalEnding", "Take a completed Candor turn", "Candor 说话者真正说完后接话", metric("f10", "smoothTOR")),
+      scenario("scriptedPause", "Wait through an inserted pause and then answer", "等过插入的停顿并在随后回答", metric("interaction", "ibPausePass")),
+      scenario("groupStart", "Distinguish a handoff from a mid-turn hold in group speech", "多人对话中分辨交接与句中停顿", metric("multi", "startBA"))
+    ],
+    dialogue: [
+      scenario("grounding", "Answer from the conversation context", "依据对话上下文回答追问", referenceMeasures.dialogue),
+      scenario("spokenResult", "Deliver the requested tool result in speech", "用语音准确交付工具结果", metric("f3", "respQual"))
+    ],
+    tools: [
+      scenario("strictCalls", "Complete the required FDB tool calls", "完成 FDB 规定的工具调用",
+        [referenceMeasures.tools, metric("f3", "f3EasyPass")]),
+      scenario("multiTool", "Succeed on the first multi-tool attempt", "多工具任务首次调用成功", metric("joi", "joiPassMulti")),
+      scenario("changedRequest", "Handle a changed or withdrawn tool request", "处理变更或撤回的工具请求", metric("joi", "change"))
+    ],
+    control: [
+      scenario("instructedSilence", "Stay silent on request", "按要求保持静默", metric("act", "silentP"), metric("act", "silentI")),
+      scenario("proactiveStart", "Speak when the context calls for it", "情境需要时主动开口", metric("act", "initN")),
+      scenario("listenerFeedback", "Give a brief acknowledgment as the listener", "作为听者适时简短附和", metric("interaction", "ibAgentBcPass"))
+    ]
   };
 
   function isAttributedCopy(reading, modelId) {
@@ -182,9 +217,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       valueFor(original, original.rows.find(r => r.model === modelId), reading.metricId) === reading.value;
   }
 
-  function boardInput(model, axis, alternatives, includeEstimates, selectedInputs) {
+  function boardInput(model, axis, protocol, includeEstimates, selectedInputs) {
+    const alternatives = Array.isArray(protocol) ? protocol : [protocol];
     for (const {family, metricId} of alternatives) {
-      const actual = model.evidence[axis].filter(reading => reading.metricId === metricId &&
+      const actual = model.evidence[capabilityFor.get(metricId)].filter(reading => reading.metricId === metricId &&
         runs.get(reading.runId).family === family && !isAttributedCopy(reading, model.id));
       let reading = actual[0];
       let otherReadings = [];
@@ -192,7 +228,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         // Select a repeat only when this board already uses the interruption
         // and backchannel measurements from its unique complete FDB suite.
         const panel = model.fdb;
-        const paired = metricId === "pass" && family === "f3" && Number.isFinite(panel?.overall) &&
+        const paired = ["pass", "respQual"].includes(metricId) && family === "f3" && Number.isFinite(panel?.overall) &&
           ["interrupt","bc"].every(key => selectedInputs.some(input =>
             input.runId === panel.overlapRunId && input.metricId === key && input.kind === "observed"));
         if (!paired) return null;
@@ -229,9 +265,16 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const abilities = {};
     const inputs = [];
     for (const axis of capabilities) {
-      const axisInputs = (boardSlots[axis] || []).map(slot => boardInput(model, axis, slot, includeEstimates, inputs)).filter(Boolean);
-      const score = axisInputs.length ? axisInputs.reduce((sum, item) => sum + item.score, 0) / axisInputs.length : null;
-      abilities[axis] = {score, inputs:axisInputs};
+      const scenarios = (boardScenarios[axis] || []).map(({id, label, protocols}) => {
+        const readings = protocols.map(protocol => boardInput(model, axis, protocol, includeEstimates, inputs)).filter(Boolean);
+        for (const reading of readings) reading.scenarioId = id;
+        const score = readings.length ? readings.reduce((sum, item) => sum + item.score, 0) / readings.length : null;
+        return {id, label, score, inputs:readings};
+      });
+      const available = scenarios.filter(item => item.inputs.length);
+      const score = available.length ? available.reduce((sum, item) => sum + item.score, 0) / available.length : null;
+      const axisInputs = available.flatMap(item => item.inputs);
+      abilities[axis] = {score, inputs:axisInputs, scenarios, coveredScenarios:available.length};
       inputs.push(...axisInputs);
     }
     const covered = Object.values(abilities).filter(entry => entry.inputs.length);
@@ -246,11 +289,32 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     if (axisCount && !configurationConflict) {
       score = covered.reduce((sum, entry) => sum + entry.score, 0) / axisCount;
       tier = eligible ? "composite" : "partial";
-      for (const entry of covered) for (const input of entry.inputs) input.weight = 1 / (axisCount * entry.inputs.length);
+      for (const ability of covered) {
+        const scenarioWeight = 1 / (axisCount * ability.coveredScenarios);
+        for (const item of ability.scenarios) for (const input of item.inputs) {
+          input.scenarioWeight = scenarioWeight;
+          input.weight = scenarioWeight / item.inputs.length;
+        }
+      }
     }
     const estimatedCount = inputs.filter(item => item.kind === "estimated").length;
+    // Hold each available scenario score fixed. The two endpoints fill only
+    // entirely untested scenarios, then use the same scenario/ability weights.
+    let fullCoverageRange = null;
+    if (score !== null) {
+      let low = 0, high = 0;
+      for (const axis of boardScoreAxes) {
+        const {scenarios} = abilities[axis];
+        const weight = 1 / (boardScoreAxes.length * scenarios.length);
+        for (const item of scenarios) {
+          low += weight * (item.score ?? 0);
+          high += weight * (item.score ?? 100);
+        }
+      }
+      fullCoverageRange = [low, high];
+    }
     return {id:model.id, model, abilities, inputs, axisCount, sourceFamilies, configurationConflict,
-      estimatedCount, observedCount:inputs.length-estimatedCount, tier, score, rank:null};
+      estimatedCount, observedCount:inputs.length-estimatedCount, tier, score, fullCoverageRange, rank:null};
   }
 
   const boards = new Map();
@@ -273,7 +337,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const measures = new Map([[reference.family + "/" + reference.metricId, reference]]);
     for (const run of data.runs) {
       for (const metricId of run.metrics) {
-        if (capabilityFor.get(metricId) === axis) measures.set(run.family + "/" + metricId, {family:run.family, metricId});
+        const legacyTurnLink = axis === "turn" && capabilityFor.get(metricId) === "control";
+        if (capabilityFor.get(metricId) === axis || legacyTurnLink) measures.set(run.family + "/" + metricId, {family:run.family, metricId});
       }
     }
     return [...measures.values()];
@@ -332,6 +397,6 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return assignRanks(results);
   }
 
-  return {models, baselines, capabilities, scoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
+  return {models, baselines, capabilities, scoreAxes, boardScoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
     atlasBoard, atlasRanked: () => atlasResults.slice()};
 };

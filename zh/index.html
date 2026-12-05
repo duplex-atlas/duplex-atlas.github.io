@@ -35,7 +35,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">默认按公开实测和跨数据集估计综合排名。点开总分，可核对每项成绩的来源、权重，以及哪些分数经过推算。<a href="#atlas-method">评分规则</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
+      <p class="board-intro">六项能力、18 个行为参与计分，交互延迟单列。每项都标明覆盖哪些行为，含推算的总分带 ≈。<a href="#atlas-method">评分规则与 Qwen 算例</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -97,18 +97,23 @@
   <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
-    <p>Atlas 有五项能力参与计分。先在每项能力内平均已有的计分指标，再对有分的能力等权平均。总分带 ≈ 表示用了跨数据集估计。点开可查看实测和推算的数量、来源及权重。「只看实测」会移除推算项，用同一套规则重新计算。</p>
-    <details class="index-input-list" open><summary>六个评价方面</summary><dl>
-      <dt>真实打断处理</dt><dd>取 FDB v1.5 中用户打断并提出新请求时，模型回应新请求的比例。</dd>
-      <dt>抗误打断</dt><dd>取 FDB v1.5 中听者简短附和后，模型继续原话题的比例。</dd>
-      <dt>话轮时机</dt><dd>分别取 InteractionBench 的规定窗口开口率，以及 FDB v1.0 Candor 停顿任务中未出现达标抢话的比例（100 减去原表抢话率）。Qwen 报告列明 Candor 任务，未披露评分器的具体阈值。Raon 使用不同的判定阈值，场景页单列。</dd>
+    <p>Atlas 综合分评价模型如何参与语音交互。七个评价方面中，六项参与计分，另列一项交互延迟，保留产生该结果的硬件、推理精度与计时边界。说话人归因、较长对话、声音表达另有专项证据，入口见下方。</p>
+    <p><strong>如何合成总分。</strong>先对 18 个行为中的每一项，把已覆盖的指定测试条件转换为越高越好的 0–100 分并取均值。再平均每项能力下已覆盖的行为，最后平均有分的能力。三个层次等权是本站的评分选择。一个行为即使有两份测试，也只占一份行为权重。估计值沿用目标指标的权重，点开总分可看到每个原始输入最终占多少。</p>
+    <details class="index-input-list" open><summary>七个评价方面及其子指标</summary><dl>
+      <dt>真实打断处理 · 2 个情境</dt><dd>FDB v1.5 与 InteractionBench 测被打断后能否回答新请求。MultiPartyTurnBench 另测能否在多人对话中有选择地让出话轮，取遇到真打断时让出、遇到附和时保持话轮两种正确率的均值。</dd>
+      <dt>抗误打断 · 3 个情境</dt><dd>分别看听者简短附和、用户转头和旁人说话、出现背景人声时，模型能否继续原来的回答。FDB v1.5 对三者分别评分，InteractionBench 也测附和后能否保持原话题。若两份附和结果都有，它们共享「附和」这一票。</dd>
+      <dt>话轮时机 · 5 个情境</dt><dd>InteractionBench 分别测在规定窗口内开口、等过插入的停顿后再回答。FDB v1.0 分别测 Candor 自然话轮结束后能否接话、含句中停顿的片段是否被判为抢话。后一项用 100 减去抢话率。MultiPartyTurnBench 用 START 平衡准确率测能否区分多人对话中的话轮交接与句中停顿，组成它的原始比率可在原表查看。Qwen 报告未披露停顿评分器的具体阈值。Raon 的评分器另列。</dd>
       <dt>交互延迟</dt><dd>按各实验的时钟分别比较停声、回复起声和工具任务完成耗时。已收录的 FDB 报告使用不同部署路径，目前缺少可跨报告使用的停声时延校准数据。</dd>
-      <dt>对话质量</dt><dd>取 InteractionBench 表 4 的对话事实核查题通过率，分母为可评分的追问。</dd>
-      <dt>任务执行</dt><dd>FDB v3 优先取全任务严格通过率。未报告全任务时，可采用明确标注的单步题成绩。另一个指标是 Joi 多工具题首次通过率，两者都有时各占工具项一半。用于推算 FDB 单步题的 Joi 单工具成绩只作为推算依据。</dd>
+      <dt>对话质量 · 2 个情境</dt><dd>InteractionBench 测能否依据前文回答追问。FDB v3 另测工具调用后能否用语音准确传达用户需要的结果，取裁判归一到 0–100 的分数。选对工具后，仍可能遗漏口头回答中的关键信息。</dd>
+      <dt>任务执行 · 3 个行为</dt><dd>分别计入 FDB 工具任务首次严格成功、Joi 多工具题首次成功，以及处理 Joi 用户变更或撤回的请求。FDB 优先使用全任务结果，缺失时可采用有明确标签的单步题成绩。工具选择和参数正确性都参与严格通过的判定，原表保留两者供排查原因。</dd>
+      <dt>主动交互与指令控制 · 3 个行为</dt><dd>按要求保持静默、情境需要时主动开口、作为听者适时简短附和。DuplexAct 区分对话前设定静默要求与对话中途给要求，两种条件共同构成一项静默行为。InteractionBench 测模型作为听者时发出的附和。<a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a></dd>
     </dl></details>
-    <p>综合排名要求至少覆盖三项能力，且该模型实际参加过至少两个提供计分依据的协议。估计可以增加一项能力覆盖，其证据只归入来源测试。其余有分的模型在部分覆盖组单独排序。缺项不占权重，两组各自按一位小数定名次，同分并列。按开放方式筛选会保留原组名次。已知推理后端、权重版本或精度冲突时，分别展示各项结果。</p>
-    <p>同一项结果只计一次。如果 FDB 全任务有多份实测，优先采用与已计入的打断和附和两项实测匹配的唯一完整 FDB 报告组。GPT-Realtime-2 采用 Qwen 的 56%，明细也列出 OpenAI 独立测得的 58%。其他尚未对齐的重复实测分别在原表展示。按题数还原或变更题型配比得到的分数可以另行查看。</p>
-    <p><strong>以 Lychee-FD 为例。</strong>FDB v1.5 实测打断应答率为 78%，附和后继续率为 69%。其 Candor 抢话率估计为 19.7%，换成未出现达标抢话的比例为 80.3%。三项等权，综合分为（78 + 69 + 80.3）÷ 3 ≈ <strong>75.8</strong>。只看实测时，两项能力均分 73.5，进入部分覆盖组。每个估计与该指标的实测在公式中权重相同。单参照估计的预测误差未知。<a href="?q=Lychee#leaderboard">在榜上查看 Lychee-FD</a> · <a href="https://arxiv.org/html/2607.06540v2#S4.T2">Lychee-FD 表 2</a> · <a href="#transfer-method">查看估计误差</a></p>
+    <p>综合组至少覆盖三项能力，且计分依据来自该模型实际参加过的两个或更多协议。缺失行为不占权重。例如 Lychee-FD 的仅实测分覆盖 3/18 个行为，两个 Qwen-Audio-Realtime 版本则测了相同的 8/18 项，直接比较优先看双方共同覆盖的行为。总分明细还给出缺项敏感度。计算时保留所有已覆盖行为的得分，把完全缺测的行为分别设为 0、100，再按全套规则计算。这两个数学端点展示覆盖差异可能产生的影响。估计只算作参加来源协议，各组按一位小数排位，同分并列。受测配置有已知冲突时单列各项结果。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
+    <p>明确转引的同一份成绩只计一次。若 FDB 工具通过率或口头回答质量有多份独立实测，优先取与已计入的打断和附和成绩唯一配对的报告，明细中列出另一份实测。其余尚未对齐的复测分别保留在原表。生成估计所用的合成语音或单工具来源成绩不会重复计分。时延保留原始单位，整表汇总与组成指标可在场景页分开查看。</p>
+    <details class="index-input-list"><summary>评估语音模型还需要看什么？</summary><p>MultiTalkBench 在较长的多人对话中测模型能否分清谁说了什么。InteractionBench 另有耳语输出及对不同音量的响应测试。这些结果采用专门的裁判量表，或把听和说汇成同一个分数，适合查看原单位和题目构成。主榜目前也不足以评价多语种表现是否一致、音色是否自然、不同噪声强度下是否稳健，以及长时间运行会否退化。<a href="?run=mtalk&amp;metric=mtWho#explore">说话人归因</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">分语言的对话结果</a> · <a href="?run=interaction&amp;metric=whisper#explore">耳语和音量测试</a></p></details>
+    <h3>为什么两个 Qwen 版本的顺序变了？</h3>
+    <p>两个 Qwen-Audio-Realtime 版本都有同样八个情境的实测。遇到听者附和、旁人交谈和背景人声时，3.0 的继续率依次是 98%、82%、26%，3.1 是 96.94%、96%、87%。旧版主榜只计附和，3.0 在这一项略高。把三种情境等权计入，抗误打断得分变为 <strong>3.0 为 68.7，3.1 为 93.3</strong>。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a></p>
+    <p>对两者都有实测的五项能力取均分，3.0 为 <strong>72.8</strong>，3.1 为 <strong>79.5</strong>。其中 3.0 的真实打断应答率更高（88% 对 84.5%），严格工具通过率也更高（57% 对 54%）。3.1 在抗误打断、话轮时机和口头交付工具结果方面领先。两者都是八个行为全部实测，均缺主动交互与指令控制的计分数据。<a href="?q=Qwen-Audio#leaderboard">对照两行分数</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Qwen 表 11</a></p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
@@ -185,10 +190,10 @@
       <p>跨报告排名为暂列顺序。Qwen 和 Realtime-Venus 报告评测的模型版本和设置各有差异。切换到报告内排名可以查看同一报告中的对比。开放方式筛选会保留所选范围内的分数和名次。</p>
       <p>权重分配、模型快照和评测设置都会影响名次。点开分数可核对输入值和原表。FDB 指标缺失的模型仍可查看已有单项结果。研究基线和人类参照可在场景评测与模型资料中查看。</p>
     </section>
-    <section><h2>六项能力</h2>
-      <p>能力矩阵涵盖真实打断处理、抗误打断、话轮时机、交互延迟、对话质量和任务执行。各单元格可查看支持该项能力的指标、单位、测试条件与来源。覆盖度按至少有一项实测值的能力数计算。</p>
+    <section><h2>七个评价方面</h2>
+      <p>能力矩阵涵盖真实打断、抗误打断、话轮时机、交互延迟、对话质量、任务执行，以及主动交互与指令控制。点开可看原始单位、测试条件与来源。矩阵的覆盖度按至少有一项实测的能力数计算。</p>
       <p>停声、回复和首段音频的计时起止点各异；模拟时钟和实时音频的测量条件也不同。请结合原实验解读延迟。视觉实验单独列为补充结果。</p>
-      <p><a href="?board=capabilities#leaderboard">查看六项能力矩阵 →</a></p>
+      <p><a href="?board=capabilities#leaderboard">查看能力矩阵 →</a></p>
     </section>
   </div>
 </section>

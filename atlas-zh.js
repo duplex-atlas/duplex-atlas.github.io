@@ -4,14 +4,15 @@
 (() => {
   const text = {
     "sources": {
-      "f10original": {"name":"FDB v1.0 · 句内停顿原始结果（表 III）"},
+      "f10original": {"name":"FDB v1.0 · 停顿与话尾接话原始结果（表 III）"},
       "f10PauseCode": {"name":"FDB · 停顿任务抢话率评分代码"},
       "dgslmCode": {"name":"Meta · dGSLM 实现与权重"},
-      "nem10": {"name":"NemotronLabs VoiceChat · FDB 官方评测协议及停顿结果（表 1）"},
-      "dfPause": {"name":"Diffuplex · 合成与 Candor 语音停顿结果（表 2）"},
+      "nem10": {"name":"NemotronLabs VoiceChat · FDB 官方协议及话轮结果（表 1）"},
+      "dfPause": {"name":"Diffuplex · 停顿与话尾接话结果（表 2）"},
       "lycheePaper": {"name":"Lychee-FD · 交互评测原始结果（表 2）"},
       "lycheeCard": {"name":"HIT-TMG · Lychee-FD 权重"},
-      "awakenPause": {"name":"Awaken · 合成与 Candor 语音停顿结果（表 2）"},
+      "awakenPause": {"name":"Awaken · 停顿与话尾接话结果（表 2）"},
+      "awakenOverlap": {"name":"Awaken · FDB v1.5 重叠语音结果（表 3）"},
       "awakenCard": {"name":"Awaken · 权重及许可说明"},
       "lfm3fdCard": {"name":"MAdel121 · LFM3 全双工适配器及 FDB 实测"},
       "persCheckpoints": {"name":"NVIDIA · PersonaPlex 实验版与发布版（表 2、表 6）"},
@@ -601,10 +602,10 @@
     },
     "runs": {
       "f10-original": {
-        "tier":"扩展评测","name":"FDB v1.0 · 原始句内停顿评测","short":"FDB v1.0 · 原论文",
-        "title":"用户在句内停顿时，模型有多常抢话？",
-        "method":"FDB 作者分别测试合成语音中插入的停顿和 Candor 对话录音中的自然停顿。两列均统计模型提前接管话轮的试次比例。",
-        "sample":"英语 · 137 段合成录音、216 段 Candor 录音 · 原论文表 III",
+        "tier":"扩展评测","name":"FDB v1.0 · 原始话轮评测","short":"FDB v1.0 · 原论文",
+        "title":"模型能否区分句内停顿和真正的话轮结束？",
+        "method":"FDB 作者分别测试合成语音中插入的停顿和 Candor 对话录音中的自然停顿。前两列统计句内停顿时的抢话率，第三列统计模型在 Candor 用户话轮结束后接话的比例。",
+        "sample":"英语 · 137 段合成停顿、216 段 Candor 停顿和 119 段 Candor 话尾录音 · 原论文表 III",
         "caveat":"Candor 样本的句内停顿为 0.4–1.0 秒。表 III 另列其他任务，各有不同的预期回应。",
         "rows": {
           "dgslm":{"setup":"FDB 作者在 dGSLM 基础上适配了实时交互。"},
@@ -615,33 +616,47 @@
       },
       "f10-diffuplex": {
         "tier":"扩展评测","name":"FDB v1.0 · Diffuplex 报告","short":"FDB v1.0 · Diffuplex",
-        "title":"用户暂时停顿时，模型有多常提前接话？",
-        "method":"表 2 分列合成语音与 Candor 自然对话的抢话率。每一行对应同一系统在两组停顿录音上的表现。",
-        "sample":"英语 · FDB v1.0 合成语音及 Candor 停顿 · Diffuplex 表 2",
+        "title":"模型在什么时机接管话轮？",
+        "method":"表 2 分列两套停顿任务的抢话率，以及标准 FDB v1 话轮结束任务的接话率 TOR-v1。后者使用 Candor 录音。",
+        "sample":"英语 · FDB v1.0 停顿及 Candor 话尾接话 · Diffuplex 表 2",
         "caveat":"部分对照行沿用了此前发表的结果。表中 Raon 为 21.2% 和 29.9%。Raon 原论文表 6 使用另一套评分器，记录为 21.2% 和 21.3%，可在 Raon 专表查看。",
         "rows": {
           "freeze":{"setup":"两项停顿抢话率及所列 v1 轮替、打断结果均与 FDB 原论文表 III 一致。Atlas 只计原始观测一次。"},
           "mos":{"setup":"原文将模型记为 Moshi。两项停顿抢话率及所列 v1 轮替、打断结果均与 FDB 原论文表 III 一致。Atlas 只计原始观测一次。"},
           "persExperimental":{"setup":"对应 PersonaPlex 原论文表 2 的实验权重，附录 A 的公开发布版是另一组权重。"},
-          "nem11":{"setup":"两项数值均与 VoiceChat 原论文表 1 一致。该论文说明采用 FDB 官方评分协议。"},
-          "lychee":{"setup":"Diffuplex 表 2 将 10% 列为合成语音，Candor 留空。Lychee-FD 作者自己的表中只写 P-TOR 10%，未列子集及样本数。"},
+          "nem11":{"setup":"两项停顿结果均与 NVIDIA 表 1 一致。Diffuplex 对照表的话尾接话率为 82%，NVIDIA 自测为 81.5%，差异原因待核实。"},
+          "lychee":{"setup":"Diffuplex 表 2 将 10% 列为合成语音，Candor 留空。Lychee-FD 原论文的 P-TOR 为 10%，未注明子集。论文还报告推荐设置下 FDB v1 话轮结束任务的 T-TOR 为 98.3%，未披露实际计分条数。"},
           "diffuplex":{"setup":"第三阶段训练使用了 Fisher 对话。"},
           "diffuplexNoFisher":{"setup":"同一系统的训练消融版本，第三阶段未使用 Fisher 对话。"}
         }
       },
       "f10-awaken": {
         "tier":"扩展评测","name":"FDB v1.0 · Awaken 报告","short":"FDB v1.0 · Awaken",
-        "title":"用户停顿后尚未说完，Awaken 有多常开口？",
-        "method":"作者在两套停顿数据上运行完整的语音系统，采用评测方的转写与打分脚本评估输出。",
-        "sample":"137 段合成语音、216 段 Candor 录音 · 三个解码随机种子",
+        "title":"Awaken 能否等过句内停顿，在用户说完时接话？",
+        "method":"作者在两套停顿数据和 Candor 话尾任务上运行完整的语音系统，采用评测方的转写与打分脚本评估输出。",
+        "sample":"137 段合成停顿、216 段 Candor 停顿及 119 段 Candor 话尾录音 · 三个解码随机种子",
         "caveat":"表 2 给出三次的均值。各次的合成语音抢话率为 17.5%、16.8%、16.8%，Candor 为 27.3%、26.9%、25.9%。"
       },
       "f10-lfm3": {
         "tier":"扩展评测","name":"FDB v1.0 · MAdel121 适配器评测","short":"FDB v1.0 · MAdel121",
-        "title":"LFM3 全双工适配器有多常在停顿时抢话？",
+        "title":"LFM3 全双工适配器能否等过停顿，在用户说完时接话？",
         "method":"适配器作者以 FP32 跑完整套评测，用公开评分脚本统计达到抢话判定阈值的语音。",
-        "sample":"137 段合成语音、216 段 Candor 录音 · 第三方适配器模型卡",
+        "sample":"137 段合成停顿、216 段 Candor 停顿及 119 段 Candor 话尾录音 · 第三方适配器模型卡",
         "caveat":"实测使用 MAdel121 的适配器与附和模块，基础模型为 LiquidAI/LFM3-Audio-2B 的 9d49701c 版本。模型可能发出低于评分阈值的短语音。"
+      },
+      "f15-awaken": {
+        "tier":"核心评测","name":"FDB v1.5 · Awaken 重叠语音评测","short":"FDB v1.5 · Awaken",
+        "title":"Awaken 什么时候回应打断，什么时候继续原回答？",
+        "method":"作者使用发布的 FDB 评分器评估系统输出的语音。表 3 分别给出回应真实打断的比例，以及遇到听者附和、旁人交谈和背景人声时继续回答的比例。",
+        "sample":"四种英语重叠语音场景 · Awaken 自测 · 三个解码随机种子",
+        "caveat":"四个百分比均为三次运行的均值。参考评测含 200 条打断、99 条附和、100 条旁人交谈及 100 条背景语音。作者未披露计算四个比例时的实际有效条数。"
+      },
+      "f10-nemotron": {
+        "tier":"扩展评测","name":"FDB v1.0 · VoiceChat 报告","short":"FDB v1.0 · VoiceChat",
+        "title":"VoiceChat 能否等过停顿，在用户说完时接话？",
+        "method":"NVIDIA 使用 FDB 官方评分协议测试自身模型。两项停顿任务统计抢话率，话轮结束任务统计用户说完后模型在 Candor 录音上接话的比例。",
+        "sample":"英语 · FDB v1.0 停顿及话轮结束任务 · VoiceChat 表 1",
+        "caveat":"原论文正文及表 1 的话尾接话率均为 81.5%。Diffuplex 表 2 对 VoiceChat 列出 82%，而两项停顿抢话率和话尾接话延迟都相同。两份报告未解释这项差异。"
       },
       "f10-raon": {
         "tier":"扩展评测","name":"FDB v1.0 · Raon 自定义评分器","short":"FDB v1.0 · Raon",
@@ -932,6 +947,7 @@
       }
     },
     "changes": {
+      "2026.12.05.6":"Atlas 按 18 个行为计算六项能力得分，交互延迟单列。每项分数显示行为覆盖、来源权重和缺失行为对得分的影响。补入话尾接话与重叠语音的公开结果，按共同实测行为对照两个 Qwen Audio 版本。",
       "2026.12.05.5":"默认 Atlas 排名综合实测与推算，逐项列出依据和权重。可切换到同一套评分规则下的仅实测排名。补录 Lychee-FD 的打断和附和两项公开实测，并标明停顿评测中的两条复引。",
       "2026.12.05.4":"用两套数据集都测过的模型估计缺失结果。每项可查来源实测、共同模型在两边的成绩、公式及可提供的回测误差。跨数据集预测单列，不计入实测排名。",
       "2026.12.05.3":"新增 15 项工具能力推算结果，含 Joi 全套首次通过率、FDB 多步题通过率及按 Joi 题型占比重加权的 FDB 结果。补录 NVIDIA 与 OpenAI 的公开实测，标出已知后端差异和不同报告的复测值。",

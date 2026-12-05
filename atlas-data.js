@@ -2,16 +2,17 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.5",
+  "revision": "2026.12.05.6",
   "sources": {
-    "dfPause": {"name":"Diffuplex · synthetic and Candor pause results (Table 2)","url":"https://arxiv.org/html/2610.17780v1#S5.T2"},
-    "f10original": {"name":"FDB v1.0 · original pause results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
+    "dfPause": {"name":"Diffuplex · pause and smooth turn-taking results (Table 2)","url":"https://arxiv.org/html/2610.17780v1#S5.T2"},
+    "f10original": {"name":"FDB v1.0 · original turn-taking results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
     "f10PauseCode": {"name":"FDB · pause takeover scoring code","url":"https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v1_v1.5/evaluation/eval_pause_handling.py#L38-L57"},
     "dgslmCode": {"name":"Meta · dGSLM model and weights","url":"https://github.com/facebookresearch/fairseq/tree/main/examples/textless_nlp/dgslm"},
-    "nem10": {"name":"NemotronLabs VoiceChat · official FDB protocol and pause results (Table 1)","url":"https://arxiv.org/html/2609.21967v2#S5.T1"},
+    "nem10": {"name":"NemotronLabs VoiceChat · official FDB protocol and turn-taking results (Table 1)","url":"https://arxiv.org/html/2609.21967v2#S5.T1"},
     "lycheePaper": {"name":"Lychee-FD · original interaction results (Table 2)","url":"https://arxiv.org/html/2607.06540v2#S4.T2"},
     "lycheeCard": {"name":"HIT-TMG · Lychee-FD checkpoint","url":"https://huggingface.co/HIT-TMG/Lychee-FD"},
-    "awakenPause": {"name":"Awaken · synthetic and Candor pause results (Table 2)","url":"https://arxiv.org/html/2611.14774v1#S6.T2"},
+    "awakenPause": {"name":"Awaken · pause and smooth turn-taking results (Table 2)","url":"https://arxiv.org/html/2611.14774v1#S6.T2"},
+    "awakenOverlap": {"name":"Awaken · FDB v1.5 overlap results (Table 3)","url":"https://arxiv.org/html/2611.14774v1#S6.T3"},
     "awakenCard": {"name":"Awaken · checkpoint and license information","url":"https://huggingface.co/openmartdev/AwakenFullDuplex-Qwen3Omni"},
     "lfm3fdCard": {"name":"MAdel121 · LFM3 full-duplex adapter and FDB measurements","url":"https://huggingface.co/MAdel121/LFM3-Audio-2B-Full-Duplex#evaluation"},
     "persCheckpoints": {"name":"NVIDIA · experimental and released PersonaPlex checkpoints (Tables 2 and 6)","url":"https://research.nvidia.com/labs/adlr/files/personaplex/personaplex_preprint.pdf"},
@@ -785,60 +786,82 @@ globalThis.DUPLEX_ATLAS = {
     {
       "id": "f10-original",
       "family": "f10", "tier": "Additional benchmarks",
-      "name": "FDB v1.0 · original pause results", "short": "FDB v1.0 · original",
-      "title": "How often does a user’s mid-turn pause trigger a takeover?",
-      "method": "The FDB authors compare pauses inserted into synthetic speech with pauses in recorded Candor conversations. Both columns measure the proportion of trials with a premature takeover.",
-      "sample": "137 synthetic clips and 216 Candor clips · English · original Table III",
+      "name": "FDB v1.0 · original turn-taking results", "short": "FDB v1.0 · original",
+      "title": "Does the model distinguish a pause from a finished turn?",
+      "method": "The FDB authors compare pauses inserted into synthetic speech with pauses in recorded Candor conversations. The third column gives the share of completed Candor turns that the agent takes.",
+      "sample": "137 synthetic and 216 Candor pause clips, plus 119 Candor turn endings · English · Table III",
       "caveat": "The Candor recordings contain pauses of 0.4–1.0 seconds. Table III also reports other tasks with different intended responses.",
-      "citation": "f10original", "links": ["f10method","f10PauseCode","fdbrepo"], "metrics": ["pauseSynTOR","pauseCandorTOR"],
+      "citation": "f10original", "links": ["f10method","f10PauseCode","fdbrepo"], "metrics": ["pauseSynTOR","pauseCandorTOR","smoothTOR"],
       "rows": [
-        {"model":"dgslm","values":[93.4,93.5],"setup":"Base dGSLM with live interaction adapted by the benchmark authors."},
-        {"model":"mos","values":[98.5,98],"setup":"Kyutai’s official implementation. The checkpoint revision is unspecified."},
-        {"model":"freeze","values":[64.2,48.1],"setup":"Local inference with the official Freeze-Omni server."},
-        {"model":"gem20","values":[25.5,31],"setup":"gemini-2.0-flash-live-001, server VAD, 16 kHz PCM in 30 ms chunks."}
+        {"model":"dgslm","values":[93.4,93.5,97.5],"setup":"Base dGSLM with live interaction adapted by the benchmark authors."},
+        {"model":"mos","values":[98.5,98,94.1],"setup":"Kyutai’s official implementation. The checkpoint revision is unspecified."},
+        {"model":"freeze","values":[64.2,48.1,33.6],"setup":"Local inference with the official Freeze-Omni server."},
+        {"model":"gem20","values":[25.5,31,65.5],"setup":"gemini-2.0-flash-live-001, server VAD, 16 kHz PCM in 30 ms chunks."}
       ]
     },
     {
       "id": "f10-diffuplex",
       "family": "f10", "tier": "Additional benchmarks",
       "name": "FDB v1.0 · Diffuplex report", "short": "FDB v1.0 · Diffuplex",
-      "title": "How often does the model take the floor during a user’s pause?",
-      "method": "Table 2 lists the takeover rate on synthetic speech and on the Candor conversation recordings. Each pair describes one system on both sets of pauses.",
-      "sample": "FDB v1.0 English pause sets · synthetic and Candor · Diffuplex Table 2",
+      "title": "When does the model take a conversation turn?",
+      "method": "Table 2 distinguishes the two pause-handling rates from TOR-v1, the turn-taking rate on completed Candor turns.",
+      "sample": "FDB v1.0 English pause sets and Candor turn endings · Diffuplex Table 2",
       "caveat": "Several comparison rows reproduce earlier publications. The Raon row gives 21.2% and 29.9%. Raon’s own Table 6 uses a different scorer and gives 21.2% and 21.3%. See the separate Raon protocol.",
       "citation": "dfPause", "links": ["f10original","lycheePaper","persCheckpoints","nem10","raonPause","raonScorer"],
-      "metrics": ["pauseSynTOR","pauseCandorTOR"],
+      "metrics": ["pauseSynTOR","pauseCandorTOR","smoothTOR"],
       "rows": [
-        {"model":"freeze","values":[64.2,48.1],"citedFromRun":"f10-original","setup":"Both pause rates and the reported v1 turn-taking and interruption results match the original FDB Table III. Atlas counts the original observation once."},
-        {"model":"mos","values":[98.5,98],"citedFromRun":"f10-original","setup":"The paper identifies this system as Moshi. Both pause rates and the reported v1 turn-taking and interruption results match the original FDB Table III. Atlas counts the original observation once."},
-        {"model":"persExperimental","values":[58.4,66.2],"setup":"Matches the experimental PersonaPlex in Table 2 of its paper. Appendix A reports a different released checkpoint."},
-        {"model":"nem11","values":[15.3,25.5],"setup":"Both rates match the VoiceChat paper’s Table 1. That report specifies the official FDB scoring protocol."},
-        {"model":"lychee","values":[10,null],"setup":"Diffuplex Table 2 assigns 10% to Synthetic and leaves Candor blank. The Lychee-FD authors report 10% as P-TOR without naming the subset or its trial count."},
-        {"model":"diffuplex","values":[67.9,66.7],"setup":"Stage 3 includes Fisher conversations."},
-        {"model":"diffuplexNoFisher","values":[38,43.1],"setup":"Training ablation of the same system, with Fisher omitted in Stage 3."}
+        {"model":"freeze","values":[64.2,48.1,33.6],"citedFromRun":"f10-original","setup":"Both pause rates and the reported v1 turn-taking and interruption results match the original FDB Table III. Atlas counts the original observation once."},
+        {"model":"mos","values":[98.5,98,94.1],"citedFromRun":"f10-original","setup":"The paper identifies this system as Moshi. Both pause rates and the reported v1 turn-taking and interruption results match the original FDB Table III. Atlas counts the original observation once."},
+        {"model":"persExperimental","values":[58.4,66.2,99.2],"setup":"Matches the experimental PersonaPlex in Table 2 of its paper. Appendix A reports a different released checkpoint."},
+        {"model":"nem11","values":[15.3,25.5,82],"citedFromRun":"f10-nemotron","setup":"Both pause rates match NVIDIA Table 1. Diffuplex reports a smooth-turn rate of 82%, and NVIDIA reports 81.5%. The discrepancy is unresolved."},
+        {"model":"lychee","values":[10,null,98.3],"setup":"Diffuplex Table 2 assigns 10% to Synthetic and leaves Candor blank. The Lychee-FD authors report 10% as P-TOR without naming the subset. Their T-TOR is 98.3% using the recommended FDB v1 turn-taking task. Effective counts are undisclosed."},
+        {"model":"diffuplex","values":[67.9,66.7,93.3],"setup":"Stage 3 includes Fisher conversations."},
+        {"model":"diffuplexNoFisher","values":[38,43.1,100],"setup":"Training ablation of the same system, with Fisher omitted in Stage 3."}
       ]
     },
     {
       "id": "f10-awaken",
       "family": "f10", "tier": "Additional benchmarks",
       "name": "FDB v1.0 · Awaken report", "short": "FDB v1.0 · Awaken",
-      "title": "How often does Awaken speak before the user continues?",
-      "method": "The authors run the complete speech system on both pause datasets and score its audio with the benchmark’s transcription and evaluation scripts.",
-      "sample": "137 synthetic clips and 216 Candor clips · three decoding seeds",
+      "title": "Does Awaken wait through pauses and take completed turns?",
+      "method": "The authors run the complete speech system on both pause datasets and the Candor smooth-turn task and score its audio with the benchmark’s transcription and evaluation scripts.",
+      "sample": "137 synthetic and 216 Candor pause clips, plus 119 Candor turn endings · three decoding seeds",
       "caveat": "Table 2 reports the means over three seeds. The per-seed synthetic rates are 17.5%, 16.8% and 16.8%. The Candor rates are 27.3%, 26.9% and 25.9%.",
-      "citation": "awakenPause", "links": ["f10method","awakenCard"], "metrics": ["pauseSynTOR","pauseCandorTOR"],
-      "rows": [{"model":"awaken","values":[17,26.7]}]
+      "citation": "awakenPause", "links": ["f10method","awakenCard"], "metrics": ["pauseSynTOR","pauseCandorTOR","smoothTOR"],
+      "rows": [{"model":"awaken","values":[17,26.7,99.7]}]
     },
     {
       "id": "f10-lfm3",
       "family": "f10", "tier": "Additional benchmarks",
       "name": "FDB v1.0 · MAdel121 adapter evaluation", "short": "FDB v1.0 · MAdel121",
-      "title": "How often does the LFM3 duplex adapter interrupt a pause?",
+      "title": "Does the LFM3 duplex adapter wait through pauses and take completed turns?",
       "method": "The adapter author evaluates the complete benchmark in FP32 using its public scorer. The pause endpoints count speech that crosses the scorer’s takeover thresholds.",
-      "sample": "137 synthetic clips and 216 Candor clips · community model card",
+      "sample": "137 synthetic and 216 Candor pause clips, plus 119 Candor turn endings · community model card",
       "caveat": "These results apply to MAdel121’s adapter and backchannel head on LiquidAI/LFM3-Audio-2B, revision 9d49701c. Brief speech below the evaluator’s thresholds can still occur.",
-      "citation": "lfm3fdCard", "links": ["f10method"], "metrics": ["pauseSynTOR","pauseCandorTOR"],
-      "rows": [{"model":"lfm3fd","values":[4.4,11.6]}]
+      "citation": "lfm3fdCard", "links": ["f10method"], "metrics": ["pauseSynTOR","pauseCandorTOR","smoothTOR"],
+      "rows": [{"model":"lfm3fd","values":[4.4,11.6,100]}]
+    },
+    {
+      "id": "f15-awaken",
+      "family":"f15", "tier":"Core benchmarks",
+      "name":"FDB v1.5 · Awaken overlap evaluation", "short":"FDB v1.5 · Awaken",
+      "title":"When does Awaken answer an interruption or continue through a distraction?",
+      "method":"The authors run the released FDB scorer on the system’s audio. Table 3 reports responses to true interruptions and resumption after listener acknowledgments, side conversations and background speech.",
+      "sample":"Four English overlap scenarios · Awaken’s own model · three decoding seeds",
+      "caveat":"The four percentages are means over seeds. The reference benchmark has 200 interruption, 99 backchannel, 100 side-talk and 100 background items. Effective scored counts for these rates are undisclosed.",
+      "citation":"awakenOverlap", "links":["f15","awakenCard"], "metrics":["interrupt","bc","side","bg"],
+      "rows":[{"model":"awaken","values":[42,24,25,23]}]
+    },
+    {
+      "id": "f10-nemotron",
+      "family":"f10", "tier":"Additional benchmarks",
+      "name":"FDB v1.0 · VoiceChat report", "short":"FDB v1.0 · VoiceChat",
+      "title":"Does VoiceChat wait during pauses and take completed turns?",
+      "method":"NVIDIA reports its own model’s results under the official FDB scoring protocol. Both pause rates measure premature takeovers. Smooth turn-taking counts takeovers after completed Candor turns.",
+      "sample":"FDB v1.0 English pause and smooth-turn tasks · VoiceChat Table 1",
+      "caveat":"The main text and Table 1 give 81.5% for smooth turn-taking. Diffuplex Table 2 gives 82% for the named VoiceChat system, with identical pause rates and smooth-turn latency. The reports do not explain the rate difference.",
+      "citation":"nem10", "links":["f10method","dfPause","nemCard"], "metrics":["pauseSynTOR","pauseCandorTOR","smoothTOR"],
+      "rows":[{"model":"nem11","values":[15.3,25.5,81.5]}]
     },
     {
       "id": "f10-raon",
@@ -1349,6 +1372,11 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05",
+      "id":"2026.12.05.6",
+      "text":"The Atlas index now averages 18 named behaviors within six scored abilities, with latency reported separately. Scores show behavior coverage, source weights and sensitivity to missing behaviors. Added published turn-ending and overlap results and compared the two Qwen Audio versions on their shared measurements."
+    },
     {
       "date":"2026-12-05",
       "id":"2026.12.05.5",

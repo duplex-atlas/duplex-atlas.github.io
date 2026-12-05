@@ -6,9 +6,21 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 ## What the Atlas score covers
 
-The default Atlas ranking combines measured and estimated percentages across up to five abilities. Each covered ability receives equal weight. Turn-taking can include reply onset in the InteractionBench window and the percentage of FDB Candor pause clips without a takeover. Task execution can include FDB v3 full-task strict pass and Joi multi-tool first-attempt success. When the full FDB result is missing, a labeled single-step result can contribute. Measurements of interruption response, backchannel continuation and grounded answers supply the other three abilities. Latencies retain their original clocks and units.
+The Atlas board measures full-duplex interaction in seven areas. Six contribute to the score across 18 observable behaviors. The seventh, latency, is reported in native units for the tested hardware, inference precision and clock. Source reports have additional evaluations of speaker attribution, conversational consistency over longer recordings and vocal delivery. [Behavior map, scoring rules and limitations](https://duplex-atlas.github.io/#atlas-method)
 
-Of 36 model versions, **13 qualify for the composite ranking** and **13 receive a partial-coverage score**. The composite requires three covered abilities and at least two protocols that actually tested the model. For example, Lychee-FD has measured interruption response of 78% and backchannel continuation of 69%. Adding its estimated 80.3% Candor no-takeover rate gives **≈75.8, rank 6**. Its two measured abilities alone average 73.5 in the partial-coverage group. [Scoring method](https://duplex-atlas.github.io/#atlas-method) · [Measured-only leaderboard](https://duplex-atlas.github.io/?basis=measured#leaderboard) · [Lychee-FD Table 2](https://arxiv.org/html/2607.06540v2#S4.T2)
+| Area | Behaviors or measurements |
+| --- | --- |
+| Interruption handling | Answer the new request and distinguish genuine interruptions from backchannels in group speech. |
+| False interruption resistance | Continue through listener acknowledgment, side talk and background speech. |
+| Turn-taking | Meet the reply window, hold through a natural pause, take a completed turn, wait through an inserted pause before answering, and distinguish group turn endings from holds. |
+| Dialogue quality | Ground answers in prior conversation and deliver requested tool results in speech. |
+| Task execution | Strict tool-task success, multi-tool first-attempt success and handling a changed request. |
+| Interaction initiative and control | Respect a silence instruction, speak proactively when called for and acknowledge the speaker while listening. |
+| Interaction latency | Stop latency, reply or first-audio onset and tool-result delivery under the source test conditions. |
+
+Calculate each behavior as the mean of its available predefined tests, then each ability as the mean of its covered behaviors, then the composite as the mean of covered abilities. Equal weighting is an Atlas design choice. A missing behavior has no weight and a measured zero counts. The score details show coverage, provenance, each input’s final weight and the mathematical sensitivity to missing behaviors.
+
+Of 36 model versions, **19 enter the composite ranking and 10 have a separate partial-coverage rank**. The composite requires three scored abilities and evidence from two protocols that actually tested the model. Comparisons are most informative when the behaviors and setups match. Both Qwen-Audio-Realtime versions have measurements for the same eight behaviors across five abilities. Including side talk and background speech gives 3.0 a continuation score of **68.7** and 3.1 **93.3**. Their updated composite scores are **72.8** and **79.5**, respectively. [Compare the versions](https://duplex-atlas.github.io/?q=Qwen-Audio#leaderboard) · [Qwen Table 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Qwen Table 11](https://arxiv.org/html/2609.25176v1#S6.T11) · [Measured only](https://duplex-atlas.github.io/?basis=measured#leaderboard)
 
 ## Scores estimated across datasets
 
@@ -43,7 +55,7 @@ The current snapshot includes 36 model versions (17 open weights, 19 hosted APIs
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
-Cross-report ranks are provisional because test setups can differ. Switch to within-report ranking for a matched comparison. Ties at the displayed one-decimal precision share a rank. The six-capability matrix also includes models with partial coverage. Open a measurement to inspect its original units, conditions and source. An empty cell means the site has no indexed value for that behavior. A measured zero is retained. [Scoring methodology](https://duplex-atlas.github.io/#methodology)
+Cross-report ranks are provisional because test setups can differ. Switch to within-report ranking for a matched comparison. Ties at the displayed one-decimal precision share a rank. The seven-area matrix also includes models with partial coverage. Open a measurement to inspect its original units, conditions and source. An empty cell means the site has no indexed value for that behavior. A measured zero is retained. [Scoring methodology](https://duplex-atlas.github.io/#methodology)
 
 ## Explore and compare results
 
@@ -57,7 +69,7 @@ The model library lists inputs, outputs, training data, training methods, weight
 
 ## Data and maintenance
 
-Snapshot `2026.12.05.5` covers 560 published values in 30 evaluation tables across 36 model versions and eight baselines. The board can use all three cross-dataset estimates at their respective endpoints. Fifteen within-protocol calculations are available to inspect. The hardware calculator contains seven measured RTF values and one out-of-memory result. Daily-Omni records four deployment measures for each of two configurations. [Dataset and revision history](./atlas-data.js) · [Scoring](./atlas-ranking.js) · [Estimates](./atlas-transfer.js)
+Snapshot `2026.12.05.6` covers 580 published values in 32 evaluation tables across 36 model versions and eight baselines. The board can use all three cross-dataset estimates at their respective endpoints. Fifteen within-protocol calculations are available to inspect. The hardware calculator contains seven measured RTF values and one out-of-memory result. Daily-Omni records four deployment measures for each of two configurations. [Dataset and revision history](./atlas-data.js) · [Scoring](./atlas-ranking.js) · [Estimates](./atlas-transfer.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

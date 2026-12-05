@@ -2,13 +2,25 @@
 
 [English](./README.md) · 简体中文
 
-Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [六项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
+Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [七项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
 ## Atlas 综合分涵盖什么
 
-默认 Atlas 榜按公开实测和推算指标综合排序，最多计入五项能力，有分的能力等权。话轮时机可包含 InteractionBench 窗口内开口率和 FDB Candor 停顿未抢话率。任务执行可包含 FDB v3 全任务严格通过率和 Joi 多工具题首次通过率。全任务缺失时，可取明确标注的 FDB 单步题成绩。其余三项是打断后应答、附和后继续和基于对话上下文回答追问。延迟保留原始计时条件和单位。
+Atlas 将全双工交互分成七个评价方面。六项能力覆盖 18 种可观察的行为并参与计分。交互延迟单列，保留受测硬件、推理精度、时钟与原单位。多人对话中的说话人归因、较长对话表现和声音表达另有专项实测。[行为清单、评分规则及适用范围](https://duplex-atlas.github.io/zh/#atlas-method)
 
-36 个模型版本中，**13 个进入综合排名，13 个在部分覆盖组排名**。综合排名要求至少三项能力有分，且该模型的计分依据来自至少两个实际参加过的评测协议。例如 Lychee-FD 的打断应答率和附和后继续率实测为 78%、69%，加上估计的 Candor 停顿未抢话率 80.3%，综合分为 **≈75.8，第 6 名**。只用两项实测时均分为 73.5，列入部分覆盖组。[评分方法](https://duplex-atlas.github.io/zh/#atlas-method) · [仅实测排行榜](https://duplex-atlas.github.io/zh/?basis=measured#leaderboard) · [Lychee-FD 表 2](https://arxiv.org/html/2607.06540v2#S4.T2)
+| 评价方面 | 子指标衡量的行为 |
+| --- | --- |
+| 真实打断处理 | 回应打断后的新请求，多人交谈时分辨该不该让出话轮。 |
+| 抗误打断 | 遇到听者附和、用户与旁人交谈、背景人声时分别能否继续原话题。 |
+| 话轮时机 | 窗口内开口、自然停顿时不抢话、在真实话轮结束后接话、等过插入的停顿后回答、辨认多人话轮交接。 |
+| 对话质量 | 依据前文回答追问，准确口头交付工具结果。 |
+| 任务执行 | 工具任务一次完整执行、多工具首次调用成功、处理变更或撤回的请求。 |
+| 主动交互与指令控制 | 按要求保持静默、情境需要时主动开口、作为听者适时附和。 |
+| 交互延迟 | 分别看停声、回复或首段音频起声、交付工具结果的耗时与测试条件。 |
+
+先在每个行为内平均已覆盖的指定测试，再平均每项能力内已覆盖的行为，最后平均有分的能力。三个层次分别等权，是本站选择的默认口径。缺失行为不占权重，实测零值照常计入。点开分数可查看覆盖度、证据来源、最终权重和对缺失行为的敏感程度。
+
+36 个模型版本中，**19 个进入综合组，10 个在部分覆盖组单独排名**。综合组至少覆盖三项能力，依据来自该模型实际参加过的两个或更多协议。直接对比优先看双方测过的相同行为和条件。两个 Qwen-Audio-Realtime 版本都测了相同的八个行为、五项能力。纳入旁人交谈和背景人声后，3.0 的抗误打断分为 **68.7**，3.1 为 **93.3**。新版综合分分别为 **72.8** 和 **79.5**。[查看两版对照](https://duplex-atlas.github.io/zh/?q=Qwen-Audio#leaderboard) · [Qwen 表 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Qwen 表 11](https://arxiv.org/html/2609.25176v1#S6.T11) · [仅实测榜](https://duplex-atlas.github.io/zh/?basis=measured#leaderboard)
 
 ## 跨数据集估计
 
@@ -43,7 +55,7 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
-跨报告排名为暂列顺序，评测设置可能有差异。切换到报告内排名，可查看同一份报告中的对比。显示分数保留一位小数，相同分数共享名次。六项能力矩阵同时收录只有部分数据的模型，点开实测结果可查看原始单位、条件和出处。空项表示本站尚未收录该行为的数值，实测零值正常显示。[评分方法](https://duplex-atlas.github.io/zh/#methodology)
+跨报告排名为暂列顺序，评测设置可能有差异。切换到报告内排名，可查看同一份报告中的对比。显示分数保留一位小数，相同分数共享名次。七项能力矩阵同时收录只有部分数据的模型，点开实测结果可查看原始单位、条件和出处。空项表示本站尚未收录该行为的数值，实测零值正常显示。[评分方法](https://duplex-atlas.github.io/zh/#methodology)
 
 ## 按场景查看和对比结果
 
@@ -57,7 +69,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 ## 数据与维护
 
-`2026.12.05.5` 快照收录 30 张评测表中的 560 个公开数值，覆盖 36 个模型版本和 8 个基线。三项跨数据集估计均可在对应指标上计分，另有 15 项同一协议内的推算结果可供查看。硬件换算工具收录 7 个实测 RTF 和 1 个显存不足结果。Daily-Omni 部署实验包含两种配置，每种列出四项实测。[数据与修订记录](./atlas-data.js) · [评分代码](./atlas-ranking.js) · [估计代码](./atlas-transfer.js)
+`2026.12.05.6` 快照收录 32 张评测表中的 580 个公开数值，覆盖 36 个模型版本和 8 个基线。三项跨数据集估计均可在对应指标上计分，另有 15 项同一协议内的推算结果可供查看。硬件换算工具收录 7 个实测 RTF 和 1 个显存不足结果。Daily-Omni 部署实验包含两种配置，每种列出四项实测。[数据与修订记录](./atlas-data.js) · [评分代码](./atlas-ranking.js) · [估计代码](./atlas-transfer.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 
