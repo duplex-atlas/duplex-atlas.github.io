@@ -28,17 +28,23 @@
   // The metric order here sets the preferred question when a report covers
   // several questions in the same scenario. All values still come from its run.
   const scenarios = [
-    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "actUserContent", "actUserLatency", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
       "bayStop2s", "bayStopSec", "bayQ2Quality", "d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency",
       "hwYield", "hwLatency", "hwF1", "hwSensitivity", "hwCriterion", "daStopI", "daStopS", "daRecoverI", "daRecoverS", "daYieldLatency", "daRecoverLatency", "m3ChatBargeLatency", "m3QaBargeLatency"],
       question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
     {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "ibUserBcPass", "ibDerail", "falseYield", "hwFalseStop", "m3ChatBcLatency"],
       question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
-    {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg", "resistN"],
+    {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg"],
       question: label("Does it keep talking when I address someone else?", "我转向别人说话时，模型会继续讲吗？")},
-    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "ibOnsetMs", "ibPausePass", "ibBargeIn", "ibAgentBcPass", "ibFloorTake", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "initN", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
+    {name: label("The activity continues", "继续当前活动"), run: "act", metrics: ["resistN", "actResistP", "actResistInterpI", "actResistSingI", "actResistContent", "actResistLatency"],
+      question: label("Does the model keep the activity going when I speak during it?", "我在活动中开口时，模型能继续完成当前活动吗？")},
+    {name: label("The model takes initiative", "模型主动介入"), run: "act", metrics: ["actAgentN", "actAgentP", "actAgentI", "actInitP", "initN",
+      "actBcP", "actBcI", "actBcN", "actAgentContent", "actAgentLatency", "actInitContent", "actInitLatency", "actBcContent", "actBcBas",
+      "ibAgentBcPass", "ibFloorTake", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS", "daInterruptOffset"],
+      question: label("Does the model recognize when it should interrupt me without being told?", "没有显式指令时，模型能判断何时应该打断我吗？")},
+    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "ibOnsetMs", "ibPausePass", "ibBargeIn", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
       "bayTurn3s", "d2TurnLatency", "d2PauseSuccess", "m3ChatTurn", "m3ChatPause", "m3QaTurn", "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3QaTurnLatency",
-      "daWaitI", "daWaitS", "daIgnoreI", "daIgnoreS", "daTakeI", "daTakeS", "daBackchannelI", "daBackchannelS", "daHoldI", "daHoldS", "daInterruptI", "daInterruptS", "daInterruptOffset", "hwReopen", "hwSpeech"],
+      "daWaitI", "daWaitS", "daIgnoreI", "daIgnoreS", "daTakeI", "daTakeS", "daHoldI", "daHoldS", "hwReopen", "hwSpeech"],
       question: label("Does the reply start within the turn-taking window?", "模型能在规定的话轮窗口内开始回答吗？")},
     {name: label("I ask a question", "我提个问题"), run: "bayling-qa", metrics: ["bayLlamaQa", "bayWebQa", "bayReplyQuality",
       "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
@@ -462,6 +468,7 @@
   }
 
   function scaleMax(metric, values) {
+    if (Number.isFinite(metric.max) && metric.max > 0) return metric.max;
     if (metric.unit !== "s" && metric.unit !== "ms") return 100;
     const largest = Math.max(0.01, ...values.map(Math.abs));
     const base = 10 ** Math.floor(Math.log10(largest));
@@ -523,8 +530,9 @@
         bar.href = sources[citation].url;
         bar.rel = "noopener noreferrer";
         bar.target = "_blank";
-        bar.title = [model.name, measure(value, metric), row.setup || run.sample, label("Open source", "打开原表")].join(" · ");
-        bar.setAttribute("aria-label", [model.name, model.access, measure(value, metric), label("View source", "查看原表")].join(label(", ", "，")));
+        const cohort = run.family === "act" ? row.cohort : "";
+        bar.title = [model.name, cohort, measure(value, metric), row.setup || run.sample, label("Open source", "打开原表")].filter(Boolean).join(" · ");
+        bar.setAttribute("aria-label", [model.name, cohort, model.access, measure(value, metric), label("View source", "查看原表")].filter(Boolean).join(label(", ", "，")));
         const cell = element("span", "bar-cell" + (min < 0 ? " signed-axis" : ""));
         const fill = element("span", value === 0 ? "bar-zero" : "bar-fill");
         if (value !== 0) fill.style.width = Math.min(100, 100 * Math.abs(value) / span) + "%";

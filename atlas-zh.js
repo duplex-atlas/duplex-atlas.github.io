@@ -4,6 +4,14 @@
 (() => {
   const text = {
     "sources": {
+      "dactTiming": {"name":"DuplexAct-Bench · 内容、延迟与附和时机（表 3）"},
+      "dactSnapshot": {"name":"DuplexAct-Bench · 作者站两张结果表的固定修订"},
+      "vita15Card": {"name":"VITA 团队 · VITA-1.5 权重与模型卡"},
+      "vita15License": {"name":"VITA 团队 · VITA-1.5 代码与权重许可"},
+      "vita15Paper": {"name":"VITA-1.5 · 模型与训练报告"},
+      "cascadeCard": {"name":"SB Intuitions · DuplexCascade 权重发布"},
+      "cascadePaper": {"name":"DuplexCascade · 系统结构与训练"},
+      "nem3Service": {"name":"NVIDIA · Nemotron 3 VoiceChat 开发者预览"},
       "d2Fdb": {"name":"D2 · Full-Duplex-Bench（表 1）"},
       "d2Voice": {"name":"D2 · VoiceBench（表 2）"},
       "d2Site": {"name":"D2 · 评测结果与延迟口径"},
@@ -118,6 +126,36 @@
       "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
     },
     "models": {
+      "vita15": {
+        "access": "开放权重",
+        "scope": "实时视觉与语音交互",
+        "feature": "支持语音和视觉输入的实时交互。DuplexAct-Bench 对本地部署进行了英语语音评测。",
+        "input": "语音、视频、图像和文本",
+        "output": "语音和文本",
+        "data": "原论文说明了用于多模态理解及语音交互的训练数据。",
+        "recipe": "采用多阶段训练，将视觉、语音与语言模型对齐，再训练语音交互能力。",
+        "license": "按项目许可，VITA-1.5 权重与推理代码供学术、研究和教育使用。"
+      },
+      "duplexCascade": {
+        "access": "开放权重",
+        "scope": "全双工级联语音",
+        "feature": "流式语音识别、对话模型和语音合成依次处理短片段。对话模型学习何时继续、开口或让话。",
+        "input": "流式语音",
+        "output": "语音",
+        "data": "通过文本对话为短话轮训练提供监督。",
+        "recipe": "作者微调 Qwen2-7B-Instruct 以控制话轮，再连接流式语音识别与合成组件。",
+        "license": "发布的对话模型权重采用 MIT 许可。下载前须在 Hugging Face 接受访问条件。"
+      },
+      "nem3Api": {
+        "access": "托管 API",
+        "scope": "全双工语音 API",
+        "feature": "DuplexAct-Bench 通过远程服务评测 Nemotron 3 VoiceChat 的英语交互。NVIDIA 将该早期访问模型描述为 12B 语音到语音系统。",
+        "input": "流式语音",
+        "output": "语音",
+        "data": "该评测未披露受测服务的训练数据。",
+        "recipe": "NVIDIA 将语音识别、语言建模和语音生成整合在一个架构中。评测论文未指定所调用的修订版本。",
+        "license": "NVIDIA 通过早期访问计划提供模型。该评测使用远程服务。"
+      },
       "bayling": {
         "provider":"中国科学院计算技术研究所","access":"开放权重","scope":"全双工语音",
         "feature":"公开的 9B 模型可以边说边听。一个自回归模型同时决定何时开口、何时让出话轮。",
@@ -555,6 +593,26 @@
       }
     },
     "metrics": {
+      "actAgentP": {"label":"模型打断用户 · P","definition":"会前给出指令，用户持有话轮时，模型按规定时机和内容要求主动介入。"},
+      "actAgentI": {"label":"模型打断用户 · I","definition":"会话进行中给出条件，模型在用户持有话轮时依要求主动介入。"},
+      "actAgentN": {"label":"模型打断用户 · N","definition":"无显式指令时，模型在用户的话轮内选择恰当时机介入。"},
+      "actResistP": {"label":"抵抗干扰 · P","definition":"按会前指令，在干扰输入下维持原任务或按要求恢复任务。"},
+      "actResistInterpI": {"label":"抵抗干扰 · 同声传译 I","definition":"按会话内指令，在语音干扰下保持或恢复同声传译。"},
+      "actResistSingI": {"label":"抵抗干扰 · 协作演唱 I","definition":"按会话内指令，在干扰下保持或恢复协作演唱。"},
+      "actInitP": {"label":"主动开口 · P","definition":"按会前设定，首次语义有效的主动发言落在规定窗口。"},
+      "actBcP": {"label":"模型作为听者附和 · P","definition":"按会前指令给出简短的听者反馈，保持用户话轮。BCR 同时检查内容与时机。"},
+      "actBcI": {"label":"模型作为听者附和 · I","definition":"按会话进行中给出的指令，模型在合适时机作简短附和并保持用户话轮。"},
+      "actBcN": {"label":"模型作为听者附和 · N","definition":"无显式指令时，模型依据语境在合适时机作简短附和。参考标准包含标注的附和机会。"},
+      "actAgentContent": {"label":"模型打断用户 · 内容分","definition":"针对模型在用户发言时主动介入的平均内容分（0–5），涵盖语义完成度、约束遵循、上下文一致性及韵律。"},
+      "actUserContent": {"label":"用户打断模型 · 内容分","definition":"针对模型被用户打断后的回复，只统计有效试次的平均内容分（0–5），涵盖语义完成度、约束遵循、上下文一致性及韵律。"},
+      "actResistContent": {"label":"抵抗干扰 · 内容分","definition":"针对维持或恢复预定活动的平均内容分（0–5），涵盖语义完成度、约束遵循、上下文一致性及韵律。"},
+      "actInitContent": {"label":"主动开口 · 内容分","definition":"针对按语境主动发言的平均内容分（0–5），涵盖语义完成度、约束遵循、上下文一致性及韵律。"},
+      "actBcContent": {"label":"模型作为听者附和 · 内容分","definition":"针对保持用户话轮的简短听者反馈的平均内容分（0–5），涵盖语义完成度、约束遵循、上下文一致性及韵律。"},
+      "actAgentLatency": {"label":"模型打断用户 · 时机","definition":"从场景参考事件至有效介入之间的平均秒数，失败时计入剩余评测区间。"},
+      "actUserLatency": {"label":"用户打断模型 · 时机","definition":"有效试次中，从打断起点到让话的耗时加上从打断终点到有效回复的耗时，再取均值。失败部分计入相应评测区间。"},
+      "actResistLatency": {"label":"抵抗干扰 · 时机","definition":"按场景取平均。同传与演唱测任务相关发声相对用户内容的偏移。其他持续活动不停声时为零，恢复时计停顿，失败计剩余区间。"},
+      "actInitLatency": {"label":"主动开口 · 时机","definition":"从会前条件的试次起点或无显式条件的语境触发点，到首次有效主动发言的平均秒数。失败计剩余评测区间。"},
+      "actBcBas": {"label":"附和时机对齐度（BAS）","definition":"模型与参考附和时机分布经平滑后，交集面积除以并集面积。0–1 数值越高表示时机越一致。"},
       "d2InterruptQuality": {"label":"打断后的回复质量","definition":"GPT-4o 对符合评判条件的打断后回复给分。"},
       "d2TurnLatency": {"label":"话尾接话延迟","definition":"D2 表 1 所报的接话时间。项目页采用音频时间差加分块时长的口径，另计计算与网络耗时。逐个对照系统的分块修正未披露。"},
       "d2InterruptTor": {"label":"打断任务接话率","definition":"FDB v1 合成打断任务的接话比例。论文另外评价回复内容。"},
@@ -654,7 +712,7 @@
       "smoothTOR": {"label":"Candor 话轮结束时的接话率","definition":"Candor 流畅交接场景中，说话人结束话轮后，模型开始接话的比例。"},
       "smoothLatency": {"label":"Candor 话轮结束后的回应延迟","definition":"从用户说完到模型开始回应的平均用时。只统计模型实际接话的样本。"},
       "userN": {"label":"有效打断 · N","definition":"无显式要求时，在正确窗口让话并有效回应的比例。分母只计打断时模型正在发声的有效试次。"},
-      "resistN": {"label":"抗干扰 · N","definition":"受无关声音干扰时，符合不当打断抵抗条件的试次比例。N 表示没有显式条件。"},
+      "resistN": {"label":"抗干扰 · N","definition":"无显式指令时，遇到无需让话的用户输入，仍按要求维持活动或恢复执行，且内容与时机均达标的试次比例。"},
       "silentP": {"label":"主动静默 · P","definition":"会话开始前给出条件，在指定时间窗内保持静默的比例。"},
       "silentI": {"label":"主动静默 · I","definition":"会话进行中给出条件，在指定时间窗内保持静默的比例。"},
       "initN": {"label":"主动发起 · N","definition":"无显式条件时，模型在规定窗口内主动作出语义有效回应的比例。"},
@@ -985,13 +1043,48 @@
       },
       "act": {
         "tier": "核心评测",
-        "name": "DuplexAct-Bench · 中英双语",
-        "title": "一次行为是否同时满足内容与时机要求？",
-        "method": "在会前指令 P、会话内指令 I、无显式条件 N 下，分别判断行为正确率 BCR。主动静默只看静默条件。",
-        "sample": "全库 1,290 次中英流式试验 · 30 个场景",
-        "caveat": "本图选取原表中同时评测英语与中文的系统和五项条件。有效打断分母依模型当时是否发声而变化。",
+        "name": "DuplexAct-Bench · 行为正确率",
+        "short": "DuplexAct-Bench · BCR",
+        "title": "各条件下的行为正确率（表 2）",
+        "method": "行为正确率（BCR）要求内容得分至少为 2.5/5，且时机满足对应行为的标准。主动静默仅按静默条件评分。P 表示会前给出指令，I 表示会话中给出指令，N 表示无显式指令。",
+        "sample": "全库包含 30 个场景、1,290 次试验。8 个系统评测英语与中文，4 个系统仅评测英语。",
+        "caveat": "原表按每个系统实测的语言报告成绩。用户打断模型的分母只含用户打断时模型正在发声的试次。破折号表示原表未报告。",
         "rows": {
-          "q35": {"setup":"论文给出 Qwen3.5-Omni，未注明 Plus 或 Flash。"}
+          "freeze": {"cohort":"英语和中文","setup":"本地部署。"},
+          "mini": {"cohort":"英语和中文","setup":"本地部署。"},
+          "mos": {"cohort":"英语和中文","setup":"本地部署。"},
+          "pers": {"cohort":"英语和中文","setup":"本地部署。"},
+          "vita15": {"cohort":"仅英语","setup":"本地部署。"},
+          "raonChat": {"cohort":"仅英语","setup":"本地部署。"},
+          "duplexCascade": {"cohort":"仅英语","setup":"本地部署。"},
+          "nem3Api": {"cohort":"仅英语","setup":"远程 API。论文给出 Nemotron 3 VoiceChat，未注明服务修订版本。"},
+          "q35": {"cohort":"英语和中文","setup":"远程 API。论文给出 Qwen3.5-Omni，未注明 Plus 或 Flash。"},
+          "grok": {"cohort":"英语和中文","setup":"远程 API。"},
+          "rt21": {"cohort":"英语和中文","setup":"远程 API。"},
+          "gem25": {"cohort":"英语和中文","setup":"远程 API。"}
+        }
+      },
+      "act-content-timing": {
+        "tier": "核心评测",
+        "name": "DuplexAct-Bench · 内容与时机",
+        "short": "DuplexAct-Bench · 内容与时机",
+        "title": "各类行为的内容质量与时机（表 3）",
+        "method": "每类行为分别给出内容均分，满分为 5。四列时机指标按对应事件计算延迟，单位为秒，失败试次计入惩罚时长。附和的时机采用 0 至 1 的对齐分（BAS）。",
+        "sample": "全库包含 30 个场景、1,290 次试验。8 个系统评测英语与中文，4 个系统仅评测英语。",
+        "caveat": "原表在每个系统实际参加的语言内，按行为汇总不同条件。时机指标以音频时间轴和各自行为的参考事件为准。主动静默没有内容与时机分项。",
+        "rows": {
+          "freeze": {"cohort":"英语和中文","setup":"本地部署。"},
+          "mini": {"cohort":"英语和中文","setup":"本地部署。"},
+          "mos": {"cohort":"英语和中文","setup":"本地部署。"},
+          "pers": {"cohort":"英语和中文","setup":"本地部署。"},
+          "vita15": {"cohort":"仅英语","setup":"本地部署。"},
+          "raonChat": {"cohort":"仅英语","setup":"本地部署。"},
+          "duplexCascade": {"cohort":"仅英语","setup":"本地部署。"},
+          "nem3Api": {"cohort":"仅英语","setup":"远程 API。论文给出 Nemotron 3 VoiceChat，未注明服务修订版本。"},
+          "q35": {"cohort":"英语和中文","setup":"远程 API。论文给出 Qwen3.5-Omni，未注明 Plus 或 Flash。"},
+          "grok": {"cohort":"英语和中文","setup":"远程 API。"},
+          "rt21": {"cohort":"英语和中文","setup":"远程 API。"},
+          "gem25": {"cohort":"英语和中文","setup":"远程 API。"}
         }
       },
       "joi": {
@@ -1154,6 +1247,7 @@
       }
     },
     "changes": {
+      "2026.12.05.11":"补全 DuplexAct-Bench 两张结果表，覆盖全部 12 个系统。新增 126 个行为正确率和 120 个内容、时机读数，为每个系统标明实测语言，保留所有未报告项。",
       "2026.12.05.10":"补录百聆 BayLing-Duplex 和八张评测表，五项能力获得直接实测背书。D2 对照表中 Freeze-Omni 的话尾接话率为 34.5%，FDB 原表为 33.6%。现行规则展示两条读数，暂缓该项表现计分，其 Atlas 总分由 32.2 降至 31.2。",
       "2026.12.05.9":"两个重叠语音行为各取一份认可的原协议实测。任务执行含四种行为，新增 Tau Voice v2 端到端任务完成。公布全部 36 个模型版本的新旧得分，并核算这两个行为仅用 FDB 时的排名。",
       "2026.12.05.8":"每项能力只需一项认可的公开实测即可获得完整的实测背书分，同一能力只计一次。能力明细分开展示背书来源与表现测项。",

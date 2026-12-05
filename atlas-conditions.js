@@ -7,11 +7,20 @@ globalThis.atlasConditions = (() => {
     "annS", "annM", "ibOnsetMs", "f3CompletionLatency", "f3FirstWord", "f3FirstCall", "firstAudio",
     "mptStopP50", "mptStopP10", "mptStopP90", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90",
     "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
-    "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency"]);
+    "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
+    "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency"]);
   const isTimeMetric = id => timeMetrics.has(id);
   const isIB = run => run.family === "interaction";
   const isJoi = run => run.family === "joi";
   const findRow = (run, model) => run?.rows?.find(row => row.model === model);
+  function actLanguages(run, modelId) {
+    const row = findRow(run,modelId);
+    if (!row || row.languages) return row?.languages;
+    // Releases before the full table contained only these bilingual rows.
+    if (run.id === "act" && run.citation === "dact" && run.metrics.join("/") === "userN/resistN/silentP/silentI/initN" &&
+        ["freeze","mini","mos","pers","q35","grok","rt21","gem25"].includes(modelId)) return ["en","zh"];
+    return null;
+  }
   const pick = (pair, zh) => pair[zh ? 1 : 0];
   const groundingCounts = {gptlive:52, rt21:52, gem31:52, moska:50, pers:50, freeze:51, cascadei:52};
   const ibPrompts = {gptlive:"hosted", rt21:"hosted", gem31:"hosted"};
@@ -21,7 +30,8 @@ globalThis.atlasConditions = (() => {
     f3: {rt15:"api", gem25:"api", gem31:"api", grok:"api", cascadef:"cascade"},
     interaction: {gptlive:"rebuilt", rt21:"api", gem31:"api", moska:"local", pers:"local", freeze:"local", cascadei:"simulated"},
     joi: {gptlive:"wall", rt15:"ticks", rt2:"ticks", gem38:"ticks", grok3:"ticks"},
-    act: {freeze:"local", mini:"local", mos:"local", pers:"local", q35:"api", grok:"api", rt21:"api", gem25:"api"},
+    act: {freeze:"local", mini:"local", mos:"local", pers:"local", vita15:"local", raonChat:"local", duplexCascade:"local",
+      nem3Api:"api", q35:"api", grok:"api", rt21:"api", gem25:"api"},
     multi: {gptlive:"api", gem38:"api", step:"api", mini:"h100", vuns:"h100"},
     mtalk: {human:"human"},
     "tau-i18n": {gptlive:"api"},
@@ -64,7 +74,8 @@ globalThis.atlasConditions = (() => {
     "f3-venus":["Table 7 evaluates two Venus front ends on FDB v3. Exact grader version, prompts and effective counts for a cross-report match are unconfirmed.", "表 7 在 FDB v3 上评估两个 Venus 前端。做跨报告比较所需的裁判版本、提示词及实际分母尚未核实。"],
     interaction:["Client-side grading with VAD and word timestamps. The reply window runs from 50 ms before the last word ends to 2.5 s after. Groundedness uses a Gemini 2.5 Flash majority vote across three judgments. Excluded probes and graded timing items vary by system.", "客户端按 VAD 和词时间戳评分。接话窗口为末词结束前 50 毫秒至结束后 2.5 秒。对话事实通过率采用 Gemini 2.5 Flash 三次多数判定。不同系统剔除的核查题与获评的时机试题可能不同。"],
     joi:["140 English cases per service, 80 tools and common reporting instructions. Single- and multi-tool loads, answer scheduling and simulated tool durations affect the event being timed.", "每个服务 140 个英语用例、80 种工具，使用共同的播报要求。单工具或多工具负载、回答调度与模拟工具执行时间都会影响所计时的事件。"],
-    act:["English and Chinese, with behavioral success graded by scenario and instruction condition. Interruption uses only trials in which the agent is speaking. Active silence uses its silence criterion alone.", "覆盖中英文，按场景和指令条件判定行为成功。真实打断只计模型正在说话的有效试验。主动沉默仅按沉默要求判定。"],
+    act:["Behavioral correctness is reported by action and by instruction condition (pre-session, in-session or no explicit instruction). The user interruption measure includes only trials where the model is speaking when interrupted. Active silence is judged by silence throughout the required interval.", "行为正确率按动作与指令条件（会前、会中、无显式指令）分别报告。用户打断只计用户介入时模型正在说话的试次。主动静默按模型是否在规定区间内全程静默判定。"],
+    "act-content-timing":["Each action has a mean content score on a 0–5 scale. The four latency columns use different events and include the evaluation interval assigned to failures. Backchannel timing uses a 0–1 overlap score. User interruption includes only trials where the model was speaking when interrupted.", "各动作分别报告 0–5 分的平均内容分。四列时延的计时事件不同，均包含作者为失败试次计入的评估时长。模型附和的时机用 0–1 的重叠分数衡量。用户打断仅计介入时模型正在说话的试次。"],
     multi:["120 agent scenarios, three repeats. Eligibility depends on the agent creating an observable opportunity. START and STOP use different positive and negative events. Output is measured on a virtual playout timeline.", "120 个代理场景，每种探测重复三次。仅在模型形成可观察机会时计入。START 与 STOP 各有自己的正负事件，以虚拟播放时间线测量输出。"],
     mtalk:["104 recorded bilingual group conversations. The reported rubric covers general quality, group interaction and designated roles. Human speech provides a reference.", "104 段录制的中英多人对话。原量表涵盖一般质量、多人互动和指定角色。真人发言提供参照。"],
     vislive:["Streaming video evaluation: read each dataset, access mode and metric separately, including accuracy, PAUC and probe-mode accuracy.", "流式视频评测按数据集、访问方式和指标分别比较，包含准确率、PAUC 和探测模式准确率。"],
@@ -96,6 +107,8 @@ globalThis.atlasConditions = (() => {
   // One results table can contain several distinct experiments. Only pair
   // a quality or success observation with timing from the same test condition.
   const testConditions = {
+    "act-content-timing": [["actAgentContent", "actAgentLatency"], ["actUserContent", "actUserLatency"],
+      ["actResistContent", "actResistLatency"], ["actInitContent", "actInitLatency"], ["actBcContent", "actBcBas"]],
     instructS2S: [["bayTurn3s", "bayReplyQuality"], ["bayStop2s", "bayStopSec", "bayQ2Quality"]],
     "f10-d2": [["smoothTOR", "d2TurnLatency"], ["d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency"], ["d2PauseSuccess"]],
     humdialWindow: [["hwYield", "hwLatency"], ["hwFalseStop"], ["hwReopen", "hwSpeech"]],
@@ -158,7 +171,10 @@ globalThis.atlasConditions = (() => {
     if (!row || (metricId != null && !hasMeasurement(run,metricId,modelId))) return null;
     const conditions = testConditions[run.id] || testConditions[run.family];
     const matched = conditions?.find(group => group.includes(metricId));
-    const campaign = matched ? run.id + "/" + matched[0] : campaigns[run.id];
+    // User interruption has only the N condition. Its BCR, content and
+    // latency all use the same valid trials in Tables 2 and 3.
+    const campaign = run.id === "act" && metricId === "userN" ? "act-content-timing/actUserContent"
+      : matched ? run.id + "/" + matched[0] : campaigns[run.id];
     const manifest = citedConfig(row.inferenceConfig,row.inferenceConfig?.metrics?.[metricId]);
     const tested = {...testedSystems[campaign]?.[modelId],...manifest};
     const config = {
@@ -221,6 +237,9 @@ globalThis.atlasConditions = (() => {
         return answer("different","This offline cascade uses a prescribed response delay. It cannot establish a measured inference or service delay.","此离线级联的回复时间按协议设定，无法提供实际推理或服务延迟。");
       if (qualityRun.family === "m3duplex" && timing.run.family === qualityRun.family && qualityRun.id !== timing.run.id)
         return answer("different","The M3 measurements use different conversation-history conditions.","两项 M3 观测采用不同的对话历史条件。");
+      if (qualityRun.family === "act" && timing.run.family === "act" && qualityRun.id !== timing.run.id &&
+          ability.experiment !== speed.experiment)
+        return answer("unknown","The BCR table separates instruction conditions. The timing table summarizes each action across its applicable conditions. The two selections do not identify a shared action and trial set.","行为正确率按指令条件分列，时延表按动作汇总适用条件。所选两项无法对应到同一动作的同一组试次。");
       if (qualityRun.id === timing.run.id && (testConditions[qualityRun.id] || testConditions[qualityRun.family]) &&
           ability.experiment !== speed.experiment)
         return answer("different","The table reports these observations for different test conditions. Each time applies to its own event and trials.","表中两项观测对应不同的测试条件。原始用时只适用于其实际事件与试次。");
@@ -344,6 +363,13 @@ globalThis.atlasConditions = (() => {
     if (!hasMeasurement(run,metric,a) || !hasMeasurement(run,metric,b)) return say("insufficient","Both rows need a reported value for this measure.","两行均需有该指标的原始数值。");
     if (a === b) return say("matched","Both selections identify the same reported measurement.","两侧选中的是同一条实测记录。");
     const pa = pathFor(run,a), pb = pathFor(run,b);
+    if (run.family === "act") {
+      const left = actLanguages(run,a), right = actLanguages(run,b);
+      if (!left?.length || !right?.length)
+        return say("insufficient","The evaluated languages have not been established for both systems.","两行结果的受测语言尚未全部核实。");
+      if (left.length !== right.length || left.some(lang => !right.includes(lang)))
+        return say("different","One result covers English, the other English and Chinese. The source reports no matching language breakdown for this pair.","一行仅测英语，另一行汇总英语和中文。原文未提供可供两者在相同语言样本上比较的分项结果。");
+    }
     if (run.family === "humdialWindow") {
       const left = findRow(run,a).cohort, right = findRow(run,b).cohort;
       if (left && right && left !== right && !["hwReopen","hwSpeech"].includes(metric))
@@ -376,13 +402,14 @@ globalThis.atlasConditions = (() => {
       }
       return say("conditional","A common scenario and grading rubric are reported. System instructions, backend and scorable runs can differ.","使用共同场景及评分规则。模型指令、后端与实际可评样本可能不同。");
     }
-    if (run.family === "multi" || (run.family === "act" && metric === "userN"))
+    if (run.family === "multi" || (run.family === "act" && ["userN","actUserContent"].includes(metric)))
       return say("conditional","Only trials with an observable opportunity enter this measure, so systems can have different denominators.","只有形成可观察机会的试验才计入该指标，各系统的分母可能不同。");
     if (isJoi(run)) return say("conditional","Case definitions and tools match. Reasoning, parallel calls, delivery scheduling and clocks are service specific.","用例与工具相同。推理、并发调用、交付调度和时钟取决于具体服务。");
     if (run.id === "tau") return say("insufficient","An equivalent thinking setting for the two services is unconfirmed.","目前无法核实这两个服务采用等效的思考档位。");
     if (run.family === "mtalk" && pa !== "human" && pb !== "human")
       return say("matched","Same recorded group-conversation benchmark, language slice and role rubric for this reported measure.","此指标使用相同的录制多人对话评测、语言分组与角色评分规则。");
-    if (run.family === "act") return say("matched","Compare the same graded behavior and instruction condition in the bilingual panel.","此列比较双语结果中同一行为、同一指令条件下的成绩。");
+    if (run.id === "act") return say("matched","Both rows cover the same language set, behavior and instruction condition.","两行的受测语言、动作与指令条件相同。");
+    if (run.id === "act-content-timing") return say("conditional","The action, language set and rubric agree. The mean pools applicable instruction conditions, which can vary by system.","两行的动作、受测语言与评分规则相同。均值汇总各系统适用的指令条件，具体条件可能不同。");
     return say("conditional","Both figures appear in one source under the same metric. Identical effective samples and all evaluator settings are unconfirmed.","同一来源报告了此指标。逐模型有效样本及全部评测设置的一致性尚未核实。");
   }
   function compareAcross(ra,ma,a,rb,mb,b,zh=false) {
@@ -395,5 +422,5 @@ globalThis.atlasConditions = (() => {
     if (isTimeMetric(ma)) return say("insufficient","The reports share a metric name. A common clock, deployment path, workload and hardware or validated endpoint-specific calibration have not been established.","两份报告使用同名指标。共同的时钟、部署路径、工作负载、硬件或针对该端点验证过的标定关系尚未核实。");
     return say("conditional","The protocol and measure agree across reports. Verify the tested samples, effective denominators, judge and system setup before comparing values.","两份报告的协议与指标相同。比较时还需核实测试样本、实际分母、裁判与受测系统设置。");
   }
-  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency};
+  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency,actLanguages};
 })();

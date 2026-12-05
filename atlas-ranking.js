@@ -6,7 +6,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   const metricGroups = {
     interrupt: ["interrupt", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "daStopI", "daStopS", "daRecoverI", "daRecoverS"],
-    continuation: ["bc", "side", "bg", "resistN", "falseYield", "ibUserBcPass", "ibDerail",
+    continuation: ["bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS"],
     turn: ["timing", "startBA", "stopBA", "start", "falseStart",
       "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
@@ -16,14 +16,17 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90",
       "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
-      "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency"],
+      "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
+      "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency"],
     dialogue: ["task", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
       "bayReplyQuality", "bayLlamaQa", "bayWebQa", "daWaitS", "daIgnoreS", "daTakeS", "d2Alpaca", "d2Common", "d2Wild",
-      "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"],
+      "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
+      "actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
     tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
       "f3EasyPass", "f3MediumPass", "f3HardPass",
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"],
-    control: ["silentP", "silentI", "initN", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]
+    control: ["silentP", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
+      "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]
   };
   const capabilities = Object.keys(metricGroups);
   const capabilityFor = new Map();
@@ -235,16 +238,18 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     interrupt: {act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
       instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality"],
       humdialWindow:["hwYield"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
-    continuation: {act:["resistN"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
+    continuation: {act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
       humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
     turn: {f10:["pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {interaction:["cohere"], mtalk:["mtWho"], joi:["omit"], instructS2S:["bayReplyQuality"], spokenQA:["bayLlamaQa", "bayWebQa"],
+    dialogue: {act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
+      interaction:["cohere"], mtalk:["mtWho"], joi:["omit"], instructS2S:["bayReplyQuality"], spokenQA:["bayLlamaQa", "bayWebQa"],
       voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"],
       duplexActions:["daWaitS", "daIgnoreS", "daTakeS"], m3duplex:["m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"]},
     tools: {f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"]},
-    control: {interaction:["ibFloorTake"], duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]}
+    control: {act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
+      interaction:["ibFloorTake"], duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]}
   };
   for (const [axis, families] of Object.entries(additionalEvidence)) {
     for (const [family, metricIds] of Object.entries(families)) {
@@ -260,13 +265,22 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       valueFor(original, original.rows.find(r => r.model === modelId), reading.metricId) === reading.value;
   }
 
+  // The registered ACT performance conditions use the original English + Chinese
+  // panel. Other language slices can independently establish direct evidence.
+  function eligiblePerformanceRow(run, modelId) {
+    if (run.family !== "act") return true;
+    const languages = globalThis.atlasConditions?.actLanguages?.(run, modelId) || run.rows.find(row => row.model === modelId)?.languages;
+    return run.id === "act" && languages?.length === 2 && languages.includes("en") && languages.includes("zh");
+  }
+
   function boardInput(model, axis, protocol, includeEstimates, selectedInputs) {
     const alternatives = Array.isArray(protocol) ? protocol : [protocol];
     for (const {family, metricId} of alternatives) {
       const actual = model.evidence[capabilityFor.get(metricId)].filter(reading => {
         const run = runs.get(reading.runId);
         return reading.metricId === metricId && run.family === family &&
-          data.sources[run.metricSources?.[metricId] || run.citation]?.url && !isAttributedCopy(reading, model.id);
+          data.sources[run.metricSources?.[metricId] || run.citation]?.url && !isAttributedCopy(reading, model.id) &&
+          eligiblePerformanceRow(run, model.id);
       });
       let reading = actual[0];
       let otherReadings = [];

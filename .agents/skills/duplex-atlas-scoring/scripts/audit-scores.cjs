@@ -174,6 +174,14 @@ function auditEndorsements() {
   close(twice.score, once.score, "additional zero in an already tested ability");
   close(twice.coverageCredit, 10 / 6, "one credit for both tests");
 
+  const englishOnly = isolatedRow("vita15", "act", {silentP: 100});
+  assert.equal(englishOnly.inputs.length, 0, "English-only silence cannot fill the bilingual performance slot");
+  close(englishOnly.coverageCredit, 10 / 6, "English-only silence establishes control");
+  const contentAndTiming = isolatedRow("vita15", "act-content-timing", {actUserContent: 3, actUserLatency: 2});
+  assert.equal(contentAndTiming.inputs.length, 0);
+  close(contentAndTiming.score, 10 / 6, "native content establishes dialogue quality");
+  assert.equal(contentAndTiming.abilities.dialogue.measuredEvidence[0].metricId, "actUserContent");
+
   const other = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82});
   const weak = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82, bg: 26});
   close(weak.coverageCredit, other.coverageCredit, "same continuation credit");

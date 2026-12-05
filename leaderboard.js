@@ -572,7 +572,8 @@
         const included = entries.filter(row => visible.has(row.model.id));
         if (!included.length) continue;
         const matched = entries !== unranked;
-        const title = run.name + " · " + (matched ? t("Matched conditions", "可比条件组") : t("Reported measurements", "原表实测"));
+        const cohort = matched && run.family === "act" ? run.rows.find(row => row.model === entries[0].model.id)?.cohort : null;
+        const title = [run.name, cohort, matched ? t("Matched conditions", "可比条件组") : t("Reported measurements", "原表实测")].filter(Boolean).join(" · ");
         const sectionNode = section(title, matched
           ? t("Ranks use the published values within this group. Every pair meets the conditions for this metric.",
             "组内按原始数值排名，组内每一对模型均满足该指标的可比条件。")
