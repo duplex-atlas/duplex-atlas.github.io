@@ -35,7 +35,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">查看五项行为得分与延迟实测。标有 ≈ 的数值，是借助共同参测模型估计的缺项。<a href="#transfer-method">跨数据集估计方法</a> · <a href="#comparison-method">比较条件</a> · <a href="#hardware-calibration">硬件换算</a></p></div>
+      <p class="board-intro">默认按公开实测和跨数据集估计综合排名。点开总分，可核对每项成绩的来源、权重，以及哪些分数经过推算。<a href="#atlas-method">评分规则</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -97,21 +97,22 @@
   <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
-    <p>首页覆盖六个方面，五个有明确定义的百分比可计入暂列综合分。延迟列保留原始用时。点开任意单元格，可以查看原表和测试条件。</p>
+    <p>Atlas 有五项能力参与计分。先在每项能力内平均已有的计分指标，再对有分的能力等权平均。总分带 ≈ 表示用了跨数据集估计。点开可查看实测和推算的数量、来源及权重。「只看实测」会移除推算项，用同一套规则重新计算。</p>
     <details class="index-input-list" open><summary>六个评价方面</summary><dl>
       <dt>真实打断处理</dt><dd>取 FDB v1.5 中用户打断并提出新请求时，模型回应新请求的比例。</dd>
       <dt>抗误打断</dt><dd>取 FDB v1.5 中听者简短附和后，模型继续原话题的比例。</dd>
-      <dt>话轮时机</dt><dd>取 InteractionBench 表 5 中在规定话轮窗口开口的比例。</dd>
+      <dt>话轮时机</dt><dd>分别取 InteractionBench 的规定窗口开口率，以及 FDB v1.0 Candor 停顿任务中未出现达标抢话的比例（100 减去原表抢话率）。Qwen 报告列明 Candor 任务，未披露评分器的具体阈值。Raon 使用不同的判定阈值，场景页单列。</dd>
       <dt>交互延迟</dt><dd>按各实验的时钟分别比较停声、回复起声和工具任务完成耗时。已收录的 FDB 报告使用不同部署路径，目前缺少可跨报告使用的停声时延校准数据。</dd>
       <dt>对话质量</dt><dd>取 InteractionBench 表 4 的对话事实核查题通过率，分母为可评分的追问。</dd>
-      <dt>任务执行</dt><dd>取 FDB v3 的工具题严格通过率，要求一次完成所有规定调用、无额外调用且参数正确。</dd>
+      <dt>任务执行</dt><dd>FDB v3 优先取全任务严格通过率。未报告全任务时，可采用明确标注的单步题成绩。另一个指标是 Joi 多工具题首次通过率，两者都有时各占工具项一半。用于推算 FDB 单步题的 Joi 单工具成绩只作为推算依据。</dd>
     </dl></details>
-    <p>一个版本至少要有五个百分比中的三项，且来自至少两个协议，才计算综合分。已有百分比等权平均。不同模型可能凭不同项目上榜。同一指标的多份未对齐结果按来源分别展示。已知各项使用不同推理后端时，只展示各项分数。总分显示一位小数，同分并列。</p>
-    <p><strong>算例。</strong>Gemini 3.1 Flash Live Preview 的话轮窗口、事实核查和严格工具题通过率分别为 96%、88% 和 54%，综合分为（96 + 88 + 54）÷ 3 = <strong>79.3</strong>。它的回复起声中位数 1,115 毫秒单列。如果另外两个百分比均取 0 或均取 100，五项均分的端点为 47.6 和 87.6，这个范围没有概率含义。 <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 4、5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 表 2</a></p>
+    <p>综合排名要求至少覆盖三项能力，且该模型实际参加过至少两个提供计分依据的协议。估计可以增加一项能力覆盖，其证据只归入来源测试。其余有分的模型在部分覆盖组单独排序。缺项不占权重，两组各自按一位小数定名次，同分并列。按开放方式筛选会保留原组名次。已知推理后端、权重版本或精度冲突时，分别展示各项结果。</p>
+    <p>同一项结果只计一次。如果 FDB 全任务有多份实测，优先采用与已计入的打断和附和两项实测匹配的唯一完整 FDB 报告组。GPT-Realtime-2 采用 Qwen 的 56%，明细也列出 OpenAI 独立测得的 58%。其他尚未对齐的重复实测分别在原表展示。按题数还原或变更题型配比得到的分数可以另行查看。</p>
+    <p><strong>以 Lychee-FD 为例。</strong>FDB v1.5 实测打断应答率为 78%，附和后继续率为 69%。其 Candor 抢话率估计为 19.7%，换成未出现达标抢话的比例为 80.3%。三项等权，综合分为（78 + 69 + 80.3）÷ 3 ≈ <strong>75.8</strong>。只看实测时，两项能力均分 73.5，进入部分覆盖组。每个估计与该指标的实测在公式中权重相同。单参照估计的预测误差未知。<a href="?q=Lychee#leaderboard">在榜上查看 Lychee-FD</a> · <a href="https://arxiv.org/html/2607.06540v2#S4.T2">Lychee-FD 表 2</a> · <a href="#transfer-method">查看估计误差</a></p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
-    <p>假设 A 只在一套数据上有公开成绩，B 在两套上都有成绩。如果两套题测的是同一行为，可以参考 B 换数据集后的分差，估计 A 在另一套题上的得分。点开估计值可以查看原始证据。排行榜按实测计算覆盖项数、综合分和名次。</p>
+    <p>假设 A 只在一套数据上有公开成绩，B 在两套上都有成绩。如果两套题测的是同一行为，可以参考 B 换数据集后的分差，估计 A 在另一套题上的得分。默认 Atlas 榜可将这项估计用于对应的具体指标。该指标有公开实测时，实测优先。<a href="?basis=measured#leaderboard">对照仅使用实测的排名</a></p>
     <p><strong>有六个共同模型时。</strong>FDB 用 137 段合成语音和 216 段 Candor 真实对话测试句中停顿，并根据模型在整段音频上的输出转写判定是否抢话。Lychee-FD 在合成语音上报告为 10%。六个参照模型中，合成语音成绩最接近它的三个，换到 Candor 后的抢话率分别高出 10.2、7.2、9.7 个百分点。取中位差，得到 Candor 抢话率估计 <strong>10 + 9.7 = 19.7%</strong>，越低越好。合成语音的列名来自 Diffuplex 表 2。Lychee 原论文写明使用推荐设置，未披露具体评分阈值。<a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">查看六个参照模型</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex 表 2</a></p>
     <details class="index-input-list"><summary>用已知答案检验停顿抢话率，误差有多大？</summary><p>逐个遮住六个参照模型的 Candor 结果，平均绝对误差为 6.63 个百分点。直接沿用合成语音分数的误差为 8.20，使用其他模型 Candor 均分的误差为 26.32。误差最大的一次为 21.6 个百分点。来源分数最高和最低的两个模型在留出后都超出了其他模型覆盖的范围，仍按公式原样预测并计入回测误差。这六个模型恰好来自六个提供方，因此按提供方留出的结果与逐模型留出相同。</p><p>再把同一公式用于另一篇报告中作者实际测试的全部六种 Moshi 和 PersonaPlex 配置，平均绝对误差为 7.15 个百分点，直接沿用来源分数为 8.45。六次预测中有三次得到改善。这些回测衡量的是其他配置上的误差，Lychee 自身的误差仍待实测。<a href="https://arxiv.org/html/2606.11167v1#S5.T1">Kyutai 表 1</a></p></details>
     <p><strong>只有一个共同模型时。</strong>GPT-Realtime-1.5 在 Joi-Bench 单工具题上通过率为 100%，在 FDB v3 单步题上为 75%，相差 25 个百分点。Grok Voice 3.0 和 Gemini 3.8 Live 都通过了 60 道 Joi 单工具题中的 58 道。按同样的分差推算，两者在 FDB 单步题上的通过率均为 96.67 − 25 ≈ <strong>72%</strong>。这一估计只有一个参照，无法验证典型误差。参照在 Joi 上已达满分，也限制了它区分高分模型的能力。<a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">查看这两项估计</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 表 4</a></p>

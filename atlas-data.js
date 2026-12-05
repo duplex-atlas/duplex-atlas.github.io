@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.4",
+  "revision": "2026.12.05.5",
   "sources": {
     "dfPause": {"name":"Diffuplex · synthetic and Candor pause results (Table 2)","url":"https://arxiv.org/html/2610.17780v1#S5.T2"},
     "f10original": {"name":"FDB v1.0 · original pause results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
@@ -749,6 +749,21 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "f15-lychee",
+      "family": "f15",
+      "tier": "Core benchmarks",
+      "name": "FDB v1.5 · Lychee-FD report",
+      "short": "FDB v1.5 · Lychee-FD",
+      "title": "Does Lychee-FD answer an interruption and continue after an acknowledgment?",
+      "method": "The authors use the recommended FDB v1.5 settings and GPT-4o-1124 to classify each reaction as Respond, Resume, Uncertain or Unknown. IRR is the Respond rate on user interruptions. BRR is the Resume rate on listener backchannels.",
+      "sample": "Lychee-FD · Table 2, FDB v1.5 columns · exact scored counts undisclosed",
+      "caveat": "The reference benchmark contains 200 interruption prompts and 99 backchannel prompts. The Lychee report leaves its effective denominators, any excluded trials and segmentation thresholds unspecified. This excerpt covers the authors’ own model.",
+      "citation": "lycheePaper",
+      "links": ["f15","lycheeCard"],
+      "metrics": ["interrupt","bc"],
+      "rows": [{"model":"lychee","values":[78,69]}]
+    },
+    {
       "id": "f15-venus",
       "family": "f15",
       "tier": "Core benchmarks",
@@ -794,8 +809,8 @@ globalThis.DUPLEX_ATLAS = {
       "citation": "dfPause", "links": ["f10original","lycheePaper","persCheckpoints","nem10","raonPause","raonScorer"],
       "metrics": ["pauseSynTOR","pauseCandorTOR"],
       "rows": [
-        {"model":"freeze","values":[64.2,48.1],"setup":"Matches the original FDB Table III."},
-        {"model":"mos","values":[98.5,98],"setup":"Matches the original FDB Table III. The paper identifies the model as Moshi."},
+        {"model":"freeze","values":[64.2,48.1],"citedFromRun":"f10-original","setup":"Both pause rates and the reported v1 turn-taking and interruption results match the original FDB Table III. Atlas counts the original observation once."},
+        {"model":"mos","values":[98.5,98],"citedFromRun":"f10-original","setup":"The paper identifies this system as Moshi. Both pause rates and the reported v1 turn-taking and interruption results match the original FDB Table III. Atlas counts the original observation once."},
         {"model":"persExperimental","values":[58.4,66.2],"setup":"Matches the experimental PersonaPlex in Table 2 of its paper. Appendix A reports a different released checkpoint."},
         {"model":"nem11","values":[15.3,25.5],"setup":"Both rates match the VoiceChat paper’s Table 1. That report specifies the official FDB scoring protocol."},
         {"model":"lychee","values":[10,null],"setup":"Diffuplex Table 2 assigns 10% to Synthetic and leaves Candor blank. The Lychee-FD authors report 10% as P-TOR without naming the subset or its trial count."},
@@ -1334,6 +1349,11 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05",
+      "id":"2026.12.05.5",
+      "text":"The default Atlas ranking combines observed and estimated endpoints. Each score shows the evidence counts and weights. A measured-only view uses the same rules. Added Lychee-FD’s published interruption and backchannel results and identified two attributed repeats in the pause tables."
+    },
     {
       "date": "2026-12-05",
       "text": "Added cross-dataset estimates for missing results. Each prediction cites the source observation, the shared models on both datasets, the transfer calculation and any held-out error. Measured scores and provisional ranks are kept separate from predictions.",

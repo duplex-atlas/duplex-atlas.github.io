@@ -2,7 +2,7 @@
 
 // The evidence matrix preserves native measurements. The Atlas index and FDB
 // composite below are distinct calculations over those public results.
-globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
+globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data)) {
   const metricGroups = {
     interrupt: ["interrupt", "userN", "yield", "resume", "ibInterruptPass", "ibYield"],
     continuation: ["bc", "side", "bg", "resistN", "falseYield", "ibUserBcPass", "ibDerail",
@@ -164,6 +164,109 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     .map(model => ({id: model.id, model, score: model.atlas.overall, rank: null})));
   for (const item of atlasResults) item.model.atlas.rank = item.rank;
 
+  // Inputs sharing a set of cases are alternatives within one slot. Average
+  // independent endpoints within each ability before weighting the abilities.
+  const boardSlots = {
+    interrupt: [[referenceMeasures.interrupt]],
+    continuation: [[referenceMeasures.continuation]],
+    turn: [[referenceMeasures.turn], [{family:"f10", metricId:"pauseCandorTOR"}]],
+    dialogue: [[referenceMeasures.dialogue]],
+    tools: [[referenceMeasures.tools, {family:"f3", metricId:"f3EasyPass"}], [{family:"joi", metricId:"joiPassMulti"}]]
+  };
+
+  function isAttributedCopy(reading, modelId) {
+    const row = runs.get(reading.runId).rows.find(row => row.model === modelId);
+    if (!row?.citedFromRun) return false;
+    const original = runs.get(row.citedFromRun);
+    return original && original.family === runs.get(reading.runId).family &&
+      valueFor(original, original.rows.find(r => r.model === modelId), reading.metricId) === reading.value;
+  }
+
+  function boardInput(model, axis, alternatives, includeEstimates, selectedInputs) {
+    for (const {family, metricId} of alternatives) {
+      const actual = model.evidence[axis].filter(reading => reading.metricId === metricId &&
+        runs.get(reading.runId).family === family && !isAttributedCopy(reading, model.id));
+      let reading = actual[0];
+      let otherReadings = [];
+      if (actual.length > 1) {
+        // Select a repeat only when this board already uses the interruption
+        // and backchannel measurements from its unique complete FDB suite.
+        const panel = model.fdb;
+        const paired = metricId === "pass" && family === "f3" && Number.isFinite(panel?.overall) &&
+          ["interrupt","bc"].every(key => selectedInputs.some(input =>
+            input.runId === panel.overlapRunId && input.metricId === key && input.kind === "observed"));
+        if (!paired) return null;
+        reading = actual.find(input => input.runId === panel.toolRunId);
+        if (!reading) return null;
+        otherReadings = actual.filter(input => input !== reading);
+      }
+      let raw, runId, estimateId = null, sourceRunId, sourceMetricId;
+      if (actual.length) {
+        ({value:raw, runId} = reading);
+        sourceRunId = runId;
+        sourceMetricId = metricId;
+      } else {
+        const matching = includeEstimates ? (estimates?.byModel.get(model.id) || []).filter(row =>
+          row.transfer?.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family) : [];
+        if (matching.length > 1) return null;
+        if (!matching.length) continue;
+        const estimate = matching[0];
+        raw = estimate.value;
+        estimateId = estimate.id;
+        runId = estimate.transfer.target.runId;
+        sourceRunId = estimate.transfer.source.runId;
+        sourceMetricId = estimate.transfer.source.metricId;
+      }
+      if (!Number.isFinite(raw) || raw < 0 || raw > 100) return null;
+      const score = data.metrics[metricId].direction === "down" ? 100 - raw : raw;
+      return {axis, family, metricId, runId, raw, score, sourceRunId, sourceMetricId, otherReadings,
+        kind:estimateId ? "estimated" : "observed", estimateId, weight:0};
+    }
+    return null;
+  }
+
+  function boardRow(model, includeEstimates) {
+    const abilities = {};
+    const inputs = [];
+    for (const axis of capabilities) {
+      const axisInputs = (boardSlots[axis] || []).map(slot => boardInput(model, axis, slot, includeEstimates, inputs)).filter(Boolean);
+      const score = axisInputs.length ? axisInputs.reduce((sum, item) => sum + item.score, 0) / axisInputs.length : null;
+      abilities[axis] = {score, inputs:axisInputs};
+      inputs.push(...axisInputs);
+    }
+    const covered = Object.values(abilities).filter(entry => entry.inputs.length);
+    const axisCount = covered.length;
+    const sourceFamilies = [...new Set(inputs.map(item => runs.get(item.sourceRunId).family))];
+    const configs = inputs.map(item => globalThis.atlasConditions?.configFor(runs.get(item.sourceRunId), model.id, item.sourceMetricId) ||
+      runs.get(item.sourceRunId).rows.find(row => row.model === model.id)?.inferenceConfig);
+    const configurationConflict = ["backend","revision","precision","quantization","quantizationScope"].some(key =>
+      new Set(configs.map(cfg => cfg?.[key]).filter(Boolean)).size > 1);
+    const eligible = axisCount >= 3 && sourceFamilies.length >= 2;
+    let tier = "unscored", score = null;
+    if (axisCount && !configurationConflict) {
+      score = covered.reduce((sum, entry) => sum + entry.score, 0) / axisCount;
+      tier = eligible ? "composite" : "partial";
+      for (const entry of covered) for (const input of entry.inputs) input.weight = 1 / (axisCount * entry.inputs.length);
+    }
+    const estimatedCount = inputs.filter(item => item.kind === "estimated").length;
+    return {id:model.id, model, abilities, inputs, axisCount, sourceFamilies, configurationConflict,
+      estimatedCount, observedCount:inputs.length-estimatedCount, tier, score, rank:null};
+  }
+
+  const boards = new Map();
+  function atlasBoard(basis = "mixed") {
+    const mode = basis === "measured" ? "measured" : "mixed";
+    if (!boards.has(mode)) {
+      const rows = models.map(model => boardRow(model, mode === "mixed"));
+      boards.set(mode, [
+        ...assignRanks(rows.filter(row => row.tier === "composite")),
+        ...assignRanks(rows.filter(row => row.tier === "partial")),
+        ...rows.filter(row => row.tier === "unscored")
+      ]);
+    }
+    return boards.get(mode).slice();
+  }
+
   function measuresFor(axis) {
     if (!referenceMeasures[axis]) return [];
     const reference = referenceMeasures[axis];
@@ -230,5 +333,5 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
   }
 
   return {models, baselines, capabilities, scoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
-    atlasRanked: () => atlasResults.slice()};
+    atlasBoard, atlasRanked: () => atlasResults.slice()};
 };
