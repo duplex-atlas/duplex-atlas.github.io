@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#102b2c">
-  <meta name="description" content="Compare full-duplex speech models on six named scoring references, explore individual behaviors in public evaluations and view the independent FDB score.">
+  <meta name="description" content="Compare full-duplex speech behaviors and test conditions, inspect hardware-matched timings and estimate streaming processing time from public measurements.">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
@@ -13,7 +13,9 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./leaderboard.css">
   <script src="./atlas-data.js" defer></script>
+  <script src="./atlas-conditions.js" defer></script>
   <script src="./atlas-ranking.js" defer></script>
+  <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas.js" defer></script>
   <script src="./leaderboard.js" defer></script>
 </head>
@@ -30,7 +32,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">Public benchmark snapshot · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex model leaderboard</h1>
-      <p class="board-intro">Compare six scoring references. Open a cell to see what the model actually did in each experiment.</p></div>
+      <p class="board-intro">Explore five behavior scores and measured timings. Check the conditions behind each comparison. <a href="#comparison-method">Comparison conditions</a> · <a href="#hardware-calibration">Hardware conversion</a></p></div>
     <a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -77,7 +79,7 @@
   </div>
 </section>
 <div class="wrap content">
-<section id="compare" data-page="explore" hidden class="section" tabindex="-1"><div class="section-head"><div><h2>Model comparison</h2><p>Compare two versions in the same experiment. You can also select them in the results table above.</p></div></div>
+<section id="compare" data-page="explore" hidden class="section" tabindex="-1"><div class="section-head"><div><h2>Model comparison</h2><p>Compare two results in one table or select a source and measurement for each side to inspect their test conditions.</p></div></div>
 <div class="panel cmp-panel"><div class="pair-controls"><label><i class="pair-dot a"></i>Model A<select id="model-a"></select></label><label><i class="pair-dot b"></i>Model B<select id="model-b"></select></label></div>
   <div class="compare-tools"><label>Experiment<select id="compare-run"></select></label><span class="state-tag" id="pair-state" aria-live="polite"></span></div>
   <div id="pair-table"></div><div id="pair-evidence" class="cmp-evidence"></div><details class="coverage"><summary>See which experiments cover these versions</summary><div id="coverage"></div></details>
@@ -89,24 +91,46 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#fdb-method">FDB three-part score</a></div>
+  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#comparison-method">Comparison conditions</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
     <h2>What goes into the Atlas composite?</h2>
-    <p>Each of the six columns uses one published behavior as its reference. Open a cell to see the scoring input alongside other measurements in that area. Coverage counts for the composite include only the named references.</p>
-    <details class="index-input-list" open><summary>Six scoring references</summary><dl>
-      <dt>Interruption handling · responding to a new request</dt><dd>FDB v1.5, Respond during genuine user interruption. Yielding the floor and resuming an unfinished announcement have their own evidence entries.</dd>
-      <dt>False interruption resistance · continuing after a backchannel</dt><dd>FDB v1.5, Resume when the listener says “mm-hmm” or gives another acknowledgment. Continuing through side talk or background speech is reported separately.</dd>
-      <dt>Turn-taking · starting inside the reply window</dt><dd>InteractionBench Table 5, turn-taking scenario pass rate. The timing aggregate in Table 4 includes this scenario along with four others. Only the dedicated scenario contributes here.</dd>
-      <dt>Interaction latency · time to stop speaking</dt><dd>FDB v1.5, mean time from a user interruption to the model stopping. For a time <i>t</i>, the score is 100 × <i>m</i> / (<i>m</i> + <i>t</i>), where <i>m</i> is the median of reported times for model versions in the same experiment and clock group, including the model itself and excluding baselines. At least two timings and a positive median are required. A score of 50 means the model matched that group’s median. Reply onset and tool completion retain their own clocks and units.</dd>
-      <dt>Dialogue quality · grounding in conversation</dt><dd>InteractionBench Table 4, percentage of groundedness probes passed. Coherence and long, multi-party dialogue remain separate measures.</dd>
-      <dt>Task execution · strict tool-task completion</dt><dd>FDB v3, strict Pass@1. Making the right calls on the first attempt, accepting a changed request and finishing a spoken report are listed with their respective test conditions.</dd>
+    <p>The overview covers six areas. Five published percentages can contribute to the provisional composite. The latency column shows measured times in their original units. Open any cell for its source and test conditions.</p>
+    <details class="index-input-list" open><summary>The six areas</summary><dl>
+      <dt>Interruption handling</dt><dd>FDB v1.5 Respond when a real interruption introduces a new request.</dd>
+      <dt>False interruption resistance</dt><dd>FDB v1.5 Resume after a short listener acknowledgment.</dd>
+      <dt>Turn-taking</dt><dd>InteractionBench Table 5, reply onset within the defined turn-taking window.</dd>
+      <dt>Interaction latency</dt><dd>Compare stop time, reply onset and tool completion under their respective clocks. Hardware and serving paths vary across the FDB reports. The current release has no common calibration for stop time.</dd>
+      <dt>Dialogue quality</dt><dd>InteractionBench Table 4, percentage of scorable conversation-grounding probes passed.</dd>
+      <dt>Task execution</dt><dd>FDB v3 strict Pass@1, one attempt with every expected tool call, exact call set and correct arguments.</dd>
     </dl></details>
-    <h3>What counts toward a rank?</h3>
-    <p>A model needs at least three reference scores from at least two protocols. Within each reference, repeat measurements of the same indicator for a version are averaged. The composite is the equal-weight mean of the available reference scores. We round the result to one decimal and give equal displayed scores the same rank. Different models can qualify on different references. The order is provisional.</p>
-    <p><strong>Worked example.</strong> Gemini 3.1 Flash Live Preview passed 96% of turn-taking scenarios, 88% of groundedness probes and 54% of strict tool tasks. Its composite is (96 + 88 + 54) / 3 = <strong>79.3</strong>. InteractionBench also reports a 100% interruption pass rate, an 83% user-backchannel pass rate and a median reply onset of 1,115 ms. All three are visible with their definitions. They use a different protocol or timing boundary from the three FDB references. <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench Tables 4–5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 Table 2</a></p>
-    <h3>Evidence and coverage</h3>
-    <p>A cell may have a reference score, related measurements only, or no result indexed here. Open the evidence to see the measured behavior, protocol, units, settings and source table. The six-way range illustrates how much the missing reference scores could affect an overall mean. In the Gemini example, allowing each of the three missing references to range from 0 to 100 gives endpoints of 39.7 and 89.7. These bounds carry no probability estimate.</p>
-    <p><a href="?board=atlas#leaderboard">Open the Atlas leaderboard →</a></p>
+    <p>A version needs at least three of the five percentages and at least two protocols. The composite averages the available percentages equally. Models can qualify on different sets. Where the same reference has multiple unaligned report results, those results stay in their source tables. Displayed scores are rounded to one decimal and ties share a rank.</p>
+    <p><strong>Worked example.</strong> Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) ÷ 3 = <strong>79.3</strong> from the reply window, grounding probes and strict tool tasks. Its 1,115 ms median reply onset is a separate measurement. If the other two percentages were both 0 or both 100, its five-way mean would be 47.6 or 87.6. Those are mathematical bounds. <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench Tables 4–5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 Table 2</a></p>
+  </section>
+  <section id="comparison-method" class="index-method">
+    <h2>When can two results be compared?</h2>
+    <p>The two-model view checks the selected metric, source, sample and system configurations. Each verdict explains which conditions match, which differ, and what the authors disclosed. A matching model name or measurement unit alone cannot establish equivalence.</p>
+    <dl class="index-input-list">
+      <dt>Interruption and backchannels</dt><dd>Check the stimulus, when speech was injected, whether the agent was speaking, the valid-trial denominator and whether a server’s VAD cancelled the response. Responding to a new request, yielding and resuming an old answer measure different behaviors.</dd>
+      <dt>Turn-taking</dt><dd>Match the acceptable reply window, silence threshold, audio chunk length and timing reference. Reconstructed arrival, wall time and simulated stream time can give different outcomes on the same audio.</dd>
+      <dt>Latency</dt><dd>Match the event that starts and stops the timer, units, mean or percentile, valid cases and deployment path. For local inference, check device type/count, precision, runtime, streams, warm-up, concurrency and workload. For hosted services, a client’s elapsed time includes its network and serving path where applicable.</dd>
+      <dt>Dialogue quality</dt><dd>Match the language, conversation length, probe set, judge, rubric and exclusions. Reported percentages can have different denominators even within the same experiment.</dd>
+      <dt>Task execution</dt><dd>Match the tasks, available tools, definition of success, attempts, parallel-call settings, and reasoning back end. Single-tool and multi-tool first-attempt rates have their own denominators.</dd>
+    </dl>
+    <p><strong>Same hardware, measurable difference.</strong> In MultiPartyTurnBench, MiniCPM-o 4.5 and Realtime-Venus both ran locally on one H100 with 16 kHz input and one-second causal chunks. Their median time to finish the current utterance after an interruption was <strong>8.6 s and 3.0 s</strong>, respectively, over 74 measurable trials each. The authors report that both often finished speaking before going silent. The result includes that behavior. <a href="?a=mini&amp;b=vuns&amp;pair=multi-latency&amp;run=multi-latency&amp;metric=mptStopP50#compare">Compare the two systems</a> · <a href="https://arxiv.org/html/2610.20172v1#A7.SS2">Protocol and latency distributions</a></p>
+  </section>
+  <section id="hardware-calibration" class="index-method">
+    <h2>Estimate streaming processing time across hardware</h2>
+    <p>MiniCPM-o 4.5 Table 12 measures real-time factor (RTF) on two devices at the same framework and precision. An RTF of 0.27 means about 0.27 seconds of processing for one second of media in that workload. Choose a matching row to estimate how long both devices would take. <a href="https://arxiv.org/html/2604.27393v1#S7.T12">Source · Table 12</a></p>
+    <div class="calibration-card">
+      <div id="calibration-controls" class="calibration-controls">
+        <label>Runtime and precision<select id="calibration-stack"></select></label>
+        <label>Source device<select id="calibration-device"></select></label>
+        <label>Media duration (seconds)<input type="number" min="0" step="any" value="10" id="calibration-duration"></label>
+      </div>
+      <output id="calibration-result" aria-live="polite" for="calibration-duration calibration-device calibration-stack"></output>
+      <details><summary>Published RTF measurements</summary><table><thead><tr><th scope="col">Configuration</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
+    </div>
+    <p>The estimate multiplies media duration by the measured RTF. The target-to-source time ratio is target RTF divided by source RTF. It assumes the paper’s workload and sustained rate. First-packet delay, user interruption, VAD, queueing and network transport need their own measurements. The source gives no repeated-run uncertainty for these ratios. Peak FLOPS describe an upper limit. Memory bandwidth and runtime overhead can determine the actual speed. <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">NVIDIA GPU performance guide</a></p>
   </section>
   <h2 id="fdb-method" class="method-heading">FDB three-part score</h2>
   <div class="score-guide">
@@ -138,7 +162,7 @@
   </div>
 </section>
 <section id="updates" data-page="methodology" hidden class="section methods"><div><h2>How to read the results</h2>
-  <p>Each table shows one experiment from one report. Select a metric to put its column first and sort the models. Arrows show whether higher or lower values are better. The accompanying chart follows the source table’s row order.</p>
+  <p>Select a metric to move it next to the model name. The table explains its ordering and any differences in test conditions. Signed timing distributions retain their source order.</p>
   <p>“Not listed” means the atlas has no value for that version under those conditions. A measured zero appears as 0. In the comparison table, check the notes for differences in model snapshots, timing methods, reasoning settings or scoring.</p>
   <p>Datasets, code and model weights can have separate licenses. Follow the source links for the full protocol, license terms and other metrics.</p></div>
   <div><h2>Updates</h2><p class="snapshot">As of <time id="asof"></time>, the atlas covers <strong id="bench-count">—</strong> core protocols, <strong id="model-count">—</strong> model versions and baselines, and <strong id="score-count">—</strong> reported values.</p><div id="changes"></div><a class="plain-link" href="./atlas-data.js">View the dataset ↗</a></div>

@@ -4,13 +4,17 @@ English · [简体中文](./README.zh-CN.md)
 
 Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the Atlas composite leaderboard. [Atlas leaderboard](https://duplex-atlas.github.io/) · [FDB leaderboard](https://duplex-atlas.github.io/?board=fdb#leaderboard) · [Raw capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
 
-## Atlas composite across public benchmarks
+## What the Atlas score covers
 
-Atlas organizes public results into six areas. Each score column specifies one reference behavior. The columns use FDB v1.5 response to a new request, FDB v1.5 continuation after a listener backchannel, InteractionBench turn-window pass rate, FDB v1.5 stop latency after interruption, InteractionBench groundedness-probe pass rate, and FDB v3 strict tool-task Pass@1. Stop times are converted relative to the median of the same experiment and clock group. The other five references use the reported percentages.
+Atlas tracks six areas. Five percentage references contribute to the provisional composite: responding to an interruption and continuing after a listener backchannel (FDB v1.5), entering the reply window and answering from conversation context (InteractionBench), and strict tool-task Pass@1 (FDB v3). Stopping, reply onset and tool times keep their units, clock and measurement boundary. Current FDB reports do not provide a common calibration for a cross-hardware stop score.
 
-Of 31 model versions, 21 have at least one reference score and 8 qualify for a provisional composite. Eligibility requires at least three references and two protocols. The composite averages available reference scores equally. Open a cell to see the exact behavior, units, configuration and source for each measurement. The site distinguishes scores, related measurements, and cells for which it has no indexed evidence. Models can qualify on different references. Access filters preserve their global rank.
+Of 31 model versions, 21 have a reference percentage and 8 meet the composite threshold of at least three references from at least two protocols. The mean gives each covered reference equal weight. Coverage and evaluated configurations can differ. For example, Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) / 3 = **79.3** on three of five percentages. Its 1,115 ms reply onset is visible in the latency evidence. [Method and worked example](https://duplex-atlas.github.io/#atlas-method)
 
-For Gemini 3.1 Flash Live Preview, the reply-window pass rate (96%), groundedness-probe pass rate (88%) and strict tool-task pass rate (54%) give **79.3 across 3/6 scoring references**. The paper also reports interruption pass (100%), user-backchannel pass (83%) and median reply onset (1,115 ms). These appear as separate behaviors alongside the scoring references. [Method and worked example](https://duplex-atlas.github.io/#atlas-method) · [InteractionBench timing scenarios](https://duplex-atlas.github.io/?run=interaction-timing&metric=ibInterruptPass#explore) · [Joi-Bench tool calls](https://duplex-atlas.github.io/?run=joi-tools&metric=joiPassMulti#explore)
+## Compare the test conditions
+
+Select two systems and compare a single report or choose an individual source and measure for each system. Each judgment names the behavior, population, statistic and setup that support or limit the comparison. The evidence includes the relevant original tables. [Same H100, same task](https://duplex-atlas.github.io/?a=mini&b=vuns&pair=multi-latency&run=multi-latency&metric=mptStopP50#compare) · [Cross-report stop timings](https://duplex-atlas.github.io/?a=freeze&b=rt2&pairMode=reports&runA=f15-orig&metricA=stop&runB=f15-qwen&metricB=stop#compare) · [Comparison conditions](https://duplex-atlas.github.io/#comparison-method)
+
+The hardware calculator uses paired MiniCPM-o 4.5 streaming real-time factors (RTF) from its technical report. On RTX 4090 and DGX Spark, llama.cpp-omni FP16 measured 0.27 and 0.46 respectively. A 10-second media workload would thus take about 2.7 and 4.6 seconds to process at those rates. INT4 gives a different ratio. For end-to-end stop or reply time, separate evidence must establish the hardware-dependent portion and the remaining pipeline delay. [Hardware calculator](https://duplex-atlas.github.io/#hardware-calibration) · [Source · Table 12](https://arxiv.org/html/2604.27393v1#S7.T12)
 
 ## FDB three-part score
 
@@ -25,7 +29,7 @@ Cross-report ranks are provisional because test setups can differ. Switch to wit
 ## Explore and compare results
 
 1. **Open Scenarios and choose a conversation scenario.** Try interrupting the model, then switch to saying “mm-hmm” while it speaks. The first question measures time to stop in seconds. The second measures how often the model keeps talking through a listener’s acknowledgment. [Interruption results](https://duplex-atlas.github.io/?run=f15-orig&metric=stop#explore) · [Backchannel results](https://duplex-atlas.github.io/?run=f15-orig&metric=bc#explore)
-2. **Read one report at a time.** Each row is a tested model version, and each metric has its own column. Select a metric heading to sort by it. Arrows show whether higher or lower values are better. Use the report selector to explore another evaluation and its test conditions. “Not listed” marks a missing figure. Measured zeros appear as 0. On a phone, expand **Report, sorting and filters** to change these options.
+2. **Read one report at a time.** Select a metric heading to bring that column forward. The table explains when numeric sorting is available and when results retain their source order. Descriptive timing distributions show their original signed values. “Not listed” marks a missing figure. Measured zeros appear as 0. On a phone, expand **Report, sorting and filters** to change these options.
 3. **Check two model rows to compare them.** Open the comparison to see their values side by side for that report. Check the model snapshots, timing method and settings alongside the source, especially when the models were tested under different conditions. [Compare GPT-4o Realtime and Nova Sonic v1 in FDB v1.5](https://duplex-atlas.github.io/?run=f15-orig&metric=stop&a=gpt4o&b=sonic&pair=f15-orig#compare)
 
 ## Model library
@@ -34,7 +38,7 @@ The model library lists inputs, outputs, training data, training methods, weight
 
 ## Data and maintenance
 
-Snapshot `2026.12.04.2` contains 465 public measurements across 19 result tables and 35 model versions and baselines. Some tables break down the same experiment by behavior. [Dataset and revision history](./atlas-data.js)
+Snapshot `2026.12.05.1` covers 492 public values in 20 evaluation tables and 35 models and baselines. The hardware calculator also includes seven measured RTF values and one published out-of-memory result. [Dataset and revision history](./atlas-data.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

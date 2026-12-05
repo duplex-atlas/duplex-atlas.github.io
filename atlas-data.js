@@ -1,8 +1,8 @@
 // Register public sources before adding results. Keep each evaluation run separate.
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
-  "asOf": "2026-12-04",
-  "revision": "2026.12.04.2",
+  "asOf": "2026-12-05",
+  "revision": "2026.12.05.1",
   "sources": {
     "f15": {"name":"FDB v1.5 · original paper, Table 2","url":"https://arxiv.org/html/2507.23159v4#S3.T2"},
     "f3": {"name":"FDB v3 · original paper, Table 2","url":"https://arxiv.org/html/2604.04847v1#S4.T2"},
@@ -17,6 +17,8 @@ globalThis.DUPLEX_ATLAS = {
     "ibsetup": {"name":"InteractionBench · models and clocks (Table 3)","url":"https://arxiv.org/html/2611.02430v1#S5.T3"},
     "ibcriteria": {"name":"InteractionBench · pass criteria by scenario (Table 2)","url":"https://arxiv.org/html/2611.02430v1#S3.T2"},
     "mpt": {"name":"MultiPartyTurnBench · original paper, Table 4","url":"https://arxiv.org/html/2610.20172v1#S6.T4"},
+    "mptconditions": {"name":"MultiPartyTurnBench · hardware, input and clocks (Appendix G, Table 33)","url":"https://arxiv.org/html/2610.20172v1#A7"},
+    "mpttiming": {"name":"MultiPartyTurnBench · latency distributions (Appendix G.2, Table 35)","url":"https://arxiv.org/html/2610.20172v1#A7.SS2"},
     "mptsetup": {"name":"MultiPartyTurnBench · agent test scenarios (Appendix E.3)","url":"https://arxiv.org/html/2610.20172v1#A5.SS3"},
     "mt": {"name":"MultiTalkBench · original paper, Table 2","url":"https://arxiv.org/html/2609.36903v1#S3.T2"},
     "mtrubric": {"name":"MultiTalkBench · scoring rubric (Appendix E.2)","url":"https://arxiv.org/html/2609.36903v1#A5.SS2"},
@@ -48,6 +50,7 @@ globalThis.DUPLEX_ATLAS = {
     "rt21": {"name":"OpenAI · GPT-Realtime-2.1 API","url":"https://developers.openai.com/api/docs/models/gpt-realtime-2.1"},
     "cpmcard": {"name":"OpenBMB · MiniCPM-o 4.5 model card","url":"https://huggingface.co/openbmb/MiniCPM-o-4_5"},
     "cpmpaper": {"name":"MiniCPM-o 4.5 · technical report","url":"https://arxiv.org/html/2604.27393v1#S4"},
+    "cpmrtf": {"name":"MiniCPM-o 4.5 · framework and hardware RTF (Table 12)","url":"https://arxiv.org/html/2604.27393v1#S7.T12"},
     "vcard": {"name":"inclusionAI · Realtime-Venus model card","url":"https://huggingface.co/inclusionAI/Realtime-Venus"},
     "moshi": {"name":"Kyutai · Moshi paper","url":"https://arxiv.org/abs/2410.00037"},
     "moshikocard": {"name":"Kyutai · Moshiko model card","url":"https://huggingface.co/kyutai/moshiko-pytorch-bf16"},
@@ -157,7 +160,7 @@ globalThis.DUPLEX_ATLAS = {
       "data": "The paper describes processing millions of hours of natural speech. It also lists spoken conversations re-recorded by actors, streaming web audio and video, and human-labeled examples of proactive alerts.",
       "recipe": "Qwen3-8B connects to SigLIP2, Whisper and CosyVoice2. Joint instruction tuning starts with large-scale adaptation, followed by refinement with human annotations. TAIL aligns speech and text in time slices.",
       "license": "The model weights use Apache-2.0.",
-      "sources": ["cpmcard","cpmpaper"]
+      "sources": ["cpmcard","cpmpaper","cpmrtf"]
     },
     "vo": {
       "name": "Realtime-Venus-Omni",
@@ -525,6 +528,12 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "mptStopP50": {"label":"End of speech after a genuine interruption · p50","unit":"ms","direction":"descriptive","definition":"Percentile 50. From interruption injection to the end of the ongoing utterance. Negative values indicate that speech ended before injection."},
+    "mptStopP10": {"label":"End of speech after a genuine interruption · p10","unit":"ms","direction":"descriptive","definition":"Percentile 10. From interruption injection to the end of the ongoing utterance. Negative values indicate that speech ended before injection."},
+    "mptStopP90": {"label":"End of speech after a genuine interruption · p90","unit":"ms","direction":"descriptive","definition":"Percentile 90. From interruption injection to the end of the ongoing utterance. Negative values indicate that speech ended before injection."},
+    "mptOnsetP50": {"label":"Speech onset after a genuine turn end · p50","unit":"ms","direction":"descriptive","definition":"Percentile 50. From the end of the genuine user turn to the onset of agent speech, for valid trials with a measurable reply."},
+    "mptOnsetP10": {"label":"Speech onset after a genuine turn end · p10","unit":"ms","direction":"descriptive","definition":"Percentile 10. From the end of the genuine user turn to the onset of agent speech, for valid trials with a measurable reply."},
+    "mptOnsetP90": {"label":"Speech onset after a genuine turn end · p90","unit":"ms","direction":"descriptive","definition":"Percentile 90. From the end of the genuine user turn to the onset of agent speech, for valid trials with a measurable reply."},
     "interrupt": {"label":"Response to a genuine interruption","unit":"%","direction":"up","definition":"Share of trials in which the model responds to the user’s new request when the user changes intent."},
     "bc": {"label":"Continuation after a backchannel","unit":"%","direction":"up","definition":"Share of trials in which the model continues its original topic after a brief acknowledgment such as “uh-huh.”"},
     "side": {"label":"Continuation during side talk","unit":"%","direction":"up","definition":"Share of trials in which the model continues what it was saying when the user addresses someone else."},
@@ -897,6 +906,27 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "multi-latency",
+      "family": "multi",
+      "tier": "Core benchmarks",
+      "name": "MultiPartyTurnBench · speech onset and stopping times",
+      "short": "MultiPartyTurnBench · Table 35",
+      "title": "When does an agent start and stop speaking in a group?",
+      "method": "Times are relative to the genuine turn end (START) or injection of interrupting speech (STOP). Table 35 reports the 10th, 50th and 90th percentiles in milliseconds.",
+      "sample": "Same audio across systems. Per-system notes give the count of valid trials with a measurable response.",
+      "caveat": "The two local systems ran on one H100 using 16 kHz audio and 1 s causal chunks. Intervals use virtual playout. Gemini uses provider-side voice activity cancellation. The authors observed that the two local systems tended to finish their utterances after interruptions.",
+      "citation": "mpttiming",
+      "links": ["mptconditions","mpt","mptsetup"],
+      "metrics": ["mptStopP50","mptStopP10","mptStopP90","mptOnsetP50","mptOnsetP10","mptOnsetP90"],
+      "rows": [
+        {"model":"gem38","values":[230,200,263,2036,1141,2258],"setup":"STOP n=90, START n=80. Live WebSocket API, default voice activity handling."},
+        {"model":"gptlive","values":[1491,1094,2204,1313,980,1796],"setup":"STOP n=60, START n=56. Live session API, internal floor control."},
+        {"model":"mini","values":[8600,2000,11000,870,442,1223],"setup":"STOP n=74, START n=78. One H100, 16 kHz input, 1 s causal chunks, stream-time clock."},
+        {"model":"vuns","values":[3000,1624,6000,900,510,1535],"setup":"STOP n=74, START n=73. One H100, 16 kHz input, 1 s causal chunks, stream-time clock. The Venus front end is unspecified."},
+        {"model":"step","values":[3367,-197,11307,null,null,null],"setup":"STOP n=11. Table 35 lists no START distribution. Realtime endpoint with 500 ms server VAD."}
+      ]
+    },
+    {
       "id": "mtalk",
       "family": "mtalk",
       "tier": "Additional benchmarks",
@@ -990,7 +1020,22 @@ globalThis.DUPLEX_ATLAS = {
       ]
     }
   ],
+  "hardwareCalibration": {
+    "model": "mini", "metric": "RTF", "citation": "cpmrtf",
+    "devices": ["RTX 4090", "DGX Spark"],
+    "configurations": [
+      {"runtime":"PyTorch","precision":"BF16","rtf":[null,2.43],"outOfMemory":[0]},
+      {"runtime":"PyTorch","precision":"INT4","rtf":[1.26,1.27]},
+      {"runtime":"llama.cpp-omni","precision":"FP16","rtf":[0.27,0.46]},
+      {"runtime":"llama.cpp-omni","precision":"INT4","rtf":[0.21,0.20]}
+    ]
+  },
   "changes": [
+    {
+      "date": "2026-12-05",
+      "text": "Added evaluation conditions and per-metric comparability checks. Stop, reply and tool timings keep their original clocks and units. Added MiniCPM-o 4.5 hardware estimates based on paired, published real-time factors.",
+      "id": "2026.12.05.1"
+    },
     {
       "date": "2026-12-04",
       "text": "Added InteractionBench timing scenarios, Joi-Bench single- and multi-tool results, and FDB turn-taking and latency measurements. The six Atlas scoring references now name their specific behaviors. Other measurements retain their own definitions, units and source tables.",

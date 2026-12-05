@@ -4,6 +4,8 @@
   const data = globalThis.DUPLEX_ATLAS;
   const byId = (id) => document.getElementById(id);
   const language = document.documentElement.lang;
+  const zh = language === "zh-CN";
+  const conditions = globalThis.atlasConditions;
   const label = (en, zh) => language === "zh-CN" ? zh : en;
   const missing = label("Not listed", "未收录");
   const {models, metrics, runs, sources} = data;
@@ -11,6 +13,8 @@
   const runById = new Map(runs.map(run => [run.id, run]));
   const format = new Intl.NumberFormat(language, {maximumFractionDigits: 4});
   const query = new URLSearchParams(location.search);
+  let pairMode = query.get("pairMode") === "reports" ? "reports" : "shared";
+  let crossSelection = Object.fromEntries(["runA", "metricA", "runB", "metricB"].map(key => [key, query.get(key)]));
   const reportControls = document.querySelector(".report-controls");
   const compactScreen = window.matchMedia("(max-width: 730px)");
   function sizeReportControls() {
@@ -24,7 +28,7 @@
   // The metric order here sets the preferred question when a report covers
   // several questions in the same scenario. All values still come from its run.
   const scenarios = [
-    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "jint", "resume"],
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90"],
       question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
     {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "ibUserBcPass", "ibDerail", "falseYield"],
       question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
@@ -34,7 +38,7 @@
       question: label("Does the reply start within the turn-taking window?", "模型能在规定的话轮窗口内开始回答吗？")},
     {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau"],
       question: label("Can the model complete the task with the right tool calls?", "模型能用正确的工具完成任务吗？")},
-    {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise"],
+    {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise"],
       question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},
     {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream", "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
       question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")}
@@ -60,6 +64,12 @@
     if (value === null) return missing;
     const separator = metric.unit === "%" ? "" : " ";
     return format.format(value) + separator + metric.unit;
+  }
+
+  function directionMark(metric) {
+    if (metric.direction === "up") return " ↑";
+    if (metric.direction === "down") return " ↓";
+    return "";
   }
 
   function sourceLink(id) {
@@ -109,6 +119,12 @@
     for (const [param, id] of Object.entries(controls)) {
       url.searchParams.set(param, byId(id).value);
     }
+    if (pairMode === "reports") url.searchParams.set("pairMode", pairMode);
+    else url.searchParams.delete("pairMode");
+    for (const [key, value] of Object.entries(crossSelection)) {
+      if (pairMode === "reports" && value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
     if (reverseSort) url.searchParams.set("order", "reverse");
     else url.searchParams.delete("order");
     try { history.replaceState(null, "", url); }
@@ -132,9 +148,9 @@
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     library: "library", methodology: "methodology", "atlas-method": "methodology",
-    "fdb-method": "methodology", updates: "methodology"
+    "fdb-method": "methodology", "comparison-method": "methodology", "hardware-calibration": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["compare", "updates", "atlas-method", "fdb-method"];
+  const innerAnchors = ["compare", "updates", "atlas-method", "fdb-method", "comparison-method", "hardware-calibration"];
   const homeTitle = document.title;
   function showPage(scroll) {
     const hash = location.hash.slice(1);
@@ -276,7 +292,7 @@
   }
 
   function reportSelection(run) {
-    return pairSelection().filter(id => valuesFor(run, id));
+    return [...new Set(pairSelection().filter(id => valuesFor(run, id)))];
   }
 
   function updateSelection(run) {
@@ -302,12 +318,67 @@
     bg: label("Continues over background speech", "背景人声中继续"), reply: label("Time to reply", "回复延迟")
   };
 
-  function renderReportTable(run, key, rows) {
+  function methodLink() {
+    const a = element("a", "plain-link", label("Comparison rules", "比较条件说明"));
+    a.href = "#comparison-method";
+    return a;
+  }
+
+  function setupDetails(run, row, title) {
+    const details = element("details", "row-setup");
+    details.append(element("summary", "", title));
+    if (row.setup) details.append(element("p", "", row.setup));
+    details.append(infoList(conditions.describe(run, row.model, zh)));
+    const citations = element("div", "links");
+    for (const source of conditions.conditionSources(run, row.model, zh)) {
+      const a = element("a", "source-link", source.name + " ↗");
+      a.href = source.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      citations.append(a);
+    }
+    details.append(citations);
+    return details;
+  }
+
+  function reportComparison(run, key, rows) {
+    const index = run.metrics.indexOf(key);
+    const readings = rows.filter(row => cellValue(row, index) !== null);
+    const examples = new Map();
+    for (let i = 0; i < readings.length; i++) {
+      for (const other of readings.slice(i+1)) {
+        const verdict = conditions.compare(run, key, readings[i].model, other.model, zh);
+        if (verdict.status !== "matched" && !examples.has(verdict.reason)) {
+          examples.set(verdict.reason, {status:verdict.status, names:[models[readings[i].model].name,models[other.model].name]});
+        }
+      }
+    }
+    if (metrics[key].direction === "descriptive") return {examples, sourceOrder:true, note:label(
+      "These percentiles describe the timing distribution. The table follows the source order.",
+      "这些分位数描述时机分布，数值按原表顺序展示。")};
+    if (readings.length < 2) return {examples, sourceOrder:true, note:""};
+    if (conditions.isTimeMetric(key)) {
+      const groups = new Set(readings.map(row => conditions.timingGroup(run, row.model, key)));
+      if (groups.size !== 1 || groups.has(null)) return {examples, sourceOrder:true, note:label(
+        "Times are listed in source order. A common timing setup has not been verified for all visible systems.",
+        "耗时按原表顺序展示。所列系统尚未核实使用相同的计时与运行条件。")};
+    }
+    if ([...examples.values()].some(v => v.status === "different" || v.status === "insufficient")) {
+      return {examples, sourceOrder:true, note:label(
+        "Measurements are listed in source order. Some systems used different or undocumented conditions for this metric.",
+        "数值按原表顺序展示。部分系统在此指标上的条件不同，或缺少核实条件所需的公开记录。")};
+    }
+    return {examples, sourceOrder:false, note:examples.size ? label(
+      "This numeric order includes conditional comparisons. Select two systems to see the conditions for each metric.",
+      "当前按实测数值排列，部分对比需结合测试条件。选择两个系统可查看每项指标的比较依据。") : ""};
+  }
+
+  function renderReportTable(run, key, rows, order) {
     const container = byId("report-table");
     const metricKeys = [key, ...run.metrics.filter(id => id !== key)];
     const index = run.metrics.indexOf(key);
     const ascending = (metrics[key].direction === "down") !== reverseSort;
-    const sorted = rows.slice().sort((a, b) => {
+    const sorted = order.sourceOrder ? rows : rows.slice().sort((a, b) => {
       const first = cellValue(a, index), second = cellValue(b, index);
       if (first === second) return 0;
       if (first === null) return 1;
@@ -316,16 +387,18 @@
     });
     const headings = metricKeys.map(id => {
       const metric = metrics[id];
-      const arrow = metric.direction === "up" ? "\u00a0↑" : "\u00a0↓";
-      const heading = element("button", "metric-sort", (shortLabels[id] || metric.label) + arrow);
+      const heading = element("button", "metric-sort", (shortLabels[id] || metric.label) + directionMark(metric));
       heading.type = "button";
       heading.dataset.metric = id;
       heading.title = metric.definition;
-      heading.setAttribute("aria-label", label("Sort by ", "按此指标排序：") + metric.label);
-      if (id === key) heading.append(element("small", "sort-order", ascending
-        ? label("Low to high", "从低到高") : label("High to low", "从高到低")));
+      heading.setAttribute("aria-label", label("Select metric · ", "查看指标 · ") + metric.label);
+      if (id === key) {
+        const caption = order.sourceOrder ? label("Source order", "原表顺序")
+          : ascending ? label("Low to high", "从低到高") : label("High to low", "从高到低");
+        heading.append(element("small", "sort-order", caption));
+      }
       heading.addEventListener("click", () => {
-        changeMetric(id, key === id && !reverseSort);
+        changeMetric(id, key === id && !order.sourceOrder && !reverseSort);
         container.querySelector(".metric-sort").focus({preventScroll: true});
       });
       return heading;
@@ -339,6 +412,7 @@
       box.value = row.model;
       box.setAttribute("aria-label", label("Select " + name + " for comparison", "选择" + name + "进行比较"));
       box.addEventListener("change", () => {
+        pairMode = "shared";
         const ids = reportSelection(run).filter(id => id !== row.model);
         if (box.checked && ids.length < 2) ids.push(row.model);
         setPair(ids);
@@ -350,25 +424,36 @@
       pick.append(box, element("span", "", name));
       identity.append(pick);
       if (row.cohort) identity.append(element("small", "row-cohort", row.cohort));
-      if (row.setup) {
-        const setup = element("details", "row-setup");
-        setup.append(element("summary", "", label("Test setup", "测试设置")), element("p", "", row.setup));
-        identity.append(setup);
-      }
+      identity.append(setupDetails(run, row, label("Test setup", "测试设置")));
       return [identity, ...metricKeys.map(id => numberCell(cellValue(row, run.metrics.indexOf(id)), metrics[id]))];
     });
     const result = table([label("Model version", "模型版本"), ...headings], entries);
     const grid = result.querySelector("table");
     grid.setAttribute("aria-label", run.name);
-    grid.tHead.rows[0].cells[1].setAttribute("aria-sort", ascending ? "ascending" : "descending");
+    if (!order.sourceOrder) grid.tHead.rows[0].cells[1].setAttribute("aria-sort", ascending ? "ascending" : "descending");
     container.replaceChildren(result);
+    if (order.note) {
+      const note = element("div", "report-order-note");
+      note.append(element("p", "", order.note));
+      if (order.examples.size) {
+        const details = element("details");
+        details.append(element("summary", "", label("Examples of comparison conditions", "查看条件差异示例")));
+        for (const [reason, example] of order.examples) {
+          const item = element("p");
+          item.append(element("strong", "", example.names.join(" / ") + " · "), reason);
+          details.append(item);
+        }
+        details.append(methodLink()); note.append(details);
+      } else note.append(methodLink());
+      container.prepend(note);
+    }
     if (!entries.length) container.append(element("p", "empty", label("No models match these filters.", "没有符合筛选条件的模型。")));
     updateSelection(run);
   }
 
   function scaleMax(metric, values) {
-    if (metric.unit !== "s") return 100;
-    const largest = Math.max(0.01, ...values);
+    if (metric.unit !== "s" && metric.unit !== "ms") return 100;
+    const largest = Math.max(0.01, ...values.map(Math.abs));
     const base = 10 ** Math.floor(Math.log10(largest));
     return [1, 2, 4, 5, 8, 10].find(n => n * base >= largest) * base;
   }
@@ -395,8 +480,8 @@
       }
     }
     byId("chart-title").textContent = metric.label;
-    byId("direction").textContent = metric.direction === "up"
-      ? label("↑ Higher is better", "↑ 越高越好") : label("↓ Lower is better", "↓ 越低越好");
+    byId("direction").textContent = metric.direction === "up" ? label("↑ Higher is better", "↑ 越高越好")
+      : metric.direction === "down" ? label("↓ Lower is better", "↓ 越低越好") : label("Timing distribution", "时机分布");
     byId("metric-def").textContent = metric.definition;
     const access = byId("access").value;
     const term = byId("chart-search").value;
@@ -406,7 +491,10 @@
         matchText([model.name, model.provider, model.scope, row.setup || ""], term);
     });
     const reported = selected.filter(row => cellValue(row, index) !== null);
-    const max = scaleMax(metric, run.rows.map(row => cellValue(row, index)).filter(v => v !== null));
+    const allValues = run.rows.map(row => cellValue(row, index)).filter(v => v !== null);
+    const max = scaleMax(metric, allValues);
+    const min = allValues.some(v => v < 0) ? -max : 0;
+    const span = max - min;
     const plot = byId("plot");
     plot.replaceChildren();
     byId("chart-count").textContent = reported.length + " / " + run.rows.length +
@@ -426,9 +514,10 @@
         bar.target = "_blank";
         bar.title = [model.name, measure(value, metric), row.setup || run.sample, label("Open source", "打开原表")].join(" · ");
         bar.setAttribute("aria-label", [model.name, model.access, measure(value, metric), label("View source", "查看原表")].join(label(", ", "，")));
-        const cell = element("span", "bar-cell");
+        const cell = element("span", "bar-cell" + (min < 0 ? " signed-axis" : ""));
         const fill = element("span", value === 0 ? "bar-zero" : "bar-fill");
-        if (value > 0) fill.style.width = Math.min(100, 100 * value / max) + "%";
+        if (value !== 0) fill.style.width = Math.min(100, 100 * Math.abs(value) / span) + "%";
+        if (min < 0) fill.style.left = (100 * (Math.min(0, value) - min) / span) + "%";
         cell.append(fill);
         bar.append(element("span", "bar-label", model.name), cell,
           element("span", "bar-value", measure(value, metric)));
@@ -437,7 +526,7 @@
       const axisRow = element("div", "axis-row");
       axisRow.setAttribute("aria-hidden", "true");
       const axis = element("div", "axis");
-      for (let i = 0; i <= 4; i++) axis.append(element("span", "", format.format(max * i / 4)));
+      for (let i = 0; i <= 4; i++) axis.append(element("span", "", format.format(min + span * i / 4)));
       axisRow.append(element("span"), axis, element("span"));
       plot.append(axisRow);
     } else {
@@ -456,7 +545,12 @@
       }
       plot.append(empty);
     }
-    renderReportTable(run, key, selected);
+    const order = reportComparison(run, key, selected);
+    renderReportTable(run, key, selected, order);
+    if (order.sourceOrder && order.note) {
+      byId("direction").textContent = label("Reported values", "原始实测");
+      byId("metric-def").textContent = metric.definition + " " + order.note;
+    }
     byId("protocol").replaceChildren(element("h4", "", run.title),
       element("p", "", run.method), infoList([[label("Sample and report", "样本与报告"), run.sample], [label("Comparability", "比较边界"), run.caveat]]),
       links([run.citation, ...run.links]));
@@ -477,6 +571,107 @@
     return box;
   }
 
+  const modeBar = element("div", "pair-mode");
+  modeBar.setAttribute("role", "group");
+  modeBar.setAttribute("aria-label", label("Comparison sources", "选择比较来源"));
+  for (const [value, title] of [["shared",label("Same report", "同表比较")], ["reports",label("Choose sources separately", "跨来源对照")]]) {
+    const button = element("button", "", title);
+    button.type = "button";
+    button.dataset.mode = value;
+    button.addEventListener("click", () => {
+      pairMode = value;
+      if (value === "shared" && byId("model-a").value === byId("model-b").value) setPair([byId("model-a").value]);
+      if (value === "shared" && pairSelection().length === 2) bestRunForPair();
+      renderCompare(); saveView();
+    });
+    modeBar.append(button);
+  }
+  byId("compare-run").closest(".compare-tools").before(modeBar);
+
+  function verdictDetails(result) {
+    const details = element("details", "pair-verdict");
+    details.dataset.status = result.status;
+    details.append(element("summary", "", result.label), element("p", "", result.reason));
+    return details;
+  }
+
+  function observations(model) {
+    return runs.flatMap(run => {
+      const row = valuesFor(run, model);
+      return run.metrics.flatMap((id, i) => cellValue(row, i) === null ? [] : [{run, row, id, value: row.values[i]}]);
+    });
+  }
+
+  function crossDefault(observationsA, observationsB) {
+    const selectedMetric = byId("metric").value;
+    let best = null, bestScore = -1;
+    for (const a of observationsA) {
+      for (const b of observationsB) {
+        let score = a.run.id !== b.run.id ? 32 : 0;
+        if (a.id === b.id) score += 16;
+        if (conditions.isTimeMetric(a.id) && conditions.isTimeMetric(b.id)) score += 4;
+        if (a.run.family === b.run.family) score += 2;
+        if (a.id === selectedMetric || b.id === selectedMetric) score++;
+        if (score > bestScore) { best = [a,b]; bestScore = score; }
+      }
+    }
+    return best;
+  }
+
+  function crossPicker(letter, readings, fallback) {
+    const runKey = "run" + letter, metricKey = "metric" + letter;
+    const chosenRun = readings.find(r => r.run.id === crossSelection[runKey])?.run || fallback.run;
+    const inRun = readings.filter(r => r.run === chosenRun);
+    const chosen = inRun.find(r => r.id === crossSelection[metricKey]) || inRun.find(r => r.id === fallback.id) || inRun[0];
+    crossSelection[runKey] = chosen.run.id;
+    crossSelection[metricKey] = chosen.id;
+    const card = element("section", "source-observation");
+    card.append(element("h3", "", letter + " · " + models[chosen.row.model].name));
+    for (const [key, title, options] of [
+      [runKey, label("Result table", "结果表"), [...new Set(readings.map(r => r.run))].map(r => [r.id,r.name])],
+      [metricKey, label("Measurement", "指标"), inRun.map(r => [r.id,metrics[r.id].label])]
+    ]) {
+      const field = element("label", "", title);
+      const select = element("select");
+      select.id = "cross-" + key;
+      for (const [value, text] of options) select.add(new Option(text, value));
+      select.value = crossSelection[key];
+      select.addEventListener("change", () => {
+        crossSelection[key] = select.value;
+        renderCompare(); saveView();
+        byId(select.id).focus({preventScroll: true});
+      });
+      field.append(select); card.append(field);
+    }
+    const metric = metrics[chosen.id];
+    card.append(element("p", "cross-value", measure(chosen.value, metric)),
+      element("p", "cross-definition", metric.definition), sourceLink(chosen.run.citation));
+    if (chosen.row.cohort) card.append(element("p", "cross-definition", chosen.row.cohort));
+    card.append(setupDetails(chosen.run, chosen.row, label("Test setup and sources", "测试设置与来源")));
+    return {card, chosen};
+  }
+
+  function renderCross(a, b) {
+    const left = observations(a), right = observations(b);
+    const defaults = crossDefault(left, right);
+    if (!defaults) {
+      byId("pair-table").replaceChildren(element("p", "empty", label(
+        "Choose two entries with indexed measurements.", "请选择两侧均有收录数值的条目。")));
+      byId("pair-evidence").replaceChildren();
+      return;
+    }
+    const first = crossPicker("A", left, defaults[0]), second = crossPicker("B", right, defaults[1]);
+    const items = element("div", "cross-observations");
+    items.append(first.card, second.card);
+    const verdict = conditions.compareAcross(first.chosen.run, first.chosen.id, a, second.chosen.run, second.chosen.id, b, zh);
+    const summary = element("div", "cross-assessment");
+    summary.dataset.status = verdict.status;
+    summary.setAttribute("aria-live", "polite");
+    summary.append(element("strong","",verdict.label), element("p","",verdict.reason), methodLink());
+    byId("pair-table").replaceChildren(summary, items);
+    byId("pair-evidence").replaceChildren();
+  }
+
   function bestRunForPair() {
     const a = byId("model-a").value, b = byId("model-b").value;
     const current = runById.get(byId("compare-run").value);
@@ -490,6 +685,9 @@
     const a = byId("model-a").value, b = byId("model-b").value;
     const run = runById.get(byId("compare-run").value);
     const tag = byId("pair-state");
+    const cross = pairMode === "reports";
+    for (const button of modeBar.children) button.setAttribute("aria-pressed", String(button.dataset.mode === pairMode));
+    byId("compare-run").closest(".compare-tools").hidden = cross;
     if (!a || !b) {
       tag.className = "state-tag";
       tag.textContent = a || b ? label("One model selected", "已选一个模型") : label("No models selected", "尚未选择模型");
@@ -505,34 +703,8 @@
     byId("profiles").closest("details").hidden = false;
     const ra = valuesFor(run, a), rb = valuesFor(run, b);
     byId("profiles").replaceChildren(profile(a), profile(b));
-    const shared = run.metrics.filter((_, idx) => cellValue(ra, idx) !== null && cellValue(rb, idx) !== null).length;
-    const conditionsDiffer = ra && rb && (ra.cohort || "") !== (rb.cohort || "");
-    tag.className = "state-tag" + (!shared || conditionsDiffer ? " warn" : "");
-    if (shared) {
-      const common = label(shared + (shared === 1 ? " shared metric" : " shared metrics"), "同表有值 " + shared + " 项");
-      tag.textContent = conditionsDiffer ? label("Different conditions · ", "条件有别 · ") + common : common;
-    } else {
-      tag.textContent = ra && rb ? label("No shared metric values", "没有共同有值的指标")
-        : ra || rb ? label("Results for one model only", "仅一侧有报告值") : label("Neither model is listed", "两侧均未收录");
-    }
-    // Put shared values first, with the selected metric leading its group.
-    const lead = run.id === byId("run").value ? byId("metric").value : "";
-    const metricOrder = run.metrics.map((id, index) => ({id, index, shared: cellValue(ra, index) !== null && cellValue(rb, index) !== null}));
-    metricOrder.sort((x, y) => Number(y.shared) - Number(x.shared) || Number(y.id === lead) - Number(x.id === lead));
-    byId("pair-table").replaceChildren(table([label("Metric", "指标"), "A · " + models[a].name, "B · " + models[b].name],
-      metricOrder.map(({id, index: i}) => {
-        const metric = metrics[id];
-        return [metric.label + (metric.direction === "up" ? " ↑" : " ↓"),
-          numberCell(cellValue(ra, i), metric), numberCell(cellValue(rb, i), metric)];
-      })));
-    const evidence = byId("pair-evidence");
-    evidence.replaceChildren(element("p", "", run.caveat));
-    for (const [letter, row] of [["A", ra], ["B", rb]]) {
-      if (row && (row.cohort || row.setup)) {
-        evidence.append(element("p", "", letter + " · " + [row.cohort, row.setup].filter(Boolean).join(" · ")));
-      }
-    }
-    evidence.append(sourceLink(run.citation));
+    if (cross) renderCross(a,b);
+    else renderShared(run, a, b, ra, rb, tag);
     const coverageLabel = (row, r) => {
       if (!row) return missing;
       const count = row.values.filter(v => Number.isFinite(v)).length;
@@ -542,18 +714,47 @@
       const choose = element("button", "use-in-pair", r.name);
       choose.type = "button";
       choose.addEventListener("click", () => {
+        if (a !== b) pairMode = "shared";
         byId("compare-run").value = r.id;
-        renderCompare();
-        saveView();
-        byId("compare-run").focus();
+        if (a === b && valuesFor(r,a)) crossSelection.runA = r.id;
+        renderCompare(); saveView();
+        if (pairMode === "shared") byId("compare-run").focus();
       });
       return [choose, coverageLabel(valuesFor(r, a), r), coverageLabel(valuesFor(r, b), r)];
     })));
   }
 
+  function renderShared(run, a, b, ra, rb, tag) {
+    const shared = run.metrics.filter((_, idx) => cellValue(ra, idx) !== null && cellValue(rb, idx) !== null).length;
+    tag.className = "state-tag" + (shared ? "" : " warn");
+    if (shared) tag.textContent = label(shared + (shared === 1 ? " shared metric" : " shared metrics"), "同表有值 " + shared + " 项");
+    else {
+      tag.textContent = ra && rb ? label("No shared metric values", "没有共同有值的指标")
+        : ra || rb ? label("Results for one model only", "仅一侧有报告值") : label("Neither model is listed", "两侧均未收录");
+    }
+    // Put shared values first, with the selected metric leading its group.
+    const lead = run.id === byId("run").value ? byId("metric").value : "";
+    const metricOrder = run.metrics.map((id, index) => ({id, index, shared: cellValue(ra, index) !== null && cellValue(rb, index) !== null}));
+    metricOrder.sort((x, y) => Number(y.shared) - Number(x.shared) || Number(y.id === lead) - Number(x.id === lead));
+    byId("pair-table").replaceChildren(table([label("Metric", "指标"), "A · " + models[a].name, "B · " + models[b].name, label("Comparability", "可比性")],
+      metricOrder.map(({id, index: i, shared}) => {
+        const metric = metrics[id];
+        return [metric.label + directionMark(metric),
+          numberCell(cellValue(ra, i), metric), numberCell(cellValue(rb, i), metric),
+          shared ? verdictDetails(conditions.compare(run, id, a, b, zh)) : element("span","missing",label("Missing paired value","缺少成对数值"))];
+      })));
+    const evidence = byId("pair-evidence");
+    evidence.replaceChildren(element("p", "", run.caveat));
+    for (const [letter, row] of [["A", ra], ["B", rb]]) {
+      if (row) evidence.append(setupDetails(run,row,letter + " · " + models[row.model].name + label(" · test setup"," · 测试设置")));
+    }
+    evidence.append(sourceLink(run.citation), methodLink());
+  }
+
   function changePair(changed, previous) {
     const other = byId(changed.id === "model-a" ? "model-b" : "model-a");
-    if (other.value && other.value === changed.value) other.value = previous;
+    if (pairMode === "shared" && other.value && other.value === changed.value) other.value = previous;
+    crossSelection = {runA:null, metricA:null, runB:null, metricB:null};
     for (const name of ["model-a","model-b"]) byId(name).dataset.previous = byId(name).value;
     if (pairSelection().length === 2) bestRunForPair();
     updateSelection(runById.get(byId("run").value));
@@ -611,7 +812,7 @@
   resetMetrics(query.get("metric"));
   restore(byId("model-a"),query.get("a"),"");
   restore(byId("model-b"),query.get("b"),"");
-  if (byId("model-a").value === byId("model-b").value) byId("model-b").value = "";
+  if (pairMode === "shared" && byId("model-a").value === byId("model-b").value) byId("model-b").value = "";
   restore(byId("compare-run"),query.get("pair"),byId("run").value);
   if (!query.has("pair") && pairSelection().length === 2) bestRunForPair();
   byId("run").addEventListener("change", () => {
@@ -626,6 +827,7 @@
     byId("report-table").querySelector("input")?.focus({preventScroll: true});
   });
   byId("selection-compare").addEventListener("click", () => {
+    pairMode = "shared";
     byId("compare-run").value = byId("run").value;
     renderCompare();
     saveView();

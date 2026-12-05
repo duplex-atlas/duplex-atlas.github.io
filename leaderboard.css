@@ -129,6 +129,19 @@
 .board-score-table td .board-inspect { min-width: 3ch; font-size: 17px; font-weight: 540 }
 .board-active-score .board-inspect { font-weight: 660 !important }
 .board-missing { color: #65766b }
+.board-condition-table th:nth-child(1) { width: 10% }
+.board-condition-table th:nth-child(2) { width: 26% }
+.board-condition-table th:nth-child(3) { width: 20% }
+.board-condition-table th, .board-condition-table td { text-align: left }
+.board-conditions summary { cursor: pointer; color: var(--teal); font-weight: 570 }
+.board-conditions dl { margin: 8px 0; font-size: 14px }
+.board-conditions dt { margin-top: 5px; font-weight: 600 }
+.board-conditions dd { margin: 1px 0 5px }
+.board-peer-comparisons { margin-top: 5px }
+.board-peer-comparisons p { display: inline; font-size: 13px; font-weight: 600 }
+.board-peer-comparisons small { display: block; margin: 2px 0 8px; color: var(--muted) }
+.board-source .board-conditions, .board-index-run .board-conditions { margin-top: 9px }
+#board-axis-run, #board-native-measure { max-width: min(48ch, 100%) }
 .board-atlas-table th[data-col="rank"] { width: 5% }
 .board-atlas-table th[data-col="model"] { width: 22%; text-align: left }
 .board-atlas-table th[data-col="overall"] { width: 10% }
@@ -234,6 +247,12 @@
   .board-atlas-table .board-atlas-coverage { font-size: 12px }
 }
 @media (max-width: 580px) {
+  .board-options #board-axis-report, .board-options #board-axis-measure { grid-column: 1 / -1; min-width: 0 }
+  .board-condition-table, .board-condition-table tbody { display: block }
+  .board-condition-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .board-condition-table tr { display: grid; grid-template-columns: 12% 58% 30%; padding: 7px; border-top: 1px solid var(--line) }
+  .board-scroll .board-condition-table td, .board-scroll .board-condition-table th { width: auto; padding: 4px; border: 0 }
+  .board-condition-table td:last-child { grid-column: 2 / -1 }
   .board-tabs { gap: 16px }
   .board-search-label { width: 100% }
   .board-options { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 7px 10px }

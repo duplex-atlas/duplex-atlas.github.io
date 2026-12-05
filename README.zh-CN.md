@@ -4,13 +4,17 @@
 
 Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [六项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
-## 跨评测的 Atlas 综合分
+## Atlas 综合分涵盖什么
 
-Atlas 按六个栏目整理公开评测，每列明确一个计分行为，分别是 FDB v1.5 接住新请求、FDB v1.5 听到附和后继续、InteractionBench 话轮窗口通过率、FDB v1.5 打断后停声延迟、InteractionBench 对话事实核查题通过率、FDB v3 工具题严格通过率 Pass@1。停声延迟按同一实验、同一计时条件内的用时中位数换算。其余五项取论文公布的百分比。
+首页覆盖六个方面。当前五个百分比指标可计入暂列综合分，包括 FDB v1.5 的打断后接住新请求、用户附和后继续，InteractionBench 的话轮窗口和对话事实核查题通过率，以及 FDB v3 的工具题严格通过率。停声、回复起声和工具耗时分别保留原单位、时钟和起止点。现有 FDB 报告缺少跨硬件换算停声时延所需的共同参照。
 
-31 个模型版本中，21 个至少有一个指定指标分，8 个达到暂列综合排名门槛。至少三个指定指标有分且覆盖两个协议时，才对已有指标分取等权平均。不同模型可能靠不同指标上榜。单元格区分已有计分指标、仅有相关实测和本站尚未收录。点开可查每种行为的原始单位、配置和来源。按开放方式筛选会保留全榜名次。
+31 个模型版本中，21 个至少有一个指定百分比，8 个符合综合排名门槛，即至少三项有值、来自至少两个协议。综合分为已有指标的等权平均，模型覆盖项和受测配置可能不同。Gemini 3.1 Flash Live Preview 的三个指定百分比为 96%、88%、54%，综合分 **79.3**。其回复起声中位数 1,115 毫秒可在延迟实测中查看。[评分方法与算例](https://duplex-atlas.github.io/zh/#atlas-method)
 
-Gemini 3.1 Flash Live Preview 的话轮窗口通过率为 96%、对话事实核查题通过率为 88%、工具题严格通过率为 54%，得到 **79.3 分，覆盖 3/6 个计分指标**。论文还给出了打断场景通过率 100%、用户附和场景通过率 83%、回复起声中位数 1,115 毫秒。这些实测在对应栏目单独列出。[评分方法与算例](https://duplex-atlas.github.io/zh/#atlas-method) · [InteractionBench 话轮、附和与打断](https://duplex-atlas.github.io/zh/?run=interaction-timing&metric=ibInterruptPass#explore) · [Joi-Bench 工具调用](https://duplex-atlas.github.io/zh/?run=joi-tools&metric=joiPassMulti#explore)
+## 怎样核对可比条件
+
+选择两个系统，可以逐项看同一报告，也可以为两侧各选一份来源及指标。页面解释行为、样本、统计量及运行配置的差异，并提供原表。选单项时可按来源查看同一实验内的结果。[同一张 H100 上的停声行为](https://duplex-atlas.github.io/zh/?a=mini&b=vuns&pair=multi-latency&run=multi-latency&metric=mptStopP50#compare) · [两份报告中的停声用时](https://duplex-atlas.github.io/zh/?a=freeze&b=rt2&pairMode=reports&runA=f15-orig&metricA=stop&runB=f15-qwen&metricB=stop#compare) · [比较条件说明](https://duplex-atlas.github.io/zh/#comparison-method)
+
+硬件换算工具使用 MiniCPM-o 4.5 原论文中的成对实测实时因子（RTF）。采用 llama.cpp-omni FP16 时，RTX 4090 和 DGX Spark 的 RTF 分别为 0.27 和 0.46，按该负载推算，处理 10 秒媒体内容约需 2.7 秒和 4.6 秒。INT4 的换算倍率不同。要换算端到端的停声或起声时间，还需要能分离硬件处理与其他链路耗时的实测依据。[硬件换算工具](https://duplex-atlas.github.io/zh/#hardware-calibration) · [原论文表 12](https://arxiv.org/html/2604.27393v1#S7.T12)
 
 ## FDB 三项综合分
 
@@ -25,7 +29,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 ## 按场景查看和对比结果
 
 1. **从「场景评测」选择对话场景。** 试试打断模型，再切换到它说话时轻声附和。前者看模型多少秒后停声，后者看模型听到附和后继续说话的比例。[查看停声时间](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop#explore) · [查看附和结果](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=bc#explore)
-2. **在一张表里读同一份报告。** 每行是一个受测模型版本，每个指标各占一列。点列头可按该指标排序，箭头标明越高越好或越低越好。切换报告可以查看另一次评测及其实验条件。「未收录」表示缺少数值，实测的零值显示为 0。手机端可展开「更换报告、排序与筛选」来调整这些选项。
+2. **在一张表里读同一份报告。** 点列头可将该指标移到模型名旁边。页面会说明何时可按数值浏览、何时保留原表顺序。描述性时延分布保留正负号。「未收录」表示缺少数值，实测零值显示为 0。手机端可展开「更换报告、排序与筛选」调整选项。
 3. **直接勾选两行模型进行对比。** 打开对比即可并排查看两个版本在该报告里的成绩。遇到不同测试条件时，可对照模型快照、计时方式、推理设置和原始出处。[对比 GPT-4o Realtime 与 Nova Sonic v1 在 FDB v1.5 中的表现](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop&a=gpt4o&b=sonic&pair=f15-orig#compare)
 
 ## 模型资料
@@ -34,7 +38,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 ## 数据与维护
 
-`2026.12.04.2` 快照收录 19 张结果表、35 个模型版本与基线条目、465 个公开实测数值。部分结果表展示同一次实验的分项结果。[数据与修订记录](./atlas-data.js)
+`2026.12.05.1` 快照收录 20 张评测结果表、35 个模型版本与基线条目、492 个公开数值。硬件换算工具另外收录 7 个实测 RTF 和 1 个显存不足结果。[数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

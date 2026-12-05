@@ -17,6 +17,8 @@
       "ibsetup": {"name":"InteractionBench · 模型与时钟（表 3）"},
       "ibcriteria": {"name":"InteractionBench · 各场景的通过条件（表 2）"},
       "mpt": {"name":"MultiPartyTurnBench · 原论文表 4"},
+      "mptconditions": {"name":"MultiPartyTurnBench · 硬件、输入与时钟（附录 G 表 33）"},
+      "mpttiming": {"name":"MultiPartyTurnBench · 延迟分布（附录 G.2 表 35）"},
       "mptsetup": {"name":"MultiPartyTurnBench · 代理实验场景（附录 E.3）"},
       "mt": {"name":"MultiTalkBench · 原论文表 2"},
       "mtrubric": {"name":"MultiTalkBench · 评分细则（附录 E.2）"},
@@ -48,6 +50,7 @@
       "rt21": {"name":"OpenAI · GPT-Realtime-2.1 接口"},
       "cpmcard": {"name":"OpenBMB · MiniCPM-o 4.5 模型卡"},
       "cpmpaper": {"name":"MiniCPM-o 4.5 · 技术报告"},
+      "cpmrtf": {"name":"MiniCPM-o 4.5 · 框架与硬件的实时因子（表 12）"},
       "vcard": {"name":"inclusionAI · Realtime-Venus 模型卡"},
       "moshi": {"name":"Kyutai · Moshi 论文"},
       "moshikocard": {"name":"Kyutai · Moshiko 模型卡"},
@@ -425,6 +428,12 @@
       }
     },
     "metrics": {
+      "mptStopP50": {"label":"真实打断后结束发言 · p50","definition":"第 50 百分位数。从注入打断语音到当前发言结束。负值表示在注入前已停声。"},
+      "mptStopP10": {"label":"真实打断后结束发言 · p10","definition":"第 10 百分位数。从注入打断语音到当前发言结束。负值表示在注入前已停声。"},
+      "mptStopP90": {"label":"真实打断后结束发言 · p90","definition":"第 90 百分位数。从注入打断语音到当前发言结束。负值表示在注入前已停声。"},
+      "mptOnsetP50": {"label":"真实话轮结束后的起声 · p50","definition":"第 50 百分位数。从真实话轮结束到系统开始发声，仅限有效且能测到回复的试次。"},
+      "mptOnsetP10": {"label":"真实话轮结束后的起声 · p10","definition":"第 10 百分位数。从真实话轮结束到系统开始发声，仅限有效且能测到回复的试次。"},
+      "mptOnsetP90": {"label":"真实话轮结束后的起声 · p90","definition":"第 90 百分位数。从真实话轮结束到系统开始发声，仅限有效且能测到回复的试次。"},
       "interrupt": {"label":"真正打断后回应","definition":"用户改变当前意图时，模型转而回应新内容的试次比例。"},
       "bc": {"label":"听到附和后继续","definition":"用户只说「嗯」等附和语后，模型继续原话题的试次比例。"},
       "side": {"label":"听到旁人对话后继续","definition":"用户把话说给别人时，模型继续自己原有表达的比例。"},
@@ -673,6 +682,20 @@
           "step": {"setup":"STOP bACC 95% 区间 34.6–60.0%。"}
         }
       },
+      "multi-latency": {
+        "tier":"核心评测","name":"MultiPartyTurnBench · 起声和停声耗时","short":"MultiPartyTurnBench · 表 35",
+        "title":"多人对话中，模型何时开口、何时停声？",
+        "method":"起声以真实话轮结束为起点，停声以注入打断语音为起点。表 35 以毫秒报告第 10、50 和 90 百分位数。",
+        "sample":"各系统收到相同音频。每行列出能测到相应行为的有效试次数。",
+        "caveat":"两个本地系统使用单张 H100、16 kHz 音频、1 秒因果分块，按虚拟播放时间测量。Gemini 使用服务端语音活动取消机制。作者观察到，两个本地系统在遭打断后常常会说完原句才停。",
+        "rows":{
+          "gem38":{"setup":"停声 90 次，起声 80 次。Live WebSocket API，默认语音活动处理。"},
+          "gptlive":{"setup":"停声 60 次，起声 56 次。Live 会话 API，内部管理话轮。"},
+          "mini":{"setup":"停声 74 次，起声 78 次。单张 H100，16 kHz 输入，1 秒因果分块，流时间时钟。"},
+          "vuns":{"setup":"停声 74 次，起声 73 次。单张 H100，16 kHz 输入，1 秒因果分块，流时间时钟。报告未指明 Venus 前端。"},
+          "step":{"setup":"停声 11 次，表 35 未列起声分布。实时接口使用 500 毫秒服务端 VAD。"}
+        }
+      },
       "mtalk": {
         "tier": "扩展评测",
         "name": "MultiTalkBench · 中英长对话",
@@ -728,6 +751,7 @@
       }
     },
     "changes": {
+      "2026.12.05.1": "补充实验条件，逐指标判断两项结果能否直接比较。停声、回复和工具调用分别保留原始计时口径。新增基于公开成对实测实时因子的 MiniCPM-o 4.5 硬件换算。",
       "2026.12.04.2": "补录 InteractionBench 话轮、打断与附和细项，Joi-Bench 单工具与多工具结果，以及 FDB 轮替和延迟指标。Atlas 的六个计分指标各自限定一种行为，其他实测分别保留定义、单位和原表。",
       "2026.12.04.1": "对照公开来源复核 15 组实验的 306 个数值。修订工具选择 F1 的单位说明、InteractionBench 的耳语与对话事实评分、MultiTalkBench 的输入优先级指标，并区分 MultiPartyTurnBench 完整语料与代理实验的人数范围。",
       "2026.12.04": "首版核对 FDB v1.5、FDB v3、DuplexAct-Bench、Joi-Bench-Task、InteractionBench 和 MultiPartyTurnBench。另收录真人中英多人对话、流式与离线视觉以及厂商披露。"

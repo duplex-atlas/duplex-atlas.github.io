@@ -10,7 +10,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
       "ibAgentBcPass", "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
       "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early"],
     latency: ["stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
-      "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall"],
+      "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
+      "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90"],
     dialogue: ["task", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal"],
     tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"]
@@ -101,44 +102,22 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     dialogue: {family: "interaction", metricId: "ground"},
     tools: {family: "f3", metricId: "pass"}
   };
-  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-
-  function atlasInput(run, row, metricId, ability) {
-    const raw = valueFor(run, row, metricId);
-    if (raw === null || raw < 0) return null;
-    const cohort = row.cohort || "";
-    const input = {metricId, raw, converted: raw, median: null, peerCount: null, cohort};
-    if (ability !== "latency") {
-      if (raw > 100) return null;
-      return input;
-    }
-    // A reference time belongs to one endpoint, report and clock. Never pool
-    // first audio, stopping, replying or a second clock into the reference.
-    const times = run.rows
-      .filter(peer => (peer.cohort || "") === cohort && modelsById.get(peer.model).access !== "baseline")
-      .map(peer => valueFor(run, peer, metricId))
-      .filter(time => Number.isFinite(time) && time >= 0)
-      .sort((a, b) => a - b);
-    if (times.length < 2) return null;
-    const middle = Math.floor(times.length / 2);
-    const median = times.length % 2 ? times[middle] : (times[middle - 1] + times[middle]) / 2;
-    if (median <= 0) return null;
-    return {...input, converted: 100 * median / (median + raw), median, peerCount: times.length};
-  }
+  // A stop time in seconds has no validated cross-report percentage scale.
+  // Its native value can still be ranked inside a verified timing group.
+  const scoreAxes = capabilities.filter(key => key !== "latency");
 
   function atlasAbility(model, ability) {
     const {family, metricId} = referenceMeasures[ability];
-    const reports = [];
-    for (const reading of model.evidence[ability]) {
-      const run = runs.get(reading.runId);
-      if (run.family !== family || reading.metricId !== metricId) continue;
-      const row = run.rows.find(row => row.model === model.id);
-      const input = atlasInput(run, row, metricId, ability);
-      if (input) reports.push({runId: run.id, score: input.converted, metrics: [input]});
-    }
-    if (reports.length) {
-      const score = mean(reports.map(report => report.score));
-      return {status: "derived", score, families: [{family, score, runs: reports}]};
+    const readings = model.evidence[ability].filter(item =>
+      item.metricId === metricId && runs.get(item.runId).family === family);
+    // Keep independent repeats in their own tables unless a common scale and
+    // a matching system configuration have been established for aggregation.
+    if (scoreAxes.includes(ability) && readings.length === 1) {
+      const {value: score, runId} = readings[0];
+      if (score >= 0 && score <= 100) {
+        const report = {runId, score, metrics: [{metricId, raw: score}]};
+        return {status: "derived", score, families: [{family, score, runs: [report]}]};
+      }
     }
     return {status: model.evidence[ability].length ? "raw-only" : "unmeasured", score: null, families: []};
   }
@@ -150,7 +129,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     const families = [...new Set(derived.flatMap(ability => ability.families.map(item => item.family)))];
     const eligible = model.access !== "baseline" && coverage >= 3 && families.length >= 2;
     const sum = derived.reduce((sum, ability) => sum + ability.score, 0);
-    const total = capabilities.length;
+    const total = scoreAxes.length;
     // These endpoints show the mathematical effect of untested abilities. They
     // are not model estimates or statistical confidence limits.
     const range = coverage ? [sum / total, (sum + (total - coverage) * 100) / total] : null;
@@ -173,6 +152,59 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     .map(model => ({id: model.id, model, score: model.atlas.overall, rank: null})));
   for (const item of atlasResults) item.model.atlas.rank = item.rank;
 
+  function measuresFor(axis) {
+    if (!referenceMeasures[axis]) return [];
+    const reference = referenceMeasures[axis];
+    const measures = new Map([[reference.family + "/" + reference.metricId, reference]]);
+    for (const run of data.runs) {
+      for (const metricId of run.metrics) {
+        if (capabilityFor.get(metricId) === axis) measures.set(run.family + "/" + metricId, {family:run.family, metricId});
+      }
+    }
+    return [...measures.values()];
+  }
+
+  function referenceRuns(axis, measure = referenceMeasures[axis]) {
+    return measure ? data.runs.filter(run => run.family === measure.family && run.metrics.includes(measure.metricId)) : [];
+  }
+
+  function referenceGroups(axis, run, metricId = referenceMeasures[axis].metricId) {
+    const position = run.metrics.indexOf(metricId);
+    const entries = run.rows.filter(row => modelsById.get(row.model).access !== "baseline" && Number.isFinite(row.values[position]))
+      .map(row => ({model:modelsById.get(row.model), value:row.values[position], rank:null}));
+    const conditions = globalThis.atlasConditions;
+    const peers = new Map(entries.map(({model}) => [model.id, [model.id]]));
+    for (let i = 0; i < entries.length; i++) {
+      for (const second of entries.slice(i + 1)) {
+        const a = entries[i].model.id, b = second.model.id;
+        if (axis === "latency") {
+          const group = conditions?.timingGroup(run, a, metricId);
+          if (!group || group !== conditions.timingGroup(run, b, metricId)) continue;
+        }
+        if (conditions?.compare(run, metricId, a, b).status !== "matched") continue;
+        peers.get(a).push(b);
+        peers.get(b).push(a);
+      }
+    }
+    // Identical peer sets guarantee every member has a verified direct match
+    // to every other member. Never infer A–C comparability via a shared B.
+    const groups = new Map();
+    for (const entry of entries) {
+      const signature = peers.get(entry.model.id).sort().join("|");
+      if (!groups.has(signature)) groups.set(signature, []);
+      groups.get(signature).push(entry);
+    }
+    const rankedGroups = [...groups.values()].filter(group => group.length > 1);
+    for (const group of rankedGroups) {
+      const direction = data.metrics[metricId].direction === "down" ? 1 : -1;
+      group.sort((a, b) => direction * (a.value - b.value));
+      group.forEach((entry, i) => {
+        entry.rank = i && entry.value === group[i-1].value ? group[i-1].rank : i+1;
+      });
+    }
+    return {rankedGroups, unranked:entries.filter(entry => entry.rank === null)};
+  }
+
   function ranked(metric = "overall", report = null) {
     if (!["overall", "interrupt", "continuation", "tools"].includes(metric)) return [];
     const results = [];
@@ -185,6 +217,6 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     return assignRanks(results);
   }
 
-  return {models, baselines, capabilities, referenceMeasures, reports: suites.map(suite => suite.report), ranked,
+  return {models, baselines, capabilities, scoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
     atlasRanked: () => atlasResults.slice()};
 };
