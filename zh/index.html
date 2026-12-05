@@ -35,7 +35,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">六项能力、18 个行为参与计分，交互延迟单列。每项都标明覆盖哪些行为，含推算的总分带 ≈。<a href="#atlas-method">评分规则与 Qwen 算例</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
+      <p class="board-intro">满分 100 分，其中 90 分看表现，10 分看直接实测覆盖率。缺项的权重保留。<a href="#atlas-method">评分规则与算例</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -98,22 +98,22 @@
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
     <p>Atlas 综合分评价模型如何参与语音交互。七个评价方面中，六项参与计分，另列一项交互延迟，保留产生该结果的硬件、推理精度与计时边界。说话人归因、较长对话、声音表达另有专项证据，入口见下方。</p>
-    <p><strong>如何合成总分。</strong>先对 18 个行为中的每一项，把已覆盖的指定测试条件转换为越高越好的 0–100 分并取均值。再平均每项能力下已覆盖的行为，最后平均有分的能力。三个层次等权是本站的评分选择。一个行为即使有两份测试，也只占一份行为权重。估计值沿用目标指标的权重，点开总分可看到每个原始输入最终占多少。</p>
+    <p><strong>表现占 90 分，直接实测覆盖占 10 分。</strong>六项能力各占六分之一。每项能力的权重平分给所属行为，每个行为的权重再平分给指定测试。设一项测试的权重为 <i>w</i>，换算成越高越好的 0–100 分后，成绩为 <i>s</i>。实测计 <code>w × (0.9 × s + 10)</code>，可采信的推算计 <code>w × 0.9 × s</code>。未知项暂得零分，原始单元格标记缺测。所有模型使用同一套 18 个行为、21 个测试项的权重。90/10 是本站为主榜选择的比例。</p>
     <details class="index-input-list" open><summary>七个评价方面及其子指标</summary><dl>
       <dt>真实打断处理 · 2 个情境</dt><dd>FDB v1.5 与 InteractionBench 测被打断后能否回答新请求。MultiPartyTurnBench 另测能否在多人对话中有选择地让出话轮，取遇到真打断时让出、遇到附和时保持话轮两种正确率的均值。</dd>
-      <dt>抗误打断 · 3 个情境</dt><dd>分别看听者简短附和、用户转头和旁人说话、出现背景人声时，模型能否继续原来的回答。FDB v1.5 对三者分别评分，InteractionBench 也测附和后能否保持原话题。若两份附和结果都有，它们共享「附和」这一票。</dd>
+      <dt>抗误打断 · 3 个情境</dt><dd>分别看听者简短附和、用户转头和旁人说话、出现背景人声时，模型能否继续原来的回答。FDB v1.5 对三者分别评分，InteractionBench 也测附和后能否保持原话题。两项附和测试各占该行为权重的一半；只测其一时，另一半仍留给缺项。</dd>
       <dt>话轮时机 · 5 个情境</dt><dd>InteractionBench 分别测在规定窗口内开口、等过插入的停顿后再回答。FDB v1.0 分别测 Candor 自然话轮结束后能否接话、含句中停顿的片段是否被判为抢话。后一项用 100 减去抢话率。MultiPartyTurnBench 用 START 平衡准确率测能否区分多人对话中的话轮交接与句中停顿，组成它的原始比率可在原表查看。Qwen 报告未披露停顿评分器的具体阈值。Raon 的评分器另列。</dd>
       <dt>交互延迟</dt><dd>按各实验的时钟分别比较停声、回复起声和工具任务完成耗时。已收录的 FDB 报告使用不同部署路径，目前缺少可跨报告使用的停声时延校准数据。</dd>
       <dt>对话质量 · 2 个情境</dt><dd>InteractionBench 测能否依据前文回答追问。FDB v3 另测工具调用后能否用语音准确传达用户需要的结果，取裁判归一到 0–100 的分数。选对工具后，仍可能遗漏口头回答中的关键信息。</dd>
-      <dt>任务执行 · 3 个行为</dt><dd>分别计入 FDB 工具任务首次严格成功、Joi 多工具题首次成功，以及处理 Joi 用户变更或撤回的请求。FDB 优先使用全任务结果，缺失时可采用有明确标签的单步题成绩。工具选择和参数正确性都参与严格通过的判定，原表保留两者供排查原因。</dd>
+      <dt>任务执行 · 3 个行为</dt><dd>分别计入 FDB 工具任务首次严格成功、Joi 多工具题首次成功，以及处理 Joi 用户变更或撤回的请求。FDB 优先使用全任务结果，只有单步成绩时，仅按原始 100 道任务中 36 道单步题所占的权重计分。工具选择和参数正确性都参与严格通过的判定，原表保留两者供排查原因。</dd>
       <dt>主动交互与指令控制 · 3 个行为</dt><dd>按要求保持静默、情境需要时主动开口、作为听者适时简短附和。DuplexAct 区分对话前设定静默要求与对话中途给要求，两种条件共同构成一项静默行为。InteractionBench 测模型作为听者时发出的附和。<a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a></dd>
     </dl></details>
-    <p>综合组至少覆盖三项能力，且计分依据来自该模型实际参加过的两个或更多协议。缺失行为不占权重。例如 Lychee-FD 的仅实测分覆盖 3/18 个行为，两个 Qwen-Audio-Realtime 版本则测了相同的 8/18 项，直接比较优先看双方共同覆盖的行为。总分明细还给出缺项敏感度。计算时保留所有已覆盖行为的得分，把完全缺测的行为分别设为 0、100，再按全套规则计算。这两个数学端点展示覆盖差异可能产生的影响。估计只算作参加来源协议，各组按一位小数排位，同分并列。受测配置有已知冲突时单列各项结果。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
+    <p>实测为零会得到该项的实测覆盖分，原始成绩保留为零。只要有一项可计分结果且受测配置相容，模型即可参加统一排名。总分按一位小数同分并列。无合格结果或配置冲突的模型另列。每行显示直接实测、推算和未知项各占多少权重。例如 32 分表示在整套固定评测中已获得 32 分。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
     <p>明确转引的同一份成绩只计一次。若 FDB 工具通过率或口头回答质量有多份独立实测，优先取与已计入的打断和附和成绩唯一配对的报告，明细中列出另一份实测。其余尚未对齐的复测分别保留在原表。生成估计所用的合成语音或单工具来源成绩不会重复计分。时延保留原始单位，整表汇总与组成指标可在场景页分开查看。</p>
     <details class="index-input-list"><summary>评估语音模型还需要看什么？</summary><p>MultiTalkBench 在较长的多人对话中测模型能否分清谁说了什么。InteractionBench 另有耳语输出及对不同音量的响应测试。这些结果采用专门的裁判量表，或把听和说汇成同一个分数，适合查看原单位和题目构成。主榜目前也不足以评价多语种表现是否一致、音色是否自然、不同噪声强度下是否稳健，以及长时间运行会否退化。<a href="?run=mtalk&amp;metric=mtWho#explore">说话人归因</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">分语言的对话结果</a> · <a href="?run=interaction&amp;metric=whisper#explore">耳语和音量测试</a></p></details>
-    <h3>为什么两个 Qwen 版本的顺序变了？</h3>
-    <p>两个 Qwen-Audio-Realtime 版本都有同样八个情境的实测。遇到听者附和、旁人交谈和背景人声时，3.0 的继续率依次是 98%、82%、26%，3.1 是 96.94%、96%、87%。旧版主榜只计附和，3.0 在这一项略高。把三种情境等权计入，抗误打断得分变为 <strong>3.0 为 68.7，3.1 为 93.3</strong>。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a></p>
-    <p>对两者都有实测的五项能力取均分，3.0 为 <strong>72.8</strong>，3.1 为 <strong>79.5</strong>。其中 3.0 的真实打断应答率更高（88% 对 84.5%），严格工具通过率也更高（57% 对 54%）。3.1 在抗误打断、话轮时机和口头交付工具结果方面领先。两者都是八个行为全部实测，均缺主动交互与指令控制的计分数据。<a href="?q=Qwen-Audio#leaderboard">对照两行分数</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Qwen 表 11</a></p>
+    <h3>公开一项弱成绩会怎样？</h3>
+    <p>Qwen-Audio-3.0-Realtime 在背景人声出现时有 26% 的试次继续回答。这项测试占总权重的 1/18，因此公开它可以获得 <strong>(0.9 × 26 + 10) / 18 = 1.86 分</strong>。删去这项成绩，模型总分会从 27.8 降到 25.9。MiniCPM-o 4.5 的主动开口实测为 0%，公开这项零分也能得到 10/18 = 0.56 分实测覆盖分。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct 表 2</a></p>
+    <p>Qwen-Audio-3.1-Realtime 和 3.0 测了相同的八个行为，均覆盖整套测试权重的 38.6%，各得 3.86 分实测覆盖分。两者的实测表现分别贡献 28.42 和 23.89 分，总分分别为 <strong>32.3 和 27.8</strong>。两者覆盖相同，分差全部来自表现。<a href="?q=Qwen-Audio#leaderboard">对照这两个模型</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Qwen 表 11</a></p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>

@@ -4,7 +4,7 @@ The homepage covers six scored abilities and 18 behaviors. Interaction latency i
 
 ## Behavior map
 
-Each endpoint below is a `run.family/metricId` pair. Within one row, use the arithmetic mean of available tests unless the row specifies a fallback. All listed inputs are on a 0–100 scale. Higher values earn more points except for the explicit complement in natural pauses.
+Each endpoint below is a `run.family/metricId` pair. Each prescribed test has a fixed share of its behavior. A missing test keeps its share uncredited. All listed inputs are on a 0–100 scale. Higher values earn more points except for the explicit complement in natural pauses.
 
 | Ability | Behavior ID and event | Accepted endpoints and treatment |
 | --- | --- | --- |
@@ -20,10 +20,10 @@ Each endpoint below is a `run.family/metricId` pair. Within one row, use the ari
 | Turn-taking | `groupStart` · distinguish handoff from mid-turn hold in group speech | `multi/startBA`. Published balanced accuracy averages the correct start rate and the correct hold rate. Count it once. |
 | Dialogue quality | `grounding` · answer using the conversation so far | `interaction/ground` |
 | Dialogue quality | `spokenResult` · deliver the requested tool result in speech | `f3/respQual`. Convert the published 0–1 judge score to 0–100 once at ingestion. |
-| Task execution | `strictCalls` · complete the required FDB calls on the first attempt | Prefer `f3/pass` (complete suite). If absent, use `f3/f3EasyPass` (single-step subset). Label the scope and use only one. An unresolved repeat in the preferred endpoint blocks fallback. |
+| Task execution | `strictCalls` · complete the required FDB calls on the first attempt | Prefer `f3/pass` (complete suite). If absent, use `f3/f3EasyPass` (single-step subset). Credit the subset only for its original share of FDB cases. Label the scope and use only one. An unresolved repeat in the preferred endpoint blocks fallback. |
 | Task execution | `multiTool` · correctly invoke all required tools on the first attempt | `joi/joiPassMulti` |
 | Task execution | `changedRequest` · handle a changed or withdrawn request | `joi/change` |
-| Initiative and control | `instructedSilence` · obey a silence instruction | `act/silentP` (instruction before the conversation), `act/silentI` (instruction during it). Average the available instruction conditions. |
+| Initiative and control | `instructedSilence` · obey a silence instruction | `act/silentP` (instruction before the conversation), `act/silentI` (instruction during it). Reserve half of this behavior for each instruction condition. |
 | Initiative and control | `proactiveStart` · take initiative when called for by context | `act/initN` |
 | Initiative and control | `listenerFeedback` · give a short acknowledgment while listening | `interaction/ibAgentBcPass`. Here the **model** is the listener. |
 
@@ -36,11 +36,14 @@ Each endpoint below is a `run.family/metricId` pair. Within one row, use the ari
 
 ## Aggregate and rank
 
-1. In each behavior, average the scores of the selected tests. In each ability, average the scores of its covered behaviors. Average the covered abilities to obtain the total. If a model covers `A` abilities, the ability covers `B` behaviors, and one such behavior has `T` inputs, each of those inputs has final weight `1/(A × B × T)`. Selected estimates get the same formula as observations. The effective weights of a scored row sum to one.
-2. Report ability coverage out of six, behavior coverage out of 18 and observed/estimated **input** counts separately. Lower coverage changes which behaviors carry the score. On the mixed board, mark the total and any ability that uses an estimated input with **≈**. In measured-only mode exclude transfers and recalculate coverage, weights, eligibility, scores and ranks from the remaining tests.
-3. Compute eligibility using the selected source runs. A composite requires at least three covered abilities and two distinct protocol families that tested the model. With at least one covered ability, a compatible model below this threshold gets a separate partial score and rank. A conflict between known `backend`, `revision`, `precision`, `quantization` or `quantizationScope` values in those runs makes the row unscored. Unknown fields remain unknown. A model with no covered behavior is also unscored. Research and human baselines are available in the explorer.
-4. Sort each scored tier by full-precision score descending, breaking exact sorting ties by model ID. Assign competition ranks using the one-decimal displayed score (`toFixed(1)`). Display ties can produce 1, 1, 3. Access and text filters preserve the tier ranks. Compare models on their shared behavior coverage when interpreting a difference.
-5. For the missing-behavior sensitivity range, hold all available behavior scores fixed, including a behavior with only one of its predefined tests. For each ability with `N` predefined behaviors, sum its behavior scores twice, substituting 0 or 100 for each wholly missing behavior, and divide each sum by `N`. Average the six ability lows and highs separately, including wholly missing abilities. The endpoints show possible full-coverage totals under these extremes. They carry no probability and add no observation or estimate to a row.
+The homepage ranks public evidence of both performance and breadth on a common 100-point scale. Atlas assigns 90 points to performance and 10 to direct test coverage. These weights are an editorial choice. A model's untested capabilities remain unknown.
+
+1. Give each of the six abilities one sixth of the board. For a behavior in an ability with `B` predefined behaviors and a behavior with `T` prescribed tests, the full test weight is `w = 1/(6 × B × T)`. Use the complete map for every model. Alternative endpoints for one test occupy a single slot. A test covered only by the FDB single-step subset earns its full test weight times the verified fraction of original cases it covers. The current original suite has 36 single-step and 64 other cases. Use the uniquely recovered original case counts. If the subset fraction cannot be established, keep that input unscored. [FDB tier reconstruction](../../../../atlas-estimates.js)
+2. For a direction-adjusted score `s` from 0 to 100 and effective weight `w`, add `0.9 × w × s` performance points. Add `10 × w` coverage points only for a direct target measurement. Zero success earns coverage points alone. On a lower-is-better endpoint, a measured 0% error earns the full performance and coverage points for that test. An approved transfer earns only performance points. An unknown earns zero points on the board while remaining null in the evidence table. A measured result that replaces an estimate can move the total in either direction. Removing a direct observation when all other inputs stay fixed can only reduce the score.
+3. Sum measured performance, estimated performance and direct coverage credit. Report the fractions of the full board directly measured, estimated and unknown, which sum to one. For an ability or behavior, divide its points by its share of the full board to express it on a 0–100 scale. Show a wholly unknown ability or behavior as missing. Keep raw percentage, normalized input score, effective weight and points contributed distinguishable in the drilldown.
+4. Rank all nonbaseline model versions with at least one admissible input and compatible configurations on this scale. A known conflict in `backend`, `revision`, `precision`, `quantization` or `quantizationScope` across selected source runs suppresses the combined score. A model without a usable input remains unranked. Keep the number of protocols, behaviors and abilities visible so a reader can inspect what supports the score.
+5. Sort by the full-precision total descending, then model ID for exact sorting ties. Assign competition ranks using one-decimal displayed scores (`toFixed(1)`). Display ties can produce 1, 1, 3. Access and text filters preserve the global ranks within the selected basis. Mark scores containing estimates with **≈**. The measured-only board excludes transfers and recomputes totals and ranks using the same fixed weights.
+6. To show the room left by unknown tests, hold all selected observations and estimates fixed. Show the current total and the total if every unknown fraction subsequently earns a directly measured 100. For total `S` and unknown weight `U`, the endpoints are `[S, S + 100 × U]`. The first endpoint describes today's evidence. The exercise gives no forecast and makes no allowance for error in estimates already used.
 
 ## FDB, native measurements and latency
 
@@ -59,14 +62,14 @@ To pair accuracy with latency, start with the deployment and inference precision
 
 ## Worked example
 
-At data revision `2026.12.05.6`, Qwen-Audio-3.1-Realtime (`qaudio`) has eight measured inputs for eight behaviors across five abilities, from the `f15`, `f10` and `f3` families. Its ability scores are:
+The following source values for Qwen-Audio-3.1-Realtime (`qaudio`) cover eight tests across five abilities. The denominators show each input’s fixed share of the 100-point board. Each observed test earns performance and coverage credit.
 
-| Ability | Calculation | Weight of each input in total |
+| Ability | Direction-adjusted inputs | Weights in the total |
 | --- | --- | --- |
-| Interruption | 84.5 | 1/5 |
-| False interruption resistance | (96.94 + 96 + 87) / 3 = 93.3133… | 1/15 each |
-| Turn-taking | ((100 − 5.09) + 96.64) / 2 = 95.775 | 1/10 each |
-| Dialogue quality | 69.7 | 1/5 |
-| Task execution | 54 | 1/5 |
+| Interruption | 84.5 | 1/24 |
+| False interruption resistance | 96.94, 96, 87 | 1/36, 1/18, 1/18 |
+| Turn-taking | 100 − 5.09 = 94.91, 96.64 | 1/30 each |
+| Dialogue quality | 69.7 | 1/12 |
+| Task execution | 54 | 1/18 |
 
-The full-precision mean is 79.457666… and displays as **79.5**. Its missing-behavior range is **37.8–92.2**. Its separate FDB panel gives (84.5 + 93.3133… + 54) / 3 = **77.3**. Qwen-Audio-3.0-Realtime (`qao30`) covers the same eight behaviors. Its continuation score is (98 + 82 + 26) / 3 = 68.6666… and its Atlas total is **72.8**. These figures are checks for this revision. Recompute them from the cited inputs when an evaluation changes. [Qwen Table 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Qwen Table 11](https://arxiv.org/html/2609.25176v1#S6.T11)
+These results cover 38.6111% of the fixed test weight. They earn 28.41625 performance points and 3.86111 direct coverage points, giving **32.3/100**. Its separate matched FDB panel gives `(84.5 + (96.94 + 96 + 87)/3 + 54)/3 = 77.3` after rounding. For Qwen-Audio-3.0-Realtime, the 26% background-speech result adds `(0.9 × 26 + 10)/18 = 1.8556` points. Withholding that result removes those points. A measured 0% at the same slot would earn `10/18 = 0.5556` coverage points. Recompute these examples from source rows when the underlying evidence changes. [Qwen Table 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Qwen Table 11](https://arxiv.org/html/2609.25176v1#S6.T11)

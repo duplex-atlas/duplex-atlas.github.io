@@ -147,5 +147,9 @@ globalThis.buildAtlasEstimates = function buildAtlasEstimates(data) {
     if (!byModel.has(row.modelId)) byModel.set(row.modelId, []);
     byModel.get(row.modelId).push(row);
   }
-  return {rows,byModel,transferDiagnostics:transfers.diagnostics};
+  // The strict-tool score uses only the original FDB case mix.
+  const fdbSingleStepShare = tiers
+    ? tiers[0].total / tiers.reduce((total, tier) => total + tier.total, 0)
+    : null;
+  return {rows,byModel,fdbSingleStepShare,transferDiagnostics:transfers.diagnostics};
 };

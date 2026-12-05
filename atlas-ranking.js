@@ -209,6 +209,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     ]
   };
 
+  // The reconstructed FDB partition gives the original fraction of strict-task
+  // trials represented by a single-step result. Joi's alternative mix does not.
+  const singleStepShare = estimates?.fdbSingleStepShare;
+  const performanceFraction = 0.9;
+  const measuredCredit = 10;
+
   function isAttributedCopy(reading, modelId) {
     const row = runs.get(reading.runId).rows.find(row => row.model === modelId);
     if (!row?.citedFromRun) return false;
@@ -254,9 +260,11 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         sourceMetricId = estimate.transfer.source.metricId;
       }
       if (!Number.isFinite(raw) || raw < 0 || raw > 100) return null;
+      const scope = metricId === "f3EasyPass" ? singleStepShare : 1;
+      if (!Number.isFinite(scope) || scope <= 0 || scope > 1) return null;
       const score = data.metrics[metricId].direction === "down" ? 100 - raw : raw;
       return {axis, family, metricId, runId, raw, score, sourceRunId, sourceMetricId, otherReadings,
-        kind:estimateId ? "estimated" : "observed", estimateId, weight:0};
+        kind:estimateId ? "estimated" : "observed", estimateId, scope};
     }
     return null;
   }
@@ -265,14 +273,25 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const abilities = {};
     const inputs = [];
     for (const axis of capabilities) {
-      const scenarios = (boardScenarios[axis] || []).map(({id, label, protocols}) => {
+      const definitions = boardScenarios[axis] || [];
+      const scenarios = definitions.map(({id, label, protocols}) => {
+        const scenarioWeight = 1 / (boardScoreAxes.length * definitions.length);
         const readings = protocols.map(protocol => boardInput(model, axis, protocol, includeEstimates, inputs)).filter(Boolean);
-        for (const reading of readings) reading.scenarioId = id;
-        const score = readings.length ? readings.reduce((sum, item) => sum + item.score, 0) / readings.length : null;
-        return {id, label, score, inputs:readings};
+        let points = 0;
+        for (const reading of readings) {
+          reading.scenarioId = id;
+          reading.scenarioWeight = scenarioWeight;
+          reading.weight = scenarioWeight * reading.scope / protocols.length;
+          reading.performancePoints = reading.weight * performanceFraction * reading.score;
+          reading.coveragePoints = reading.kind === "observed" ? reading.weight * measuredCredit : 0;
+          reading.contribution = reading.performancePoints + reading.coveragePoints;
+          points += reading.contribution;
+        }
+        const score = readings.length ? points / scenarioWeight : null;
+        return {id, label, score, testCount:protocols.length, inputs:readings};
       });
       const available = scenarios.filter(item => item.inputs.length);
-      const score = available.length ? available.reduce((sum, item) => sum + item.score, 0) / available.length : null;
+      const score = available.length ? available.reduce((sum, item) => sum + item.score, 0) / definitions.length : null;
       const axisInputs = available.flatMap(item => item.inputs);
       abilities[axis] = {score, inputs:axisInputs, scenarios, coveredScenarios:available.length};
       inputs.push(...axisInputs);
@@ -284,37 +303,23 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       runs.get(item.sourceRunId).rows.find(row => row.model === model.id)?.inferenceConfig);
     const configurationConflict = ["backend","revision","precision","quantization","quantizationScope"].some(key =>
       new Set(configs.map(cfg => cfg?.[key]).filter(Boolean)).size > 1);
-    const eligible = axisCount >= 3 && sourceFamilies.length >= 2;
-    let tier = "unscored", score = null;
-    if (axisCount && !configurationConflict) {
-      score = covered.reduce((sum, entry) => sum + entry.score, 0) / axisCount;
-      tier = eligible ? "composite" : "partial";
-      for (const ability of covered) {
-        const scenarioWeight = 1 / (axisCount * ability.coveredScenarios);
-        for (const item of ability.scenarios) for (const input of item.inputs) {
-          input.scenarioWeight = scenarioWeight;
-          input.weight = scenarioWeight / item.inputs.length;
-        }
-      }
-    }
-    const estimatedCount = inputs.filter(item => item.kind === "estimated").length;
-    // Hold each available scenario score fixed. The two endpoints fill only
-    // entirely untested scenarios, then use the same scenario/ability weights.
-    let fullCoverageRange = null;
-    if (score !== null) {
-      let low = 0, high = 0;
-      for (const axis of boardScoreAxes) {
-        const {scenarios} = abilities[axis];
-        const weight = 1 / (boardScoreAxes.length * scenarios.length);
-        for (const item of scenarios) {
-          low += weight * (item.score ?? 0);
-          high += weight * (item.score ?? 100);
-        }
-      }
-      fullCoverageRange = [low, high];
-    }
+    const observed = inputs.filter(item => item.kind === "observed");
+    const estimated = inputs.filter(item => item.kind === "estimated");
+    const total = (items, key) => items.reduce((sum, item) => sum + item[key], 0);
+    const measuredWeight = total(observed, "weight");
+    const estimatedWeight = total(estimated, "weight");
+    const unknownWeight = Math.max(0, 1 - measuredWeight - estimatedWeight);
+    const measuredPerformance = total(observed, "performancePoints");
+    const estimatedPerformance = total(estimated, "performancePoints");
+    const coverageCredit = total(observed, "coveragePoints");
+    const score = axisCount && !configurationConflict ? measuredPerformance + estimatedPerformance + coverageCredit : null;
+    const tier = score === null ? "unscored" : "composite";
+    // Conditional on retaining the current measured and estimated inputs. Only
+    // the still unknown fraction can earn new performance and measurement credit.
+    const fullCoverageRange = score === null ? null : [score, Math.min(100, score + 100 * unknownWeight)];
     return {id:model.id, model, abilities, inputs, axisCount, sourceFamilies, configurationConflict,
-      estimatedCount, observedCount:inputs.length-estimatedCount, tier, score, fullCoverageRange, rank:null};
+      estimatedCount:estimated.length, observedCount:observed.length, tier, score, fullCoverageRange, rank:null,
+      measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, coverageCredit};
   }
 
   const boards = new Map();
@@ -324,7 +329,6 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       const rows = models.map(model => boardRow(model, mode === "mixed"));
       boards.set(mode, [
         ...assignRanks(rows.filter(row => row.tier === "composite")),
-        ...assignRanks(rows.filter(row => row.tier === "partial")),
         ...rows.filter(row => row.tier === "unscored")
       ]);
     }

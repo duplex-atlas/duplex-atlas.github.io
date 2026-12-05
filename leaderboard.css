@@ -150,16 +150,25 @@
 .board-source .board-conditions, .board-index-run .board-conditions { margin-top: 9px }
 #board-axis-run, #board-native-measure { max-width: min(48ch, 100%) }
 .board-atlas-table th[data-col="rank"] { width: 5% }
-.board-atlas-table th[data-col="model"] { width: 22%; text-align: left }
+.board-atlas-table th[data-col="model"] { width: 24%; text-align: left }
 .board-atlas-table th[data-col="overall"] { width: 10% }
 .board-atlas-table thead th:not([data-col="model"]), .board-atlas-table td { text-align: right }
 .board-atlas-table th, .board-atlas-table td { padding-inline: 10px }
 .board-atlas-table [data-col="overall"] { background: #eef5e9 }
 .board-atlas-table td [data-inspect="atlas-score"] { color: var(--teal); font-size: 19px; font-weight: 650 }
+.board-atlas-table tr[data-atlas-rank="1"] [data-col="rank"] { color:var(--teal); font-weight:700; box-shadow:inset 3px 0 var(--teal) }
+.board-atlas-table [data-col="rank"], .board-atlas-table [data-col="overall"] { font-variant-numeric:tabular-nums }
 .board-atlas-table tr[data-estimated]:not([data-estimated="0"]) [data-col="overall"] { background: #f1f0f9 }
 .board-atlas-table tr[data-estimated]:not([data-estimated="0"]) [data-inspect="atlas-score"] { color: #474568 }
 .board-score-basis { display:block; margin-top:4px; font:550 12px/1.35 var(--sans); color:var(--muted) }
-.board-score-basis.has-estimate { color:#505074 }
+.board-score-basis + .board-score-basis { margin-top:1px }
+.board-fixed-coverage { margin-block:7px 2px }
+.board-coverage-meter { display:flex; height:5px; overflow:hidden; border-radius:3px; background:#e1e6de }
+.board-weight-measured { background:#277653 }
+.board-weight-estimated { background:repeating-linear-gradient(135deg,#686092 0 3px,#bdb5d7 3px 5px) }
+.board-weight-unknown { background:#e1e6de }
+.board-coverage-key { display:block; margin-top:3px; font:500 12px/1.35 var(--sans); color:var(--muted); font-variant-numeric:tabular-nums }
+.board-lowest-result { display:inline-block; margin-top:4px; color:var(--teal); font:500 12px/1.35 var(--sans); text-decoration:underline; text-decoration-color:#a8bdac; text-underline-offset:2px }
 .board-scenario-count { display:block; margin:3px 0; color:var(--muted); font:550 12px/1.35 var(--sans) }
 .board-scenario-caption { display:block; margin:3px 0; color:var(--muted); font:450 12px/1.35 var(--sans); overflow-wrap:anywhere }
 .board-atlas-table [data-status="estimated"] > .board-inspect:first-of-type { color:#474568; font-size:16px; text-decoration:underline dotted; text-underline-offset:3px }
@@ -178,6 +187,12 @@
 .board-coverage-sensitivity { margin:12px 0; font-size:14px; color:var(--muted) }
 .board-coverage-sensitivity summary { cursor:pointer; color:var(--teal); font-weight:550; font-variant-numeric:tabular-nums }
 .board-coverage-sensitivity p { margin:6px 0 0 }
+.board-point-breakdown { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:16px 0; border-block:1px solid var(--line) }
+.board-point-breakdown > div { padding:10px 8px 10px 0 }
+.board-point-breakdown dt { color:var(--muted); font:550 13px/1.35 var(--sans) }
+.board-point-breakdown dd { margin:3px 0 0; font:650 19px/1.25 var(--sans); font-variant-numeric:tabular-nums }
+.board-sensitivity-list { padding-inline-start:18px; margin:8px 0 }
+.board-sensitivity-list li + li { margin-top:5px }
 .board-atlas-table [data-status="derived"] button { font-size: 16px; text-decoration: underline dotted #8da998; text-underline-offset: 3px }
 .board-atlas-table [data-status="raw-only"] button { color: var(--teal); text-decoration: underline; font-size: 13px }
 .board-atlas-table .board-missing { font-size: 13px; font-weight: 450 }
