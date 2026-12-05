@@ -140,10 +140,12 @@ globalThis.buildAtlasEstimates = function buildAtlasEstimates(data) {
       });
     }
   }
+  const transfers = data.transferSpecs?.length ? globalThis.buildAtlasTransfers(data) : {rows:[],diagnostics:[]};
+  rows.push(...transfers.rows);
   const byModel = new Map();
   for (const row of rows) {
     if (!byModel.has(row.modelId)) byModel.set(row.modelId, []);
     byModel.get(row.modelId).push(row);
   }
-  return {rows,byModel};
+  return {rows,byModel,transferDiagnostics:transfers.diagnostics};
 };

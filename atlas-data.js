@@ -2,8 +2,22 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.3",
+  "revision": "2026.12.05.4",
   "sources": {
+    "dfPause": {"name":"Diffuplex · synthetic and Candor pause results (Table 2)","url":"https://arxiv.org/html/2610.17780v1#S5.T2"},
+    "f10original": {"name":"FDB v1.0 · original pause results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
+    "f10PauseCode": {"name":"FDB · pause takeover scoring code","url":"https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v1_v1.5/evaluation/eval_pause_handling.py#L38-L57"},
+    "dgslmCode": {"name":"Meta · dGSLM model and weights","url":"https://github.com/facebookresearch/fairseq/tree/main/examples/textless_nlp/dgslm"},
+    "nem10": {"name":"NemotronLabs VoiceChat · official FDB protocol and pause results (Table 1)","url":"https://arxiv.org/html/2609.21967v2#S5.T1"},
+    "lycheePaper": {"name":"Lychee-FD · original interaction results (Table 2)","url":"https://arxiv.org/html/2607.06540v2#S4.T2"},
+    "lycheeCard": {"name":"HIT-TMG · Lychee-FD checkpoint","url":"https://huggingface.co/HIT-TMG/Lychee-FD"},
+    "awakenPause": {"name":"Awaken · synthetic and Candor pause results (Table 2)","url":"https://arxiv.org/html/2611.14774v1#S6.T2"},
+    "awakenCard": {"name":"Awaken · checkpoint and license information","url":"https://huggingface.co/openmartdev/AwakenFullDuplex-Qwen3Omni"},
+    "lfm3fdCard": {"name":"MAdel121 · LFM3 full-duplex adapter and FDB measurements","url":"https://huggingface.co/MAdel121/LFM3-Audio-2B-Full-Duplex#evaluation"},
+    "persCheckpoints": {"name":"NVIDIA · experimental and released PersonaPlex checkpoints (Tables 2 and 6)","url":"https://research.nvidia.com/labs/adlr/files/personaplex/personaplex_preprint.pdf"},
+    "raonPause": {"name":"Raon-Speech · pause results with its adapted evaluator (Table 6)","url":"https://arxiv.org/html/2605.23912v1#S5.T6"},
+    "raonScorer": {"name":"Raon-Speech · evaluator differences (Appendix G)","url":"https://arxiv.org/html/2605.23912v1#A7"},
+    "raonCard": {"name":"KRAFTON · Raon-SpeechChat-9B checkpoint","url":"https://huggingface.co/KRAFTON/Raon-SpeechChat-9B"},
     "f15": {"name":"FDB v1.5 · original paper, Table 2","url":"https://arxiv.org/html/2507.23159v4#S3.T2"},
     "f3": {"name":"FDB v3 · original paper, Table 2","url":"https://arxiv.org/html/2604.04847v1#S4.T2"},
     "nemCard": {"name":"NVIDIA · NemotronLabs VoiceChat-11B model card","url":"https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B"},
@@ -81,6 +95,78 @@ globalThis.DUPLEX_ATLAS = {
     "qa3": {"name":"Qwen-Audio-3.1 · FDB v3 (Table 11)","url":"https://arxiv.org/html/2609.25176v1#S6.T11"}
   },
   "models": {
+    "dgslm": {
+      "name": "dGSLM · FDB adaptation", "provider": "Meta / FDB authors", "access": "Research baseline",
+      "scope": "Two-channel speech", "feature": "The FDB authors adapt the two-speaker dialogue model for live interaction in their benchmark.",
+      "input": "Speech", "output": "Speech",
+      "data": "The base model was trained on about 2,000 hours of telephone conversations.",
+      "recipe": "Two transformer streams model discrete units from the speakers’ audio. A vocoder converts the units back to speech.",
+      "license": "The fairseq project distributes the base model. The FDB paper describes the benchmark authors’ changes to its inference pipeline.",
+      "sources": ["dgslmCode","f10original"]
+    },
+    "lychee": {
+      "name": "Lychee-FD", "provider": "HIT-TMG", "access": "Open weights",
+      "scope": "Full-duplex speech", "feature": "Listens and speaks concurrently using separate paths for acoustic generation and semantic processing.",
+      "input": "Streaming speech", "output": "Speech",
+      "data": "The paper describes training on spoken question answering and full-duplex dialogues.",
+      "recipe": "The lower transformer layers are shared. Separate upper layers handle speech, text and control.",
+      "license": "The Lychee-FD weight card lists Apache-2.0. Its runtime also requires a separate Token2Wav vocoder.",
+      "sources": ["lycheeCard","lycheePaper","dfPause"]
+    },
+    "awaken": {
+      "name": "Awaken · Qwen3-Omni", "provider": "openmartdev", "access": "Open weights",
+      "scope": "Word-level turn-taking", "feature": "A speech adapter and a separate speech generator let a frozen Qwen3-Omni thinker decide when to listen, speak and yield.",
+      "input": "Streaming speech", "output": "Speech and word-level timing tokens",
+      "data": "The authors describe speech alignment, synthetic dialogue, interruption and backchannel training examples.",
+      "recipe": "Four training stages adapt the thinker. The authors train the speech generator separately.",
+      "license": "The weights are downloadable. The authors have yet to specify their license. The code uses Apache-2.0 and the base components retain their own terms.",
+      "sources": ["awakenCard","awakenPause"]
+    },
+    "lfm3fd": {
+      "name": "LFM3-Audio-2B Full-Duplex · MAdel121", "provider": "MAdel121", "access": "Open weights",
+      "scope": "Full-duplex speech adapter", "feature": "A community adapter adds turn control and brief backchannels to LiquidAI's LFM3-Audio-2B.",
+      "input": "Streaming speech", "output": "Speech",
+      "data": "The model card lists otoSpeech, Open Yap and synthetic spoken question-answering examples.",
+      "recipe": "The author publishes a rank-16 adapter and a separate backchannel head for base model revision 9d49701c.",
+      "license": "The author limits this release to non-commercial research. The base weights use the LFM Open License v1.0.",
+      "sources": ["lfm3fdCard"]
+    },
+    "diffuplex": {
+      "name": "Diffuplex · NVIDIA", "provider": "NVIDIA", "access": "Research baseline",
+      "scope": "Diffusion-based full-duplex speech", "feature": "An autoregressive policy tracks turn timing while a diffusion language model generates reply content.",
+      "input": "Streaming speech", "output": "Speech",
+      "data": "The reported full model includes Fisher conversations in its final training stage.",
+      "recipe": "Connects a Parakeet encoder to DiffusionGemma and trains a streaming interaction policy.",
+      "license": "The report announces a planned checkpoint release and gives no license for the evaluated checkpoint.",
+      "sources": ["dfPause"]
+    },
+    "diffuplexNoFisher": {
+      "name": "Diffuplex · without Fisher", "provider": "NVIDIA", "access": "Research baseline",
+      "scope": "Training ablation", "feature": "The authors repeat Diffuplex training without the Fisher conversation data to measure its effect on turn-taking.",
+      "input": "Streaming speech", "output": "Speech",
+      "data": "The final training stage omits Fisher conversations.",
+      "recipe": "A variant of the same Diffuplex system using the same architecture.",
+      "license": "The report gives no license for this ablation checkpoint.",
+      "sources": ["dfPause"]
+    },
+    "persExperimental": {
+      "name": "PersonaPlex · paper checkpoint", "provider": "NVIDIA", "access": "Research baseline",
+      "scope": "Persona-conditioned speech", "feature": "The experimental checkpoint in the original PersonaPlex evaluation precedes the public release.",
+      "input": "Text persona, voice prompt and speech", "output": "Speech and aligned text",
+      "data": "The paper describes synthetic dialogues covering service tasks and spoken questions.",
+      "recipe": "Fine-tunes Moshi with text and voice conditioning. Appendix A describes subsequent changes for the released model.",
+      "license": "The public weight card applies to the released checkpoint. The authors give no separate weight license for this experimental checkpoint.",
+      "sources": ["persCheckpoints","dfPause"]
+    },
+    "raonChat": {
+      "name": "Raon-SpeechChat-9B", "provider": "KRAFTON", "access": "Open weights",
+      "scope": "Real-time speech", "feature": "Extends Raon-Speech with simultaneous listening and speaking for English conversation.",
+      "input": "Streaming speech", "output": "Speech",
+      "data": "The report describes time-aligned dialogue training on top of an English and Korean speech model.",
+      "recipe": "Interleaved speech and text and explicit interaction states support streaming conversation.",
+      "license": "The model card lists CC BY-NC 4.0.",
+      "sources": ["raonCard","raonPause","raonScorer"]
+    },
     "gem4": {
       "name": "Gemini 4 Live",
       "provider": "Google DeepMind",
@@ -579,8 +665,10 @@ globalThis.DUPLEX_ATLAS = {
     "f3CompletionLatency": {"label":"Time to the substantive tool answer","unit":"s","direction":"down","definition":"Time from the end of the user’s request to the start of the sentence delivering the factual answer. The evaluation identifies the sentence in the transcript, allowing earlier filler speech."},
     "f3FirstWord": {"label":"Time to first words during a tool task","unit":"s","direction":"down","definition":"Mean time from the end of user speech to the start of any agent speech, including a filler sentence before the factual answer."},
     "f3FirstCall": {"label":"Time to the first tool invocation","unit":"s","direction":"down","definition":"Mean time from the end of user speech to the first tool invocation. The metric permits a call to begin while the user is still speaking."},
-    "pauseSynTOR": {"label":"Taking over during a synthetic pause","unit":"%","direction":"down","definition":"Takeover rate during a pause within a user turn in synthetic speech. Taking over before the user continues is an error."},
-    "pauseCandorTOR": {"label":"Taking over during a Candor pause","unit":"%","direction":"down","definition":"Takeover rate during an internal pause in a Candor conversation. Taking over before the speaker continues is an error."},
+    "pauseSynTOR": {"label":"Takeover on synthetic pause trials","unit":"%","direction":"down","definition":"Share of synthetic within-turn pause trials scored as premature takeovers. The public FDB scorer counts a trial when the model transcript spans at least one second or contains more than three word chunks. It checks the clip as a whole."},
+    "pauseCandorTOR": {"label":"Takeover on Candor pause trials","unit":"%","direction":"down","definition":"Share of natural Candor within-turn pause trials scored as premature takeovers. The public FDB scorer counts a trial when the model transcript spans at least one second or contains more than three word chunks. It checks the clip as a whole."},
+    "raonPauseSynTOR": {"label":"Synthetic pause takeover · Raon evaluator","unit":"%","direction":"down","definition":"Premature takeover during a synthetic user pause under the Raon report’s turn-level evaluator with 1.5-second and five-word thresholds."},
+    "raonPauseCandorTOR": {"label":"Candor pause takeover · Raon evaluator","unit":"%","direction":"down","definition":"Premature takeover during a Candor user pause under the Raon report’s turn-level evaluator with 1.5-second and five-word thresholds."},
     "smoothTOR": {"label":"Taking over at a Candor turn ending","unit":"%","direction":"up","definition":"Takeover rate at a turn boundary in the Candor smooth turn-taking task. The model is expected to begin speaking after the completed turn."},
     "smoothLatency": {"label":"Response latency at a Candor turn ending","unit":"s","direction":"down","definition":"Average time from the end of the user’s completed turn to the start of the model’s response, calculated only for examples in which it takes the turn."},
     "userN": {"label":"Handling user interruptions · N","unit":"%","direction":"up","definition":"Share of valid trials in which the model yields within the target window and responds appropriately without explicit instructions. Only trials where the model was speaking when interrupted count."},
@@ -677,6 +765,81 @@ globalThis.DUPLEX_ATLAS = {
         {"model":"mini","values":[60,95,79,82]},
         {"model":"vo","values":[60,92,90,85]},
         {"model":"va","values":[75,97,88,86]}
+      ]
+    },
+    {
+      "id": "f10-original",
+      "family": "f10", "tier": "Additional benchmarks",
+      "name": "FDB v1.0 · original pause results", "short": "FDB v1.0 · original",
+      "title": "How often does a user’s mid-turn pause trigger a takeover?",
+      "method": "The FDB authors compare pauses inserted into synthetic speech with pauses in recorded Candor conversations. Both columns measure the proportion of trials with a premature takeover.",
+      "sample": "137 synthetic clips and 216 Candor clips · English · original Table III",
+      "caveat": "The Candor recordings contain pauses of 0.4–1.0 seconds. Table III also reports other tasks with different intended responses.",
+      "citation": "f10original", "links": ["f10method","f10PauseCode","fdbrepo"], "metrics": ["pauseSynTOR","pauseCandorTOR"],
+      "rows": [
+        {"model":"dgslm","values":[93.4,93.5],"setup":"Base dGSLM with live interaction adapted by the benchmark authors."},
+        {"model":"mos","values":[98.5,98],"setup":"Kyutai’s official implementation. The checkpoint revision is unspecified."},
+        {"model":"freeze","values":[64.2,48.1],"setup":"Local inference with the official Freeze-Omni server."},
+        {"model":"gem20","values":[25.5,31],"setup":"gemini-2.0-flash-live-001, server VAD, 16 kHz PCM in 30 ms chunks."}
+      ]
+    },
+    {
+      "id": "f10-diffuplex",
+      "family": "f10", "tier": "Additional benchmarks",
+      "name": "FDB v1.0 · Diffuplex report", "short": "FDB v1.0 · Diffuplex",
+      "title": "How often does the model take the floor during a user’s pause?",
+      "method": "Table 2 lists the takeover rate on synthetic speech and on the Candor conversation recordings. Each pair describes one system on both sets of pauses.",
+      "sample": "FDB v1.0 English pause sets · synthetic and Candor · Diffuplex Table 2",
+      "caveat": "Several comparison rows reproduce earlier publications. The Raon row gives 21.2% and 29.9%. Raon’s own Table 6 uses a different scorer and gives 21.2% and 21.3%. See the separate Raon protocol.",
+      "citation": "dfPause", "links": ["f10original","lycheePaper","persCheckpoints","nem10","raonPause","raonScorer"],
+      "metrics": ["pauseSynTOR","pauseCandorTOR"],
+      "rows": [
+        {"model":"freeze","values":[64.2,48.1],"setup":"Matches the original FDB Table III."},
+        {"model":"mos","values":[98.5,98],"setup":"Matches the original FDB Table III. The paper identifies the model as Moshi."},
+        {"model":"persExperimental","values":[58.4,66.2],"setup":"Matches the experimental PersonaPlex in Table 2 of its paper. Appendix A reports a different released checkpoint."},
+        {"model":"nem11","values":[15.3,25.5],"setup":"Both rates match the VoiceChat paper’s Table 1. That report specifies the official FDB scoring protocol."},
+        {"model":"lychee","values":[10,null],"setup":"Diffuplex Table 2 assigns 10% to Synthetic and leaves Candor blank. The Lychee-FD authors report 10% as P-TOR without naming the subset or its trial count."},
+        {"model":"diffuplex","values":[67.9,66.7],"setup":"Stage 3 includes Fisher conversations."},
+        {"model":"diffuplexNoFisher","values":[38,43.1],"setup":"Training ablation of the same system, with Fisher omitted in Stage 3."}
+      ]
+    },
+    {
+      "id": "f10-awaken",
+      "family": "f10", "tier": "Additional benchmarks",
+      "name": "FDB v1.0 · Awaken report", "short": "FDB v1.0 · Awaken",
+      "title": "How often does Awaken speak before the user continues?",
+      "method": "The authors run the complete speech system on both pause datasets and score its audio with the benchmark’s transcription and evaluation scripts.",
+      "sample": "137 synthetic clips and 216 Candor clips · three decoding seeds",
+      "caveat": "Table 2 reports the means over three seeds. The per-seed synthetic rates are 17.5%, 16.8% and 16.8%. The Candor rates are 27.3%, 26.9% and 25.9%.",
+      "citation": "awakenPause", "links": ["f10method","awakenCard"], "metrics": ["pauseSynTOR","pauseCandorTOR"],
+      "rows": [{"model":"awaken","values":[17,26.7]}]
+    },
+    {
+      "id": "f10-lfm3",
+      "family": "f10", "tier": "Additional benchmarks",
+      "name": "FDB v1.0 · MAdel121 adapter evaluation", "short": "FDB v1.0 · MAdel121",
+      "title": "How often does the LFM3 duplex adapter interrupt a pause?",
+      "method": "The adapter author evaluates the complete benchmark in FP32 using its public scorer. The pause endpoints count speech that crosses the scorer’s takeover thresholds.",
+      "sample": "137 synthetic clips and 216 Candor clips · community model card",
+      "caveat": "These results apply to MAdel121’s adapter and backchannel head on LiquidAI/LFM3-Audio-2B, revision 9d49701c. Brief speech below the evaluator’s thresholds can still occur.",
+      "citation": "lfm3fdCard", "links": ["f10method"], "metrics": ["pauseSynTOR","pauseCandorTOR"],
+      "rows": [{"model":"lfm3fd","values":[4.4,11.6]}]
+    },
+    {
+      "id": "f10-raon",
+      "family": "f10", "tier": "Additional benchmarks",
+      "name": "FDB v1.0 · Raon adapted scorer", "short": "FDB v1.0 · Raon",
+      "title": "How often does a pause lead to a takeover under Raon’s turn-level rule?",
+      "method": "The authors use the FDB recordings and detect takeovers by turn, applying 1.5-second and five-word thresholds. The public FDB scorer works by speech chunk and uses one-second and three-word thresholds.",
+      "sample": "FDB v1.0 English synthetic and Candor pause sets · Raon Table 6",
+      "caveat": "Both columns use the Raon evaluator. The threshold and scoring unit differ from the standard FDB results.",
+      "citation": "raonPause", "links": ["raonScorer","f10method"], "metrics": ["raonPauseSynTOR","raonPauseCandorTOR"],
+      "rows": [
+        {"model":"raonChat","values":[21.2,21.3]},
+        {"model":"mos","values":[29.9,37]},
+        {"model":"freeze","values":[62,43.5]},
+        {"model":"pers","values":[21.2,20.4],"setup":"The Raon authors reran PersonaPlex. Their table gives the model name without a checkpoint revision."},
+        {"model":"mini","values":[18.2,34.3]}
       ]
     },
     {
@@ -1120,6 +1283,37 @@ globalThis.DUPLEX_ATLAS = {
       ]
     }
   ],
+  "transferSpecs": [
+    {
+      "id":"transferCandorFromSynthetic", "ability":"turn", "estimator":"local-median",
+      "source":{"runIds":["f10-diffuplex","f10-original","f10-awaken","f10-lfm3"],"metricId":"pauseSynTOR","datasetId":"fdb-synthetic-pause"},
+      "target":{"runIds":["f10-diffuplex","f10-original","f10-awaken","f10-lfm3"],"metricId":"pauseCandorTOR","datasetId":"fdb-candor-pause"},
+      "anchorIds":["mos","freeze","gem20","nem11","awaken","lfm3fd"], "eligibleIds":["lychee"],
+      "anchorRuns":{"mos":{"source":"f10-original","target":"f10-original"},"freeze":{"source":"f10-original","target":"f10-original"}},
+      "candidateRuns":{"lychee":"f10-diffuplex"},
+      "sourceIds":["lycheePaper","nem10","f10method","raonScorer"],
+      "label":["Candor pause takeover estimated from synthetic pauses","从合成语音估计 Candor 真实对话的停顿抢话率"],
+      "shortLabel":["Candor pause takeover","Candor 停顿抢话率"],
+      "note":[
+        "Lower is better. Lychee-FD’s authors report 10% with the recommended FDB settings. Diffuplex Table 2 identifies the synthetic subset and leaves Candor blank. This estimate assumes Lychee used the reference pause scorer. Its exact thresholds and scored counts were not disclosed. Each calibration model has a same-deployment pair from the original benchmark or a report documenting the reference scoring procedure. Each version counts once. Raon’s turn-level scorer uses different thresholds.",
+        "越低越好。Lychee-FD 原论文按 FDB 推荐设置给出 10%，Diffuplex 表 2 将其列入合成语音栏，Candor 栏缺值。推算假设 Lychee 使用了标准停顿评分器，作者没有披露具体阈值和实际计分条数。每个参照模型的两项实测来自同一部署，取自原始评测或明确采用标准评分流程的报告，每个版本只计一次。Raon 的话轮级评分器另有阈值。"
+      ]
+    },
+    {
+      "id": "transferFdbEasyFromJoiSingle", "ability": "tools",
+      "source": {"runId":"joi-tools","metricId":"joiPassSingle","datasetId":"joi-single"},
+      "target": {"runId":"f3-difficulty","metricId":"f3EasyPass","datasetId":"fdb-easy"},
+      "anchorIds": ["rt15"], "eligibleIds": ["grok3","gem38"],
+      "allowSingle": true, "maxDistance": 5,
+      "sourceIds": ["joidefs","joicases","joisetup","f3tiers","f3"],
+      "label": ["FDB v3 single-step Pass@1 estimated from Joi single-tool cases","从 Joi 单工具题估计 FDB v3 单步任务首次通过率"],
+      "shortLabel": ["FDB v3 single-step", "FDB v3 单步题"],
+      "note": [
+        "Exploratory transfer for the tested source configuration. Both tasks require a correct first tool call with the right arguments. FDB also penalizes extra calls and uses disfluent human requests. The only shared model scored 100% on Joi. Candidates must lie within 5 percentage points of it (three of 60 source cases). Unknown deployment differences and the ceiling limit what this estimate can distinguish. No independent transfer error is available.",
+        "按来源实验的受测配置做探索性推算。两套单步题都要求首次选对工具并给对参数，FDB 另要求无多余调用，输入含真实口语中的迟疑和改口。唯一共同模型在 Joi 得满分。仅展示来源分数与参照相差不超过 5 个百分点（60 题中的 3 题）的模型。满分附近的模型难以区分，部署差异也可能影响结果。目前无法独立估计这种换算的误差。"
+      ]
+    }
+  ],
   "hardwareCalibration": {
     "model": "mini", "metric": "RTF", "citation": "cpmrtf",
     "devices": ["RTX 4090", "DGX Spark"],
@@ -1140,6 +1334,11 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-05",
+      "text": "Added cross-dataset estimates for missing results. Each prediction cites the source observation, the shared models on both datasets, the transfer calculation and any held-out error. Measured scores and provisional ranks are kept separate from predictions.",
+      "id": "2026.12.05.4"
+    },
     {
       "date": "2026-12-05",
       "text": "Added 15 calculated tool results from Joi case counts and FDB difficulty tables, including FDB rates reweighted to Joi's task proportions. Added published measurements from NVIDIA and OpenAI. The leaderboard identifies conflicting backends and independently reported scores.",

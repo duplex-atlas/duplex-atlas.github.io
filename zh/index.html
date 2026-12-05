@@ -17,6 +17,7 @@
   <script src="../atlas-conditions.js" defer></script>
   <script src="../atlas-ranking.js" defer></script>
   <script src="../atlas-estimates.js" defer></script>
+  <script src="../atlas-transfer.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas.js" defer></script>
   <script src="../leaderboard.js" defer></script>
@@ -34,7 +35,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">查看五项行为得分与延迟实测。点开原表，核对两套系统是否在相同条件下测试。 <a href="#comparison-method">比较条件</a> · <a href="#hardware-calibration">硬件换算</a></p></div>
+      <p class="board-intro">查看五项行为得分与延迟实测。标有 ≈ 的数值，是借助共同参测模型估计的缺项。<a href="#transfer-method">跨数据集估计方法</a> · <a href="#comparison-method">比较条件</a> · <a href="#hardware-calibration">硬件换算</a></p></div>
     <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
@@ -93,7 +94,7 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
+  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
     <p>首页覆盖六个方面，五个有明确定义的百分比可计入暂列综合分。延迟列保留原始用时。点开任意单元格，可以查看原表和测试条件。</p>
@@ -108,8 +109,16 @@
     <p>一个版本至少要有五个百分比中的三项，且来自至少两个协议，才计算综合分。已有百分比等权平均。不同模型可能凭不同项目上榜。同一指标的多份未对齐结果按来源分别展示。已知各项使用不同推理后端时，只展示各项分数。总分显示一位小数，同分并列。</p>
     <p><strong>算例。</strong>Gemini 3.1 Flash Live Preview 的话轮窗口、事实核查和严格工具题通过率分别为 96%、88% 和 54%，综合分为（96 + 88 + 54）÷ 3 = <strong>79.3</strong>。它的回复起声中位数 1,115 毫秒单列。如果另外两个百分比均取 0 或均取 100，五项均分的端点为 47.6 和 87.6，这个范围没有概率含义。 <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 4、5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 表 2</a></p>
   </section>
+  <section id="transfer-method" class="index-method">
+    <h2>怎样估计模型在另一套数据上的得分？</h2>
+    <p>假设 A 只在一套数据上有公开成绩，B 在两套上都有成绩。如果两套题测的是同一行为，可以参考 B 换数据集后的分差，估计 A 在另一套题上的得分。点开估计值可以查看原始证据。排行榜按实测计算覆盖项数、综合分和名次。</p>
+    <p><strong>有六个共同模型时。</strong>FDB 用 137 段合成语音和 216 段 Candor 真实对话测试句中停顿，并根据模型在整段音频上的输出转写判定是否抢话。Lychee-FD 在合成语音上报告为 10%。六个参照模型中，合成语音成绩最接近它的三个，换到 Candor 后的抢话率分别高出 10.2、7.2、9.7 个百分点。取中位差，得到 Candor 抢话率估计 <strong>10 + 9.7 = 19.7%</strong>，越低越好。合成语音的列名来自 Diffuplex 表 2。Lychee 原论文写明使用推荐设置，未披露具体评分阈值。<a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">查看六个参照模型</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex 表 2</a></p>
+    <details class="index-input-list"><summary>用已知答案检验停顿抢话率，误差有多大？</summary><p>逐个遮住六个参照模型的 Candor 结果，平均绝对误差为 6.63 个百分点。直接沿用合成语音分数的误差为 8.20，使用其他模型 Candor 均分的误差为 26.32。误差最大的一次为 21.6 个百分点。来源分数最高和最低的两个模型在留出后都超出了其他模型覆盖的范围，仍按公式原样预测并计入回测误差。这六个模型恰好来自六个提供方，因此按提供方留出的结果与逐模型留出相同。</p><p>再把同一公式用于另一篇报告中作者实际测试的全部六种 Moshi 和 PersonaPlex 配置，平均绝对误差为 7.15 个百分点，直接沿用来源分数为 8.45。六次预测中有三次得到改善。这些回测衡量的是其他配置上的误差，Lychee 自身的误差仍待实测。<a href="https://arxiv.org/html/2606.11167v1#S5.T1">Kyutai 表 1</a></p></details>
+    <p><strong>只有一个共同模型时。</strong>GPT-Realtime-1.5 在 Joi-Bench 单工具题上通过率为 100%，在 FDB v3 单步题上为 75%，相差 25 个百分点。Grok Voice 3.0 和 Gemini 3.8 Live 都通过了 60 道 Joi 单工具题中的 58 道。按同样的分差推算，两者在 FDB 单步题上的通过率均为 96.67 − 25 ≈ <strong>72%</strong>。这一估计只有一个参照，无法验证典型误差。参照在 Joi 上已达满分，也限制了它区分高分模型的能力。<a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">查看这两项估计</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 表 4</a></p>
+    <p><strong>怎样检验。</strong>点开数值可查看 A 的来源成绩、共同模型在两边的实测和代入公式。有多个共同模型时，每次遮住一个模型的目标成绩，用其他模型预测它，再检查误差。另一轮会同时移除同一提供方的全部模型。平均绝对误差以百分点计，并与两种简单方法对照，即直接沿用来源分数、取其他模型的目标均分。目标测试已有公开实测时，优先展示实测。</p>
+  </section>
   <section id="estimation-method" class="index-method">
-    <h2>缺少的分数怎么推算？</h2>
+    <h2>如何合并原表中的题组成绩？</h2>
     <p><strong>更换题型占比。</strong>结合 FDB v3 表 2 和表 4 可以唯一还原三组录音数：简单题 36 道、中等题 34 道、困难题 30 道。GPT-Realtime-1.5 在三组分别通过 27、20、13 道，因此中等与困难题的合计通过率是 33/64，即 51.56%。若按 Joi 单工具与多工具题的 60:80 占比，为 FDB 单步题和较复杂题重新加权，得到 <strong>61.61%</strong>。这个数描述同一套 FDB 题目和部署在新权重下的表现。Joi 多工具题可能要求并发调用五个工具，FDB 的多个步骤则可能调用同一工具。<a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 分难度结果</a> · <a href="https://arxiv.org/html/2611.12118v1#S4.SS1">Joi 题目构成</a></p>
     <p>Joi-Bench 的 140 道题分为 60 道单工具题和 80 道多工具题。Atlas 在每组内检查，哪些整数通过题数能得到表 5 保留两位小数的百分比。两组都只有一个解时，就能相加得到这套题的首次通过率。例如 GPT-Live-1 两组分别通过 60 题和 71 题，合计 <strong>131/140，四舍五入为 93.57%</strong>。<a href="?axis=tools&amp;measure=joiPassPooled#leaderboard">查看五个模型的推算结果</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a></p>
     <p>推算另一套测试上的表现，还要核实模型配置，并遮住已知答案来回测。以最初的 FDB 报告和 Qwen 报告为例，按 Realtime-1.5 的两套分数之差，从 Joi 多工具分推算 Realtime-2 的 FDB 分会得到 82.5%，Qwen 表 11 的实测为 56%。反向检验也差 26.5 个百分点，且两个参照均属同一模型系列。因此榜单保留原始分数，这种跨测试换算暂不计分。<a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB 原始评测</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Qwen 表 11</a></p>

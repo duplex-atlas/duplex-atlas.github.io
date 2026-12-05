@@ -9,7 +9,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown"],
     turn: ["timing", "startBA", "stopBA", "start", "falseStart", "silentP", "silentI", "initN",
       "ibAgentBcPass", "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
-      "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early"],
+      "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early"],
     latency: ["stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90"],

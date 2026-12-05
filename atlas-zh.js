@@ -4,6 +4,20 @@
 (() => {
   const text = {
     "sources": {
+      "f10original": {"name":"FDB v1.0 · 句内停顿原始结果（表 III）"},
+      "f10PauseCode": {"name":"FDB · 停顿任务抢话率评分代码"},
+      "dgslmCode": {"name":"Meta · dGSLM 实现与权重"},
+      "nem10": {"name":"NemotronLabs VoiceChat · FDB 官方评测协议及停顿结果（表 1）"},
+      "dfPause": {"name":"Diffuplex · 合成与 Candor 语音停顿结果（表 2）"},
+      "lycheePaper": {"name":"Lychee-FD · 交互评测原始结果（表 2）"},
+      "lycheeCard": {"name":"HIT-TMG · Lychee-FD 权重"},
+      "awakenPause": {"name":"Awaken · 合成与 Candor 语音停顿结果（表 2）"},
+      "awakenCard": {"name":"Awaken · 权重及许可说明"},
+      "lfm3fdCard": {"name":"MAdel121 · LFM3 全双工适配器及 FDB 实测"},
+      "persCheckpoints": {"name":"NVIDIA · PersonaPlex 实验版与发布版（表 2、表 6）"},
+      "raonPause": {"name":"Raon-Speech · 自定义评分器的句内停顿结果（表 6）"},
+      "raonScorer": {"name":"Raon-Speech · 评分器差异（附录 G）"},
+      "raonCard": {"name":"KRAFTON · Raon-SpeechChat-9B 权重"},
       "f15": {"name":"FDB v1.5 · 原论文表 2"},
       "f3": {"name":"FDB v3 · 原论文表 2"},
       "nemCard": {"name":"NVIDIA · NemotronLabs VoiceChat-11B 模型卡"},
@@ -80,6 +94,54 @@
       "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
     },
     "models": {
+      "dgslm": {
+        "access":"研究基线","scope":"双路语音","feature":"FDB 作者将双人对话模型 dGSLM 改为支持实时交互，并在此配置上进行评测。",
+        "input":"语音","output":"语音","data":"基础模型使用约 2,000 小时的电话对话训练。",
+        "recipe":"两个 Transformer 分别建模两路离散语音单元，再由声码器还原为语音。",
+        "license":"fairseq 项目发布了基础模型。FDB 论文说明了作者对推理流程的改动。"
+      },
+      "lychee": {
+        "access":"开放权重","scope":"全双工语音","feature":"模型可以同时听和说，分别处理声音生成和语义理解。",
+        "input":"流式语音","output":"语音","data":"论文介绍了语音问答与全双工对话训练数据。",
+        "recipe":"底层共享 Transformer 表征，高层分别处理语音、文本与交互控制。",
+        "license":"Lychee-FD 权重卡标注 Apache-2.0。运行还需单独下载 Token2Wav 声码器。"
+      },
+      "awaken": {
+        "access":"开放权重","scope":"逐词话轮控制","feature":"冻结 Qwen3-Omni，通过语音适配器和独立的语音生成器学习何时听、何时说、何时让出话轮。",
+        "input":"流式语音","output":"语音及逐词时序标记","data":"作者列出语音对齐数据、合成对话、打断与附和训练样本。",
+        "recipe":"分四阶段训练负责决策的模块，另行训练语音生成器。",
+        "license":"权重可以下载，作者尚未确定其许可。代码采用 Apache-2.0，各基础组件沿用各自条款。"
+      },
+      "lfm3fd": {
+        "access":"开放权重","scope":"全双工语音适配器","feature":"MAdel121 为 LiquidAI 的 LFM3-Audio-2B 制作了第三方适配器，用于控制话轮并发出简短附和。",
+        "input":"流式语音","output":"语音","data":"模型卡列出 otoSpeech、Open Yap 及合成语音问答样本。",
+        "recipe":"作者发布了用于基础权重 9d49701c 的秩 16 适配器和独立附和模块。",
+        "license":"作者将此版本限定为非商业研究用途。基础权重采用 LFM Open License v1.0。"
+      },
+      "diffuplex": {
+        "access":"研究基线","scope":"基于扩散模型的全双工语音","feature":"自回归策略持续判断话轮时机，由扩散语言模型生成回答。",
+        "input":"流式语音","output":"语音","data":"完整配置在最后一个训练阶段加入 Fisher 对话语料。",
+        "recipe":"Parakeet 语音编码器连接 DiffusionGemma，并训练流式交互策略。",
+        "license":"论文表示计划发布权重，未注明本次评测权重的使用许可。"
+      },
+      "diffuplexNoFisher": {
+        "access":"研究基线","scope":"训练消融实验","feature":"Diffuplex 作者在训练中去掉 Fisher 对话语料，观察它对话轮交接的影响。",
+        "input":"流式语音","output":"语音","data":"第三阶段训练未使用 Fisher 对话。",
+        "recipe":"沿用 Diffuplex 架构，调整最终训练语料。",
+        "license":"论文未注明本次消融权重的许可。"
+      },
+      "persExperimental": {
+        "access":"研究基线","scope":"人设条件语音","feature":"PersonaPlex 原论文表 2 评估的是早于公开发布版本的实验权重。",
+        "input":"文字人设、声音提示、语音","output":"语音及对齐文本","data":"论文介绍了覆盖服务场景及语音问答的合成对话。",
+        "recipe":"在 Moshi 基础上加入文本和声音条件训练。论文附录 A 介绍了发布版的后续改动。",
+        "license":"公开权重卡针对最终发布版，原论文未另列实验权重的许可。"
+      },
+      "raonChat": {
+        "access":"开放权重","scope":"实时语音","feature":"基于 Raon-Speech 扩展，可在英语对话中同时听和说。",
+        "input":"流式语音","output":"语音","data":"在英韩双语语音模型基础上，使用带时间对齐的对话继续训练。",
+        "recipe":"交错建模语音和文本，显式预测交互状态，以支持流式对话。",
+        "license":"模型卡标注 CC BY-NC 4.0。"
+      },
       "gem4": {
         "access": "托管 API",
         "scope": "原生音画",
@@ -476,8 +538,10 @@
       "f3CompletionLatency": {"label":"工具任务实质答案起声延迟","definition":"从用户请求结束，到模型开始说出含实质答案的句子。评测根据转写定位这句话，其前可能已有填充语。"},
       "f3FirstWord": {"label":"工具任务中的首词起声延迟","definition":"从用户说完到代理首次开口的平均用时。实质答案前出现的填充语也算首次开口。"},
       "f3FirstCall": {"label":"工具任务中的首次调用延迟","definition":"从用户说完到代理首次调用工具的平均用时。个别试次可能在用户说完前已经调用。"},
-      "pauseSynTOR": {"label":"合成语音句内停顿时的抢话率","definition":"用户在同一话轮内短暂停顿，模型提前开口的比例。场景使用合成语音。"},
-      "pauseCandorTOR": {"label":"Candor 句内停顿时的抢话率","definition":"Candor 自然对话中，说话人在同一话轮内暂时停顿，模型提前开口的比例。"},
+      "pauseSynTOR": {"label":"合成语音停顿任务抢话率","definition":"在含句内停顿的合成语音样本中，被判为模型提前接话的比例。FDB 公开评分器逐条检查完整录音，模型转写首尾跨度达到 1 秒，或转写块数超过 3 个，即记为抢话。"},
+      "pauseCandorTOR": {"label":"Candor 停顿任务抢话率","definition":"在含自然句内停顿的 Candor 录音中，被判为模型提前接话的比例。FDB 公开评分器逐条检查完整录音，模型转写首尾跨度达到 1 秒，或转写块数超过 3 个，即记为抢话。"},
+      "raonPauseSynTOR": {"label":"合成语音句内停顿抢话率 · Raon 评分器","definition":"Raon 以整个话轮为单位，使用 1.5 秒与 5 个词的阈值，判定模型在合成语音的句内停顿时是否抢话。"},
+      "raonPauseCandorTOR": {"label":"Candor 句内停顿抢话率 · Raon 评分器","definition":"Raon 以整个话轮为单位，使用 1.5 秒与 5 个词的阈值，判定模型在 Candor 自然对话的句内停顿时是否抢话。"},
       "smoothTOR": {"label":"Candor 话轮结束时的接话率","definition":"Candor 流畅交接场景中，说话人结束话轮后，模型开始接话的比例。"},
       "smoothLatency": {"label":"Candor 话轮结束后的回应延迟","definition":"从用户说完到模型开始回应的平均用时。只统计模型实际接话的样本。"},
       "userN": {"label":"有效打断 · N","definition":"无显式要求时，在正确窗口让话并有效回应的比例。分母只计打断时模型正在发声的有效试次。"},
@@ -536,6 +600,57 @@
       "tau": {"label":"Tau Voice v2 任务分","definition":"官方发布的 Tau Voice v2 任务成绩；查看行内思考档位及版本。"}
     },
     "runs": {
+      "f10-original": {
+        "tier":"扩展评测","name":"FDB v1.0 · 原始句内停顿评测","short":"FDB v1.0 · 原论文",
+        "title":"用户在句内停顿时，模型有多常抢话？",
+        "method":"FDB 作者分别测试合成语音中插入的停顿和 Candor 对话录音中的自然停顿。两列均统计模型提前接管话轮的试次比例。",
+        "sample":"英语 · 137 段合成录音、216 段 Candor 录音 · 原论文表 III",
+        "caveat":"Candor 样本的句内停顿为 0.4–1.0 秒。表 III 另列其他任务，各有不同的预期回应。",
+        "rows": {
+          "dgslm":{"setup":"FDB 作者在 dGSLM 基础上适配了实时交互。"},
+          "mos":{"setup":"采用 Kyutai 官方实现，论文未指定权重修订号。"},
+          "freeze":{"setup":"使用 Freeze-Omni 官方服务端，在本地运行。"},
+          "gem20":{"setup":"gemini-2.0-flash-live-001，服务端 VAD。16 kHz PCM 按 30 毫秒分块传输。"}
+        }
+      },
+      "f10-diffuplex": {
+        "tier":"扩展评测","name":"FDB v1.0 · Diffuplex 报告","short":"FDB v1.0 · Diffuplex",
+        "title":"用户暂时停顿时，模型有多常提前接话？",
+        "method":"表 2 分列合成语音与 Candor 自然对话的抢话率。每一行对应同一系统在两组停顿录音上的表现。",
+        "sample":"英语 · FDB v1.0 合成语音及 Candor 停顿 · Diffuplex 表 2",
+        "caveat":"部分对照行沿用了此前发表的结果。表中 Raon 为 21.2% 和 29.9%。Raon 原论文表 6 使用另一套评分器，记录为 21.2% 和 21.3%，可在 Raon 专表查看。",
+        "rows": {
+          "freeze":{"setup":"与 FDB 原论文表 III 一致。"},
+          "mos":{"setup":"与 FDB 原论文表 III 一致，原文将模型记为 Moshi。"},
+          "persExperimental":{"setup":"对应 PersonaPlex 原论文表 2 的实验权重，附录 A 的公开发布版是另一组权重。"},
+          "nem11":{"setup":"两项数值均与 VoiceChat 原论文表 1 一致。该论文说明采用 FDB 官方评分协议。"},
+          "lychee":{"setup":"Diffuplex 表 2 将 10% 列为合成语音，Candor 留空。Lychee-FD 作者自己的表中只写 P-TOR 10%，未列子集及样本数。"},
+          "diffuplex":{"setup":"第三阶段训练使用了 Fisher 对话。"},
+          "diffuplexNoFisher":{"setup":"同一系统的训练消融版本，第三阶段未使用 Fisher 对话。"}
+        }
+      },
+      "f10-awaken": {
+        "tier":"扩展评测","name":"FDB v1.0 · Awaken 报告","short":"FDB v1.0 · Awaken",
+        "title":"用户停顿后尚未说完，Awaken 有多常开口？",
+        "method":"作者在两套停顿数据上运行完整的语音系统，采用评测方的转写与打分脚本评估输出。",
+        "sample":"137 段合成语音、216 段 Candor 录音 · 三个解码随机种子",
+        "caveat":"表 2 给出三次的均值。各次的合成语音抢话率为 17.5%、16.8%、16.8%，Candor 为 27.3%、26.9%、25.9%。"
+      },
+      "f10-lfm3": {
+        "tier":"扩展评测","name":"FDB v1.0 · MAdel121 适配器评测","short":"FDB v1.0 · MAdel121",
+        "title":"LFM3 全双工适配器有多常在停顿时抢话？",
+        "method":"适配器作者以 FP32 跑完整套评测，用公开评分脚本统计达到抢话判定阈值的语音。",
+        "sample":"137 段合成语音、216 段 Candor 录音 · 第三方适配器模型卡",
+        "caveat":"实测使用 MAdel121 的适配器与附和模块，基础模型为 LiquidAI/LFM3-Audio-2B 的 9d49701c 版本。模型可能发出低于评分阈值的短语音。"
+      },
+      "f10-raon": {
+        "tier":"扩展评测","name":"FDB v1.0 · Raon 自定义评分器","short":"FDB v1.0 · Raon",
+        "title":"按照 Raon 的话轮级规则，模型多常在用户停顿时抢话？",
+        "method":"作者使用 FDB 录音，在话轮级应用 1.5 秒和 5 个词的阈值。公开 FDB 评分器则按语音片段计算，使用 1 秒和 3 个词的阈值。",
+        "sample":"FDB v1.0 英语合成语音与 Candor 停顿 · Raon 表 6",
+        "caveat":"两列都采用 Raon 评分器，其判定单位和阈值均与标准 FDB 结果有别。",
+        "rows":{"pers":{"setup":"Raon 作者重新评测了 PersonaPlex。原表列出了模型名，未注明权重修订号。"}}
+      },
       "f15-nemotron": {
         "tier": "核心评测",
         "name": "FDB v1.5 · NemotronLabs VoiceChat 用户附和",
@@ -810,6 +925,7 @@
       }
     },
     "changes": {
+      "2026.12.05.4":"用两套数据集都测过的模型估计缺失结果。每项可查来源实测、共同模型在两边的成绩、公式及可提供的回测误差。跨数据集预测单列，不计入实测排名。",
       "2026.12.05.3":"新增 15 项工具能力推算结果，含 Joi 全套首次通过率、FDB 多步题通过率及按 Joi 题型占比重加权的 FDB 结果。补录 NVIDIA 与 OpenAI 的公开实测，标出已知后端差异和不同报告的复测值。",
       "2026.12.05.2": "按能力评测的实际部署配对延迟。跨硬件换算时核对该项能力实测的推理配置和负载。补录双 H200 上两种部署的 Daily-Omni 正确率与三种服务延迟。",
       "2026.12.05.1": "补充实验条件，逐指标判断两项结果能否直接比较。停声、回复和工具调用分别保留原始计时口径。新增基于公开成对实测实时因子的 MiniCPM-o 4.5 硬件换算。",

@@ -9,6 +9,8 @@
   const t = (en, cn) => zh ? cn : en;
   const rawFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 8});
   const estimateFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 2});
+  const singleAnchorFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 0});
+  const multiAnchorFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 1});
   const models = new Map(ranking.models.map(model => [model.id, model]));
   const runs = new Map(data.runs.map(run => [run.id, run]));
   const reports = {
@@ -141,7 +143,8 @@
   const measureId = measure => measure.family + "/" + measure.metricId;
   const estimatedMeasures = new Map(estimates.rows.map(row => [row.metricId, row]));
   function modelEstimates(model, ability) {
-    return (estimates.byModel.get(model.id) || []).filter(row => row.ability === ability);
+    return (estimates.byModel.get(model.id) || []).filter(row => row.ability === ability)
+      .sort((a, b) => Number(!!b.transfer) - Number(!!a.transfer));
   }
   function selectedEstimate() {
     const measure = estimatedMeasures.get(state.measure);
@@ -149,6 +152,12 @@
   }
   function selectedMeasure() {
     return ranking.measuresFor(state.axis).find(item => measureId(item) === state.measure) || ranking.referenceMeasures[state.axis];
+  }
+  function transferTargets(row, measure) {
+    const target = row.transfer?.target;
+    if (!target || target.metricId !== measure.metricId) return false;
+    const targetRuns = target.runIds || [target.runId];
+    return targetRuns.some(id => runs.get(id)?.family === measure.family && (state.axisRun === "all" || state.axisRun === id));
   }
 
   function readState() {
@@ -203,23 +212,39 @@
     return button;
   }
   function estimateText(row) {
+    if (row.transfer) {
+      const precision = row.transfer.anchors.length === 1 ? singleAnchorFormat : multiAnchorFormat;
+      return "≈ " + precision.format(row.value) + row.unit;
+    }
     return estimateFormat.format(row.value) + row.unit;
   }
-  function estimateLabel(row) {
+  function estimateLabel(row, specific = true) {
+    if (row.transfer) {
+      const n = row.transfer.anchors.length;
+      if (!specific && n > 1) return t("Cross-dataset estimate · multiple anchors", "跨数据集估计 · 多参照");
+      if (row.transfer.estimator === "local-median") {
+        return t("Cross-dataset estimate · " + n + " nearest of " + row.transfer.anchorCount,
+          "跨数据集估计 · " + row.transfer.anchorCount + " 个参照中邻近的 " + n + " 个");
+      }
+      return n === 1 ? t("Cross-dataset estimate · single anchor", "跨数据集估计 · 单参照") :
+        t("Cross-dataset estimate · " + n + " anchors", "跨数据集估计 · " + n + " 个参照");
+    }
     if (row.status === "standardized") return t("Reweighted", "重加权");
     return row.kind === "derived" ? t("Calculated", "推导值") : t("Estimated", "预测值");
   }
-  function estimateUrl(row) {
+  function estimateUrl(row, selectedModel) {
     const url = new URL(location.href);
     url.search = new URLSearchParams({axis:row.ability, measure:row.metricId}).toString();
     if (state.access !== "all") url.searchParams.set("access", state.access);
-    if (state.q) url.searchParams.set("q", state.q);
+    if (selectedModel) url.searchParams.set("q", selectedModel.name);
+    else if (state.q) url.searchParams.set("q", state.q);
     url.hash = "leaderboard";
     return url.href;
   }
   function estimateButton(model, row) {
     const button = inspect(model, "estimate", row.metricId, "");
     button.classList.add("board-estimate");
+    if (row.transfer) button.classList.add("board-transfer");
     button.append(el("span", "board-estimate-caption", t(...row.shortLabel) + " · " + estimateLabel(row)),
       el("strong", "", estimateText(row)));
     button.setAttribute("aria-label", [model.name, t(...row.label), estimateLabel(row), estimateText(row)].join(" · "));
@@ -397,23 +422,28 @@
   }
   function renderEstimateTable(list, measure) {
     const group = section(t(...measure.label), t(...measure.method));
+    group.dataset.estimateMeasure = measure.metricId;
     const {scroller, body} = makeTable(t(...measure.label), [
       ["model", t("Model version", "模型版本")],
-      ["value", estimateLabel(measure)],
-      ["calculation", t("Calculation", "计算过程")]
+      ["value", measure.transfer ? t("Estimated result", "目标估分") : estimateLabel(measure)],
+      ["calculation", measure.transfer ? t("Shared models", "共同参照模型") : t("Calculation", "计算过程")]
     ], "estimate", null);
     for (const model of list) {
-      for (const result of modelEstimates(model, state.axis).filter(row => row.metricId === state.measure)) {
+      for (const result of modelEstimates(model, state.axis).filter(row => row.metricId === measure.metricId)) {
         const row = body.insertRow();
         row.dataset.model = model.id;
         row.append(modelHeader(model));
         const value = inspect(model, "estimate", result.metricId, estimateText(result));
         row.insertCell().append(value);
-        row.insertCell().textContent = result.formula;
+        const calculation = row.insertCell();
+        if (result.transfer) {
+          calculation.append(el("small", "board-transfer-summary", estimateLabel(result)),
+            result.transfer.anchors.map(anchor => models.get(anchor.modelId).name).join(t(", ", "、")));
+        } else calculation.textContent = result.formula;
       }
     }
     if (!body.rows.length) return [el("p", "board-empty", t("No calculated results match these filters.", "当前筛选条件下没有此项推算结果。"))];
-    group.querySelector(".board-section-head").append(link(t("Calculation and validation", "推算方法与验证"), "#estimation-method"));
+    group.querySelector(".board-section-head").append(link(t("Calculation and validation", "推算方法与验证"), measure.transfer ? "#transfer-method" : "#estimation-method"));
     group.append(scroller);
     return [group];
   }
@@ -467,6 +497,12 @@
         sectionNode.querySelector(".board-section-head").append(sourceLink(run));
         sectionNode.append(scroller);
         sections.push(sectionNode);
+      }
+    }
+    for (const item of estimatedMeasures.values()) {
+      if (transferTargets(item, measure) &&
+          list.some(model => modelEstimates(model, axis).some(row => row.metricId === item.metricId))) {
+        sections.push(...renderEstimateTable(list, item));
       }
     }
     if (!sections.length) sections.push(el("p", "board-empty", t("No matching measurement in this experiment.", "所选实验中没有符合筛选条件的实测值。")));
@@ -544,9 +580,9 @@
       for (const key of dimensionsShown) {
         const cell = tr.insertCell();
         cell.dataset.capability = key;
-        appendEstimateButtons(cell, model, key);
         const [first, ...more] = behaviorGroups(model.evidence[key], key);
         if (!first) {
+          appendEstimateButtons(cell, model, key);
           if (!cell.children.length) cell.append(el("span", "board-missing", statusText.unmeasured));
           continue;
         }
@@ -557,6 +593,7 @@
           for (const group of more) detail.append(measureButton(model, key, group));
           cell.append(detail);
         }
+        appendEstimateButtons(cell, model, key);
       }
     }
     sectionNode.append(scroller);
@@ -599,7 +636,7 @@
       nativeSelect.replaceChildren(...measures.map((item,index) => new Option(
         (families[item.family] || item.family) + " · " + data.metrics[item.metricId].label, index ? measureId(item) : "reference")));
       for (const row of estimatedMeasures.values()) {
-        if (row.ability === state.axis) nativeSelect.add(new Option(t(...row.label) + " · " + estimateLabel(row), row.metricId));
+        if (row.ability === state.axis) nativeSelect.add(new Option(t(...row.label) + " · " + estimateLabel(row, false), row.metricId));
       }
       nativeSelect.value = state.measure === measureId(measures[0]) ? "reference" : state.measure;
       const reportSelect = find("board-axis-run");
@@ -616,8 +653,11 @@
     const shortcuts = find("board-calculated-links");
     shortcuts.replaceChildren();
     if (atlas && !withinExperiment) {
-      const [first, ...more] = [...estimatedMeasures.values()].filter(measure =>
+      const visibleMeasures = [...estimatedMeasures.values()].filter(measure =>
         list.some(model => modelEstimates(model, measure.ability).some(row => row.metricId === measure.metricId)));
+      const transfers = visibleMeasures.filter(measure => measure.transfer);
+      for (const row of transfers) shortcuts.append(link(t(...row.shortLabel) + " · " + estimateLabel(row, false), estimateUrl(row)));
+      const [first, ...more] = visibleMeasures.filter(measure => !measure.transfer);
       if (first) shortcuts.append(link(t(...first.shortLabel), estimateUrl(first)));
       if (more.length) {
         const details = el("details", "board-more-estimates");
@@ -642,7 +682,9 @@
       const selected = new Set(selectedRuns.map(run => run.id));
       const metricId = measure.metricId;
       const measured = list.filter(model => model.evidence[state.axis].some(item => item.metricId === metricId && selected.has(item.runId))).length;
-      find("board-count").textContent = t(measured + " model versions with a measurement", measured + " 个模型版本有该项实测");
+      const projected = list.filter(model => modelEstimates(model, state.axis).some(row => transferTargets(row, measure))).length;
+      find("board-count").textContent = t(measured + " model versions with a measurement", measured + " 个模型版本有该项实测") +
+        (projected ? t(" · " + projected + " with an estimate", " · " + projected + " 个有跨数据集估计") : "");
     }
     if (!list.length) {
       output.replaceChildren(el("p", "board-empty", t("No models match these filters.", "没有符合筛选条件的模型。")));
@@ -704,16 +746,112 @@
   function allReadings(model) {
     return [...Object.values(model.evidence).flat(), ...model.auxiliary];
   }
+  function addTransferEvidence(group, model, row) {
+    const {source, target, anchors, validation, sourceValue} = row.transfer;
+    const referenceName = observation => (families[runs.get(observation.runId).family] || runs.get(observation.runId).short) +
+      " · " + data.metrics[observation.metricId].label;
+    group.append(el("p", "", t("Estimated endpoint · ", "目标数据集估分 · ") + referenceName(target)));
+    const sourceReading = el("p");
+    sourceReading.append(t("Observed for ", "源实测 · ") + model.name + " · ",
+      link(referenceName(source) + " " + estimateFormat.format(sourceValue) + "%", metricLink(source.runId, source.metricId, model.id)));
+    group.append(sourceReading);
+
+    const section = el("section", "board-transfer-anchors");
+    const count = anchors.length;
+    const local = row.transfer.estimator === "local-median";
+    section.append(el("h4", "", local
+      ? t("Nearest shared models (" + count + " of " + row.transfer.anchorCount + ")", "本次采用的邻近参照（" + count + "/" + row.transfer.anchorCount + "）")
+      : t("Shared model" + (count === 1 ? "" : "s") + " (" + count + ")", "共同参照模型（" + count + "）")));
+    const table = el("table", "board-transfer-table");
+    const header = table.createTHead().insertRow();
+    const deltaName = t("Target − source", "目标减来源");
+    for (const title of [t("Model", "模型"), t("Source · ", "来源 · ") + referenceName(source),
+      t("Target · ", "目标 · ") + referenceName(target), deltaName]) {
+      const th = el("th", "", title);
+      th.scope = "col"; header.append(th);
+    }
+    const body = table.createTBody();
+    for (const anchor of anchors) {
+      const tr = body.insertRow();
+      const th = el("th", "", models.get(anchor.modelId).name);
+      th.scope = "row"; tr.append(th);
+      for (const [obs, value, reportedRun] of [[source, anchor.source, anchor.sourceRunId],[target, anchor.target, anchor.targetRunId]]) {
+        const cell = tr.insertCell();
+        cell.append(link(estimateFormat.format(value) + "%", metricLink(reportedRun || obs.runId, obs.metricId, anchor.modelId)));
+        if (obs === source) {
+          const gap = sourceValue - anchor.source;
+          const direction = gap > 0 ? "+" : "";
+          cell.append(el("small", "board-anchor-gap", t("Candidate gap ", "待估模型与参照之差 ") +
+            direction + estimateFormat.format(gap) + t(" pp", " 个百分点")));
+        }
+      }
+      tr.insertCell().textContent = (anchor.offset > 0 ? "+" : "") + estimateFormat.format(anchor.offset) + t(" pp", " 个百分点");
+    }
+    section.append(table);
+    group.append(section);
+    if (count === 1) {
+      group.append(el("p", "board-transfer-check", t(
+        "Exploratory single-model transfer. A second shared model is needed to test the adjustment. Prediction error and interval are unknown.",
+        "单参照探索性估计。还需要第二个共同模型才能检验换算，预测误差和区间未知。")));
+      return;
+    }
+    const error = value => estimateFormat.format(value) + t(" pp", " 个百分点");
+    if (Number.isFinite(validation?.mae) && Number.isFinite(validation?.baselineMae)) {
+      let checkText = t(
+        "Leaving out one model at a time gave a mean absolute error of " + error(validation.mae) + ". Predicting the mean of the other models gave " + error(validation.baselineMae) + ".",
+        "逐个留出共同模型，平均绝对误差为 " + error(validation.mae) + "。直接用其余模型的目标实测均值预测，误差为 " + error(validation.baselineMae) + "。");
+      if (Number.isFinite(validation.maxAbsError)) checkText += t(" The largest absolute error was " + error(validation.maxAbsError) + ".",
+        "此次回测的最大绝对误差为 " + error(validation.maxAbsError) + "。");
+      if (Number.isFinite(validation.identityMae)) checkText += t(" Copying the source score gave " + error(validation.identityMae) + ".",
+        "直接照搬来源成绩的平均绝对误差为 " + error(validation.identityMae) + "。");
+      group.append(el("p", "board-transfer-check", checkText));
+      const folds = el("details", "board-transfer-folds");
+      folds.append(el("summary", "", t("Check all " + validation.folds.length + " held-out results", "核对全部 " + validation.folds.length + " 个留出结果")));
+      const list = el("ul", "board-index-inputs");
+      for (const fold of validation.folds) {
+        const anchor = row.transfer.calibrationAnchors.find(item => item.modelId === fold.modelId);
+        const item = el("li", "", models.get(fold.modelId).name + " · ");
+        item.append(link(t("source ", "来源实测 ") + estimateFormat.format(anchor.source) + "%",
+          metricLink(anchor.sourceRunId, source.metricId, anchor.modelId)),
+          " · " + t("estimated ", "估计 ") + estimateFormat.format(fold.predicted) + "% · ",
+          link(t("observed ", "实测 ") + estimateFormat.format(fold.target) + "%",
+            metricLink(anchor.targetRunId, target.metricId, anchor.modelId)),
+          " · " + t("absolute error ", "绝对误差 ") + error(fold.absError));
+        if (!fold.inSupport) item.append(t(" · outside the training range", " · 超出本轮训练范围"));
+        list.append(item);
+      }
+      folds.append(list);
+      group.append(folds);
+    }
+    if (Number.isFinite(validation?.familyMae) && Number.isFinite(validation?.familyBaselineMae)) {
+      const holdout = validation.groupLabel === "provider"
+        ? t("Holding out all models from each provider in turn", "逐次留出同一提供方的全部模型")
+        : t("Holding out whole model families", "逐次留出同一系列的全部模型");
+      let checkText = t(
+        holdout + " gave a mean absolute error of " + error(validation.familyMae) + ". The mean baseline gave " + error(validation.familyBaselineMae) + ".",
+        holdout + "，平均绝对误差为 " + error(validation.familyMae) + "，均值基线误差为 " + error(validation.familyBaselineMae) + "。");
+      if (Number.isFinite(validation.familyIdentityMae)) checkText += t(" Copying each source value gave " + error(validation.familyIdentityMae) + ".",
+        "直接照搬来源成绩的误差为 " + error(validation.familyIdentityMae) + "。");
+      if (validation.groupLabel === "provider" && validation.familyFolds?.length &&
+          new Set(validation.familyFolds.map(fold => fold.group)).size === validation.folds.length) {
+        checkText += t(" Each provider contributed one shared model, so these are the same held-out cases.",
+          "每个提供方仅有一个共同模型，因此此次留出的样本与逐模型回测相同。");
+      }
+      group.append(el("p", "", checkText));
+    }
+  }
   function addEstimate(container, model, row) {
     const group = el("section", "board-derived-detail");
     group.dataset.estimate = row.metricId;
+    if (row.transfer) group.classList.add("board-transfer-detail");
     group.append(el("h3", "", t(...row.label)), el("p", "board-computed", estimateText(row) + " · " + estimateLabel(row)),
       el("p", "", t(...row.method)));
     if (row.note) group.append(el("p", "", t(...row.note)));
     if (row.range) group.append(el("p", "", t("Prediction interval", "预测区间") + " " +
       row.range.map(value => estimateFormat.format(value) + row.unit).join("–")));
     group.append(el("p", "board-calculation", row.formula));
-    if (row.components?.length) {
+    if (row.transfer) addTransferEvidence(group, model, row);
+    else if (row.components?.length) {
       const inputs = el("ul", "board-index-inputs");
       for (const part of row.components) {
         const metric = data.metrics[part.metricId];
@@ -895,7 +1033,8 @@
       const row = estimates.byModel.get(model.id).find(row => row.metricId === key);
       addEstimate(body, model, row);
       body.append(link(t("View models with this result", "查看此项各模型的结果"), estimateUrl(row)), " · ",
-        link(t("Calculation and validation", "推算方法与验证"), "#estimation-method"));
+        link(t("Calculation and validation", "推算方法与验证"), row.transfer ? "#transfer-method" : "#estimation-method"));
+      if (row.transfer) body.append(" · ", link(t("Link to this model’s estimate", "此模型估分链接"), estimateUrl(row, model)));
     } else if (kind === "capability") {
       const groups = behaviorGroups(model.evidence[key], key);
       addBehaviorEvidence(body, model, groups.filter(group => group.metricId === button.dataset.metric && group.family === button.dataset.family));

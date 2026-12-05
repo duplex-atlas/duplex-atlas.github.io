@@ -8,7 +8,16 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 Atlas tracks six areas. Five percentage references contribute to the provisional composite: responding to an interruption and continuing after a listener backchannel (FDB v1.5), entering the reply window and answering from conversation context (InteractionBench), and strict tool-task Pass@1 (FDB v3). Stopping, reply onset and tool times keep their units, clock and measurement boundary. Current FDB reports do not provide a common calibration for a cross-hardware stop score.
 
-Of 32 model versions, 22 have at least one scored reference and 8 qualify for the composite. This requires three references from at least two protocols with no known conflict in the tested reasoning backend. Available references have equal weight. For example, Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) / 3 = **79.3**. [Method and worked example](https://duplex-atlas.github.io/#atlas-method)
+Of 36 model versions, 22 have at least one scored reference and 8 qualify for the composite. This requires three references from at least two protocols with no known conflict in the tested reasoning backend. Available references have equal weight. For example, Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) / 3 = **79.3**. [Method and worked example](https://duplex-atlas.github.io/#atlas-method)
+
+## Scores estimated across datasets
+
+When a model has a result on just one dataset, shared model versions can help estimate its score on the other. The homepage marks those results with ≈. Open one to see the source observation, the shared models’ results on both datasets and the calculation. Only observed inputs count toward composite coverage and ranking. [Method and validation](https://duplex-atlas.github.io/#transfer-method)
+
+- **Lychee-FD on Candor.** Its published synthetic pause takeover rate is 10%. Of six shared models, the three closest on synthetic speech increased by 7.2, 9.7 and 10.2 percentage points on Candor. Adding the median change gives **19.7%**. Lower is better. The six-model holdout error averaged **6.63 points** and reached 21.6. Copying each source score gave an average error of 8.20 points. This estimate assumes the recommended FDB pause scorer. [Inspect the estimate](https://duplex-atlas.github.io/?axis=turn&measure=transferCandorFromSynthetic#leaderboard)
+- **Grok Voice 3.0 and Gemini 3.8 Live on FDB v3 single-step tasks.** Both scored 96.67% on Joi single-tool cases. The shared model, GPT-Realtime-1.5, scored 100% on Joi and 75% on FDB single-step, giving **about 72%** for each. With only one reference, the prediction error is unknown. [Inspect the two exploratory estimates](https://duplex-atlas.github.io/?axis=tools&measure=transferFdbEasyFromJoiSingle#leaderboard)
+
+Register each supported pair in `transferSpecs` with its datasets, metrics, raw source tables, model versions and limitations. The site computes predictions from observations and suppresses one when a target measurement becomes available. [Cross-dataset calculation](./atlas-transfer.js)
 
 ## Calculated tool results
 
@@ -30,7 +39,7 @@ Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 Daily-Omni qu
 
 **FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
-The current snapshot includes 32 model versions (13 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Four research or human baselines are available in the scenario explorer and model library.
+The current snapshot includes 36 model versions (17 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Eight research or human baselines are available in the scenario explorer and model library.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -48,7 +57,7 @@ The model library lists inputs, outputs, training data, training methods, weight
 
 ## Data and maintenance
 
-Snapshot `2026.12.05.3` covers 523 published values in 24 evaluation tables and 36 models and baselines. The leaderboard also shows 15 calculated tool results across nine model versions. The hardware calculator contains seven measured RTF values and one out-of-memory result. Daily-Omni adds four deployment measures for each of two configurations. [Dataset and revision history](./atlas-data.js) · [Calculations](./atlas-estimates.js)
+Snapshot `2026.12.05.4` covers 558 published values in 29 evaluation tables across 36 model versions and eight baselines. The leaderboard also lists 15 within-protocol calculations and three cross-dataset estimates. The hardware calculator contains seven measured RTF values and one out-of-memory result. Daily-Omni adds four deployment measures for each of two configurations. [Dataset and revision history](./atlas-data.js) · [Calculations](./atlas-estimates.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

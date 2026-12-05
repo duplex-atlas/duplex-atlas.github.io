@@ -170,6 +170,14 @@
 .board-estimate-table td [data-inspect="estimate"] { color:var(--teal); text-decoration:underline; text-underline-offset:3px }
 .board-derived-detail { margin-block:0 16px; padding:12px 14px; border-inline-start:3px solid #ac8d62; background:#faf6ed }
 .board-derived-detail .board-profile-sources { align-items:baseline; margin-block:8px }
+.board-scroll .board-inspect.board-transfer, .board-transfer-detail { border-inline-start-color:#636a91; background:#f3f3f9; color:#363a57 }
+.board-transfer-anchors { margin-block:12px }
+.board-transfer-anchors h4 { font:600 15px/1.4 var(--sans); margin-block:0 5px }
+.board-transfer-table { width:100%; border-collapse:collapse; font:400 14px/1.35 var(--sans); font-variant-numeric:tabular-nums }
+.board-transfer-table th,.board-transfer-table td { padding:6px 4px; text-align:start; border-block-end:1px solid var(--line); overflow-wrap:anywhere }
+.board-transfer-table th { font-weight:600 }
+.board-anchor-gap,.board-transfer-summary { display:block; font-size:12px; line-height:1.35; color:var(--muted) }
+.board-transfer-check { margin-block:10px 5px }
 .board-atlas-coverage, .board-atlas-position { display: block; color: var(--muted); font: 450 13px/1.4 var(--sans); margin-top: 3px }
 .board-phone-label, .board-phone-reference { display: none }
 .board-matrix-table thead [data-col="model"] { width: 23% }
