@@ -34,8 +34,10 @@ const testsPerBehavior = {
   control: {instructedSilence: 2, proactiveStart: 1, listenerFeedback: 1},
 };
 
-function auditRow(row, basis) {
-  const label = `${basis}/${row.id}`;
+function auditRow(row, basis, policy) {
+  const label = `${basis}/${policy}/${row.id}`;
+  const modelId = row.model.id;
+  const scoped = runId => assert.ok(!row.config || row.config.runIds.includes(runId), `${label} used ${runId} outside its deployment`);
   const sourceKeys = new Set(), sourceFamilies = new Set();
   let measured = 0, estimated = 0, axesUsed = 0, measuredAxes = 0;
   let measuredWeight = 0, estimatedWeight = 0, measuredPerformance = 0, estimatedPerformance = 0;
@@ -47,12 +49,13 @@ function auditRow(row, basis) {
     const evidenceKeys = new Set();
     for (const witness of axis.measuredEvidence) {
       const run = runs.get(witness.runId);
+      scoped(witness.runId);
       assert.ok(run && data.sources[run.citation]?.url, `${label} lacks public endorsement source`);
       assert.equal(ranking.endorsementAxes.get(run.family + "/" + witness.metricId), id, label);
       const key = JSON.stringify([witness.runId, witness.metricId]);
       assert.ok(!evidenceKeys.has(key), `${label} repeats endorsement ${key}`);
       evidenceKeys.add(key);
-      close(witness.raw, observed(row.id, witness.runId, witness.metricId), label);
+      close(witness.raw, observed(modelId, witness.runId, witness.metricId), label);
       sourceFamilies.add(run.family);
     }
     const credited = evidenceKeys.size > 0;
@@ -71,12 +74,33 @@ function auditRow(row, basis) {
       used++;
       let points = 0;
       for (const input of scenario.inputs) {
-        const key = JSON.stringify([input.sourceRunId, input.sourceMetricId]);
-        assert.ok(!sourceKeys.has(key), `${label} repeats source ${key}`);
-        sourceKeys.add(key);
-        sourceFamilies.add(runs.get(input.sourceRunId).family);
-        const source = observed(row.id, input.sourceRunId, input.sourceMetricId);
-        assert.ok(Number.isFinite(source), `${label} lacks source ${key}`);
+        scoped(input.runId);
+        const repeat = input.repeatSelection;
+        const sourceIds = repeat?.usedRunIds || [input.sourceRunId];
+        if (repeat) {
+          assert.equal(repeat.policy, policy, label);
+          assert.equal(new Set(repeat.readings.map(r => r.reportId)).size, repeat.readings.length, label);
+          const latestDate = repeat.readings.map(r => r.date).sort().at(-1);
+          for (const r of repeat.readings) {
+            scoped(r.runId);
+            close(r.value, observed(modelId, r.runId, input.metricId), label);
+            assert.ok(data.sources[r.sourceId]?.url, label);
+          }
+          assert.deepEqual(new Set(sourceIds), new Set(repeat.readings
+            .filter(r => policy === "mean" || r.date === latestDate).map(r => r.runId)), label);
+        }
+        for (const id of sourceIds) {
+          scoped(id);
+          const key = JSON.stringify([id, input.sourceMetricId]);
+          assert.ok(!sourceKeys.has(key), `${label} repeats source ${key}`);
+          sourceKeys.add(key);
+          sourceFamilies.add(runs.get(id).family);
+        }
+        const source = mean(sourceIds.map(id => {
+          const value = observed(modelId, id, input.sourceMetricId);
+          assert.ok(Number.isFinite(value), `${label} lacks source ${id}/${input.sourceMetricId}`);
+          return value;
+        }));
         // Tables 2 and 4 of the original FDB v3 report uniquely determine 36 single-step cases out of 100.
         const scope = input.metricId === "f3EasyPass" ? 36 / 100 : 1;
         const weight = scope * behaviorWeight / testCount;
@@ -92,7 +116,7 @@ function auditRow(row, basis) {
         } else {
           assert.equal(input.kind, "estimated", label);
           assert.equal(basis, "mixed", label);
-          const candidates = (estimates.byModel.get(row.id) || []).filter(e => e.id === input.estimateId &&
+          const candidates = (estimates.byModel.get(modelId) || []).filter(e => e.id === input.estimateId &&
             e.transfer?.target.metricId === input.metricId && e.transfer.target.runId === input.runId);
           assert.equal(candidates.length, 1, label);
           close(candidates[0].transfer.sourceValue, source, label);
@@ -281,6 +305,76 @@ function auditRanks(rows) {
   });
 }
 
+// Deliberately limit the fixture to the two FDB endpoints measured in both reports.
+// Changes to other benchmarks or the production registry cannot mask these cases.
+function auditRepeatPolicies() {
+  const copy = structuredClone(data);
+  const older = copy.runs.find(run => run.id === "f15-orig");
+  const newer = copy.runs.find(run => run.id === "f15-lychee");
+  copy.runs = [older, newer];
+  const metrics = ["interrupt", "bc"];
+  for (const run of copy.runs) {
+    run.rows = run.rows.filter(row => row.model === "mos");
+    run.rows[0].values = run.rows[0].values.map((value, i) => metrics.includes(run.metrics[i]) ? value : null);
+  }
+  const panel = {family:"f15", models:["mos"], metrics, reports:[
+    {runId:older.id, reportId:"original", date:"2025-07-30"},
+    {runId:newer.id, reportId:"lychee", date:"2026-07-07"}
+  ]};
+  copy.repeatPanels = [panel];
+  const select = (policy = "latest", basis = "mixed") => globalThis.buildAtlasRanking(copy, {byModel:new Map()})
+    .atlasBoard(basis, policy).find(row => row.id === "mos");
+  const rates = row => metrics.map(key => row.inputs.find(i => i.metricId === key)?.raw);
+  for (const basis of ["mixed", "measured"]) {
+    const latest = select("latest", basis), avg = select("mean", basis);
+    assert.deepEqual(rates(latest), [61, 26]);
+    assert.deepEqual(rates(avg), [55.5, 16]);
+    close(latest.measuredPerformance, 61 * 0.075 + 26 * 0.05, "Moshi latest performance");
+    close(avg.measuredPerformance, 55.5 * 0.075 + 16 * 0.05, "Moshi equal-report performance");
+    close(latest.coverageCredit, 20 / 6, "two directly evidenced abilities");
+    close(latest.coverageCredit, avg.coverageCredit, "equal endorsement across policies");
+    close(latest.measuredWeight, avg.measuredWeight, "one weight per observed behavior");
+    assert.equal(latest.observedCount, 2);
+    assert.equal(avg.observedCount, 2);
+    for (const input of latest.inputs) {
+      assert.deepEqual(input.repeatSelection.usedRunIds, [newer.id]);
+      assert.deepEqual(input.repeatSelection.readings.map(r => r.runId), [newer.id, older.id]);
+    }
+  }
+  copy.runs.reverse();
+  assert.deepEqual(rates(select()), [61, 26], "latest is independent of ingestion order");
+  const copyOfNewer = structuredClone(newer);
+  copyOfNewer.id = "audit-repeat-table";
+  copy.runs.push(copyOfNewer);
+  panel.reports.push({...panel.reports[1], runId:copyOfNewer.id});
+  assert.deepEqual(rates(select("mean")), [55.5, 16], "two tables from one report cast a single vote");
+  copy.runs.pop();
+  panel.reports.pop();
+  const date = panel.reports[1].date;
+  panel.reports[1].date = panel.reports[0].date;
+  assert.deepEqual(rates(select()), [55.5, 16], "equally recent reports share the slot");
+  panel.reports[1].date = null;
+  assert.equal(select().inputs.length, 0, "missing report date cannot establish recency");
+  assert.deepEqual(rates(select("mean")), [55.5, 16], "an equal-report mean does not require chronological order");
+  panel.reports[1].date = "2026-02-31";
+  assert.equal(select().inputs.length, 0, "invalid calendar date cannot establish recency");
+  panel.reports[1].date = date;
+  newer.rows[0].values[newer.metrics.indexOf("interrupt")] = 0;
+  newer.rows[0].values[newer.metrics.indexOf("bc")] = null;
+  assert.deepEqual(rates(select()), [0, 6], "a newer zero counts and unreported endpoints retain their own evidence");
+  newer.rows[0].inferenceConfig = {backend:"B", sourceIds:[newer.citation]};
+  older.rows[0].inferenceConfig = {backend:"A", sourceIds:[older.citation]};
+  for (const policy of ["latest", "mean"]) {
+    assert.deepEqual(rates(select(policy)), [undefined, 6], "different known deployments cannot share one result");
+  }
+  delete newer.rows[0].inferenceConfig;
+  delete older.rows[0].inferenceConfig;
+  panel.excludedRunIds = [newer.id];
+  assert.deepEqual(rates(select()), [50, 6], "an identified ineligible table cannot displace reviewed data");
+  older.rows[0].values[older.metrics.indexOf("interrupt")] = null;
+  assert.deepEqual(rates(select()), [undefined, 6], "a lone ineligible table still cannot supply performance");
+}
+
 function auditFdb() {
   for (const model of ranking.models) for (const panel of model.panels) {
     const get = metric => observed(model.id, panel.overlapRunId, metric);
@@ -298,8 +392,119 @@ function auditFdb() {
   for (const report of ranking.reports) auditRanks(ranking.ranked("overall", report));
 }
 
-function explain(row, basis) {
-  console.log(`\n${row.model.name} (${row.id}) · ${basis}: ${fmt(row.score)} · ${row.tier} · rank ${row.rank ?? "—"}`);
+function auditConfigurations() {
+  const configs = data.boardConfigurations || [];
+  const rowIds = new Set(Object.keys(data.models));
+  for (const config of configs) {
+    assert.ok(config.id && !rowIds.has(config.id) && data.models[config.modelId] && config.label, "unique, named configuration");
+    rowIds.add(config.id);
+    assert.ok(config.sourceIds.length && config.sourceIds.every(id => data.sources[id]?.url), config.id);
+    assert.ok(config.runIds.length, config.id);
+  }
+  for (const modelId of new Set(configs.map(config => config.modelId))) {
+    const claimed = configs.filter(config => config.modelId === modelId).flatMap(config => config.runIds);
+    const reviewed = [...claimed, ...(data.boardEvidenceOnlyRuns?.[modelId] || [])];
+    assert.equal(new Set(reviewed).size, reviewed.length, `${modelId} observation assigned twice`);
+    for (const id of reviewed) assert.ok(runs.get(id)?.rows.some(row => row.model === modelId), `${modelId} missing in ${id}`);
+    for (const run of runs.values()) {
+      const row = run.rows.find(row => row.model === modelId);
+      if (row && !reviewed.includes(run.id) && run.metrics.some((key, i) =>
+        Number.isFinite(row.values[i]) && ranking.endorsementAxes.has(run.family + "/" + key))) {
+        console.warn(`Review ${modelId}/${run.id}: public ability evidence awaits assignment to a configuration or the evidence-only register.`);
+      }
+    }
+  }
+}
+
+function auditRepeatRegistry() {
+  const claimed = new Set();
+  for (const panel of data.repeatPanels || []) {
+    const ids = panel.reports.map(report => report.runId).concat(panel.excludedRunIds || []);
+    assert.equal(new Set(ids).size, ids.length, `duplicate or excluded report in ${panel.family}`);
+    for (const id of ids) assert.equal(runs.get(id)?.family, panel.family, id);
+    for (const report of panel.reports) {
+      assert.ok(report.reportId && data.sources[report.sourceId || runs.get(report.runId).citation]?.url, report.runId);
+      if (report.date != null) {
+        assert.ok(Number.isFinite(Date.parse(report.date)), report.runId);
+        assert.equal(new Date(report.date).toISOString().slice(0, 10), report.date, report.runId);
+      }
+    }
+    for (const id of panel.models) for (const metric of panel.metrics) {
+      assert.ok(data.models[id] && data.metrics[metric], `${id}/${metric}`);
+      const key = [panel.family, id, metric].join("/");
+      assert.ok(!claimed.has(key), `duplicate repeat registry slot ${key}`);
+      claimed.add(key);
+      for (const run of runs.values()) {
+        if (run.family !== panel.family || ids.includes(run.id)) continue;
+        const value = observed(id, run.id, metric);
+        if (!Number.isFinite(value)) continue;
+        const row = run.rows.find(row => row.model === id);
+        if (row.citedFromRun && observed(id, row.citedFromRun, metric) === value) continue;
+        console.warn(`Review ${run.id} for ${key}: an additional reading awaits verification of comparability and independence.`);
+      }
+    }
+  }
+}
+
+function auditConfigurationIsolation() {
+  const copy = structuredClone(data);
+  const target = "gptlive";
+  const scoped = [
+    {id:"audit-deploy-a", modelId:target, label:"A", sourceIds:["ibsetup"], runIds:["interaction-timing"]},
+    {id:"audit-deploy-b", modelId:target, label:"B", sourceIds:["tauGptSetup"], runIds:["tau-i18n"]}
+  ];
+  copy.boardConfigurations = scoped;
+  const mockTransfer = {id:"audit-cross-deployment", value:99, transfer:{
+    source:{runId:"tau-i18n", metricId:"tau"}, target:{runId:"interaction-timing", metricId:"ibInterruptPass"}
+  }};
+  const timing = copy.runs.find(run => run.id === "interaction-timing");
+  timing.rows.find(row => row.model === target).values[timing.metrics.indexOf("ibInterruptPass")] = null;
+  const isolated = globalThis.buildAtlasRanking(copy, {byModel:new Map([[target, [mockTransfer]]])});
+  for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean"]) {
+    const rows = isolated.atlasBoard(basis, policy);
+    assert.ok(!rows.some(row => row.id === target), "canonical model cannot take a third place");
+    const variants = rows.filter(row => row.model.id === target);
+    assert.equal(variants.length, 2);
+    for (const row of variants) {
+      assert.ok(row.rank > 0 && Number.isFinite(row.score), row.id);
+      assert.equal(row.configurationConflict, false, row.id);
+      assert.equal(row.estimatedCount, 0, "no transfer crosses deployment membership");
+      const allowed = scoped.find(config => config.id === row.id).runIds;
+      for (const observation of Object.values(row.model.evidence).flat().concat(row.model.auxiliary, row.inputs)) {
+        assert.ok(allowed.includes(observation.runId), `${row.id} copied unrelated results`);
+      }
+      for (const axis of Object.values(row.abilities)) {
+        assert.ok(axis.measuredEvidence.every(witness => allowed.includes(witness.runId)), row.id);
+      }
+    }
+    const taskOnly = variants.find(row => row.id === scoped[1].id);
+    close(taskOnly.score, 0.9 * observed(target, "tau-i18n", "tau") / 24 + 10 / 6, "source-isolated task deployment");
+  }
+  assert.ok(isolated.models.find(model => model.id === target).evidence.tools.some(item => item.runId === "f3-openai"),
+    "unassigned evidence remains accessible on the canonical model");
+}
+
+function auditPairedVoiceReports() {
+  for (const [id, values] of [["gptlive", [1137,1358,3.4,0,100]], ["gptlive11", [1326,1428,2.9,0,100]]]) {
+    const endpoints = ["spekoFirstSoundMs", "spekoAnswerMs", "spekoOvertalk", "spekoEarlyAnswer", "spekoResponseCoverage"];
+    assert.deepEqual(endpoints.map(metric => observed(id, "speko-duplex-20261120", metric)), values);
+    for (const [report, axes] of [["speko", ["turn"]], ["cellcog", ["tools","control"]], ["platin", ["dialogue"]], ["ck-task", ["turn","tools"]]]) {
+      const row = ranking.atlasBoard().find(row => row.id === id + "-" + report);
+      assert.deepEqual(ranking.boardScoreAxes.filter(axis => row.abilities[axis].measuredEvidence.length), axes);
+      assert.equal(row.inputs.length, 0, "native paired-call endpoints establish evidence only");
+      close(row.score, axes.length * 10 / 6, id + "/" + report);
+      if (report === "ck-task") {
+        assert.ok(row.model.evidence.latency.some(reading => reading.metricId === "ckTaskP50"));
+        for (const metric of ["ckTaskHearing", "ckTaskSpeaking"]) {
+          assert.ok(row.model.auxiliary.some(reading => reading.metricId === metric), metric);
+        }
+      }
+    }
+  }
+}
+
+function explain(row, basis, policy) {
+  console.log(`\n${row.model.name} (${row.id}) · ${basis} · ${policy}: ${fmt(row.score)} · ${row.tier} · rank ${row.rank ?? "—"}`);
   console.log(`Sources: ${row.observedCount} observed, ${row.estimatedCount} estimated; tested protocols: ${row.sourceFamilies.join(", ") || "—"}`);
   if (row.configurationConflict) console.log("Conflicting reported configurations suppress the composite.");
   if (row.fullCoverageRange) {
@@ -314,28 +519,42 @@ function explain(row, basis) {
     for (const item of ability.inputs) {
       const source = item.estimateId ? ` from ${item.sourceRunId}/${item.sourceMetricId} via ${item.estimateId}` : "";
       console.log(`    ${item.scenarioId} · ${item.runId}/${item.metricId} · ${item.kind}${source} · raw ${item.raw} · score ${fmt(item.score)} · weight ${(100 * item.weight).toFixed(2)}% · points ${item.contribution.toFixed(3)}`);
+      if (item.repeatSelection) {
+        for (const r of item.repeatSelection.readings) {
+          const used = item.repeatSelection.usedRunIds.includes(r.runId) ? "used" : "retained";
+          console.log(`      ${used} · ${r.runId} · ${r.date || "undated"} · ${r.value}`);
+        }
+      }
     }
   }
 }
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length && !ranking.models.some(model => model.id === args[0]))) {
-  console.error("Usage: node audit-scores.cjs [model-id]\nModel IDs:", ranking.models.map(m => m.id).join(", "));
+const boardIds = ranking.boardModels.map(m => m.boardConfig?.id || m.id);
+if (args.length > 1 || (args.length && ![...boardIds, ...ranking.models.map(m => m.id)].includes(args[0]))) {
+  console.error("Usage: node audit-scores.cjs [model-or-configuration-id]\nBoard IDs:", boardIds.join(", "));
   process.exit(2);
 }
-for (const basis of ["mixed", "measured"]) {
-  const rows = ranking.atlasBoard(basis);
-  assert.deepEqual(new Set(rows.map(row => row.id)), new Set(ranking.models.map(model => model.id)));
-  assert.equal(rows.length, ranking.models.length);
-  for (const row of rows) auditRow(row, basis);
+for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean"]) {
+  const rows = ranking.atlasBoard(basis, policy);
+  assert.deepEqual(new Set(rows.map(row => row.id)), new Set(boardIds));
+  assert.equal(rows.length, boardIds.length);
+  for (const row of rows) auditRow(row, basis, policy);
   auditRanks(rows.filter(row => row.tier === "composite"));
-  if (args.length) explain(rows.find(row => row.id === args[0]), basis);
-  console.log(`Verified ${rows.length} ${basis} board rows.`);
+  if (args.length) for (const row of rows.filter(row => row.id === args[0] || row.model.id === args[0])) explain(row, basis, policy);
+  console.log(`Verified ${rows.length} ${basis}/${policy} board rows.`);
 }
 auditEndorsements();
 console.log("Verified first direct zero, same-ability repeats, weak measurements, off-grid evidence and identical credit on both boards.");
 auditNativeRoutes();
 console.log("Verified native route precedence, held-out reports, estimates, conflicting repeats, silence conditions and end-to-end task points.");
+auditRepeatPolicies();
+auditRepeatRegistry();
+console.log("Verified dated Moshi repeats, equal-report means, ties, zeroes, missing endpoints, study duplicates and deployment conflicts.");
+auditConfigurations();
+auditConfigurationIsolation();
+auditPairedVoiceReports();
+console.log("Verified configuration registration, isolated ranks, ability credit, source evidence and transfer boundaries.");
 auditFdb();
 if (args.length) {
   const item = ranking.ranked().find(entry => entry.id === args[0]);

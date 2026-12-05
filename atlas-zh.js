@@ -4,6 +4,19 @@
 (() => {
   const text = {
     "sources": {
+      "spekoDuplex": {"name":"Speko · 两个全双工模型的同场通话对照（2026-11-20）"},
+      "f10TableFirst": {"name":"FDB v1.0 · 首次列出所用实测值的论文版本（表 III）"},
+      "f15TableFirst": {"name":"FDB v1.5 · 首次发布的重叠语音结果（表 2）"},
+      "lycheeTableFirst": {"name":"Lychee-FD · 首次发布的基线复测（表 2、第 4.5 节）"},
+      "mptSession": {"name":"MultiPartyTurnBench · Live 会话和受测系统设置（附录 G）"},
+      "gptLive11Api": {"name":"OpenAI · GPT-Live-1.1 API 模型说明"},
+      "gptLive11Card": {"name":"OpenAI · GPT-Live-1.1 系统卡与任务委派设置"},
+      "gptLive11Release": {"name":"OpenAI · 2026 年 11 月 19 日 API 更新日志"},
+      "platinLive11": {"name":"Platin Digital · 120 次多语言预订通话对照实验"},
+      "cellcogLive11": {"name":"CellCog · 680 次会议通话及转交任务对照实验"},
+      "cekuraTask": {"name":"Cekura · CK-Task 成绩、设置与评测方法"},
+      "cekuraTaskLive1": {"name":"Cekura · GPT-Live-1 搭配 GPT-6 Sol 的 CK-Task 成绩"},
+      "cekuraTaskLive11": {"name":"Cekura · GPT-Live-1.1 搭配 GPT-6 Sol 的 CK-Task 成绩"},
       "dactTiming": {"name":"DuplexAct-Bench · 内容、延迟与附和时机（表 3）"},
       "dactSnapshot": {"name":"DuplexAct-Bench · 作者站两张结果表的固定修订"},
       "vita15Card": {"name":"VITA 团队 · VITA-1.5 权重与模型卡"},
@@ -343,6 +356,16 @@
         "data": "厂商未在本条来源中列出该版本的逐项训练语料与配比。",
         "recipe": "官方发布了模型与接口说明，未给可复现的实时版完整训练配方。",
         "license": "阿里云百炼 服务条款；通过接口提供。"
+      },
+      "gptlive11": {
+        "access":"托管 API",
+        "scope":"原生语音",
+        "feature":"2026 年 11 月 19 日通过 API 发布的全双工语音模型。开发者可设置独立推理模型，接手需要委派的任务。",
+        "input":"流式音频和文本",
+        "output":"音频和文本",
+        "data":"OpenAI 列出的训练数据来自公开资料、合作方、用户和训练人员。",
+        "recipe":"系统卡介绍了数据过滤和语音安全训练方法。",
+        "license":"通过 OpenAI API 提供，适用其服务条款。"
       },
       "gptlive": {
         "access": "托管 API",
@@ -697,6 +720,29 @@
       }
     },
     "metrics": {
+      "platinHeard": {"label":"正确复述的听写信息（共 60 项）","unit":"项","definition":"来电录音中的姓氏和电话号码分别核对。30 通电话，每通两项。"},
+      "platinName": {"label":"正确复述的姓氏（共 30 个）","unit":"个","definition":"来电者逐个字母拼读姓氏后，模型正确复述的姓氏数。"},
+      "platinNumber": {"label":"正确复述的电话号码（共 30 个）","unit":"个","definition":"模型正确复述来电者口述的电话号码数。"},
+      "platinSpoken": {"label":"正确读出的预订信息（共 180 项）","unit":"项","definition":"模型按系统提示中的预订资料口头确认。30 次确认，每次六项。"},
+      "cellDirect": {"label":"成功转交的直接提问（共 160 问）","unit":"问","definition":"在每通含两个问题的会议中，统计模型转交给指定员工替身的问题数。首问从接通后 0.5 秒开始。"},
+      "cellAmbientSilent": {"label":"他人交谈时始终静默（共 80 通）","unit":"通","definition":"两人相互交谈时，模型全程保持静默的通话数。"},
+      "cellEarlyHandoff": {"label":"首问在 0.5 秒时开始的转交数（共 60 问）","unit":"问","definition":"独立跟进实验中，按早开口对照条件发问时，模型成功转交的问题数。"},
+      "cellLateHandoff": {"label":"首问在 10 秒时开始的转交数（共 60 问）","unit":"问","definition":"独立跟进实验中，首问从接通后 10 秒开始时，模型成功转交的问题数。"},
+      "cellFirstSound": {"label":"提问后首次发声时间（中位数）","definition":"脚本化会议中，从提问到模型首次发声所用时间的中位数。作者未单列实质答复的起声时间，也未披露有效计时次数。"},
+      "cellWordError": {"label":"输入语音转写词错率","definition":"模型转写来电者按脚本说出的语句时，以词为单位计算的错误率。"},
+      "ckTaskCompletion": {"label":"来电者主要任务完成率","definition":"按模型实际调用的工具判断，完成来电者主要任务的通话占比。"},
+      "ckTaskPass": {"label":"单通评分至少 80/100 的比例","definition":"每位来电者重复测试三次，按单通电话统计评分达到 80/100 的比例。"},
+      "ckTaskTriples": {"label":"三次测试全部通过的来电者（共 70 人）","unit":"人","definition":"三次测试的单通评分均达到 80 分的来电者人数。"},
+      "ckTaskP50": {"label":"来电者说完到回复起声（中位数）","definition":"在通话录音中测量，从来电者说完到模型开始回复的时间中位数。"},
+      "ckTaskHearing": {"label":"听辨能力","definition":"Cekura 在银行和医疗通话录音上评出的听辨类得分。"},
+      "ckTaskTurn": {"label":"话轮处理能力","definition":"Cekura 在银行和医疗通话录音上评出的话轮处理类得分。"},
+      "ckTaskSpeaking": {"label":"口语表达能力","definition":"Cekura 在银行和医疗通话录音上评出的口语表达类得分。"},
+      "ckTaskHandling": {"label":"任务处理能力","definition":"Cekura 在银行和医疗通话录音上评出的任务处理类得分。"},
+      "spekoFirstSoundMs": {"label":"首个声音","definition":"从用户说完到听到模型首个声音的中位时间。模型可能先发出应和声，再给出答案。"},
+      "spekoAnswerMs": {"label":"听到所问答案的用时","definition":"Speko 同场通话中，从用户说完到听到所问答案的时间。"},
+      "spekoOvertalk": {"label":"与通话者抢话","definition":"同场全双工测试中，模型在对方说话时抢话的比例。原表给出了百分比，未列事件数。"},
+      "spekoEarlyAnswer": {"label":"提前作答","definition":"同场全双工测试中，模型在预期时刻之前作答的比例。原表未提供事件数。"},
+      "spekoResponseCoverage": {"label":"得到响应的脚本话轮","definition":"脚本话轮中，模型返回语音或发起工具调用的占比。原表将此列称为 Completion。"},
       "actAgentP": {"label":"模型打断用户 · P","definition":"会前给出指令，用户持有话轮时，模型按规定时机和内容要求主动介入。"},
       "actAgentI": {"label":"模型打断用户 · I","definition":"会话进行中给出条件，模型在用户持有话轮时依要求主动介入。"},
       "actAgentN": {"label":"模型打断用户 · N","definition":"无显式指令时，模型在用户的话轮内选择恰当时机介入。"},
@@ -1055,6 +1101,40 @@
       "tau": {"label":"Tau Voice v2 任务完成率","definition":"语音客服代理完成来电者任务的公开成绩。各份报告标明受测版本和已披露的设置。"}
     },
     "runs": {
+      "ck-task-live": {
+        "tier":"扩展评测","name":"Cekura CK-Task · GPT-Live 两代 API 同配置对照","short":"CK-Task · 真人通话录音",
+        "title":"两个 API 版本如何应对同一组客户来电？",
+        "method":"Cekura 在两套系统上分别回放每位来电者的录音三次，均使用 GPT-6 Sol 低推理档、Marin 声线和服务端话轮检测。按工具调用判断主要任务是否完成，单通综合评分达到 80/100 算通过。",
+        "sample":"榜单更新于 2026-12-03。覆盖银行和医疗场景，每个版本均测试 70 位来电者，每位三次，共 210 通。",
+        "caveat":"数值对应上述服务配置。能力分项按类评分，主要任务完成率按工具调用统计，单通通过率按综合评分门槛统计。",
+        "rows":{
+          "gptlive":{"setup":"GPT-Live-1 搭配 GPT-6 Sol 低推理档，使用 Marin 声线及服务端话轮检测。"},
+          "gptlive11":{"setup":"GPT-Live-1.1 搭配 GPT-6 Sol 低推理档，使用 Marin 声线及服务端话轮检测。"}
+        }
+      },
+      "platin-live-11": {
+        "tier":"扩展评测","name":"Platin Digital · 多语言预订信息","short":"Platin · 预订通话",
+        "title":"语音模型能否准确复述来电者口述的信息，并读对预订资料？",
+        "method":"两个 API 版本使用相同的电话音质录音、提示词和 Marin 声线，均未连接后端。只有模型文字记录和独立音频转写都与标准答案一致，才算答对该项。",
+        "sample":"2026-11-20。每个版本、每项任务均测 10 种语言，每种语言 3 通，共 120 通电话。",
+        "caveat":"听写总数已包含姓氏和电话号码。每个版本每种语言有六项听写信息。预订确认任务则从系统提示获得资料。",
+        "rows":{
+          "gptlive":{"setup":"GPT-Live-1 使用 Marin 声线，未调用独立推理后端。"},
+          "gptlive11":{"setup":"GPT-Live-1.1 使用 Marin 声线，未调用独立推理后端。"}
+        }
+      },
+      "cellcog-live-11": {
+        "tier":"扩展评测","name":"CellCog · 会议问题转交","short":"CellCog · 会议通话",
+        "title":"模型能否将会议中的问题转交给指定员工？",
+        "method":"实验交替使用两个 API 版本，输入相同的会议脚本。模拟员工收到转交后，等三秒返回固定答复。跟进实验另行改变首问的开始时间。",
+        "sample":"UTC 2026-11-19 至 11-20。两个 API 版本合计 560 通主实验、120 通跟进实验。",
+        "caveat":"转交次数衡量模型在这一会议配置中的路由表现。首问早到和晚到分别计数。统计时已剔除 80 通先导试验。",
+        "rows":{
+          "gptlive":{"setup":"GPT-Live-1 将问题转交给按脚本答复的模拟员工。"},
+          "gptlive11":{"setup":"GPT-Live-1.1 将问题转交给按脚本答复的模拟员工。"}
+        }
+      },
+      "speko-duplex-20261120": {"tier":"扩展评测","name":"Speko · 全双工同场通话（2026-11-20）","short":"Speko · 同场通话","title":"两版 GPT-Live 在同一组通话中何时开口？","method":"Speko 从美国东部运行相同的通话，在 Full-duplex models 表中并列报告两个 API 版本的五项结果。","sample":"两个 API 版本 · 美国东部 · 2026 年 11 月 20 日","caveat":"固定表未披露事件数、后端设置和服务负载。两列延迟分别计至用户听见首声、听见所问答案。","rows":{"gptlive":{"cohort":"美国东部 · 2026-11-20"},"gptlive11":{"cohort":"美国东部 · 2026-11-20"}}},
       "f10-d2": {"tier":"扩展评测","name":"FDB v1.0 · D2 报告","short":"FDB v1.0 · D2","title":"模型如何处理话尾、打断与合成停顿？","method":"D2 报告 FDB v1 话尾与打断任务接话率、打断后回复质量，以及合成停顿抢话率的补数。","sample":"英语 FDB v1 任务 · 六种对照系统和九种 D2 分块配置","caveat":"FDB v1 的话尾任务使用 Candor。D2 明确说明重新测试了 BayLing，其余对照行的复测情况与有效分母未逐一披露。文中硬件计时实验针对 Qwen3-Omni-D2。","rows":{"bayling":{"setup":"D2 作者以 BayLing-Duplex 官方实现实测。"}}},
       "d2-voicebench": {"tier":"扩展评测","name":"VoiceBench · D2 报告","short":"VoiceBench · D2","title":"模型回答口语问题、执行语音指令的表现如何？","method":"D2 作者评测 VoiceBench 九项任务。前三项按 1–5 分评估，另六项报告百分比，末列为论文综合分。","sample":"每项取前 200 题 · 六种对照系统和九种 D2 分块配置","caveat":"结果对应抽样的口语任务。VoiceBench 与 Atlas 的综合分采用不同任务组合。","rows":{}},
       "humdial-window-base": {
@@ -1747,6 +1827,7 @@
       }
     },
     "changes": {
+      "2026.12.05.13":"同一指标有多份可比的独立实测时，Atlas 总分默认取较新结果，也支持按报告等权平均。GPT-Live-1 和后续版本 1.1 按受测配置分别排名，并收录两代在相同条件下的直接实测。",
       "2026.12.05.12":"逐项核查已收录评测的作者来源，补录系统、受测配置、行为分项、原始延迟及作者成绩表。主榜支持点列名正反排序，每项参考延迟标明对应事件。",
       "2026.12.05.11":"补全 DuplexAct-Bench 两张结果表，覆盖全部 12 个系统。新增 126 个行为正确率和 120 个内容、时机读数，为每个系统标明实测语言，保留所有未报告项。",
       "2026.12.05.10":"补录百聆 BayLing-Duplex 和八张评测表，五项能力获得直接实测背书。D2 对照表中 Freeze-Omni 的话尾接话率为 34.5%，FDB 原表为 33.6%。现行规则展示两条读数，暂缓该项表现计分，其 Atlas 总分由 32.2 降至 31.2。",

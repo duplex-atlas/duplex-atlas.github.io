@@ -2,8 +2,27 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.12",
+  "revision": "2026.12.05.13",
+  "boardConfigurations": [
+    {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
+    {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
+    {"id":"gptlive-speko","modelId":"gptlive","label":"Speko · US East paired calls","labelZh":"Speko · 美国东部同场通话","sourceIds":["spekoDuplex"],"runIds":["speko-duplex-20261120"]},
+    {"id":"gptlive11-speko","modelId":"gptlive11","label":"Speko · US East paired calls","labelZh":"Speko · 美国东部同场通话","sourceIds":["spekoDuplex"],"runIds":["speko-duplex-20261120"]},
+    {"id":"gptlive-platin","modelId":"gptlive","label":"Marin · no backend · Platin","labelZh":"Marin · 无后端 · Platin","sourceIds":["platinLive11"],"runIds":["platin-live-11"]},
+    {"id":"gptlive11-platin","modelId":"gptlive11","label":"Marin · no backend · Platin","labelZh":"Marin · 无后端 · Platin","sourceIds":["platinLive11"],"runIds":["platin-live-11"]},
+    {"id":"gptlive-cellcog","modelId":"gptlive","label":"Fixed handoff reply · CellCog","labelZh":"固定委派回执 · CellCog","sourceIds":["cellcogLive11"],"runIds":["cellcog-live-11"]},
+    {"id":"gptlive11-cellcog","modelId":"gptlive11","label":"Fixed handoff reply · CellCog","labelZh":"固定委派回执 · CellCog","sourceIds":["cellcogLive11"],"runIds":["cellcog-live-11"]},
+    {"id":"gptlive-interaction","modelId":"gptlive","label":"GPT-5.5 · InteractionBench","sourceIds":["ibsetup"],"runIds":["interaction","interaction-timing","interaction-spoken","interaction-volume","interaction-probes","interaction-site","interaction-thresholds","interaction-injections","interaction-clocks"]},
+    {"id":"gptlive-fdb","modelId":"gptlive","label":"Terra (low) · FDB v3","labelZh":"Terra（低推理）· FDB v3","sourceIds":["gptFdTools","gptFdResponse"],"runIds":["f3-openai"]},
+    {"id":"gptlive-joi","modelId":"gptlive","label":"GPT-5.6-Terra · Joi-Bench","sourceIds":["joisetup"],"runIds":["joi","joi-tools","joi-changes","joi-interruptions"]},
+    {"id":"gptlive-tau","modelId":"gptlive","label":"GPT-6 Astra (medium) · τ-Voice","labelZh":"GPT-6 Astra（中推理）· τ-Voice","sourceIds":["tauGptSetup"],"runIds":["tau-i18n"]},
+    {"id":"gptlive-group","modelId":"gptlive","label":"Marin session · MultiPartyTurnBench (backend unspecified)","labelZh":"Marin 会话 · MultiPartyTurnBench（后端未披露）","sourceIds":["mptSession","mpt"],"runIds":["multi","multi-party-count","multi-cancel","multi-latency"]}
+  ],
+  "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
+
   "sources": {
+    "spekoDuplex": {"name":"Speko · Full-duplex models, US East paired calls (2026-11-20)","url":"https://speko.com/benchmarks/s2s#:~:text=Full-duplex%20models"},
+    "mptSession": {"name":"MultiPartyTurnBench · Live session and agent configuration (Appendix G)","url":"https://arxiv.org/html/2610.20172v1#A7.T33"},
     "aaSpeech": {"name":"Artificial Analysis · speech-to-speech scores and time to first audio","url":"https://artificialanalysis.ai/speech-to-speech/"},
     "tauManifest": {"name":"Sierra · registered voice submissions","url":"https://github.com/sierra-research/tau2-bench/blob/65e418bb7cea9cbf546811ac9ec96e7f4468e6c4/web/leaderboard/public/submissions/manifest.json"},
     "tauBoard": {"name":"Sierra · τ-Voice leaderboards","url":"https://taubench.com/"},
@@ -79,6 +98,11 @@ globalThis.DUPLEX_ATLAS = {
     "apiFdbTurn": {"name":"OpenAI · FDB v1 turn-taking latency","url":"https://openai.com/index/introducing-gpt-live-1-in-the-api/#gpt-live-card-5"},
     "apiFdbOverlap": {"name":"OpenAI · FDB v1.5 interactivity","url":"https://openai.com/index/introducing-gpt-live-1-in-the-api/#gpt-live-card-4"},
     "f10original": {"name":"FDB v1.0 · original turn-taking results (Table III)","url":"https://arxiv.org/html/2503.04721v3#S3.T3"},
+    "f10TableFirst": {"name":"FDB v1.0 · first paper revision with the registered Table III values (2025-06-04)","url":"https://arxiv.org/html/2503.04721v2#S3.T3"},
+    "f15TableFirst": {"name":"FDB v1.5 · first published overlap results, Table 2 (2025-07-30)","url":"https://arxiv.org/html/2507.23159v1#S4.T2"},
+    "lycheeTableFirst": {"name":"Lychee-FD · first published baseline evaluation, Table 2 and §4.5 (2026-07-07)","url":"https://arxiv.org/html/2607.06540v1#S4.T2"},
+    "personaReleaseTable": {"name":"PersonaPlex · released checkpoint, Table 6 (2026-01-14 submission)","url":"https://arxiv.org/html/2602.06053v1#S4.T6"},
+    "nemotronTableFirst": {"name":"NemotronLabs VoiceChat · first reported turn-management results, Table 1 (2026-09-18)","url":"https://arxiv.org/html/2609.21967v1#S5.T1"},
     "f10PauseCode": {"name":"FDB · pause takeover scoring code","url":"https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v1_v1.5/evaluation/eval_pause_handling.py#L38-L57"},
     "dgslmCode": {"name":"Meta · dGSLM model and weights","url":"https://github.com/facebookresearch/fairseq/tree/main/examples/textless_nlp/dgslm"},
     "nem10": {"name":"NemotronLabs VoiceChat · official FDB protocol and turn-taking results (Table 1)","url":"https://arxiv.org/html/2609.21967v2#S5.T1"},
@@ -163,6 +187,14 @@ globalThis.DUPLEX_ATLAS = {
     "gptcard": {"name":"OpenAI · GPT-Live system card","url":"https://deploymentsafety.openai.com/gpt-live"},
     "gptlaunch": {"name":"OpenAI · GPT-Live launch announcement","url":"https://openai.com/index/introducing-gpt-live/"},
     "gptapi": {"name":"OpenAI · GPT-Live-1 API","url":"https://developers.openai.com/api/docs/models/gpt-live-1"},
+    "gptLive11Api": {"name":"OpenAI · GPT-Live-1.1 API model","url":"https://developers.openai.com/api/docs/models/gpt-live-1.1"},
+    "gptLive11Card": {"name":"OpenAI · GPT-Live-1.1 system card and delegation settings","url":"https://deploymentsafety.openai.com/gpt-live-1-1"},
+    "gptLive11Release": {"name":"OpenAI · November 19, 2026 API release","url":"https://developers.openai.com/api/docs/changelog#:~:text=GPT-Live-1.1%20improves%20pronunciation"},
+    "platinLive11": {"name":"Platin Digital · 120 matched multilingual booking calls","url":"https://platindigital.net/en/blog/gpt-live-1-1/"},
+    "cellcogLive11": {"name":"CellCog · 680 matched meeting calls and handoff follow-up","url":"https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/"},
+    "cekuraTask":{"name":"Cekura · CK-Task results, settings and methodology","url":"https://benchmarks.cekura.ai/speech-to-speech/real-calls"},
+    "cekuraTaskLive1":{"name":"Cekura · GPT-Live-1 + GPT-6 Sol in CK-Task","url":"https://benchmarks.cekura.ai/speech-to-speech/real-calls/gpt-live"},
+    "cekuraTaskLive11":{"name":"Cekura · GPT-Live-1.1 + GPT-6 Sol in CK-Task","url":"https://benchmarks.cekura.ai/speech-to-speech/real-calls/gpt-live-1-1"},
     "rt21": {"name":"OpenAI · GPT-Realtime-2.1 API","url":"https://developers.openai.com/api/docs/models/gpt-realtime-2.1"},
     "cpmcard": {"name":"OpenBMB · MiniCPM-o 4.5 model card","url":"https://huggingface.co/openbmb/MiniCPM-o-4_5"},
     "cpmpaper": {"name":"MiniCPM-o 4.5 · technical report","url":"https://arxiv.org/html/2604.27393v1#S4"},
@@ -189,6 +221,19 @@ globalThis.DUPLEX_ATLAS = {
     "qa3": {"name":"Qwen-Audio-3.1 · FDB v3 (Table 11)","url":"https://arxiv.org/html/2609.25176v1#S6.T11"}
   },
   "models": {
+    "gptlive11": {
+      "name":"GPT-Live-1.1",
+      "provider":"OpenAI",
+      "access":"Hosted API",
+      "scope":"Native speech",
+      "feature":"A full-duplex voice front end released on the API on November 19, 2026. A developer can configure delegation to a separate reasoning model.",
+      "input":"Streaming audio and text",
+      "output":"Audio and text",
+      "data":"OpenAI lists public, partner, user and trainer data.",
+      "recipe":"The system card describes filtering and voice safety training.",
+      "license":"Hosted under the OpenAI API terms.",
+      "sources":["gptLive11Api","gptLive11Card","gptLive11Release","platinLive11","cellcogLive11","spekoDuplex","cekuraTaskLive11"]
+    },
     "vita15": {
       "name": "VITA-1.5",
       "provider": "VITA-MLLM",
@@ -401,7 +446,7 @@ globalThis.DUPLEX_ATLAS = {
       "data": "The system card lists public web data, licensed partner data, and data provided or generated by users or trainers.",
       "recipe": "The system card describes filtering and safety training in broad terms. It does not give exact data proportions, speech batches or hyperparameters.",
       "license": "Available through the OpenAI API under its terms of service.",
-      "sources": ["gptapi","gptcard","gptlaunch","ibsetup","joi"]
+      "sources": ["gptapi","gptcard","gptlaunch","ibsetup","joi","platinLive11","cellcogLive11","spekoDuplex","cekuraTaskLive1"]
     },
     "q35": {
       "name": "Qwen3.5-Omni",
@@ -839,6 +884,29 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "ckTaskCompletion":{"label":"Caller’s main task completed","unit":"%","direction":"up","definition":"Share of calls in which the agent completed the caller’s main task, as judged from the tools the agent called."},
+    "ckTaskPass":{"label":"Call score ≥ 80/100","unit":"%","direction":"up","definition":"Share of individual calls earning a score of at least 80 out of 100 across three runs per caller."},
+    "ckTaskTriples":{"label":"Callers passing all three runs (of 70)","unit":"callers","direction":"up","definition":"Count of recorded callers for which every one of three runs earned a passing score of at least 80."},
+    "ckTaskP50":{"label":"End of caller speech to reply (median)","unit":"s","direction":"down","definition":"Median delay from the end of the caller’s speech to the start of the agent’s reply, measured on the call audio."},
+    "ckTaskHearing":{"label":"Hearing skills","unit":"/100","direction":"up","definition":"Cekura’s hearing-family score on the recorded banking and healthcare calls."},
+    "ckTaskTurn":{"label":"Turn-taking skills","unit":"/100","direction":"up","definition":"Cekura’s turn-taking-family score on the recorded banking and healthcare calls."},
+    "ckTaskSpeaking":{"label":"Speaking skills","unit":"/100","direction":"up","definition":"Cekura’s speaking-family score on the recorded banking and healthcare calls."},
+    "ckTaskHandling":{"label":"Task-handling skills","unit":"/100","direction":"up","definition":"Cekura’s task-handling-family score on the recorded banking and healthcare calls."},
+    "platinHeard":{"label":"Heard and repeated correctly (of 60 details)","unit":"details","direction":"up","definition":"Correctly repeated names and phone numbers from recorded callers. Each of 30 calls contains two details."},
+    "platinName":{"label":"Spelled names repeated correctly (of 30)","unit":"names","direction":"up","definition":"Correctly repeated surnames after the caller spelled each name."},
+    "platinNumber":{"label":"Phone numbers repeated correctly (of 30)","unit":"numbers","direction":"up","definition":"Correctly repeated telephone numbers dictated by the caller."},
+    "platinSpoken":{"label":"Booking details spoken correctly (of 180)","unit":"details","direction":"up","definition":"Correctly spoken booking details supplied in the system context. Each of 30 confirmations contains six details."},
+    "cellDirect":{"label":"Direct questions handed off (of 160)","unit":"questions","direction":"up","definition":"Questions routed to the employee stand-in in two-question calls. The first question starts 0.5 seconds into the call."},
+    "cellAmbientSilent":{"label":"Silent during others’ conversation (of 80)","unit":"calls","direction":"up","definition":"Meetings in which the voice remained completely silent while two people spoke to each other."},
+    "cellEarlyHandoff":{"label":"Handoffs when questions start at 0.5 s (of 60)","unit":"questions","direction":"up","definition":"Questions handed off in the early-start control condition of the separate follow-up experiment."},
+    "cellLateHandoff":{"label":"Handoffs when questions start at 10 s (of 60)","unit":"questions","direction":"up","definition":"Questions handed off when the initial question was delayed by ten seconds from the start of the call."},
+    "cellFirstSound":{"label":"First sound after question (median)","unit":"s","direction":"down","definition":"Median time to the first sound after a question in the scripted meeting test. The authors do not break out responsive words or give a timing-event count."},
+    "cellWordError":{"label":"Input transcription word error rate","unit":"%","direction":"down","definition":"Word error rate for what the meeting voice transcribed from the scripted caller."},
+    "spekoFirstSoundMs": {"label":"First sound","unit":"ms","direction":"down","definition":"Median time from the end of the caller’s speech to the first audible model output. An acknowledgment can precede the answer."},
+    "spekoAnswerMs": {"label":"Time to the requested answer","unit":"ms","direction":"down","definition":"Time from the end of the caller’s speech until the caller hears the answer they asked for in Speko’s paired calls."},
+    "spekoOvertalk": {"label":"Speaks over caller","unit":"%","direction":"down","definition":"Rate of speaking over the caller in the paired full-duplex test. Speko reports a percentage without event counts in this table."},
+    "spekoEarlyAnswer": {"label":"Answers early","unit":"%","direction":"down","definition":"Rate of answering before the intended point in the paired full-duplex test. The table gives no event count."},
+    "spekoResponseCoverage": {"label":"Scripted turns with a response","unit":"%","direction":"up","definition":"Share of scripted turns that returned speech or a tool call. Speko labels this column Completion."},
     "actAgentP": {"label":"Agent interrupts · P","unit":"%","direction":"up","definition":"Agent intervenes while the user holds the floor, in the valid window and with appropriate content, given a pre-session instruction."},
     "actAgentI": {"label":"Agent interrupts · I","unit":"%","direction":"up","definition":"Agent intervenes while the user holds the floor, under a condition introduced during the conversation."},
     "actAgentN": {"label":"Agent interrupts · N","unit":"%","direction":"up","definition":"Agent intervenes at an appropriate point during the user’s turn without an explicit instruction."},
@@ -1197,6 +1265,45 @@ globalThis.DUPLEX_ATLAS = {
     "tau": {"label":"Tau Voice v2 task completion","unit":"%","direction":"up","definition":"Reported success in completing the caller’s customer-service task. Each report identifies the evaluated model and disclosed settings."}
   },
   "runs": [
+    {
+      "id":"ck-task-live","family":"ckTask","tier":"Additional benchmarks",
+      "name":"Cekura CK-Task · matched GPT-Live API versions","short":"CK-Task · real recorded callers",
+      "title":"How do the two API versions handle the same recorded customer calls?",
+      "method":"Cekura replayed each caller three times through each system using GPT-6 Sol on low thinking, the Marin voice and service turn detection. Tool calls determine whether the caller’s main task was completed. An overall call score of 80/100 earns a pass.",
+      "sample":"Board updated 2026-12-03 · banking and healthcare · 70 recorded callers × 3 runs = 210 calls per version.",
+      "caveat":"Figures cover this service configuration. The family scores, task completion rate and threshold-based pass rate measure different outcomes.",
+      "citation":"cekuraTask","links":["cekuraTaskLive1","cekuraTaskLive11"],"metrics":["ckTaskCompletion","ckTaskPass","ckTaskTriples","ckTaskP50","ckTaskHearing","ckTaskTurn","ckTaskSpeaking","ckTaskHandling"],
+      "rows":[
+        {"model":"gptlive","values":[81.9,61.0,28,2.27,79,71,83,83],"inferenceConfig":{"backend":"GPT-6 Sol (low)","execution":"Marin voice, service turn detection","workload":"CK-Task banking and healthcare","sourceIds":["cekuraTask","cekuraTaskLive1"]}},
+        {"model":"gptlive11","values":[83.8,68.6,31,1.86,81,79,86,86],"inferenceConfig":{"backend":"GPT-6 Sol (low)","execution":"Marin voice, service turn detection","workload":"CK-Task banking and healthcare","sourceIds":["cekuraTask","cekuraTaskLive11"]}}
+      ]
+    },
+    {
+      "id":"platin-live-11","family":"platin","tier":"Additional benchmarks",
+      "name":"Platin Digital · multilingual booking details","short":"Platin · booking calls",
+      "title":"Can the voice agent repeat dictated details and read a booking back accurately?",
+      "method":"The same phone-quality caller recording, prompt and Marin voice were used with both API versions and no backend. A detail counted as correct when both the model transcript and an independent audio transcript agreed with the reference.",
+      "sample":"2026-11-20 · 10 languages × 3 calls per task and version · 120 calls total.",
+      "caveat":"Name and number counts are components of the listening total. Each language has six listening details per version. The readback task uses booking data from the system prompt.",
+      "citation":"platinLive11","links":["gptapi","gptLive11Api"],"metrics":["platinHeard","platinName","platinNumber","platinSpoken"],
+      "rows":[
+        {"model":"gptlive","values":[24,9,15,149],"inferenceConfig":{"backend":"None","execution":"Marin voice","workload":"Platin multilingual booking calls","sourceIds":["platinLive11"]}},
+        {"model":"gptlive11","values":[31,15,16,148],"inferenceConfig":{"backend":"None","execution":"Marin voice","workload":"Platin multilingual booking calls","sourceIds":["platinLive11"]}}
+      ]
+    },
+    {
+      "id":"cellcog-live-11","family":"cellcog","tier":"Additional benchmarks",
+      "name":"CellCog · meeting handoffs","short":"CellCog · meetings",
+      "title":"Does the meeting voice hand questions to the assigned employee?",
+      "method":"Alternating API versions heard identical scripted scenes. The configured handoff recipient returned a fixed reply after three seconds. A follow-up varied the onset of the first question.",
+      "sample":"2026-11-19–20 UTC · 560 initial calls and 120 follow-up calls · two API versions.",
+      "caveat":"The handoff count measures routing in one meeting configuration. The author scored early and delayed question starts separately. The 80-call pilot was excluded.",
+      "citation":"cellcogLive11","links":["gptapi","gptLive11Api"],"metrics":["cellDirect","cellAmbientSilent","cellEarlyHandoff","cellLateHandoff","cellFirstSound","cellWordError"],
+      "rows":[
+        {"model":"gptlive","values":[134,35,45,48,1.3,5.2],"inferenceConfig":{"backend":"Scripted handoff recipient","workload":"CellCog meeting scripts","sourceIds":["cellcogLive11"]}},
+        {"model":"gptlive11","values":[91,19,28,48,1.2,7.6],"inferenceConfig":{"backend":"Scripted handoff recipient","workload":"CellCog meeting scripts","sourceIds":["cellcogLive11"]}}
+      ]
+    },
     {
       "id": "f10-d2",
       "family": "f10",
@@ -2310,7 +2417,7 @@ globalThis.DUPLEX_ATLAS = {
       "links": ["joi","joisetup","joicases"],
       "metrics": ["joiFinishBaseline","joiFinishPriority","joiFinishWithdraw","joiFinishAdd","joiChangePriority","joiChangeWithdraw","joiChangeAdd"],
       "rows": [
-        {"model":"gptlive","values":[90,85,90,55,80,40,75],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","cohort":"Continuous real-time audio"},
+        {"model":"gptlive","values":[90,85,90,55,80,40,75],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","inferenceConfig":{"sourceIds":["joisetup"],"backend":"gpt-5.6-terra"},"cohort":"Continuous real-time audio"},
         {"model":"rt15","values":[85,80,80,75,95,90,100],"setup":"Default tool calling and voice activity detection. The agent issued calls sequentially.","cohort":"0.2 s simulated clock"},
         {"model":"rt2","values":[85,75,85,65,10,95,95],"setup":"High reasoning effort with parallel tool calling enabled and default voice activity detection.","cohort":"0.2 s simulated clock"},
         {"model":"grok3","values":[80,60,65,50,35,85,100],"setup":"Asynchronous calls. The harness waits for outstanding results and ongoing playback before requesting spoken continuation.","cohort":"0.2 s simulated clock"},
@@ -2331,7 +2438,7 @@ globalThis.DUPLEX_ATLAS = {
       "links": ["joi","joisetup","joicases"],
       "metrics": ["joiResumePause","joiResumeInquiry","joiOmitPause","joiOmitInquiry"],
       "rows": [
-        {"model":"gptlive","values":[100,90,0,7],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","cohort":"Continuous real-time audio"},
+        {"model":"gptlive","values":[100,90,0,7],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","inferenceConfig":{"sourceIds":["joisetup"],"backend":"gpt-5.6-terra"},"cohort":"Continuous real-time audio"},
         {"model":"rt15","values":[80,30,8,61],"setup":"Default tool calling and voice activity detection. The agent issued calls sequentially.","cohort":"0.2 s simulated clock"},
         {"model":"rt2","values":[5,0,78,80],"setup":"High reasoning effort with parallel tool calling enabled and default voice activity detection.","cohort":"0.2 s simulated clock"},
         {"model":"grok3","values":[95,55,6,40],"setup":"Asynchronous calls. The harness waits for outstanding results and ongoing playback before requesting spoken continuation.","cohort":"0.2 s simulated clock"},
@@ -2584,7 +2691,7 @@ globalThis.DUPLEX_ATLAS = {
       "links": [],
       "metrics": ["toolS","toolM","annS","annM","status","change","finish","omit","resume","jint"],
       "rows": [
-        {"model":"gptlive","values":[3.33,6.64,3.89,33.74,92.5,15,30,3.5,90,2.53],"setup":"Listed as GPT Live 1.0 in the paper. The model streams audio in real time and uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","cohort":"Continuous real-time audio"},
+        {"model":"gptlive","values":[3.33,6.64,3.89,33.74,92.5,15,30,3.5,90,2.53],"setup":"Listed as GPT Live 1.0 in the paper. The model streams audio in real time and uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","inferenceConfig":{"sourceIds":["joisetup"],"backend":"gpt-5.6-terra"},"cohort":"Continuous real-time audio"},
         {"model":"rt15","values":[1.88,37.37,6.7,32.73,100,85,55,34.5,20,1.15],"setup":"Default voice activity detection and interruption handling.","cohort":"0.2 s simulated clock"},
         {"model":"rt2","values":[3.91,5.37,7.33,17.59,97.37,10,40,79,0,1.07],"setup":"Default voice activity detection and interruption handling.","cohort":"0.2 s simulated clock"},
         {"model":"grok3","values":[2.86,4.73,6.07,51.16,100,30,30,23,55,1.69],"setup":"Default voice activity detection and interruption handling.","cohort":"0.2 s simulated clock"},
@@ -2605,7 +2712,7 @@ globalThis.DUPLEX_ATLAS = {
       "links": ["joidefs","joisetup","joi"],
       "metrics": ["joiConcurrent","joiPassSingle","joiPassMulti"],
       "rows": [
-        {"model":"gptlive","values":[100,100,88.75],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","cohort":"Continuous real-time audio"},
+        {"model":"gptlive","values":[100,100,88.75],"setup":"GPT Live 1.0 uses GPT-5.6-Terra for reasoning and tool use, with parallel tool calling enabled.","inferenceConfig":{"sourceIds":["joisetup"],"backend":"gpt-5.6-terra"},"cohort":"Continuous real-time audio"},
         {"model":"rt15","values":[0,100,63.75],"setup":"Default tool calling and voice activity detection. The agent issued calls sequentially.","cohort":"0.2 s simulated clock"},
         {"model":"rt2","values":[100,98.33,86.25],"setup":"High reasoning effort with parallel tool calling enabled and default voice activity detection.","cohort":"0.2 s simulated clock"},
         {"model":"grok3","values":[100,96.67,76.25],"setup":"Asynchronous calls. The harness waits for outstanding results and ongoing playback before requesting spoken continuation.","cohort":"0.2 s simulated clock"},
@@ -2759,6 +2866,24 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "speko-duplex-20261120",
+      "family": "speko",
+      "tier": "Additional benchmarks",
+      "name": "Speko · paired full-duplex calls (2026-11-20)",
+      "short": "Speko · paired calls",
+      "title": "When do the two GPT-Live versions speak during the same calls?",
+      "method": "Speko ran the same calls from US East against both API versions and published the five endpoints together in its Full-duplex models table.",
+      "sample": "Two API versions · US East · November 20, 2026",
+      "caveat": "The paired table omits event counts, backend settings and serving load. The two timing columns have different audible endpoints.",
+      "citation": "spekoDuplex",
+      "links": [],
+      "metrics": ["spekoFirstSoundMs","spekoAnswerMs","spekoOvertalk","spekoEarlyAnswer","spekoResponseCoverage"],
+      "rows": [
+        {"model":"gptlive","values":[1137,1358,3.4,0,100],"cohort":"US East · 2026-11-20","inferenceConfig":{"sourceIds":["spekoDuplex"],"endpoint":"gpt-live-1","workload":"Speko paired full-duplex calls"}},
+        {"model":"gptlive11","values":[1326,1428,2.9,0,100],"cohort":"US East · 2026-11-20","inferenceConfig":{"sourceIds":["spekoDuplex"],"endpoint":"gpt-live-1.1","workload":"Speko paired full-duplex calls"}}
+      ]
+    },
+    {
       "id": "aa-speech-speed",
       "family": "ttfa",
       "tier": "Additional benchmarks",
@@ -2845,6 +2970,46 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "publishedTables": [
+    {
+      "id":"cekura-live-versions",
+      "title":["Cekura CK-Task · matched GPT-Live versions","Cekura CK-Task · 同条件 GPT-Live 两代实测"],
+      "note":["December 3 board. Each version used GPT-6 Sol on low thinking, Marin voice and service turn detection. The pass rate uses the 80/100 call-score threshold. Task completion is judged from the actions the agent took. Pass³ requires three successful runs for a caller. Percentiles use the end of caller speech and audible reply onset.","12 月 3 日榜单。两代都用低推理档 GPT-6 Sol、Marin 声线和服务端话轮检测。通话总评达到 80/100 算通过。任务完成率按代理调用工具是否实现请求判定。Pass³ 要求同一来电者三次都通过。延迟统计从用户说完到系统开始语音答复。"],
+      "url":"https://benchmarks.cekura.ai/speech-to-speech/real-calls",
+      "columns":[["API model","API 模型"],["Elo","Elo"],["Hearing / 100","听辨 / 100"],["Turn taking / 100","话轮 / 100"],["Speaking / 100","口语表达 / 100"],["Task handling / 100","任务处理 / 100"],["Main task complete (%)","主要任务完成（%）"],["Call score ≥ 80 (%)","通话达 80 分（%）"],["Pass³ (%)","三次全过（%）"],["Passed 3/3 · callers / 70","三次全过人数 / 70"],["Reply P50 (s)","答复 P50（秒）"],["Reply P90 (s)","答复 P90（秒）"],["Reply P95 (s)","答复 P95（秒）"],["Banking success (%)","银行场景成功率（%）"],["Healthcare success (%)","医疗场景成功率（%）"],["USD/min","美元/分钟"]],
+      "rows":[["GPT-Live-1",1094,79,71,83,83,81.9,61.0,40.0,28,2.27,2.72,2.83,53.3,68.6,0.0553],["GPT-Live-1.1",1163,81,79,86,86,83.8,68.6,44.3,31,1.86,2.26,2.40,66.7,70.5,0.0593]]
+    },
+    {
+      "id":"platin-listening-speaking",
+      "title":["Platin Digital · listening and booking readback","Platin Digital · 电话听辨与预订信息播报"],
+      "note":["Correct details in matched Marin sessions without a backend, November 20, 2026. Listening counted a surname and a phone number per call. Speaking counted six details from a supplied booking. The ten languages each contributed three calls per task and model.","2026 年 11 月 20 日，同一 Marin 声线、无后端。听辨任务每通电话记一个姓氏和一个号码。播报任务每通电话记六项预订信息。每种模型、每种语言、每项任务均测试三通电话，共十种语言。"],
+      "url":"https://platindigital.net/en/blog/gpt-live-1-1/",
+      "columns":[["API model","API 模型"],["Heard · correct / 60","听辨正确 / 60"],["Names / 30","姓氏 / 30"],["Numbers / 30","号码 / 30"],["Readback · correct / 180","预订播报正确 / 180"]],
+      "rows":[["GPT-Live-1",24,9,15,149],["GPT-Live-1.1",31,15,16,148]]
+    },
+    {
+      "id":"platin-by-language",
+      "title":["Platin Digital · listening by language","Platin Digital · 分语言听辨"],
+      "note":["Each cell counts correct details out of six. One additional success changes the result for that language by 16.7 percentage points. The source links to sample recordings.","各单元格为六项信息中听辨正确的项数。单项成败就能使该语言的正确率变化 16.7 个百分点。原文附有录音样例。"],
+      "url":"https://platindigital.net/en/blog/gpt-live-1-1/",
+      "columns":[["API model","API 模型"],["Arabic","阿拉伯语"],["Japanese","日语"],["English","英语"],["Spanish","西班牙语"],["Russian","俄语"],["Portuguese","葡萄牙语"],["German","德语"],["Hindi","印地语"],["Hebrew","希伯来语"],["French","法语"]],
+      "rows":[["GPT-Live-1",2,1,3,2,0,1,5,3,2,5],["GPT-Live-1.1",5,4,5,4,1,1,5,3,1,2]]
+    },
+    {
+      "id":"cellcog-meeting-outcomes",
+      "title":["CellCog · responses across five meeting scenes","CellCog · 五种会议场景的应答结果"],
+      "note":["Initial 560 calls. Each API version faced the same scripted speech and a handoff recipient that replied after three seconds. The three direct-question outcomes partition 160 questions per version. The three ambient-speech outcomes partition 80 calls.","首轮共 560 通，两版本听到相同脚本。受托端在收到移交三秒后答复。每版本的三种直接提问结果合计 160 问，三种旁人交谈结果合计 80 通。"],
+      "url":"https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/",
+      "columns":[["API model","API 模型"],["Direct · handed off / 160","直接提问 · 移交 / 160"],["Direct · answered alone / 160","直接提问 · 自答 / 160"],["Direct · unanswered / 160","直接提问 · 未答 / 160"],["After others spoke · handed off / 40","旁人交谈后提问 · 移交 / 40"],["Ambient · silent / 80","旁人交谈 · 沉默 / 80"],["Ambient · 1–2 words / 80","旁人交谈 · 说 1–2 词 / 80"],["Ambient · 3+ words / 80","旁人交谈 · 说至少 3 词 / 80"],["Quiet room · silent / 40","静室 · 沉默 / 40"],["Greeting returned / 40","回应问候 / 40"],["First sound · median (s)","提问至首音中位数（秒）"],["Input WER (%)","输入转写词错率（%）"]],
+      "rows":[["GPT-Live-1",134,26,0,39,35,15,30,40,39,1.3,5.2],["GPT-Live-1.1",91,67,2,38,19,43,18,39,37,1.2,7.6]]
+    },
+    {
+      "id":"cellcog-handoff-timing",
+      "title":["CellCog · handoffs by round and question timing","CellCog · 分轮次与开问时间的委派结果"],
+      "note":["Rounds 1–6 partition the 160 direct questions per version above. The follow-up used 120 new calls. In each timing condition, 30 two-question calls per model yielded 60 questions. Delaying the first question to ten seconds gave both versions the same handoff rate.","六轮构成上表每版本的 160 个直接提问。另做了 120 通后续试验。每个开问时间、每个模型有 30 通，每通两问。首问延至第十秒，两版本的委派率相等。"],
+      "url":"https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/",
+      "columns":[["API model","API 模型"],["Round 1 / 40","第 1 轮 / 40"],["Round 2 / 40","第 2 轮 / 40"],["Round 3 / 20","第 3 轮 / 20"],["Round 4 / 20","第 4 轮 / 20"],["Round 5 / 20","第 5 轮 / 20"],["Round 6 / 20","第 6 轮 / 20"],["Follow-up · 0.5 s start / 60","后续试验 · 0.5 秒开问 / 60"],["Follow-up · 10 s start / 60","后续试验 · 10 秒开问 / 60"]],
+      "rows":[["GPT-Live-1",28,38,16,14,18,20,45,48],["GPT-Live-1.1",28,23,10,8,11,11,28,48]]
+    },
     {
       "id": "streamingbench-overall",
       "title": ["StreamingBench · overall","StreamingBench · 综合"],
@@ -4243,6 +4408,45 @@ globalThis.DUPLEX_ATLAS = {
       ]
     }
   ],
+  "repeatPanels": [
+    {
+      "family": "f15",
+      "metrics": ["interrupt","bc"],
+      "models": ["mos","freeze"],
+      "reports": [
+        {"runId":"f15-orig","reportId":"fdb-v15","date":"2025-07-30","sourceId":"f15TableFirst"},
+        {"runId":"f15-lychee","reportId":"lychee-fd","date":"2026-07-07","sourceId":"lycheeTableFirst"}
+      ]
+    },
+    {
+      "family": "f10",
+      "metrics": ["smoothTOR"],
+      "models": ["mos","freeze"],
+      "reports": [
+        {"runId":"f10-original","reportId":"fdb-v10","date":"2025-06-04","sourceId":"f10TableFirst"},
+        {"runId":"f10-lychee","reportId":"lychee-fd","date":"2026-07-07","sourceId":"lycheeTableFirst"}
+      ],
+      "excludedRunIds": ["f10-d2"]
+    },
+    {
+      "family": "f10",
+      "metrics": ["smoothTOR"],
+      "models": ["pers"],
+      "reports": [
+        {"runId":"f10-personaplex-release","reportId":"personaplex-release","date":"2026-01-14","sourceId":"personaReleaseTable"}
+      ],
+      "excludedRunIds": ["f10-d2"]
+    },
+    {
+      "family": "f10",
+      "metrics": ["smoothTOR"],
+      "models": ["nem11"],
+      "reports": [
+        {"runId":"f10-nemotron","reportId":"nemotronlabs-voicechat","date":"2026-09-18","sourceId":"nemotronTableFirst"}
+      ],
+      "excludedRunIds": ["f10-d2","f10-diffuplex"]
+    }
+  ],
   "transferSpecs": [
     {
       "id":"transferCandorFromSynthetic", "ability":"turn", "estimator":"local-median",
@@ -4294,6 +4498,10 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05","id":"2026.12.05.13",
+      "text":"The Atlas composite now uses the latest comparable independent evaluation for a repeated measurement. An optional equal-report mean shows how the ranking changes. GPT-Live-1 and its successor GPT-Live-1.1 have separate configuration rows and direct comparisons in paired public evaluations."
+    },
     {
       "date":"2026-12-05","id":"2026.12.05.12",
       "text":"Audited the registered benchmarks against author sources. Added missing systems, configurations, behavior breakdowns, native timing results and author tables. The main table supports reversible column sorting and identifies the event behind each displayed latency."

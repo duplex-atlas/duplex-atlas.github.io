@@ -8,7 +8,8 @@ globalThis.atlasConditions = (() => {
     "mptStopP50", "mptStopP10", "mptStopP90", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90",
     "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
     "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
-    "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency"]);
+    "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency",
+    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50"]);
   const isTimeMetric = id => timeMetrics.has(id);
   const isIB = run => run.family === "interaction";
   const isJoi = run => run.family === "joi";
@@ -34,6 +35,10 @@ globalThis.atlasConditions = (() => {
       nem3Api:"api", q35:"api", grok:"api", rt21:"api", gem25:"api"},
     multi: {gptlive:"api", gem38:"api", step:"api", mini:"h100", vuns:"h100"},
     mtalk: {human:"human"},
+    speko: {gptlive:"api", gptlive11:"api"},
+    platin: {gptlive:"api", gptlive11:"api"},
+    cellcog: {gptlive:"api", gptlive11:"api"},
+    ckTask: {gptlive:"api", gptlive11:"api"},
     "tau-i18n": {gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api"},
     ttfa: {gem4:"api"}
   };

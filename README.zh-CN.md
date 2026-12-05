@@ -22,6 +22,12 @@ Atlas 将全双工交互分成七个评价方面。六项能力覆盖 19 种可�
 
 每项能力有 15 分表现分，由所属行为等分。对于“回应打断后的新请求”和“听者附和后继续原话题”，一份认可实测即可取得整个行为的计分权重。按预先规定的顺序优先采用 FDB v1.5 的实测，其次采用 InteractionBench 的原始成绩，零分照常选用。这两种协议的结果尚无可靠换算关系，版本对照表另列重叠语音行为仅用 FDB 时的名次。真正不同的条件保留各自权重，例如对话前与对话中途收到静默指令。[评分方法](https://duplex-atlas.github.io/zh/#atlas-method) · [全部 36 个版本的新旧排名](./reviews/2026.12.05.9.md)
 
+同一指标有多份可比的独立实测时，主榜默认采用最近公开的那次评测，也可切换到各报告等权平均。Moshi 两次打断应答率分别为 50% 和 61%，听者附和后继续说话的比例分别为 6% 和 26%。默认取 61% 和 26%，均值为 55.5% 和 16%。[默认排名](https://duplex-atlas.github.io/zh/?q=Moshi#leaderboard) · [按报告平均](https://duplex-atlas.github.io/zh/?q=Moshi&repeats=mean#leaderboard)
+
+GPT-Live-1 可搭配不同推理后端。主榜按各报告确认的受测配置分别计算表现、能力背书和名次。InteractionBench 用 GPT-5.5，OpenAI 的 FDB v3 工具测试用 Terra 低推理档，Joi 用 GPT-5.6-Terra，Sierra 用 GPT-6 Astra 中推理档。MultiPartyTurnBench 记录了由模型自行控制话轮的 Marin 会话，未披露推理后端，该报告的成绩单列。[查看 GPT-Live-1 的受测配置](https://duplex-atlas.github.io/zh/?q=GPT-Live-1#leaderboard) · [InteractionBench 配置](https://arxiv.org/html/2611.02430v1#S5.T3) · [MultiPartyTurnBench 配置](https://arxiv.org/html/2610.20172v1#A7.T33)
+
+比较初版与 1.1，可以直接看同条件实测。搭配 GPT-6 Sol 低推理档，两代在 Cekura 上的任务完成率分别为 81.9% 和 83.8%。CellCog 在开场即提问的实验中记录到，两代分别成功转交 134/160 和 91/160 个问题。把首次提问推迟到第 10 秒，两者都是 48/60。[Cekura 原表](https://benchmarks.cekura.ai/speech-to-speech/real-calls) · [并排查看 CellCog 两代成绩](https://duplex-atlas.github.io/zh/?run=cellcog-live-11&metric=cellDirect&a=gptlive&b=gptlive11&pair=cellcog-live-11#compare)
+
 Qwen-Audio-3.0 在听者附和、旁人交谈和背景人声下的续答率是 98%、82%、26%，分别贡献 4.90、4.10、1.30 分，抗误打断的表现分共 **10.30/15**。Google 披露 Gemini 4 Live 在 Tau Voice v2 上取得 79.6%，为“端到端任务完成”贡献 **2.985/3.75 分**，同时为任务执行能力提供一次实测背书。[Qwen 表 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Google 原始报告](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)
 
 Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 79.9%，已按该配置单独收录。Sierra 的 Gemini 3.8 Live 68.5% 明确采用扩展思考档，Google 的 65.1% 未披露对应档位。两份成绩保留各自的设置。[Sierra 原始报告](https://sierra.ai/blog/tau-i18n) · [已收录的 Sierra 实测](https://duplex-atlas.github.io/zh/?run=tau-i18n&metric=tau#explore)
@@ -57,7 +63,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-当前快照包含 68 个模型条目，其中 38 个开放权重、30 个托管 API。65 个有 Atlas 名次，6 个具备完整 FDB 三项综合分。另有 23 个研究或人类基线可在场景评测和模型资料中查看。
+模型库含 69 个版本（38 个开放权重，31 个托管 API）和 23 个研究或人类基线。Atlas 主榜按受测设置列出 80 个模型或配置条目，其中 78 个有名次。6 个模型版本具备完整的 FDB 三项综合分。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -81,7 +87,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.05.12` 的 79 张场景评测表含 3,180 个公开实测数值。另有 49 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存；Daily-Omni 列出两种部署各 10 项指标。[逐模型分数变化](./reviews/2026.12.05.12.md) · [数据与修订记录](./atlas-data.js)
+`2026.12.05.13` 的 83 张场景评测表含 3,226 个公开实测数值。另有 54 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存；Daily-Omni 列出两种部署各 10 项指标。[逐模型分数变化](./reviews/2026.12.05.13.md) · [数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

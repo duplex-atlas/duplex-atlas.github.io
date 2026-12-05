@@ -1,6 +1,53 @@
 [
   {
     "family": [
+      "platin"
+    ],
+    "name": "Platin Digital · GPT-Live phone test",
+    "channels": [
+      "https://platindigital.net/en/blog/gpt-live-1-1/"
+    ],
+    "finding": "The authors tested GPT-Live-1 and 1.1 with Marin and no backend over 120 calls across ten languages. Compare the two versions within this protocol.",
+    "limits": "Sixty dictated details and 180 system-provided details per version. Each language had three trials per test and version."
+  },
+  {
+    "family": [
+      "cellcog"
+    ],
+    "name": "CellCog · meeting delegation",
+    "channels": [
+      "https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/"
+    ],
+    "finding": "The authors alternated the versions across the same English meeting scripts. The timing follow-up is a separate set of calls.",
+    "limits": "The employee is a fixed-response stand-in. The first question is at 0.5 s or 10 s depending on the condition."
+  },
+  {
+    "family": [
+      "speko"
+    ],
+    "name": "Speko · speech-to-speech calls",
+    "channels": [
+      "https://speko.com/benchmarks/s2s",
+      "https://speko.com/benchmarks/data.json"
+    ],
+    "finding": "The dated Full-duplex models table compares both GPT-Live versions on the same US East calls.",
+    "limits": "Track the run date and panel title. The surrounding aggregate leaderboard reports different populations and summary values."
+  },
+  {
+    "family": ["gptLiveReleases", "ckTask", "jarvisBench"],
+    "name": "GPT-Live release and candidate leaderboard monitoring",
+    "channels": [
+      "https://developers.openai.com/api/docs/changelog",
+      "https://developers.openai.com/api/docs/models/gpt-live-1.1",
+      "https://benchmarks.cekura.ai/speech-to-speech/sts-index",
+      "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
+      "https://voicearena.com/jarvis-bench"
+    ],
+    "finding": "Follow new API versions and check evaluated voice endpoints, delegated models and reasoning settings before accepting a comparison.",
+    "limits": "Treat composites over settings as a separate reported outcome. A shared voice model name does not establish a matched reasoning backend."
+  },
+  {
+    "family": [
       "joi"
     ],
     "name": "Joi-Bench-Task",
