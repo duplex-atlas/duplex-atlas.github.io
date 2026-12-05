@@ -16,6 +16,7 @@
   <script src="../atlas-zh.js" defer></script>
   <script src="../atlas-conditions.js" defer></script>
   <script src="../atlas-ranking.js" defer></script>
+  <script src="../atlas-estimates.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas.js" defer></script>
   <script src="../leaderboard.js" defer></script>
@@ -104,8 +105,14 @@
       <dt>对话质量</dt><dd>取 InteractionBench 表 4 的对话事实核查题通过率，分母为可评分的追问。</dd>
       <dt>任务执行</dt><dd>取 FDB v3 的工具题严格通过率，要求一次完成所有规定调用、无额外调用且参数正确。</dd>
     </dl></details>
-    <p>一个版本至少要有五个百分比中的三项，且来自至少两个协议，才计算综合分。已有百分比等权平均。不同模型可能凭不同项目上榜。若同一指定指标有多份尚未对齐的结果，分别保留在原表。总分显示一位小数，同分并列。</p>
+    <p>一个版本至少要有五个百分比中的三项，且来自至少两个协议，才计算综合分。已有百分比等权平均。不同模型可能凭不同项目上榜。同一指标的多份未对齐结果按来源分别展示。已知各项使用不同推理后端时，只展示各项分数。总分显示一位小数，同分并列。</p>
     <p><strong>算例。</strong>Gemini 3.1 Flash Live Preview 的话轮窗口、事实核查和严格工具题通过率分别为 96%、88% 和 54%，综合分为（96 + 88 + 54）÷ 3 = <strong>79.3</strong>。它的回复起声中位数 1,115 毫秒单列。如果另外两个百分比均取 0 或均取 100，五项均分的端点为 47.6 和 87.6，这个范围没有概率含义。 <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 4、5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 表 2</a></p>
+  </section>
+  <section id="estimation-method" class="index-method">
+    <h2>缺少的分数怎么推算？</h2>
+    <p><strong>更换题型占比。</strong>结合 FDB v3 表 2 和表 4 可以唯一还原三组录音数：简单题 36 道、中等题 34 道、困难题 30 道。GPT-Realtime-1.5 在三组分别通过 27、20、13 道，因此中等与困难题的合计通过率是 33/64，即 51.56%。若按 Joi 单工具与多工具题的 60:80 占比，为 FDB 单步题和较复杂题重新加权，得到 <strong>61.61%</strong>。这个数描述同一套 FDB 题目和部署在新权重下的表现。Joi 多工具题可能要求并发调用五个工具，FDB 的多个步骤则可能调用同一工具。<a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 分难度结果</a> · <a href="https://arxiv.org/html/2611.12118v1#S4.SS1">Joi 题目构成</a></p>
+    <p>Joi-Bench 的 140 道题分为 60 道单工具题和 80 道多工具题。Atlas 在每组内检查，哪些整数通过题数能得到表 5 保留两位小数的百分比。两组都只有一个解时，就能相加得到这套题的首次通过率。例如 GPT-Live-1 两组分别通过 60 题和 71 题，合计 <strong>131/140，四舍五入为 93.57%</strong>。<a href="?axis=tools&amp;measure=joiPassPooled#leaderboard">查看五个模型的推算结果</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a></p>
+    <p>推算另一套测试上的表现，还要核实模型配置，并遮住已知答案来回测。以最初的 FDB 报告和 Qwen 报告为例，按 Realtime-1.5 的两套分数之差，从 Joi 多工具分推算 Realtime-2 的 FDB 分会得到 82.5%，Qwen 表 11 的实测为 56%。反向检验也差 26.5 个百分点，且两个参照均属同一模型系列。因此榜单保留原始分数，这种跨测试换算暂不计分。<a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB 原始评测</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Qwen 表 11</a></p>
   </section>
   <section id="comparison-method" class="index-method">
     <h2>什么条件下可以比较两个结果？</h2>

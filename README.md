@@ -8,7 +8,13 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 Atlas tracks six areas. Five percentage references contribute to the provisional composite: responding to an interruption and continuing after a listener backchannel (FDB v1.5), entering the reply window and answering from conversation context (InteractionBench), and strict tool-task Pass@1 (FDB v3). Stopping, reply onset and tool times keep their units, clock and measurement boundary. Current FDB reports do not provide a common calibration for a cross-hardware stop score.
 
-Of 31 model versions, 21 have a reference percentage and 8 meet the composite threshold of at least three references from at least two protocols. The mean gives each covered reference equal weight. Coverage and evaluated configurations can differ. For example, Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) / 3 = **79.3** on three of five percentages. Its 1,115 ms reply onset is visible in the latency evidence. [Method and worked example](https://duplex-atlas.github.io/#atlas-method)
+Of 32 model versions, 22 have at least one scored reference and 8 qualify for the composite. This requires three references from at least two protocols with no known conflict in the tested reasoning backend. Available references have equal weight. For example, Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) / 3 = **79.3**. [Method and worked example](https://duplex-atlas.github.io/#atlas-method)
+
+## Calculated tool results
+
+Five Joi-Bench systems have a reconstructed 140-case pass rate. For GPT-Live-1, 60 single-tool and 71 multi-tool passes give **131/140 = 93.57%**. FDB Tables 2 and 4 also identify the counts in each difficulty group. Reweighting the original FDB results to the 60:80 split used in Joi gives GPT-Realtime-1.5 **61.61%** on FDB tasks at that mix. Each calculated result shows its formula, source groups and interpretation. [Calculated results](https://duplex-atlas.github.io/?axis=tools&measure=joiPassPooled#leaderboard) · [Method and transfer check](https://duplex-atlas.github.io/#estimation-method)
+
+Fourteen versions have a published FDB v3 strict pass rate. OpenAI reports **87%** for GPT-Live-1 with Terra at low reasoning effort. Its InteractionBench result used GPT-5.5, so the two configurations do not form a composite. GPT-Realtime-2 has separate 56% and 58% measurements in Qwen’s and OpenAI’s reports. The open-weight NemotronLabs VoiceChat-11B scored 33% in NVIDIA’s evaluation. [OpenAI evaluation](https://openai.com/index/introducing-gpt-live-1-in-the-api/#gpt-live-card-6) · [Qwen Table 11](https://arxiv.org/html/2609.25176v1#S6.T11) · [NVIDIA Table 4](https://arxiv.org/html/2609.21967v2#S5.T4)
 
 ## Compare the test conditions
 
@@ -24,7 +30,7 @@ Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 Daily-Omni qu
 
 **FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
-The current snapshot includes 31 model versions (12 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Four research or human baselines are available in the scenario explorer and model library.
+The current snapshot includes 32 model versions (13 open weights, 19 hosted APIs). Six have a complete FDB three-part score. Access badges describe how the evaluated version is available. Filter by access to see which models qualify while keeping their scores and ranks in the selected comparison. Four research or human baselines are available in the scenario explorer and model library.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -42,7 +48,7 @@ The model library lists inputs, outputs, training data, training methods, weight
 
 ## Data and maintenance
 
-Snapshot `2026.12.05.2` covers 492 public values in 20 evaluation tables and 35 models and baselines. The hardware calculator also includes seven measured RTF values and one published out-of-memory result. The separate Daily-Omni deployment example displays four measures for each of two configurations. [Dataset and revision history](./atlas-data.js)
+Snapshot `2026.12.05.3` covers 523 published values in 24 evaluation tables and 36 models and baselines. The leaderboard also shows 15 calculated tool results across nine model versions. The hardware calculator contains seven measured RTF values and one out-of-memory result. Daily-Omni adds four deployment measures for each of two configurations. [Dataset and revision history](./atlas-data.js) · [Calculations](./atlas-estimates.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

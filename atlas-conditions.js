@@ -25,7 +25,8 @@ globalThis.atlasConditions = (() => {
     ttfa: {gem4:"api"}
   };
   function pathFor(run, id) {
-    if (run.family === "f3" && !["f3-orig","f3-latencies"].includes(run.id)) return "unspecified";
+    if (run.id === "f3-openai") return "api";
+    if (run.family === "f3" && !["f3-orig","f3-latencies","f3-difficulty"].includes(run.id)) return "unspecified";
     return (paths[run.id] || paths[run.family])?.[id] || "unspecified";
   }
   const pathNames = {
@@ -42,6 +43,9 @@ globalThis.atlasConditions = (() => {
     unspecified:["Deployment path not established for this row", "本条结果的部署路径尚未核实"]
   };
   const protocolNotes = {
+    "f3-openai":["Two vendor release charts report FDB v3 tool calls and spoken response quality. GPT-Live-1 used Terra at low reasoning effort. Per-system sample counts and endpoint settings are undisclosed.", "厂商以两张图报告 FDB v3 工具调用与口头回复质量。GPT-Live-1 使用 Terra 后端、低推理档。逐系统分母和端点设置未披露。"],
+    "f15-nemotron":["Table 2 classifies the tested model's reactions to a listener backchannel. The paper does not give the number of scored trials or the inference precision for this evaluation.", "表 2 对该模型遇到用户附和时的行为进行分类。这项评测未披露有效试次数或推理精度。"],
+    "f3-nemotron":["Table 4 reports the authors’ FDB v3 evaluation. The tested model must complete each required tool call with correct arguments. The exact serving settings are undisclosed.", "表 4 给出作者在 FDB v3 上的评测。模型需完成规定工具调用且参数正确。具体服务部署设置未披露。"],
     "f15-orig":["English controlled overlaps: 200 interruption prompts, 99 listener acknowledgments, 100 side-talk and 100 background utterances. GPT-4o classifies the ASR transcript. Silero VAD supplies stop and response boundaries.", "英语受控重叠语音。设计含 200 条打断、99 条附和、100 条旁人交谈和 100 条背景人声。GPT-4o 按转写内容分类，Silero VAD 确定停声和回复边界。"],
     "f15-qwen":["Public FDB v1.5 panel in Qwen Table 10. Respond and Resume are separate outcomes. Stop and response time have different boundaries. Per-model effective trial counts and the client path are unconfirmed.", "Qwen 表 10 的公开 FDB v1.5 部分。回应新请求与继续原话题是两种结果。停声与回复使用不同计时边界。逐模型有效样本数和客户端路径尚未核实。"],
     "f15-venus":["Table 6 separates newly evaluated systems from attributed results. Atlas indexes the three newly reported rows. Exact replay settings and effective counts for each model are unconfirmed.", "表 6 区分本报告评测与转引结果。本站收录其中三条本报告的结果。各模型的回放设置及实际分母尚未核实。"],
@@ -61,6 +65,9 @@ globalThis.atlasConditions = (() => {
   };
   // Stable English keys refer to primary sources in the shared dataset.
   const sourceIds = {
+    "f3-difficulty":["f3tiers","f3"],
+    "f3-openai":["gptFdResponse","f3"],
+    "f15-nemotron":["f15","nemCard"], "f3-nemotron":["f3","nemCard"],
     "f15-qwen":["f15"], "f15-venus":["f15"], "f10-qwen":["f10method"],
     "f3-qwen":["f3"], "f3-venus":["f3"], "f3-latencies":["f3"],
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
@@ -71,7 +78,7 @@ globalThis.atlasConditions = (() => {
   // campaign. A benchmark family, checkpoint name or API alias is insufficient.
   const campaigns = {
     "f15-orig":"f15-original", "f10-qwen":"qwen-f10", "f15-qwen":"qwen-f15",
-    "f3-orig":"f3-original", "f3-latencies":"f3-original",
+    "f3-orig":"f3-original", "f3-latencies":"f3-original", "f3-difficulty":"f3-original",
     interaction:"ib", "interaction-timing":"ib", joi:"joi", "joi-tools":"joi",
     multi:"mpt", "multi-latency":"mpt"
   };

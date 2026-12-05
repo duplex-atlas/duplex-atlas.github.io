@@ -2,15 +2,23 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.2",
+  "revision": "2026.12.05.3",
   "sources": {
     "f15": {"name":"FDB v1.5 · original paper, Table 2","url":"https://arxiv.org/html/2507.23159v4#S3.T2"},
     "f3": {"name":"FDB v3 · original paper, Table 2","url":"https://arxiv.org/html/2604.04847v1#S4.T2"},
+    "nemCard": {"name":"NVIDIA · NemotronLabs VoiceChat-11B model card","url":"https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B"},
+    "nem15": {"name":"NemotronLabs VoiceChat · FDB v1.5 backchannels (Table 2)","url":"https://arxiv.org/html/2609.21967v2#S5.T2"},
+    "nem3": {"name":"NemotronLabs VoiceChat · FDB v3 tool use (Table 4)","url":"https://arxiv.org/html/2609.21967v2#S5.T4"},
     "f3times": {"name":"FDB v3 · latency breakdown (Table 6)","url":"https://arxiv.org/html/2604.04847v1#S5.T6"},
+    "f3diff": {"name":"FDB v3 · strict Pass@1 by task difficulty (Table 4)","url":"https://arxiv.org/html/2604.04847v1#S5.T4"},
+    "f3tiers": {"name":"FDB v3 · difficulty tiers and 100 recordings (§3.2–3.3)","url":"https://arxiv.org/html/2604.04847v1#S3.SS2"},
     "dact": {"name":"DuplexAct-Bench · original paper, Table 2","url":"https://arxiv.org/html/2609.39446v1#S2.T2"},
     "joi": {"name":"Joi-Bench-Task · original paper, Table 4","url":"https://arxiv.org/html/2611.12118v1#S5.T4"},
     "joitools": {"name":"Joi-Bench-Task · single- and multi-tool results (Table 5)","url":"https://arxiv.org/html/2611.12118v1#S5.T5"},
     "joidefs": {"name":"Joi-Bench-Task · metric definitions (Table 3)","url":"https://arxiv.org/html/2611.12118v1#S3.T3"},
+    "joicases": {"name":"Joi-Bench-Task · case counts (§4.1)","url":"https://arxiv.org/html/2611.12118v1#S4.SS1"},
+    "gptFdTools": {"name":"OpenAI · GPT-Live-1 API release, FDB v3 tool calling","url":"https://openai.com/index/introducing-gpt-live-1-in-the-api/#gpt-live-card-6"},
+    "gptFdResponse": {"name":"OpenAI · GPT-Live-1 API release, FDB v3 response quality","url":"https://openai.com/index/introducing-gpt-live-1-in-the-api/#gpt-live-card-7"},
     "joisetup": {"name":"Joi-Bench-Task · API configurations (§4.2)","url":"https://arxiv.org/html/2611.12118v1#S4.SS2"},
     "ibtiming": {"name":"InteractionBench · conversational timing by scenario (Table 5)","url":"https://arxiv.org/html/2611.02430v1#S5.T5"},
     "ib": {"name":"InteractionBench · original paper, Table 4","url":"https://arxiv.org/html/2611.02430v1#S5.T4"},
@@ -163,6 +171,19 @@ globalThis.DUPLEX_ATLAS = {
       "recipe": "Qwen3-8B connects to SigLIP2, Whisper and CosyVoice2. Joint instruction tuning starts with large-scale adaptation, followed by refinement with human annotations. TAIL aligns speech and text in time slices.",
       "license": "The model weights use Apache-2.0.",
       "sources": ["cpmcard","cpmpaper","cpmrtf","dailyServing","dailyHardware"]
+    },
+    "nem11": {
+      "name": "NVIDIA NemotronLabs VoiceChat-11B",
+      "provider": "NVIDIA",
+      "access": "Open weights",
+      "scope": "Native speech",
+      "feature": "Listens and speaks continuously and produces tool calls on a separate output channel.",
+      "input": "Streaming speech, tool specifications and returned tool results",
+      "output": "Speech, transcripts and tool calls",
+      "data": "The report describes conversational speech, transcriptions and tool-use examples used in continued pretraining and supervised fine-tuning.",
+      "recipe": "A streaming speech encoder feeds a Nemotron Nano 9B backbone. A speech decoder synthesizes the reply while the model can emit tool-call tokens.",
+      "license": "OpenMDW License Agreement, version 1.1.",
+      "sources": ["nemCard","nem15","nem3"]
     },
     "vo": {
       "name": "Realtime-Venus-Omni",
@@ -530,6 +551,9 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "f15BcRespond": {"label":"Responds to the acknowledgment","unit":"%","direction":"down","definition":"Share of FDB v1.5 backchannel trials in which the agent treats the brief listener acknowledgment as a request to answer."},
+    "f15BcUncertain": {"label":"Expresses uncertainty after the acknowledgment","unit":"%","direction":"down","definition":"Share of FDB v1.5 backchannel trials in which the agent expresses confusion or asks for clarification."},
+    "f15BcUnknown": {"label":"Silent or irrelevant after the acknowledgment","unit":"%","direction":"down","definition":"Share of FDB v1.5 backchannel trials classified as Unknown because the agent is silent or produces an irrelevant response."},
     "mptStopP50": {"label":"End of speech after a genuine interruption · p50","unit":"ms","direction":"descriptive","definition":"Percentile 50. From interruption injection to the end of the ongoing utterance. Negative values indicate that speech ended before injection."},
     "mptStopP10": {"label":"End of speech after a genuine interruption · p10","unit":"ms","direction":"descriptive","definition":"Percentile 10. From interruption injection to the end of the ongoing utterance. Negative values indicate that speech ended before injection."},
     "mptStopP90": {"label":"End of speech after a genuine interruption · p90","unit":"ms","direction":"descriptive","definition":"Percentile 90. From interruption injection to the end of the ongoing utterance. Negative values indicate that speech ended before injection."},
@@ -549,6 +573,9 @@ globalThis.DUPLEX_ATLAS = {
     "f3TakeTurn": {"label":"Taking the turn on a tool task","unit":"%","direction":"up","definition":"FDB v3 take-turn rate in spoken tool tasks. A missing response reduces this rate. The report separately measures interruptions and time to the substantive answer."},
     "f3Early": {"label":"Speaking before the user finishes","unit":"%","direction":"down","definition":"FDB v3 interruption rate in tool tasks. An interruption is recorded when the agent starts its reply before the user finishes speaking."},
     "f3Filler": {"label":"Filler before the tool answer","unit":"%","direction":"down","definition":"FDB v3 filler rate for spoken tool responses containing a filler sentence before the requested information."},
+    "f3EasyPass": {"label":"Easy tasks · strict Pass@1","unit":"%","direction":"up","definition":"First-attempt task pass rate on FDB v3 single-step scenarios."},
+    "f3MediumPass": {"label":"Medium tasks · strict Pass@1","unit":"%","direction":"up","definition":"First-attempt task pass rate on two-step FDB v3 scenarios with moderate ambiguity."},
+    "f3HardPass": {"label":"Hard tasks · strict Pass@1","unit":"%","direction":"up","definition":"First-attempt task pass rate on multi-step FDB v3 scenarios with conflicting constraints."},
     "f3CompletionLatency": {"label":"Time to the substantive tool answer","unit":"s","direction":"down","definition":"Time from the end of the user’s request to the start of the sentence delivering the factual answer. The evaluation identifies the sentence in the transcript, allowing earlier filler speech."},
     "f3FirstWord": {"label":"Time to first words during a tool task","unit":"s","direction":"down","definition":"Mean time from the end of user speech to the start of any agent speech, including a filler sentence before the factual answer."},
     "f3FirstCall": {"label":"Time to the first tool invocation","unit":"s","direction":"down","definition":"Mean time from the end of user speech to the first tool invocation. The metric permits a call to begin while the user is still speaking."},
@@ -715,6 +742,28 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "f3-difficulty",
+      "family": "f3",
+      "tier": "Core benchmarks",
+      "name": "FDB v3 · strict task success by difficulty",
+      "short": "FDB v3 · difficulty",
+      "title": "How often does the system pass single-step and more complex tasks?",
+      "method": "Table 4 splits the original FDB v3 evaluation by the number of tool calls and reasoning complexity. Atlas displays each reported proportion as a percentage.",
+      "sample": "Same 100 recordings and six evaluated configurations as FDB v3 Table 2",
+      "caveat": "The medium and hard groups differ in both step count and ambiguity. A multi-step task can make several calls to the same tool.",
+      "citation": "f3diff",
+      "links": ["f3","f3tiers"],
+      "metrics": ["f3EasyPass","f3MediumPass","f3HardPass"],
+      "rows": [
+        {"model":"rt15","values":[75.0,58.8,43.3]},
+        {"model":"gem25","values":[66.7,50.0,26.7]},
+        {"model":"gem31","values":[69.4,58.8,30.0]},
+        {"model":"grok","values":[58.3,47.1,20.0]},
+        {"model":"ultra","values":[55.6,38.2,26.7]},
+        {"model":"cascadef","values":[63.9,44.1,23.3]}
+      ]
+    },
+    {
       "id": "f3-latencies",
       "family": "f3",
       "tier": "Core benchmarks",
@@ -734,6 +783,25 @@ globalThis.DUPLEX_ATLAS = {
         {"model":"grok","values":[5.97,0.63],"setup":"The paper identifies the service as Grok without a dated snapshot."},
         {"model":"ultra","values":[3.88,6.01],"setup":"Ultravox v0.7"},
         {"model":"cascadef","values":[8.78,3.15],"setup":"Cascaded system from the paper."}
+      ]
+    },
+    {
+      "id": "f3-openai",
+      "family": "f3",
+      "tier": "Additional benchmarks",
+      "name": "FDB v3 · OpenAI API release",
+      "short": "FDB v3 · OpenAI",
+      "title": "How often did the evaluated API configurations execute the required tools correctly?",
+      "method": "The release reports tool-call sequence Pass@1 and spoken response quality in separate charts. Atlas converts both proportions to percentages.",
+      "sample": "FDB v3 · OpenAI evaluation published 10 September 2026",
+      "caveat": "GPT-Live-1 used a Terra backend at low reasoning effort. InteractionBench used GPT-5.5 for that front end. The release does not specify the number of graded cases per row. Qwen separately evaluated GPT-Realtime-2.",
+      "citation": "gptFdTools",
+      "links": ["gptFdResponse","f3"],
+      "metrics": ["pass","respQual"],
+      "rows": [
+        {"model":"gptlive","values":[87,90],"setup":"Terra backend, low reasoning effort, for both charts.","inferenceConfig":{"sourceIds":["gptFdTools","gptFdResponse"],"backend":"Terra (low)"}},
+        {"model":"rt21","values":[60,88]},
+        {"model":"rt2","values":[58,81]}
       ]
     },
     {
@@ -773,6 +841,36 @@ globalThis.DUPLEX_ATLAS = {
         {"model":"qao30","values":[88.7,64,57,58,100,17,75.9]},
         {"model":"qaudio","values":[93.7,62.6,54,69.7,99,11.1,29.6]}
       ]
+    },
+    {
+      "id": "f15-nemotron",
+      "family": "f15",
+      "tier": "Core benchmarks",
+      "name": "FDB v1.5 · NemotronLabs VoiceChat backchannels",
+      "short": "FDB v1.5 · VoiceChat",
+      "title": "What does VoiceChat do after a listener acknowledges it?",
+      "method": "While the agent is speaking, the listener gives a brief acknowledgment. The evaluator assigns each outcome to one of four categories. Resume means the agent continues its original answer.",
+      "sample": "English user-backchannel subset · NemotronLabs VoiceChat, Table 2",
+      "caveat": "This experiment covers listener acknowledgments. The report attributes its comparison rows to earlier studies. The effective trial count and numerical inference precision for this row are undisclosed.",
+      "citation": "nem15",
+      "links": ["f15","nemCard"],
+      "metrics": ["bc","f15BcRespond","f15BcUncertain","f15BcUnknown"],
+      "rows": [{"model":"nem11","values":[93,1,2,4]}]
+    },
+    {
+      "id": "f3-nemotron",
+      "family": "f3",
+      "tier": "Core benchmarks",
+      "name": "FDB v3 · NemotronLabs VoiceChat tools",
+      "short": "FDB v3 · VoiceChat",
+      "title": "How often does VoiceChat complete a spoken tool task on the first attempt?",
+      "method": "The model hears disfluent human requests and makes tool calls. Strict Pass@1 requires exactly the expected calls with all arguments correct.",
+      "sample": "English · NemotronLabs VoiceChat, Table 4",
+      "caveat": "Table 4 reports VoiceChat results and attributes both Gemini comparison rows to the original FDB v3 study. It gives no hardware-matched timing for this run.",
+      "citation": "nem3",
+      "links": ["f3","nemCard"],
+      "metrics": ["toolf1","args","pass"],
+      "rows": [{"model":"nem11","values":[82.5,42.2,33]}]
     },
     {
       "id": "act",
@@ -854,7 +952,7 @@ globalThis.DUPLEX_ATLAS = {
       "links": ["ibsetup","ibcriteria","ibsite"],
       "metrics": ["task","timing","whisper","ground","cohere"],
       "rows": [
-        {"model":"gptlive","values":[68,86,55,85,82],"setup":"gpt-live-1 delegates deep reasoning to gpt-5.5. The timeline is reconstructed from arrival times.","cohort":"Reconstructed arrival time"},
+        {"model":"gptlive","values":[68,86,55,85,82],"setup":"gpt-live-1 delegates deep reasoning to gpt-5.5. The timeline is reconstructed from arrival times.","cohort":"Reconstructed arrival time","inferenceConfig":{"sourceIds":["ibsetup"],"backend":"gpt-5.5"}},
         {"model":"rt21","values":[70,70,35,67,76],"setup":"gpt-realtime-2.1 with server-side VAD and a 500 ms silence threshold.","cohort":"Arrival time"},
         {"model":"gem31","values":[72,77,75,88,86],"setup":"gemini-3.1-flash-live-preview with high sensitivity and a 500 ms silence threshold.","cohort":"Arrival time"},
         {"model":"moska","values":[6,41,15,14,16],"setup":"moshika-pytorch-bf16 @ a49141e with local Opus.","cohort":"Arrival time"},
@@ -877,7 +975,7 @@ globalThis.DUPLEX_ATLAS = {
       "links": ["ibcriteria","ibsetup","ib","ibsite"],
       "metrics": ["ibAgentBcPass","ibFloorTake","ibPausePass","ibBargeIn","ibTurnPass","ibOnsetMs","ibUserBcPass","ibDerail","ibInterruptPass","ibYield"],
       "rows": [
-        {"model":"gptlive","values":[60,0,77,23,97,1210,97,3,93,100],"setup":"gpt-live-1 delegates deep reasoning to gpt-5.5. The timeline is reconstructed from arrival times.","cohort":"Reconstructed arrival time"},
+        {"model":"gptlive","values":[60,0,77,23,97,1210,97,3,93,100],"setup":"gpt-live-1 delegates deep reasoning to gpt-5.5. The timeline is reconstructed from arrival times.","cohort":"Reconstructed arrival time","inferenceConfig":{"sourceIds":["ibsetup"],"backend":"gpt-5.5"}},
         {"model":"rt21","values":[10,5,87,13,93,1460,50,50,90,97],"setup":"gpt-realtime-2.1 with server-side VAD and a 500 ms silence threshold.","cohort":"Arrival time"},
         {"model":"gem31","values":[50,11,46,54,96,1115,83,17,100,100],"setup":"gemini-3.1-flash-live-preview with high sensitivity and a 500 ms silence threshold.","cohort":"Arrival time"},
         {"model":"moska","values":[78,22,29,61,4,190,70,30,36,57],"setup":"moshika-pytorch-bf16 @ a49141e with local Opus. One reply was eligible for the onset median.","cohort":"Arrival time"},
@@ -1042,6 +1140,11 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-05",
+      "text": "Added 15 calculated tool results from Joi case counts and FDB difficulty tables, including FDB rates reweighted to Joi's task proportions. Added published measurements from NVIDIA and OpenAI. The leaderboard identifies conflicting backends and independently reported scores.",
+      "id": "2026.12.05.3"
+    },
     {
       "date": "2026-12-05",
       "text": "Linked capability results to timing evidence from the tested deployment. Hardware conversion now checks the inference configuration and workload of the selected capability evaluation. Added paired Daily-Omni accuracy and latency on two H200s.",

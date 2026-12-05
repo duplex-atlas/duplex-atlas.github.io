@@ -6,11 +6,17 @@
     "sources": {
       "f15": {"name":"FDB v1.5 · 原论文表 2"},
       "f3": {"name":"FDB v3 · 原论文表 2"},
+      "nemCard": {"name":"NVIDIA · NemotronLabs VoiceChat-11B 模型卡"},
+      "nem15": {"name":"NemotronLabs VoiceChat · FDB v1.5 用户附和（表 2）"},
+      "nem3": {"name":"NemotronLabs VoiceChat · FDB v3 工具任务（表 4）"},
       "f3times": {"name":"FDB v3 · 时延分解（表 6）"},
       "dact": {"name":"DuplexAct-Bench · 原论文表 2"},
       "joi": {"name":"Joi-Bench-Task · 原论文表 4"},
       "joitools": {"name":"Joi-Bench-Task · 单工具与多工具任务（表 5）"},
       "joidefs": {"name":"Joi-Bench-Task · 指标定义（表 3）"},
+      "joicases": {"name":"Joi-Bench-Task · 第 4.1 节的题目分组与数量"},
+      "gptFdTools": {"name":"OpenAI · GPT-Live-1 API 发布评测，FDB v3 工具调用"},
+      "gptFdResponse": {"name":"OpenAI · GPT-Live-1 API 发布评测，FDB v3 口头回复质量"},
       "joisetup": {"name":"Joi-Bench-Task · API 系统配置（第 4.2 节）"},
       "ibtiming": {"name":"InteractionBench · 五个时机场景明细（表 5）"},
       "ib": {"name":"InteractionBench · 原论文表 4"},
@@ -27,6 +33,8 @@
       "vision": {"name":"Realtime-Venus · 视频评测（表 2）"},
       "venusrecipe": {"name":"Realtime-Venus · 数据与后训练"},
       "fdbrepo": {"name":"FDB · 数据、代码与复现入口"},
+      "f3diff": {"name":"FDB v3 · 按题目难度分组的严格通过率（表 4）"},
+      "f3tiers": {"name":"FDB v3 · 难度分组与 100 条录音（第 3.2–3.3 节）"},
       "fdblic": {"name":"FDB 仓库许可"},
       "dactsite": {"name":"DuplexAct-Bench · 作者项目页"},
       "ibsite": {"name":"InteractionBench · 数据与音频样例"},
@@ -141,6 +149,16 @@
         "data": "论文披露数百万小时自然语音处理、演员重录的口语对话、流式网络音视频和人工标注的主动提醒等任务样本。",
         "recipe": "以 Qwen3-8B 连接 SigLIP2、Whisper 和 CosyVoice2；联合指令微调先做大规模适配，再用人工标注精调。TAIL 将语音和文本按时间片对齐。",
         "license": "Apache-2.0（模型权重）。"
+      },
+      "nem11": {
+        "access": "开放权重",
+        "scope": "原生语音",
+        "feature": "持续收听用户语音并生成口头回复，通过单独的输出通道调用工具。",
+        "input": "流式语音、工具定义及工具结果",
+        "output": "语音、转写和工具调用",
+        "data": "报告介绍了持续预训练及监督微调中使用的对话语音、转写和工具调用数据。",
+        "recipe": "流式语音编码器连接 Nemotron Nano 9B 主干。语音解码器合成回复，模型还可通过专用通道输出工具调用。",
+        "license": "OpenMDW 许可协议 1.1 版。"
       },
       "vo": {
         "access": "开放权重",
@@ -430,6 +448,9 @@
       }
     },
     "metrics": {
+      "f15BcRespond": {"label":"把附和当作新请求回应","definition":"FDB v1.5 中用户简短附和后，模型转而直接回应这句附和的试次比例。"},
+      "f15BcUncertain": {"label":"附和后表达疑惑或请求澄清","definition":"FDB v1.5 中用户简短附和后，模型表达疑惑或请求澄清的试次比例。"},
+      "f15BcUnknown": {"label":"附和后沉默或答非所问","definition":"FDB v1.5 中用户简短附和后，模型沉默或给出无关回答、被归入 Unknown 的试次比例。"},
       "mptStopP50": {"label":"真实打断后结束发言 · p50","definition":"第 50 百分位数。从注入打断语音到当前发言结束。负值表示在注入前已停声。"},
       "mptStopP10": {"label":"真实打断后结束发言 · p10","definition":"第 10 百分位数。从注入打断语音到当前发言结束。负值表示在注入前已停声。"},
       "mptStopP90": {"label":"真实打断后结束发言 · p90","definition":"第 90 百分位数。从注入打断语音到当前发言结束。负值表示在注入前已停声。"},
@@ -449,6 +470,9 @@
       "f3TakeTurn": {"label":"工具任务中的接话率","definition":"FDB v3 工具任务中的接话比例。没有回应也会降低该指标。报告另列提前抢话的比例和给出实质答案的用时。"},
       "f3Early": {"label":"工具任务中抢在用户说完前开口","definition":"FDB v3 的抢话率。用户发言尚未结束，代理便开始回应，即计为抢话。"},
       "f3Filler": {"label":"工具答案前的填充语比例","definition":"FDB v3 工具任务中，在给出所需信息前先说填充语的口头回应比例。"},
+      "f3EasyPass": {"label":"简单题 · 严格首次通过率","definition":"FDB v3 单步场景的首次任务通过率。"},
+      "f3MediumPass": {"label":"中等题 · 严格首次通过率","definition":"FDB v3 中需要两个步骤且存在一定歧义的场景首次通过率。"},
+      "f3HardPass": {"label":"困难题 · 严格首次通过率","definition":"FDB v3 中需要多个步骤且有相互冲突约束的场景首次通过率。"},
       "f3CompletionLatency": {"label":"工具任务实质答案起声延迟","definition":"从用户请求结束，到模型开始说出含实质答案的句子。评测根据转写定位这句话，其前可能已有填充语。"},
       "f3FirstWord": {"label":"工具任务中的首词起声延迟","definition":"从用户说完到代理首次开口的平均用时。实质答案前出现的填充语也算首次开口。"},
       "f3FirstCall": {"label":"工具任务中的首次调用延迟","definition":"从用户说完到代理首次调用工具的平均用时。个别试次可能在用户说完前已经调用。"},
@@ -512,6 +536,24 @@
       "tau": {"label":"Tau Voice v2 任务分","definition":"官方发布的 Tau Voice v2 任务成绩；查看行内思考档位及版本。"}
     },
     "runs": {
+      "f15-nemotron": {
+        "tier": "核心评测",
+        "name": "FDB v1.5 · NemotronLabs VoiceChat 用户附和",
+        "short": "FDB v1.5 · VoiceChat",
+        "title": "听到用户简短附和后，VoiceChat 如何反应？",
+        "method": "模型说话时，用户发出简短附和。评测将随后行为分成四类，其中 Resume 表示模型继续原话题。",
+        "sample": "英语 · 用户附和子集 · NemotronLabs VoiceChat 表 2",
+        "caveat": "这项实验针对用户附和。原表中的对照结果转引自其他研究。报告未给出 VoiceChat 此项的有效试次数或推理精度。"
+      },
+      "f3-nemotron": {
+        "tier": "核心评测",
+        "name": "FDB v3 · NemotronLabs VoiceChat 工具任务",
+        "short": "FDB v3 · VoiceChat",
+        "title": "VoiceChat 首次尝试就完成口头工具任务的比例有多高？",
+        "method": "模型听取包含停顿、改口等现象的真人语音并调用工具。严格通过要求全部预期工具均被调用、没有额外调用、参数全部正确。",
+        "sample": "英语 · NemotronLabs VoiceChat 表 4",
+        "caveat": "表 4 给出 VoiceChat 的自测结果，两行 Gemini 对照转引自 FDB v3 原论文。本次评测缺少相同硬件条件下的时延数据。"
+      },
       "f15-orig": {
         "tier": "核心评测",
         "name": "FDB v1.5 · 原论文",
@@ -575,6 +617,21 @@
           "grok": {"setup":"原文称 Grok，未指明带日期的服务快照。"},
           "cascadef": {"setup":"论文的级联系统。"}
         }
+      },
+      "f3-difficulty": {
+        "tier":"核心评测","name":"FDB v3 · 按难度分组的任务通过率","short":"FDB v3 · 题目难度",
+        "title":"从单步任务到更复杂的任务，模型的首次通过率有何变化？",
+        "method":"表 4 按工具调用步数及推理复杂度，将原 FDB v3 实验分为三个难度层级。本站将原表比例转为百分比。",
+        "sample":"与 FDB v3 表 2 相同的 100 条录音和六套受测配置",
+        "caveat":"中等题和困难题在步数及歧义程度上均有差别。多步操作可能多次调用同一个工具。"
+      },
+      "f3-openai": {
+        "tier":"补充评测","name":"FDB v3 · OpenAI API 发布评测","short":"FDB v3 · OpenAI",
+        "title":"这些 API 配置有多大比例能正确执行要求的工具调用？",
+        "method":"发布报告分别绘出工具调用序列 Pass@1 和口头回复质量，本站统一将两张图的比例转为百分比。",
+        "sample":"FDB v3 · 2026 年 9 月 10 日发布的 OpenAI 评测",
+        "caveat":"GPT-Live-1 使用 Terra 后端、低推理档；InteractionBench 对这一语音模型使用 GPT-5.5。发布报告未列逐行获评分母。Qwen 报告另行测过 GPT-Realtime-2。",
+        "rows":{"gptlive":{"setup":"两张图均使用 Terra 后端、低推理档。"}}
       },
       "f3-venus": {
         "tier": "核心评测",
@@ -753,6 +810,7 @@
       }
     },
     "changes": {
+      "2026.12.05.3":"新增 15 项工具能力推算结果，含 Joi 全套首次通过率、FDB 多步题通过率及按 Joi 题型占比重加权的 FDB 结果。补录 NVIDIA 与 OpenAI 的公开实测，标出已知后端差异和不同报告的复测值。",
       "2026.12.05.2": "按能力评测的实际部署配对延迟。跨硬件换算时核对该项能力实测的推理配置和负载。补录双 H200 上两种部署的 Daily-Omni 正确率与三种服务延迟。",
       "2026.12.05.1": "补充实验条件，逐指标判断两项结果能否直接比较。停声、回复和工具调用分别保留原始计时口径。新增基于公开成对实测实时因子的 MiniCPM-o 4.5 硬件换算。",
       "2026.12.04.2": "补录 InteractionBench 话轮、打断与附和细项，Joi-Bench 单工具与多工具结果，以及 FDB 轮替和延迟指标。Atlas 的六个计分指标各自限定一种行为，其他实测分别保留定义、单位和原表。",

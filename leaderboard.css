@@ -57,6 +57,13 @@
 }
 .board-options select { width: auto; min-height: 35px; margin: 0; padding: 4px 7px; font-size: 15px }
 .board-options [hidden] { display: none }
+#board-calculated-links:not([hidden]) { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 14px; margin:-2px 0 14px; font-size:14px }
+#board-calculated-links strong { font-weight:580 }
+#board-calculated-links details[open] { flex-basis:100% }
+#board-calculated-links details a { display:inline-block; margin:3px 16px 3px 0 }
+.board-more-estimates { color:var(--teal); font-size:13px; line-height:1.35 }
+.board-more-estimates summary { cursor:pointer }
+.board-scroll .board-more-estimates { margin-top:5px }
 #board-score-help, #board-atlas-help { font-size: 14px; font-weight: 600 }
 #board-count { margin-left: auto; color: var(--muted); font-size: 14px }
 .board-section {
@@ -153,6 +160,16 @@
 .board-atlas-table [data-status="derived"] button { font-size: 16px; text-decoration: underline dotted #8da998; text-underline-offset: 3px }
 .board-atlas-table [data-status="raw-only"] button { color: var(--teal); text-decoration: underline; font-size: 13px }
 .board-atlas-table .board-missing { font-size: 13px; font-weight: 450 }
+.board-scroll .board-inspect.board-estimate { display:block; margin:5px 0 0 auto; padding:4px 6px; border-inline-start:2px solid #ac8d62; background:#faf4e9; color:#67481b; text-align:start; text-decoration:none; border-radius:2px }
+.board-estimate .board-estimate-caption { display:block; font:500 12px/1.3 var(--sans) }
+.board-estimate strong { font-size:15px; font-weight:650 }
+.board-matrix-table .board-inspect.board-estimate { margin:0 0 5px }
+.board-estimate-table :is(th,td) { text-align:start }
+.board-estimate-table th[data-col="value"] { width:17% }
+.board-estimate-table th[data-col="calculation"] { width:37% }
+.board-estimate-table td [data-inspect="estimate"] { color:var(--teal); text-decoration:underline; text-underline-offset:3px }
+.board-derived-detail { margin-block:0 16px; padding:12px 14px; border-inline-start:3px solid #ac8d62; background:#faf6ed }
+.board-derived-detail .board-profile-sources { align-items:baseline; margin-block:8px }
 .board-atlas-coverage, .board-atlas-position { display: block; color: var(--muted); font: 450 13px/1.4 var(--sans); margin-top: 3px }
 .board-phone-label, .board-phone-reference { display: none }
 .board-matrix-table thead [data-col="model"] { width: 23% }
@@ -245,6 +262,7 @@
   .board-atlas-table .board-phone-label { display: block; color: var(--muted); font: 550 12px/1.25 var(--sans) }
   .board-atlas-table .board-phone-reference { display: block; color: var(--muted); font: 450 12px/1.3 var(--sans); margin: 2px 0 }
   .board-atlas-table .board-atlas-coverage { font-size: 12px }
+  .board-scroll .board-inspect.board-estimate { margin-inline:0 }
 }
 @media (max-width: 580px) {
   .board-options #board-axis-report, .board-options #board-axis-measure { grid-column: 1 / -1; min-width: 0 }

@@ -5,7 +5,8 @@
 globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
   const metricGroups = {
     interrupt: ["interrupt", "userN", "yield", "resume", "ibInterruptPass", "ibYield"],
-    continuation: ["bc", "side", "bg", "resistN", "falseYield", "ibUserBcPass", "ibDerail"],
+    continuation: ["bc", "side", "bg", "resistN", "falseYield", "ibUserBcPass", "ibDerail",
+      "f15BcRespond", "f15BcUncertain", "f15BcUnknown"],
     turn: ["timing", "startBA", "stopBA", "start", "falseStart", "silentP", "silentI", "initN",
       "ibAgentBcPass", "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
       "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early"],
@@ -14,6 +15,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90"],
     dialogue: ["task", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal"],
     tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
+      "f3EasyPass", "f3MediumPass", "f3HardPass",
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"]
   };
   const capabilities = Object.keys(metricGroups);
@@ -27,7 +29,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
   const suites = [
     {report: "orig", overlapRunId: "f15-orig", toolRunId: "f3-orig"},
     {report: "venus", overlapRunId: "f15-venus", toolRunId: "f3-venus"},
-    {report: "qwen", overlapRunId: "f15-qwen", toolRunId: "f3-qwen"}
+    {report: "qwen", overlapRunId: "f15-qwen", toolRunId: "f3-qwen"},
+    {report: "nemotron", overlapRunId: "f15-nemotron", toolRunId: "f3-nemotron"},
+    {report: "openai", toolRunId: "f3-openai"}
   ];
   const accessTypes = {
     "Open weights": "open", "开放权重": "open",
@@ -116,7 +120,13 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
       const {value: score, runId} = readings[0];
       if (score >= 0 && score <= 100) {
         const report = {runId, score, metrics: [{metricId, raw: score}]};
-        return {status: "derived", score, families: [{family, score, runs: [report]}]};
+        const run = runs.get(runId);
+        const rowConfig = run.rows.find(row => row.model === model.id).inferenceConfig;
+        const registered = rowConfig?.sourceIds?.length && rowConfig.sourceIds.every(id => data.sources[id]?.url);
+        const backend = globalThis.atlasConditions
+          ? globalThis.atlasConditions.configFor(run, model.id, metricId)?.backend
+          : registered ? rowConfig.backend : null;
+        return {status: "derived", score, backend, families: [{family, score, runs: [report]}]};
       }
     }
     return {status: model.evidence[ability].length ? "raw-only" : "unmeasured", score: null, families: []};
@@ -127,13 +137,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data) {
     const derived = Object.values(abilities).filter(ability => ability.score !== null);
     const coverage = derived.length;
     const families = [...new Set(derived.flatMap(ability => ability.families.map(item => item.family)))];
-    const eligible = model.access !== "baseline" && coverage >= 3 && families.length >= 2;
+    const backends = new Set(derived.map(ability => ability.backend).filter(Boolean));
+    const configurationConflict = backends.size > 1;
+    const eligible = model.access !== "baseline" && coverage >= 3 && families.length >= 2 && !configurationConflict;
     const sum = derived.reduce((sum, ability) => sum + ability.score, 0);
     const total = scoreAxes.length;
     // These endpoints show the mathematical effect of untested abilities. They
     // are not model estimates or statistical confidence limits.
-    const range = coverage ? [sum / total, (sum + (total - coverage) * 100) / total] : null;
-    model.atlas = {abilities, coverage, families, eligible, overall: eligible ? sum / coverage : null, range, rank: null};
+    const range = coverage && !configurationConflict ? [sum / total, (sum + (total - coverage) * 100) / total] : null;
+    model.atlas = {abilities, coverage, families, eligible, configurationConflict, overall: eligible ? sum / coverage : null, range, rank: null};
   }
 
   function assignRanks(results) {

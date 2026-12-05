@@ -15,6 +15,7 @@
   <script src="./atlas-data.js" defer></script>
   <script src="./atlas-conditions.js" defer></script>
   <script src="./atlas-ranking.js" defer></script>
+  <script src="./atlas-estimates.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas.js" defer></script>
   <script src="./leaderboard.js" defer></script>
@@ -103,8 +104,14 @@
       <dt>Dialogue quality</dt><dd>InteractionBench Table 4, percentage of scorable conversation-grounding probes passed.</dd>
       <dt>Task execution</dt><dd>FDB v3 strict Pass@1, one attempt with every expected tool call, exact call set and correct arguments.</dd>
     </dl></details>
-    <p>A version needs at least three of the five percentages and at least two protocols. The composite averages the available percentages equally. Models can qualify on different sets. Where the same reference has multiple unaligned report results, those results stay in their source tables. Displayed scores are rounded to one decimal and ties share a rank.</p>
+    <p>A version needs at least three of the five percentages and at least two protocols. The composite averages the available percentages equally. Models can qualify on different sets. Unaligned repeats are shown by source. Results with a known conflict in the reasoning backend keep their individual scores. Displayed scores are rounded to one decimal and ties share a rank.</p>
     <p><strong>Worked example.</strong> Gemini 3.1 Flash Live Preview scores (96 + 88 + 54) ÷ 3 = <strong>79.3</strong> from the reply window, grounding probes and strict tool tasks. Its 1,115 ms median reply onset is a separate measurement. If the other two percentages were both 0 or both 100, its five-way mean would be 47.6 or 87.6. Those are mathematical bounds. <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench Tables 4–5</a> · <a href="https://arxiv.org/html/2604.04847v1#S4.T2">FDB v3 Table 2</a></p>
+  </section>
+  <section id="estimation-method" class="index-method">
+    <h2>How are missing scores filled?</h2>
+    <p><strong>Changing the task mix.</strong> FDB v3 Tables 2 and 4 jointly identify 36 easy, 34 medium and 30 hard recordings. For GPT-Realtime-1.5 the published percentages imply 27, 20 and 13 passes. That gives 33/64 = 51.56% on medium and hard tasks combined. If FDB’s single-step and more complex results receive the 60:80 split used for Joi’s single- and multi-tool groups, the weighted score is <strong>61.61%</strong>. The test cases, success rule and deployment remain those of FDB. Joi can require five concurrent tools, while several FDB steps can use the same tool. This calculation changes the weights only. <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB difficulty results</a> · <a href="https://arxiv.org/html/2611.12118v1#S4.SS1">Joi case mix</a></p>
+    <p>Joi-Bench splits its 140 tasks into 60 single-tool and 80 multi-tool cases. For each group, Atlas checks which integer pass count produces the two-decimal percentage in Table 5. If each count is unique, their sum gives the overall first-attempt pass rate for this test. For GPT-Live-1, 60 + 71 passes gives <strong>131/140 = 93.57%</strong> after rounding. This is a reconstruction of the evaluated cases. <a href="?axis=tools&amp;measure=joiPassPooled#leaderboard">All five calculated results</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi Table 5</a></p>
+    <p>Transferring a result to a different test requires checking the model configuration and predicting results that were withheld from the fit. Across the original FDB and Qwen reports, the offset for Realtime-1.5 predicts 82.5% FDB success for Realtime-2 from its Joi multi-tool score. The Qwen report measured 56%. The reverse check also misses by 26.5 points. Only members of one model family support these checks. Atlas leaves this conversion unpublished as a model score. <a href="https://arxiv.org/html/2604.04847v1#S4.T2">Original FDB results</a> · <a href="https://arxiv.org/html/2609.25176v1#S6.T11">Qwen Table 11</a></p>
   </section>
   <section id="comparison-method" class="index-method">
     <h2>When can two results be compared?</h2>

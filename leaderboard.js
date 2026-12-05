@@ -4,15 +4,19 @@
   const root = document.getElementById("ranking-board");
   const data = globalThis.DUPLEX_ATLAS;
   const ranking = globalThis.buildAtlasRanking(data);
+  const estimates = globalThis.buildAtlasEstimates(data);
   const zh = document.documentElement.lang === "zh-CN";
   const t = (en, cn) => zh ? cn : en;
   const rawFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 8});
+  const estimateFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 2});
   const models = new Map(ranking.models.map(model => [model.id, model]));
   const runs = new Map(data.runs.map(run => [run.id, run]));
   const reports = {
     orig: t("Original FDB papers", "FDB 原论文"),
     qwen: t("Qwen Audio report", "Qwen Audio 报告"),
-    venus: t("Realtime-Venus report", "Realtime-Venus 报告")
+    venus: t("Realtime-Venus report", "Realtime-Venus 报告"),
+    openai: t("OpenAI GPT-Live-1 API report", "OpenAI GPT-Live-1 API 报告"),
+    nemotron: t("NemotronLabs VoiceChat report", "NemotronLabs VoiceChat 报告")
   };
   const dimensions = {
     interrupt: t("Interruption handling", "真实打断处理"),
@@ -40,6 +44,10 @@
     const {family, metricId} = ranking.referenceMeasures[key];
     const label = compact ? referenceLabels[key] : data.metrics[metricId]?.label || referenceLabels[key];
     return (families[family] || family) + " · " + label;
+  }
+  function referenceReadings(model, key) {
+    const {family, metricId} = ranking.referenceMeasures[key];
+    return model.evidence[key].filter(item => item.metricId === metricId && runs.get(item.runId).family === family);
   }
   const statusText = {
     derived:t("Reference score", "参考指标得分"), "raw-only":t("See measures", "查看实测"), unmeasured:t("Not indexed", "尚未收录")
@@ -98,7 +106,7 @@
     </div>
     <div class="board-options">
       <label class="board-atlas-option">${t("Compare by", "比较指标")}<select id="board-atlas-sort"></select></label>
-      <label id="board-axis-measure" hidden>${t("Measure", "具体实测指标")}<select id="board-native-measure"></select></label>
+      <label id="board-axis-measure" hidden>${t("Measure", "具体指标")}<select id="board-native-measure"></select></label>
       <label id="board-axis-report" hidden>${t("Source experiment", "来源实验")}<select id="board-axis-run"></select></label>
       <a id="board-atlas-help" class="board-atlas-option" href="#atlas-method">${t("How are abilities estimated?", "能力分怎么算？")}</a>
       <label class="board-fdb-option">${t("Scope", "排名范围")}<select id="board-scope"><option value="combined">${t("Across reports · provisional", "跨报告暂列")}</option><option value="report">${t("Within each report", "报告内排名")}</option></select></label>
@@ -107,6 +115,7 @@
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
       <span id="board-count" role="status"></span>
     </div>
+    <div id="board-calculated-links" role="navigation" aria-label="${t("Calculated results by measure", "按指标查看推算结果")}" hidden></div>
     <div id="board-results"></div>
     <dialog id="board-evidence" aria-labelledby="board-evidence-title">
       <div class="board-dialog-head"><h2 id="board-evidence-title"></h2><button type="button" class="board-close">${t("Close", "关闭")}</button></div>
@@ -130,6 +139,14 @@
   for (const key of ranking.capabilities) find("board-atlas-sort").add(new Option(dimensions[key], key));
 
   const measureId = measure => measure.family + "/" + measure.metricId;
+  const estimatedMeasures = new Map(estimates.rows.map(row => [row.metricId, row]));
+  function modelEstimates(model, ability) {
+    return (estimates.byModel.get(model.id) || []).filter(row => row.ability === ability);
+  }
+  function selectedEstimate() {
+    const measure = estimatedMeasures.get(state.measure);
+    return measure?.ability === state.axis ? measure : null;
+  }
   function selectedMeasure() {
     return ranking.measuresFor(state.axis).find(item => measureId(item) === state.measure) || ranking.referenceMeasures[state.axis];
   }
@@ -146,7 +163,8 @@
     }
     if (!params.has("board") && (params.has("sort") || params.has("scope"))) state.board = "fdb";
     const measure = params.get("measure");
-    state.measure = ranking.measuresFor(state.axis).some(item => measureId(item) === measure) ? measure : "reference";
+    state.measure = ranking.measuresFor(state.axis).some(item => measureId(item) === measure)
+      || estimatedMeasures.get(measure)?.ability === state.axis ? measure : "reference";
     const selectedRun = params.get("axisRun");
     state.axisRun = ranking.referenceRuns(state.axis, selectedMeasure()).some(run => run.id === selectedRun) ? selectedRun : "all";
     state.q = params.get("q") || "";
@@ -183,6 +201,40 @@
     button.dataset.key = key;
     if (panel) button.dataset.report = panel.report;
     return button;
+  }
+  function estimateText(row) {
+    return estimateFormat.format(row.value) + row.unit;
+  }
+  function estimateLabel(row) {
+    if (row.status === "standardized") return t("Reweighted", "重加权");
+    return row.kind === "derived" ? t("Calculated", "推导值") : t("Estimated", "预测值");
+  }
+  function estimateUrl(row) {
+    const url = new URL(location.href);
+    url.search = new URLSearchParams({axis:row.ability, measure:row.metricId}).toString();
+    if (state.access !== "all") url.searchParams.set("access", state.access);
+    if (state.q) url.searchParams.set("q", state.q);
+    url.hash = "leaderboard";
+    return url.href;
+  }
+  function estimateButton(model, row) {
+    const button = inspect(model, "estimate", row.metricId, "");
+    button.classList.add("board-estimate");
+    button.append(el("span", "board-estimate-caption", t(...row.shortLabel) + " · " + estimateLabel(row)),
+      el("strong", "", estimateText(row)));
+    button.setAttribute("aria-label", [model.name, t(...row.label), estimateLabel(row), estimateText(row)].join(" · "));
+    return button;
+  }
+  function appendEstimateButtons(cell, model, ability) {
+    const [first, ...more] = modelEstimates(model, ability);
+    if (!first) return;
+    cell.append(estimateButton(model, first));
+    if (more.length) {
+      const details = el("details", "board-more-estimates");
+      details.append(el("summary", "", t(more.length + (more.length === 1 ? " more calculation" : " more calculations"), "另有 " + more.length + " 项推算")));
+      for (const row of more) details.append(estimateButton(model, row));
+      cell.append(details);
+    }
   }
   function modelHeader(model) {
     const cell = el("th", "board-model");
@@ -290,6 +342,8 @@
       const measured = t(" · data in " + model.coverage + "/6 topics", " · 实测覆盖 " + model.coverage + "/6 个主题");
       const protocols = t(atlas.families.length + (atlas.families.length === 1 ? " protocol" : " protocols"), atlas.families.length + " 个协议");
       identity.append(el("small", "board-atlas-coverage", coverage + measured + " · " + protocols));
+      if (atlas.configurationConflict) identity.append(el("small", "board-atlas-coverage",
+        t("The scores use different inference backends.", "各项实测使用不同的推理后端。")));
       tr.append(identity);
       const total = tr.insertCell(); total.dataset.col = "overall";
       total.append(el("span", "board-phone-label", indexName));
@@ -309,30 +363,59 @@
         if (ability.status === "unmeasured") {
           cell.append(el("span", "board-missing", statusText.unmeasured));
         } else {
-          const stopTimes = key === "latency" ? model.evidence.latency.filter(item => item.metricId === "stop" && runs.get(item.runId).family === "f15") : [];
-          const value = stopTimes.length === 1 ? number(stopTimes[0].value, data.metrics.stop)
+          const readings = ability.status === "raw-only" ? referenceReadings(model, key) : [];
+          const value = readings.length ? readings.map(item => number(item.value, data.metrics[item.metricId])).join(" / ")
             : ability.status === "derived" ? ability.score.toFixed(1) : statusText["raw-only"];
           const button = inspect(model, "atlas-ability", key, value);
           button.setAttribute("aria-label", [model.name, dimensions[key], referenceTitle(key), statusText[ability.status], value].join(" · "));
           cell.append(button);
         }
+        appendEstimateButtons(cell, model, key);
       }
     }
     group.append(scroller);
     return group;
   }
   function renderAtlas(list) {
+    if (selectedEstimate()) return renderEstimateTable(list, selectedEstimate());
     if (state.axis !== "overall") return renderReferenceTables(list);
     const ranks = new Map(ranking.atlasRanked().map(row => [row.id, row.rank]));
     const eligible = list.filter(model => ranks.has(model.id)).sort((a, b) => ranks.get(a.id) - ranks.get(b.id) || byName(a,b));
-    const other = list.filter(model => !ranks.has(model.id)).sort((a,b) => b.atlas.coverage - a.atlas.coverage || byName(a,b));
+    const conflicts = list.filter(model => model.atlas.configurationConflict).sort(byName);
+    const other = list.filter(model => !ranks.has(model.id) && !model.atlas.configurationConflict)
+      .sort((a,b) => b.atlas.coverage - a.atlas.coverage || byName(a,b));
     const groups = [];
     if (eligible.length) groups.push(atlasTable(t("Provisional Atlas ranking", "Atlas 综合暂列"),
       t("The composite averages available behavioral percentages. Coverage, test items and system settings can differ. Choose a single measure to compare models within its source experiment. Stop latency is shown in seconds.",
         "综合分取已有行为百分比的平均值，模型间的覆盖、试题和配置可能不同。选择单项指标可在来源实验内比较。停声延迟按实测秒数展示。"), eligible, ranks));
+    if (conflicts.length) groups.push(atlasTable(t("Different tested configurations", "受测配置不同"),
+      t("The reports identify different inference backends for these capability scores. Each result is available individually. A composite would combine different systems.",
+        "原报告表明各项能力使用了不同的推理后端。各项成绩可单独查看，综合分留空。"), conflicts, ranks));
     if (other.length) groups.push(atlasTable(t("Below the coverage threshold", "综合分覆盖不足"),
       t("A rank requires at least three reference percentages from at least two benchmark protocols.", "至少有三项参考行为百分比，且来自至少两个评测协议，才进入综合排名。"), other, ranks));
     return groups;
+  }
+  function renderEstimateTable(list, measure) {
+    const group = section(t(...measure.label), t(...measure.method));
+    const {scroller, body} = makeTable(t(...measure.label), [
+      ["model", t("Model version", "模型版本")],
+      ["value", estimateLabel(measure)],
+      ["calculation", t("Calculation", "计算过程")]
+    ], "estimate", null);
+    for (const model of list) {
+      for (const result of modelEstimates(model, state.axis).filter(row => row.metricId === state.measure)) {
+        const row = body.insertRow();
+        row.dataset.model = model.id;
+        row.append(modelHeader(model));
+        const value = inspect(model, "estimate", result.metricId, estimateText(result));
+        row.insertCell().append(value);
+        row.insertCell().textContent = result.formula;
+      }
+    }
+    if (!body.rows.length) return [el("p", "board-empty", t("No calculated results match these filters.", "当前筛选条件下没有此项推算结果。"))];
+    group.querySelector(".board-section-head").append(link(t("Calculation and validation", "推算方法与验证"), "#estimation-method"));
+    group.append(scroller);
+    return [group];
   }
 
   function renderReferenceTables(list) {
@@ -461,8 +544,12 @@
       for (const key of dimensionsShown) {
         const cell = tr.insertCell();
         cell.dataset.capability = key;
+        appendEstimateButtons(cell, model, key);
         const [first, ...more] = behaviorGroups(model.evidence[key], key);
-        if (!first) { cell.append(el("span", "board-missing", statusText.unmeasured)); continue; }
+        if (!first) {
+          if (!cell.children.length) cell.append(el("span", "board-missing", statusText.unmeasured));
+          continue;
+        }
         cell.append(measureButton(model, key, first));
         if (more.length) {
           const detail = el("details", "board-matrix-measures");
@@ -504,13 +591,16 @@
     find("board-ability").value = state.ability;
     find("board-atlas-sort").value = state.axis;
     const withinExperiment = atlas && state.axis !== "overall";
-    find("board-axis-report").hidden = !withinExperiment;
+    find("board-axis-report").hidden = !withinExperiment || !!selectedEstimate();
     find("board-axis-measure").hidden = !withinExperiment;
     if (withinExperiment) {
       const nativeSelect = find("board-native-measure");
       const measures = ranking.measuresFor(state.axis);
       nativeSelect.replaceChildren(...measures.map((item,index) => new Option(
         (families[item.family] || item.family) + " · " + data.metrics[item.metricId].label, index ? measureId(item) : "reference")));
+      for (const row of estimatedMeasures.values()) {
+        if (row.ability === state.axis) nativeSelect.add(new Option(t(...row.label) + " · " + estimateLabel(row), row.metricId));
+      }
       nativeSelect.value = state.measure === measureId(measures[0]) ? "reference" : state.measure;
       const reportSelect = find("board-axis-run");
       reportSelect.replaceChildren(new Option(t("All experiments", "全部来源实验"), "all"),
@@ -523,12 +613,30 @@
       const name = (model.name + " " + model.profile.provider).normalize("NFKC").toLowerCase();
       return (state.access === "all" || model.access === state.access) && words.every(word => name.includes(word));
     });
+    const shortcuts = find("board-calculated-links");
+    shortcuts.replaceChildren();
+    if (atlas && !withinExperiment) {
+      const [first, ...more] = [...estimatedMeasures.values()].filter(measure =>
+        list.some(model => modelEstimates(model, measure.ability).some(row => row.metricId === measure.metricId)));
+      if (first) shortcuts.append(link(t(...first.shortLabel), estimateUrl(first)));
+      if (more.length) {
+        const details = el("details", "board-more-estimates");
+        details.append(el("summary", "", t("More measures (" + more.length + ")", "其他推算指标（" + more.length + "）")));
+        for (const row of more) details.append(link(t(...row.shortLabel), estimateUrl(row)));
+        shortcuts.append(details);
+      }
+    }
+    shortcuts.hidden = !shortcuts.childElementCount;
+    if (!shortcuts.hidden) shortcuts.prepend(el("strong", "", t("Calculated results", "推算结果")));
     const eligible = new Set((atlas ? ranking.atlasRanked() : ranking.ranked()).map(entry => entry.id));
     const count = list.filter(model => eligible.has(model.id)).length;
     find("board-count").textContent = matrix
       ? t(list.length + " model versions", list.length + " 个模型版本")
       : t(count + " ranked overall · " + list.length + " model versions", count + " 个有综合排名 · " + list.length + " 个模型版本");
-    if (withinExperiment) {
+    if (withinExperiment && selectedEstimate()) {
+      const n = list.filter(model => modelEstimates(model, state.axis).some(row => row.metricId === state.measure)).length;
+      find("board-count").textContent = t(n + " model versions with a calculated result", n + " 个模型版本有推算结果");
+    } else if (withinExperiment) {
       const measure = selectedMeasure();
       const selectedRuns = ranking.referenceRuns(state.axis, measure).filter(run => state.axisRun === "all" || run.id === state.axisRun);
       const selected = new Set(selectedRuns.map(run => run.id));
@@ -596,6 +704,41 @@
   function allReadings(model) {
     return [...Object.values(model.evidence).flat(), ...model.auxiliary];
   }
+  function addEstimate(container, model, row) {
+    const group = el("section", "board-derived-detail");
+    group.dataset.estimate = row.metricId;
+    group.append(el("h3", "", t(...row.label)), el("p", "board-computed", estimateText(row) + " · " + estimateLabel(row)),
+      el("p", "", t(...row.method)));
+    if (row.note) group.append(el("p", "", t(...row.note)));
+    if (row.range) group.append(el("p", "", t("Prediction interval", "预测区间") + " " +
+      row.range.map(value => estimateFormat.format(value) + row.unit).join("–")));
+    group.append(el("p", "board-calculation", row.formula));
+    if (row.components?.length) {
+      const inputs = el("ul", "board-index-inputs");
+      for (const part of row.components) {
+        const metric = data.metrics[part.metricId];
+        const input = el("li");
+        if (metric) {
+          input.append(link(metric.label, metricLink(part.runId || row.runId, part.metricId, model.id)), " · " + number(part.value, metric));
+        } else {
+          const computed = estimatedMeasures.get(part.metricId);
+          input.append(link(t(...computed.shortLabel), estimateUrl(computed)), " · " + estimateFormat.format(part.value) + computed.unit);
+        }
+        if (Number.isInteger(part.total) && Number.isInteger(part.passed)) input.append(" (" + part.passed + "/" + part.total + ")");
+        if (Number.isFinite(part.targetWeight)) input.append(t(" · target weight ", " · 目标权重 ") + estimateFormat.format(100 * part.targetWeight) + "%");
+        inputs.append(input);
+      }
+      group.append(inputs);
+    }
+    const sources = el("div", "board-profile-sources");
+    for (const id of row.sourceIds) {
+      const source = data.sources[id];
+      sources.append(link(source.name + " ↗", source.url, true));
+    }
+    group.append(sources);
+    if (row.runId) appendConditions(group, runs.get(row.runId), model);
+    container.append(group);
+  }
   function license(container, model) {
     container.append(el("p", "", model.profile.license));
     const sources = el("div", "board-profile-sources");
@@ -630,10 +773,27 @@
 
   function addAtlasAbility(container, model, key) {
     const ability = model.atlas.abilities[key];
+    for (const row of modelEstimates(model, key)) addEstimate(container, model, row);
     const reference = ranking.referenceMeasures[key];
     const heading = t("Reference measure · ", "参考指标 · ") + referenceTitle(key);
     container.append(el("h3", "", heading));
+    if (ability.status === "unmeasured") {
+      container.append(el("p", "board-missing", statusText.unmeasured));
+      return;
+    }
     if (ability.status === "raw-only") {
+      const repeats = referenceReadings(model, key);
+      if (repeats.length > 1) {
+        const summary = el("ul", "board-index-inputs");
+        for (const item of repeats) {
+          const entry = el("li");
+          entry.append(link(runs.get(item.runId).name, metricLink(item.runId, item.metricId, model.id)),
+            " · " + number(item.value, data.metrics[item.metricId]));
+          summary.append(entry);
+        }
+        container.append(el("p", "", t("Multiple reports give this reference measure. Each value keeps its tested configuration.",
+          "多份报告给出了这个参考指标。每个数值均对应各自的受测配置。")), summary);
+      }
       if (key === "latency") {
         container.append(el("p", "board-intro", t("Stop times use their original units. A common calibration across the reported hardware, serving paths and clocks has not been established for this endpoint.",
           "停声耗时保留原始单位。当前资料尚未为不同硬件、服务路径和时钟下的停声端点建立统一校准。")),
@@ -698,7 +858,7 @@
     for (const key of ranking.capabilities) {
       const ability = atlas.abilities[key];
       const value = ability.status === "derived" ? ability.score.toFixed(1) : statusText[ability.status];
-      if (ability.status === "unmeasured") {
+      if (ability.status === "unmeasured" && !modelEstimates(model, key).length) {
         container.append(el("p", "board-atlas-absent", dimensions[key] + " · " + value));
         continue;
       }
@@ -715,7 +875,8 @@
     const body = dialog.querySelector(".board-dialog-body");
     const title = find("board-evidence-title");
     const subtitle = {model:t("Published evidence", "已公开结果"), license:t("Access and license", "开放方式与许可"),
-      score:scoreNames[key], capability:dimensions[key], "atlas-score":indexName, "atlas-ability":dimensions[key]};
+      score:scoreNames[key], capability:dimensions[key], "atlas-score":indexName, "atlas-ability":dimensions[key],
+      estimate:t("Calculated result", "推算结果")};
     title.textContent = model.name + " · " + subtitle[kind];
     body.replaceChildren();
     if (kind === "license") {
@@ -723,12 +884,18 @@
       license(body, model);
     } else if (kind === "model") {
       body.append(el("p", "board-intro", model.profile.feature));
+      for (const row of estimates.byModel.get(model.id) || []) addEstimate(body, model, row);
       const values = allReadings(model);
       if (values.length) addEvidence(body, model, values);
       else body.append(el("p", "board-empty", t("This profile has no published numeric result in the current snapshot.", "当前快照已收录模型资料，尚无公开数值。")));
       const details = el("details", "board-license");
       details.append(el("summary", "", t("Access, license and model sources", "开放方式、许可与模型来源")));
       license(details, model); body.append(details);
+    } else if (kind === "estimate") {
+      const row = estimates.byModel.get(model.id).find(row => row.metricId === key);
+      addEstimate(body, model, row);
+      body.append(link(t("View models with this result", "查看此项各模型的结果"), estimateUrl(row)), " · ",
+        link(t("Calculation and validation", "推算方法与验证"), "#estimation-method"));
     } else if (kind === "capability") {
       const groups = behaviorGroups(model.evidence[key], key);
       addBehaviorEvidence(body, model, groups.filter(group => group.metricId === button.dataset.metric && group.family === button.dataset.family));
