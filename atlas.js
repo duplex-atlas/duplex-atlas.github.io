@@ -28,14 +28,22 @@
   // The metric order here sets the preferred question when a report covers
   // several questions in the same scenario. All values still come from its run.
   const scenarios = [
-    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90"],
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
+      "bayStop2s", "bayStopSec", "bayQ2Quality", "d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency",
+      "hwYield", "hwLatency", "hwF1", "hwSensitivity", "hwCriterion", "daStopI", "daStopS", "daRecoverI", "daRecoverS", "daYieldLatency", "daRecoverLatency", "m3ChatBargeLatency", "m3QaBargeLatency"],
       question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
-    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "ibUserBcPass", "ibDerail", "falseYield"],
+    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "ibUserBcPass", "ibDerail", "falseYield", "hwFalseStop", "m3ChatBcLatency"],
       question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
     {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg", "resistN"],
       question: label("Does it keep talking when I address someone else?", "我转向别人说话时，模型会继续讲吗？")},
-    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "ibOnsetMs", "ibPausePass", "ibBargeIn", "ibAgentBcPass", "ibFloorTake", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "initN", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio"],
+    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "ibOnsetMs", "ibPausePass", "ibBargeIn", "ibAgentBcPass", "ibFloorTake", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "initN", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
+      "bayTurn3s", "d2TurnLatency", "d2PauseSuccess", "m3ChatTurn", "m3ChatPause", "m3QaTurn", "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3QaTurnLatency",
+      "daWaitI", "daWaitS", "daIgnoreI", "daIgnoreS", "daTakeI", "daTakeS", "daBackchannelI", "daBackchannelS", "daHoldI", "daHoldS", "daInterruptI", "daInterruptS", "daInterruptOffset", "hwReopen", "hwSpeech"],
       question: label("Does the reply start within the turn-taking window?", "模型能在规定的话轮窗口内开始回答吗？")},
+    {name: label("I ask a question", "我提个问题"), run: "bayling-qa", metrics: ["bayLlamaQa", "bayWebQa", "bayReplyQuality",
+      "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
+      "d2Alpaca", "d2Common", "d2Wild", "d2Sdqa", "d2Mmsu", "d2Obqa", "d2Bbh", "d2If", "d2Adv", "d2VoiceOverall"],
+      question: label("How well does the model answer a spoken question?", "模型回答口语问题的表现如何？")},
     {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau"],
       question: label("Can the model complete the task with the right tool calls?", "模型能用正确的工具完成任务吗？")},
     {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise"],
@@ -465,7 +473,8 @@
     const key = byId("metric").value;
     const metric = metrics[key];
     const index = run.metrics.indexOf(key);
-    const source = sourceLink(run.citation);
+    const citation = run.metricSources?.[key] || run.citation;
+    const source = sourceLink(citation);
     source.textContent = run.name + " ↗";
     byId("chart-source").replaceChildren(source);
     const scenario = scenarios.find(item => item.metrics.includes(key));
@@ -490,7 +499,7 @@
     const selected = run.rows.filter(row => {
       const model = models[row.model];
       return (!access || access === model.access) &&
-        matchText([model.name, model.provider, model.scope, row.setup || ""], term);
+        matchText([model.name, model.provider, ...(model.aliases || []), model.scope, row.setup || ""], term);
     });
     const reported = selected.filter(row => cellValue(row, index) !== null);
     const allValues = run.rows.map(row => cellValue(row, index)).filter(v => v !== null);
@@ -511,7 +520,7 @@
         const model = models[row.model];
         const value = cellValue(row, index);
         const bar = element("a", "bar-row " + accessClass(model.access));
-        bar.href = sources[run.citation].url;
+        bar.href = sources[citation].url;
         bar.rel = "noopener noreferrer";
         bar.target = "_blank";
         bar.title = [model.name, measure(value, metric), row.setup || run.sample, label("Open source", "打开原表")].join(" · ");
@@ -701,7 +710,7 @@
     const metric = metrics[chosen.id];
     card.append(element("p", "cross-value", measure(chosen.value, metric)),
       element("p", "cross-definition", metric.definition), precisionNote(chosen.run, chosen.row.model, chosen.id),
-      sourceLink(chosen.run.citation));
+      sourceLink(chosen.run.metricSources?.[chosen.id] || chosen.run.citation));
     if (chosen.row.cohort) card.append(element("p", "cross-definition", chosen.row.cohort));
     card.append(setupDetails(chosen.run, chosen.row, label("Test setup and sources", "测试设置与来源")));
     return {card, chosen};
@@ -828,7 +837,7 @@
         setups.append(panel);
       }
     }
-    evidence.append(setups,sourceLink(run.citation), methodLink());
+    evidence.append(setups,links([run.citation, ...Object.values(run.metricSources || {})]), methodLink());
   }
 
   function changePair(changed, previous) {
@@ -870,7 +879,7 @@
     const hits = modelIds.filter(id => {
       const model = models[id];
       return (!access || model.access === access) &&
-        matchText([model.name, model.provider, model.scope, model.feature], term);
+        matchText([model.name, model.provider, ...(model.aliases || []), model.scope, model.feature], term);
     });
     const items = hits.slice(0, visibleCards).map(modelCard);
     byId("catalog").replaceChildren(...(items.length ? items : [element("p", "empty", label("No matching models.", "没有匹配的条目。"))]));

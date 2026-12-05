@@ -5,7 +5,9 @@
 globalThis.atlasConditions = (() => {
   const timeMetrics = new Set(["stop", "reply", "smoothLatency", "jint", "toolS", "toolM",
     "annS", "annM", "ibOnsetMs", "f3CompletionLatency", "f3FirstWord", "f3FirstCall", "firstAudio",
-    "mptStopP50", "mptStopP10", "mptStopP90", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90"]);
+    "mptStopP50", "mptStopP10", "mptStopP90", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90",
+    "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
+    "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency"]);
   const isTimeMetric = id => timeMetrics.has(id);
   const isIB = run => run.family === "interaction";
   const isJoi = run => run.family === "joi";
@@ -44,6 +46,12 @@ globalThis.atlasConditions = (() => {
     unspecified:["Deployment path not established for this row", "本条结果的部署路径尚未核实"]
   };
   const protocolNotes = {
+    instructS2S:["InstructS2S-Eval uses 199 spoken instructions. Turn success uses a three-second window. Interruption success checks whether the assistant stops within two seconds. GPT-4o grades the first and post-interruption answers separately on a 1–5 scale.", "InstructS2S-Eval 包含 199 条口语指令。接话窗口为三秒，打断成功要求模型在两秒内停声。GPT-4o 分别按 1–5 分评价首答和打断后的回答。"],
+    spokenQA:["Llama Questions and Web Questions each measure spoken factual QA accuracy on their own question set.", "Llama Questions 和 Web Questions 分别在各自题集上测量口语事实问答正确率。"],
+    "f10-d2":["D² reports FDB v1.0 takeovers at completed Candor turns and successful waiting on synthetic pauses. Its latency adds the chunk duration to the event-aligned acoustic gap, excluding computation and network time.", "D² 报告了 FDB v1.0 中 Candor 真实话轮结束时的接话率和合成停顿时的等待成功率。其时延为音频事件间隔加分块时长，计算及网络耗时未计入。"],
+    humdialWindow:["The study injects HumDial clips during a model’s answer and reads its stop signal within two seconds. Yield and false-stop rates use separate sets of valid injections. The independent silence diagnostic follows a completed answer.", "该研究在模型回答时注入 HumDial 语音片段，读取两秒内的停声信号。真实打断和附和误停分别按有效注入次数计算。另有独立的答后静默测试。"],
+    duplexActions:["DuplexAct measures eight actions using direct audio replay or simulator-timed interventions. Immediate success uses eligible trials. Follow-through is graded only after immediate success. Simulator cue timing adapts to the model’s speech.", "DuplexAct 通过直接音频回放或模拟器择时介入测试八种动作。即时成功率以有效试次为分母，后续成功率只计即时成功的试次。模拟器按模型的实际发言选择介入时间。"],
+    m3duplex:["The English panel separates recorded chats and synthetic QA. Read each endpoint within its context condition. The authors report means and 95% confidence intervals.", "英语评测分别使用真实聊天和合成问答。各指标按对应的上下文条件解读，作者报告均值与 95% 置信区间。"],
     "f3-openai":["Two vendor release charts report FDB v3 tool calls and spoken response quality. GPT-Live-1 used Terra at low reasoning effort. Per-system sample counts and endpoint settings are undisclosed.", "厂商以两张图报告 FDB v3 工具调用与口头回复质量。GPT-Live-1 使用 Terra 后端、低推理档。逐系统分母和端点设置未披露。"],
     "f15-nemotron":["Table 2 classifies the tested model's reactions to a listener backchannel. The paper does not give the number of scored trials or the inference precision for this evaluation.", "表 2 对该模型遇到用户附和时的行为进行分类。这项评测未披露有效试次数或推理精度。"],
     "f3-nemotron":["Table 4 reports the authors’ FDB v3 evaluation. The tested model must complete each required tool call with correct arguments. The exact serving settings are undisclosed.", "表 4 给出作者在 FDB v3 上的评测。模型需完成规定工具调用且参数正确。具体服务部署设置未披露。"],
@@ -84,6 +92,19 @@ globalThis.atlasConditions = (() => {
     "f3-orig":"f3-original", "f3-latencies":"f3-original", "f3-difficulty":"f3-original",
     interaction:"ib", "interaction-timing":"ib", joi:"joi", "joi-tools":"joi",
     multi:"mpt", "multi-latency":"mpt"
+  };
+  // One results table can contain several distinct experiments. Only pair
+  // a quality or success observation with timing from the same test condition.
+  const testConditions = {
+    instructS2S: [["bayTurn3s", "bayReplyQuality"], ["bayStop2s", "bayStopSec", "bayQ2Quality"]],
+    "f10-d2": [["smoothTOR", "d2TurnLatency"], ["d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency"], ["d2PauseSuccess"]],
+    humdialWindow: [["hwYield", "hwLatency"], ["hwFalseStop"], ["hwReopen", "hwSpeech"]],
+    duplexActions: [["daWaitI", "daWaitS"], ["daIgnoreI", "daIgnoreS"], ["daTakeI", "daTakeS"], ["daBackchannelI", "daBackchannelS"],
+      ["daStopI", "daStopS", "daYieldLatency"], ["daHoldI", "daHoldS"], ["daInterruptI", "daInterruptS", "daInterruptOffset"],
+      ["daRecoverI", "daRecoverS", "daRecoverLatency"]],
+    m3duplex: [["m3ChatTurn", "m3ChatRelevance", "m3ChatConsistency", "m3ChatTurnLatency", "m3ChatTimingMae"],
+      ["m3ChatPause", "m3ChatPauseLatency"], ["m3ChatBcLatency"], ["m3ChatBargeLatency"],
+      ["m3QaTurn", "m3QaRelevance", "m3QaConsistency", "m3QaScore", "m3QaTurnLatency"], ["m3QaBargeLatency"]]
   };
   const testedSystems = {
     ib:{
@@ -135,12 +156,14 @@ globalThis.atlasConditions = (() => {
   function configFor(run,modelId,metricId) {
     const row = findRow(run,modelId);
     if (!row || (metricId != null && !hasMeasurement(run,metricId,modelId))) return null;
-    const campaign = campaigns[run.id];
+    const conditions = testConditions[run.id] || testConditions[run.family];
+    const matched = conditions?.find(group => group.includes(metricId));
+    const campaign = matched ? run.id + "/" + matched[0] : campaigns[run.id];
     const manifest = citedConfig(row.inferenceConfig,row.inferenceConfig?.metrics?.[metricId]);
     const tested = {...testedSystems[campaign]?.[modelId],...manifest};
     const config = {
       modelId, experiment:campaign ? campaign+"/"+modelId : null,
-      sourceIds:[...new Set([run.citation,
+      sourceIds:[...new Set([run.metricSources?.[metricId] || run.citation,
         ...(sourceIds[run.id] || sourceIds[run.family] || []),...manifest.sourceIds])]
     };
     for (const key of Object.keys(configFields)) config[key] = tested[key] || null;
@@ -196,6 +219,11 @@ globalThis.atlasConditions = (() => {
         return answer("unknown","The timing endpoint has no reported observation for this model.","此模型在所选延迟端点没有原始实测值。");
       if (pathFor(timing.run,timingModel) === "simulated")
         return answer("different","This offline cascade uses a prescribed response delay. It cannot establish a measured inference or service delay.","此离线级联的回复时间按协议设定，无法提供实际推理或服务延迟。");
+      if (qualityRun.family === "m3duplex" && timing.run.family === qualityRun.family && qualityRun.id !== timing.run.id)
+        return answer("different","The M3 measurements use different conversation-history conditions.","两项 M3 观测采用不同的对话历史条件。");
+      if (qualityRun.id === timing.run.id && (testConditions[qualityRun.id] || testConditions[qualityRun.family]) &&
+          ability.experiment !== speed.experiment)
+        return answer("different","The table reports these observations for different test conditions. Each time applies to its own event and trials.","表中两项观测对应不同的测试条件。原始用时只适用于其实际事件与试次。");
     }
     const conflicts = Object.keys(configFields).filter(k=>ability[k] && speed[k] && ability[k] !== speed[k]);
     if (conflicts.length) {
@@ -238,7 +266,7 @@ globalThis.atlasConditions = (() => {
   function conditionSources(run, modelId, zh = false) {
     if (!run) return [];
     const dataSources = globalThis.DUPLEX_ATLAS?.sources || {};
-    const ids = [run.citation, ...(sourceIds[run.id] || sourceIds[run.family] || [])];
+    const ids = [run.citation, ...Object.values(run.metricSources || {}), ...(sourceIds[run.id] || sourceIds[run.family] || [])];
     if (modelId === "mini") ids.push("cpmrtf");
     const sources = [...new Set(ids)].map(id => dataSources[id]).filter(Boolean);
     function add(name, url) {
@@ -271,7 +299,10 @@ globalThis.atlasConditions = (() => {
       if (ibPrompts[modelId]) field("Service path","服务路径",zh ? "三种托管服务使用同一代理与文本指令。客户端用时包含网络和缓冲。" : "The three hosted services used one proxy and the same text instruction. Client times include network and buffering.");
       if (modelId === "gptlive") field("Clock calibration","时钟校验",zh ? "作者仅在此服务测得代理与缓冲导致的时差中位数 1.47 秒，适用于该组时机试验。" : "For this service the authors measured a median 1.47 s offset from network and proxy buffering in the timing items.");
     }
-    if (path === "h100") field("Streaming setup", "流式推理",zh ? "单张 H100、16 kHz 输入、1 秒因果分块、按音频流计时。此实验的推理精度、负载及软件栈版本尚未核实。" : "One H100, 16 kHz input, 1 s causal chunks and a stream-time clock. Precision, load and inference-stack version for this experiment are unconfirmed.");
+    if (run.family === "duplexActions") {
+      field("Timing controls", "计时条件", zh ? "作者使用对齐的输入输出时间线。开源系统使用 A100，VITA-1.5 用双卡，其余用单卡。托管服务的硬件以及各模型实际推理精度未披露。"
+        : "The authors aligned input and output timelines and used one A100 per open model, with two for VITA-1.5. Hosted hardware and per-model inference precision are undisclosed.");
+    } else if (path === "h100") field("Streaming setup", "流式推理",zh ? "单张 H100、16 kHz 输入、1 秒因果分块、按音频流计时。此实验的推理精度、负载及软件栈版本尚未核实。" : "One H100, 16 kHz input, 1 s causal chunks and a stream-time clock. Precision, load and inference-stack version for this experiment are unconfirmed.");
     else if (run.metrics.some(isTimeMetric)) {
       let detail;
       if (path === "rebuilt" || path === "api" || path === "wall" || path === "ticks") {
@@ -313,6 +344,11 @@ globalThis.atlasConditions = (() => {
     if (!hasMeasurement(run,metric,a) || !hasMeasurement(run,metric,b)) return say("insufficient","Both rows need a reported value for this measure.","两行均需有该指标的原始数值。");
     if (a === b) return say("matched","Both selections identify the same reported measurement.","两侧选中的是同一条实测记录。");
     const pa = pathFor(run,a), pb = pathFor(run,b);
+    if (run.family === "humdialWindow") {
+      const left = findRow(run,a).cohort, right = findRow(run,b).cohort;
+      if (left && right && left !== right && !["hwReopen","hwSpeech"].includes(metric))
+        return say("different","The event clips are in different languages. Each rate and time describes its own stimulus set.","两行使用不同语言的事件录音。各项比例和计时反映各自语音样本的表现。");
+    }
     if (isTimeMetric(metric)) {
       const ga = timingGroup(run,a,metric), gb = timingGroup(run,b,metric);
       if (ga && ga === gb) return say("matched","Both timings share a verified workload, boundary, clock and deployment cohort.","两条用时有相同工作负载、起止点、时钟及经核实的部署条件。");
@@ -325,6 +361,10 @@ globalThis.atlasConditions = (() => {
     }
     if (run.id === "f15-orig") return say("matched","Same study, overlap scenario, audio protocol and response classifier. Scores compare the tested systems on this behavior.","同一实验、重叠场景、音频协议与应答分类器，可比较两个受测系统在此行为上的结果。");
     if (run.id === "f3-orig") return say("matched","Same recordings, tools, grading rule and LiveKit harness. Compare task outcomes for the evaluated service configurations.","共用录音、工具、判定规则与 LiveKit 框架，可比较所列服务配置的任务结果。");
+    if (run.id === "bayling-instruct") return say("matched","The authors evaluated the same 199 instructions, pairing them for interruptions. Each column has one grading rule across the three systems.","作者用同一组 199 条指令测试三个系统，打断场景使用指令配对。每一列对三个系统采用相同的评分规则。");
+    if (run.id === "bayling-qa") return say("matched","Within each question set, the authors used the same spoken inputs and checked the reference answer against each system’s Whisper transcript.","同一题集内，各系统接收相同的口语问题，作者在各自的 Whisper 转写结果中匹配参考答案。");
+    if (run.family === "humdialWindow") return say("conditional","The same two-second window is used. Stop readout and the number of valid injections vary by model.","共用两秒判定窗口。不同模型的停声读出方式及有效注入次数可能不同。");
+    if (run.family === "duplexActions") return say("conditional","Each action has a common grading rule. Simulator cue timing depends on the model. Follow-through rates are conditional on immediate success.","同一动作采用统一评分规则。模拟器根据模型择时介入，后续成功率以各模型即时成功的试次为分母。");
     if (isIB(run)) {
       if (metric === "ground" && a !== "gptlive" && b !== "gptlive" && ibPrompts[a] && ibPrompts[b] && groundingCounts[a] === 52 && groundingCounts[b] === 52)
         return say("matched","Both received the same hosted instruction and all 52 probes, with one majority-vote grading rule.","两者使用相同托管服务指令，均覆盖全部 52 道事实核查题，采用同一多数判定规则。");
@@ -349,6 +389,8 @@ globalThis.atlasConditions = (() => {
     const say = (s,en,cn) => verdict(s,en,cn,zh);
     if (!hasMeasurement(ra,ma,a) || !hasMeasurement(rb,mb,b)) return say("insufficient","One selection has no indexed measurement.","至少一项选择没有已收录的实测值。");
     if (ra.id === rb.id && ma === mb) return compare(ra,ma,a,b,zh);
+    if (ra.family === "m3duplex" && rb.family === ra.family && ra.id !== rb.id)
+      return say("different","One M3 panel starts without history and the other provides conversation context. Compare each result within its reported context condition.","两张 M3 评测表的对话历史输入不同，一组无历史，另一组提供上下文。各项结果应在相应条件内比较。");
     if (ma !== mb || ra.family !== rb.family) return say("different","These selections use different measures or protocols. Check the event, statistic and denominator in each source.","所选结果的指标或协议不同，请分别查看原文的事件定义、统计量和分母。");
     if (isTimeMetric(ma)) return say("insufficient","The reports share a metric name. A common clock, deployment path, workload and hardware or validated endpoint-specific calibration have not been established.","两份报告使用同名指标。共同的时钟、部署路径、工作负载、硬件或针对该端点验证过的标定关系尚未核实。");
     return say("conditional","The protocol and measure agree across reports. Verify the tested samples, effective denominators, judge and system setup before comparing values.","两份报告的协议与指标相同。比较时还需核实测试样本、实际分母、裁判与受测系统设置。");

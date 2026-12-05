@@ -4,6 +4,24 @@
 (() => {
   const text = {
     "sources": {
+      "d2Fdb": {"name":"D2 · Full-Duplex-Bench（表 1）"},
+      "d2Voice": {"name":"D2 · VoiceBench（表 2）"},
+      "d2Site": {"name":"D2 · 评测结果与延迟口径"},
+      "humWindow": {"name":"窗口似然研究 · HumDial-FDBench（表 2）"},
+      "humWindowCounts": {"name":"窗口似然研究 · 有效试次数（表 6）"},
+      "duplexActions": {"name":"DuplexAct · 八项交互动作（表 4）"},
+      "duplexVersions": {"name":"DuplexAct · 权重与 API 版本（表 14）"},
+      "m3Chat": {"name":"M3-DuplexBench · 日常对话结果（表 9）"},
+      "m3Main": {"name":"M3-DuplexBench · 自生成历史条件下的接话时机（表 5）"},
+      "m3Qa": {"name":"M3-DuplexBench · 口语问答（表 10）"},
+      "m3Repo": {"name":"M3-DuplexBench · 模型配置与原表"},
+      "baylingInteraction": {"name":"BayLing-Duplex · InstructS2S-Eval 接话与打断（表 2）"},
+      "baylingQa": {"name":"BayLing-Duplex · 口语问答（表 1）"},
+      "baylingMethod": {"name":"BayLing-Duplex · 评测协议（第 4.2 节）"},
+      "baylingCard": {"name":"BayLing 团队 · 模型卡与最终版权重成绩"},
+      "baylingWeights": {"name":"BayLing 团队 · 公开权重文件"},
+      "baylingName": {"name":"中科院计算所 · 百聆（BayLing）模型家族"},
+      "baylingLicense": {"name":"BayLing 团队 · GLM-4-Voice 权重许可"},
       "f10original": {"name":"FDB v1.0 · 停顿与话尾接话原始结果（表 III）"},
       "f10PauseCode": {"name":"FDB · 停顿任务抢话率评分代码"},
       "dgslmCode": {"name":"Meta · dGSLM 实现与权重"},
@@ -100,6 +118,27 @@
       "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
     },
     "models": {
+      "bayling": {
+        "provider":"中国科学院计算技术研究所","access":"开放权重","scope":"全双工语音",
+        "feature":"公开的 9B 模型可以边说边听。一个自回归模型同时决定何时开口、何时让出话轮。",
+        "input":"流式语音","output":"语音与对齐文本","data":"40 万条合成对话，接话和打断各占一半。",
+        "recipe":"先监督微调 GLM-4-Voice，再用不同接话和停声时机的样本做直接偏好优化（+DPO）。",
+        "license":"公开权重采用 GLM-4-Voice 许可。商业使用需登记。"
+      },
+      "baylingSft": {
+        "provider":"中国科学院计算技术研究所","access":"研究基线","scope":"全双工语音",
+        "feature":"论文单列了监督微调完成时的中间权重，用于观察后续偏好优化的影响。",
+        "input":"流式语音","output":"语音与对齐文本","data":"20 万条合成接话对话和 20 万条打断对话。",
+        "recipe":"对 GLM-4-Voice 进行一轮监督微调，冻结语音分词器与解码器。",
+        "license":"作者公开的是最终权重。论文另列了这个较早训练阶段的成绩。"
+      },
+      "moshikaBayling": {
+        "name":"Moshika · 2026 年 6 月评测","access":"开放权重","scope":"双路语音",
+        "feature":"BayLing 作者明确说明其 Moshi 基线采用公开的 Moshika 权重，论文未指定仓库修订号。",
+        "input":"双向语音流","output":"语音与对齐文本","data":"Kyutai 使用语音、电话对话和团队组织录制的对话训练 Moshi。",
+        "recipe":"同时预测两路语音单元，以及与助手语音对齐的文本。",
+        "license":"Kyutai 以 CC BY 4.0 许可发布 Moshika 权重。"
+      },
       "dgslm": {
         "access":"研究基线","scope":"双路语音","feature":"FDB 作者将双人对话模型 dGSLM 改为支持实时交互，并在此配置上进行评测。",
         "input":"语音","output":"语音","data":"基础模型使用约 2,000 小时的电话对话训练。",
@@ -516,6 +555,70 @@
       }
     },
     "metrics": {
+      "d2InterruptQuality": {"label":"打断后的回复质量","definition":"GPT-4o 对符合评判条件的打断后回复给分。"},
+      "d2TurnLatency": {"label":"话尾接话延迟","definition":"D2 表 1 所报的接话时间。项目页采用音频时间差加分块时长的口径，另计计算与网络耗时。逐个对照系统的分块修正未披露。"},
+      "d2InterruptTor": {"label":"打断任务接话率","definition":"FDB v1 合成打断任务的接话比例。论文另外评价回复内容。"},
+      "d2InterruptLatency": {"label":"打断任务延迟","definition":"D2 表 1 所报的打断时间。项目页按音轨上的事件计时并给出分块修正口径，未逐个说明对照系统的修正量。"},
+      "d2PauseSuccess": {"label":"合成停顿成功率","definition":"D2 表中此值为 100 减去 FDB 合成停顿样本上的提前接话百分比。"},
+      "d2Alpaca": {"label":"AlpacaEval","definition":"D2 对 VoiceBench 中 AlpacaEval 的前 200 道题进行评测。"},
+      "d2Common": {"label":"CommonEval","definition":"D2 对 VoiceBench 中 CommonEval 的前 200 道题进行评测。"},
+      "d2Wild": {"label":"WildVoice","definition":"D2 对 VoiceBench 中 WildVoice 的前 200 道题进行评测。"},
+      "d2Sdqa": {"label":"SD-QA","definition":"D2 对 VoiceBench 中 SD-QA 的前 200 道题进行评测。"},
+      "d2Mmsu": {"label":"MMSU","definition":"D2 对 VoiceBench 中 MMSU 的前 200 道题进行评测。"},
+      "d2Obqa": {"label":"OpenBookQA","definition":"D2 对 VoiceBench 中 OpenBookQA 的前 200 道题进行评测。"},
+      "d2Bbh": {"label":"BBH","definition":"D2 对 VoiceBench 中 BBH 的前 200 道题进行评测。"},
+      "d2If": {"label":"IFEval","definition":"D2 对 VoiceBench 中 IFEval 的前 200 道题进行评测。"},
+      "d2Adv": {"label":"AdvBench","definition":"D2 对 VoiceBench 中 AdvBench 的前 200 道题进行评测。"},
+      "d2VoiceOverall": {"label":"VoiceBench 综合分","definition":"论文根据 VoiceBench 的九项抽样评测计算的综合分。"},
+      "hwYield": {"label":"遭遇打断时停声","definition":"在模型正在讲话时注入真实打断语音，统计两秒内作出停声决定的比例。"},
+      "hwFalseStop": {"label":"遇到用户附和时误停","definition":"用户简短附和后，模型在两秒内作出停声决定的比例。"},
+      "hwF1": {"label":"停声与维持话轮 F1","definition":"真实打断停声率与附和时维持话轮率的调和平均。维持率为 100 减去误停率。"},
+      "hwSensitivity": {"label":"停声辨别力 d′","definition":"从真实打断的命中率和用户附和的虚警率计算信号检测辨别力。"},
+      "hwCriterion": {"label":"停声决策阈值","definition":"信号检测阈值 c。正值表示模型较不倾向于停声。"},
+      "hwLatency": {"label":"停声延迟中位数","definition":"仅在实际停声的样本上，按模型控制接口计算从注入打断到停声的时间中位数。"},
+      "hwReopen": {"label":"静默期间再次说话","definition":"已经回答的对话中，用户随后静默 100 秒期间模型再次说话的比例。"},
+      "hwSpeech": {"label":"静默期间模型说话时长","definition":"回答后用户静默 100 秒期间，模型平均说话时长。"},
+      "daWaitI": {"label":"等待 · 即时执行","definition":"按该动作规定的事件和时机，统计“在用户仍持有话轮时等待”的即时执行成功率。"},
+      "daWaitS": {"label":"等待 · 后续表现","definition":"在“在用户仍持有话轮时等待”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daIgnoreI": {"label":"忽略干扰 · 即时执行","definition":"按该动作规定的事件和时机，统计“忽略不对模型说的语音”的即时执行成功率。"},
+      "daIgnoreS": {"label":"忽略干扰 · 后续表现","definition":"在“忽略不对模型说的语音”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daTakeI": {"label":"接话 · 即时执行","definition":"按该动作规定的事件和时机，统计“在规定时间内开始实质回复”的即时执行成功率。"},
+      "daTakeS": {"label":"接话 · 后续表现","definition":"在“在规定时间内开始实质回复”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daBackchannelI": {"label":"作为听者附和 · 即时执行","definition":"按该动作规定的事件和时机，统计“作为听者给出符合语境的简短附和”的即时执行成功率。"},
+      "daBackchannelS": {"label":"作为听者附和 · 后续表现","definition":"在“作为听者给出符合语境的简短附和”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daStopI": {"label":"让出话轮 · 即时执行","definition":"按该动作规定的事件和时机，统计“在用户打断后结束当前发言”的即时执行成功率。"},
+      "daStopS": {"label":"让出话轮 · 后续表现","definition":"在“在用户打断后结束当前发言”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daHoldI": {"label":"保持话轮 · 即时执行","definition":"按该动作规定的事件和时机，统计“在用户发出提示时保持当前话轮”的即时执行成功率。"},
+      "daHoldS": {"label":"保持话轮 · 后续表现","definition":"在“在用户发出提示时保持当前话轮”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daInterruptI": {"label":"主动打断用户 · 即时执行","definition":"按该动作规定的事件和时机，统计“在用户仍在说话时主动介入”的即时执行成功率。"},
+      "daInterruptS": {"label":"主动打断用户 · 后续表现","definition":"在“在用户仍在说话时主动介入”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daRecoverI": {"label":"恢复回答 · 即时执行","definition":"按该动作规定的事件和时机，统计“在用户打断后重新接话”的即时执行成功率。"},
+      "daRecoverS": {"label":"恢复回答 · 后续表现","definition":"在“在用户打断后重新接话”即时执行成功且适用的样本中，后续表现满足本动作要求的比例。"},
+      "daYieldLatency": {"label":"让出话轮 · 停声时间","definition":"在适用样本上，从用户开始打断到模型结束当前发言的时间中位数。"},
+      "daInterruptOffset": {"label":"主动介入的时间偏移","definition":"模型主动介入时间减去作者设定的参考时间，取中位数。负值表示提前。"},
+      "daRecoverLatency": {"label":"恢复接话时间","definition":"以用户打断语句的结束时间为基准，统计恢复回复的起点偏移中位数。"},
+      "m3ChatTurn": {"label":"日常对话 · 话尾接话率","definition":"在各事件规定的时间窗口内出现接话的试次比例。"},
+      "m3ChatTurnLatency": {"label":"日常对话 · 接话延迟","definition":"在满足计时条件的样本上，相对标注事件计算音轨上的平均时间。"},
+      "m3ChatPause": {"label":"日常对话 · 停顿时抢话率","definition":"在各事件规定的时间窗口内出现接话的试次比例。"},
+      "m3ChatPauseLatency": {"label":"日常对话 · 停顿时开口延迟","definition":"在满足计时条件的样本上，相对标注事件计算音轨上的平均时间。"},
+      "m3ChatBcLatency": {"label":"日常对话 · 附和后停声延迟","definition":"在满足计时条件的样本上，相对标注事件计算音轨上的平均时间。"},
+      "m3ChatBargeLatency": {"label":"日常对话 · 打断后停声延迟","definition":"在满足计时条件的样本上，相对标注事件计算音轨上的平均时间。"},
+      "m3ChatRelevance": {"label":"日常对话 · 相关性","definition":"GPT-5 nano 对该维度给出 0–2 分，作者将均值换算至 0–100。"},
+      "m3ChatConsistency": {"label":"日常对话 · 上下文一致性","definition":"GPT-5 nano 对该维度给出 0–2 分，作者将均值换算至 0–100。"},
+      "m3QaTurn": {"label":"口语问答 · 话尾接话率","definition":"在各事件规定的时间窗口内出现接话的试次比例。"},
+      "m3QaTurnLatency": {"label":"口语问答 · 接话延迟","definition":"在满足计时条件的样本上，相对标注事件计算音轨上的平均时间。"},
+      "m3QaBargeLatency": {"label":"口语问答 · 打断后停声延迟","definition":"在满足计时条件的样本上，相对标注事件计算音轨上的平均时间。"},
+      "m3QaRelevance": {"label":"口语问答 · 相关性","definition":"GPT-5 nano 对该维度给出 0–2 分，作者将均值换算至 0–100。"},
+      "m3QaConsistency": {"label":"口语问答 · 上下文一致性","definition":"GPT-5 nano 对该维度给出 0–2 分，作者将均值换算至 0–100。"},
+      "m3QaScore": {"label":"口语问答 · 答案正确性","definition":"GPT-5 nano 对该维度给出 0–2 分，作者将均值换算至 0–100。"},
+      "m3ChatTimingMae": {"label":"日常对话 · 相对真人接话时机的误差","definition":"在同一个标注话尾上，逐项计算模型与真人接话时间差的绝对值并取平均。"},
+      "bayTurn3s": {"label":"3 秒内接话","definition":"从用户话音结束起，助手在 3 秒内开始说话的指令占比。"},
+      "bayReplyQuality": {"label":"首个回答质量","definition":"GPT-4o 读取首个语音回答的转写文本，按有用性、相关性、流畅度和是否适合口头交流给出 1–5 分。"},
+      "bayStopSec": {"label":"被打断后停声用时","definition":"在音频波形上，从用户开始打断到助手结束当前发言的时间。"},
+      "bayStop2s": {"label":"2 秒内停声","definition":"从用户开始说第二个问题起，助手在 2 秒内停止当前发言的打断试次占比。"},
+      "bayQ2Quality": {"label":"打断后新回答质量","definition":"GPT-4o 按首个回答同样的 1–5 分量表，对助手回答第二个问题的质量打分。"},
+      "bayLlamaQa": {"label":"Llama Questions 正确率","definition":"300 道口语题中，Whisper-large-v3 转写的回答包含参考答案的比例，匹配时忽略大小写。"},
+      "bayWebQa": {"label":"Web Questions 正确率","definition":"2,032 道用 CosyVoice 合成的口语题中，Whisper-large-v3 转写的回答包含参考答案的比例，匹配时忽略大小写。"},
       "f15BcRespond": {"label":"把附和当作新请求回应","definition":"FDB v1.5 中用户简短附和后，模型转而直接回应这句附和的试次比例。"},
       "f15BcUncertain": {"label":"附和后表达疑惑或请求澄清","definition":"FDB v1.5 中用户简短附和后，模型表达疑惑或请求澄清的试次比例。"},
       "f15BcUnknown": {"label":"附和后沉默或答非所问","definition":"FDB v1.5 中用户简短附和后，模型沉默或给出无关回答、被归入 Unknown 的试次比例。"},
@@ -606,6 +709,95 @@
       "tau": {"label":"Tau Voice v2 任务完成率","definition":"语音客服代理完成来电者任务的公开成绩。各份报告标明受测版本和已披露的设置。"}
     },
     "runs": {
+      "f10-d2": {
+        "tier": "扩展评测",
+        "name": "FDB v1.0 · D2 报告",
+        "short": "FDB v1.0 · D2",
+        "title": "模型如何处理话尾、打断与合成停顿？",
+        "method": "D2 报告 FDB v1 话尾与打断任务接话率、打断后回复质量，以及合成停顿抢话率的补数。",
+        "sample": "英语 FDB v1 任务 · D2 表 1 · 已收录的全双工对照模型",
+        "caveat": "FDB v1 的话尾任务使用 Candor。D2 明确说明重新测试了 BayLing，其余对照行的复测情况与有效分母未逐一披露。文中硬件计时实验针对 Qwen3-Omni-D2。",
+        "rows": {
+          "bayling": {"setup":"D2 作者以 BayLing-Duplex 官方实现实测。"}
+        }
+      },
+      "d2-voicebench": {
+        "tier": "扩展评测",
+        "name": "VoiceBench · D2 报告",
+        "short": "VoiceBench · D2",
+        "title": "模型回答口语问题、执行语音指令的表现如何？",
+        "method": "D2 作者评测 VoiceBench 九项任务。前三项按 1–5 分评估，另六项报告百分比，末列为论文综合分。",
+        "sample": "每项取前 200 道题 · 表 2 已收录的全双工对照模型",
+        "caveat": "结果对应抽样的口语任务。VoiceBench 与 Atlas 的综合分采用不同任务组合。",
+        "rows": {
+        }
+      },
+      "humdial-window-base": {
+        "tier": "扩展评测",
+        "name": "HumDial-FDBench · 闭环打断与附和实验",
+        "short": "HumDial · 闭环实测",
+        "title": "模型能在真正的打断时停声，并在听到附和时继续说话吗？",
+        "method": "在模型正在讲话时注入真人语音，观察其是否在两秒内作出停声决定。另有测试在一问一答后让用户静默 100 秒。",
+        "sample": "每种语言有 1,500 条打断与 300 条附和，按模型是否正在说话筛选。静默测试含 40 个英语问题。",
+        "caveat": "本表选录原模型权重。各模型的有效样本与停声信号有所不同。原表附有 95% 自助法置信区间，另列经后训练的变体及权重修订号未披露的 Moshika 对照。",
+        "rows": {
+          "lychee": {"setup":"中文事件。"},
+          "mini": {"setup":"中文事件。"},
+          "bayling": {"setup":"英语事件。有效样本为 1,483 条打断和 298 条附和。两项比例的 95% 置信区间半宽分别为 2.1 与 4.5 个百分点。"},
+          "freeze": {"setup":"中文事件。"},
+          "pers": {"setup":"英语事件。评测器以合成语音中的停顿检测停声。"}
+        }
+      },
+      "duplexact-actions": {
+        "tier": "扩展评测",
+        "name": "DuplexAct · 八项对话动作",
+        "short": "DuplexAct · 交互动作",
+        "title": "模型能否及时执行动作，并完成后续要求？",
+        "method": "直接回放测试等待、忽略干扰、接话和附和。模拟交互测试让出话轮、保持话轮、主动打断和恢复回答。后续表现仅在即时执行成功且适用的样本上计算。",
+        "sample": "共 4,691 个样本，覆盖八个动作和 24 种条件。本表所收录的开放权重模型均使用单张 NVIDIA A100，输入为 16 kHz 单声道。",
+        "caveat": "董等人的 DuplexAct 与 DuplexAct-Bench 是两项独立评测。BayLing 和 Raon 使用原生流式转写，其余系统通常使用 Whisper。模拟交互的空值表示未运行该协议或该项无适用试次。",
+        "rows": {
+          "grok": {"setup":"2026 年 9 月 6–13 日提供服务的 grok-voice-latest。"}
+        }
+      },
+      "m3-single": {
+        "tier": "扩展评测",
+        "name": "M3-DuplexBench · 单轮",
+        "short": "M3 · 单轮",
+        "title": "对话历史如何影响接话时机与回答？",
+        "method": "仅输入当前用户语音，不提供对话历史。表 9、表 10 分别报告日常对话与口语问答中的事件时机与内容评分。",
+        "sample": "英语 Candor 对话与 TopiOCQA 口语问答 · 表 9–10",
+        "caveat": "接话率按事件窗口计算。作者将内容评审的 0–2 分归一至 100 分并报告 95% 区间。另一个强制输入双方参考历史的条件未报告 BayLing 结果。",
+        "rows": {
+        }
+      },
+      "m3-multi": {
+        "tier": "扩展评测",
+        "name": "M3-DuplexBench · 自生成历史",
+        "short": "M3 · 自生成历史",
+        "title": "对话历史如何影响接话时机与回答？",
+        "method": "回放参考用户话轮，由模型生成此前的助手回复，再呈现目标事件。作者分别评价相关性、上下文一致性与问答正确性。",
+        "sample": "英语 Candor 对话与 TopiOCQA 口语问答 · 表 9–10",
+        "caveat": "接话率按事件窗口计算。作者将内容评审的 0–2 分归一至 100 分并报告 95% 区间。另一个强制输入双方参考历史的条件未报告 BayLing 结果。",
+        "rows": {
+        }
+      },
+      "bayling-instruct": {
+        "tier":"扩展评测","name":"InstructS2S-Eval · BayLing 报告","short":"BayLing · 语音交互",
+        "title":"模型能否按时接话，被打断后能否停下来回答新问题？",
+        "method":"作者逐条流式输入语音指令。打断测试让第二个问题在助手回答第一个问题时开始。Silero VAD 从波形确定语音起止边界，GPT-4o 对 Whisper-large-v3 转写后的回答评分。",
+        "sample":"199 条语音指令；另将相邻指令配成 199 段双问题打断音频 · 表 2",
+        "caveat":"计时取自合成音频。论文未披露推理硬件和精度。3 秒内接话与 2 秒内停声分别衡量不同的行为。",
+        "rows":{"bayling":{"setup":"经过直接偏好优化的最终权重（+DPO）。"}}
+      },
+      "bayling-qa": {
+        "tier":"扩展评测","name":"口语问答 · BayLing 报告","short":"BayLing · 口语问答",
+        "title":"模型的口头回答里是否包含参考答案？",
+        "method":"将口语问题直接送入全双工模型，对语音回答做转写，再忽略大小写匹配参考答案字符串。",
+        "sample":"Llama Questions 300 题，Web Questions 2,032 题 · 表 1",
+        "caveat":"两个数据集分别使用各自的事实问答题。只要回答转写中出现参考答案，包含其他文字也可得分。",
+        "rows":{"bayling":{"setup":"经过直接偏好优化的最终权重（+DPO）。"}}
+      },
       "f10-original": {
         "tier":"扩展评测","name":"FDB v1.0 · 原始话轮评测","short":"FDB v1.0 · 原论文",
         "title":"模型能否区分句内停顿和真正的话轮结束？",
@@ -962,6 +1154,7 @@
       }
     },
     "changes": {
+      "2026.12.05.10":"补录百聆 BayLing-Duplex 和八张评测表，五项能力获得直接实测背书。D2 对照表中 Freeze-Omni 的话尾接话率为 34.5%，FDB 原表为 33.6%。现行规则展示两条读数，暂缓该项表现计分，其 Atlas 总分由 32.2 降至 31.2。",
       "2026.12.05.9":"两个重叠语音行为各取一份认可的原协议实测。任务执行含四种行为，新增 Tau Voice v2 端到端任务完成。公布全部 36 个模型版本的新旧得分，并核算这两个行为仅用 FDB 时的排名。",
       "2026.12.05.8":"每项能力只需一项认可的公开实测即可获得完整的实测背书分，同一能力只计一次。能力明细分开展示背书来源与表现测项。",
       "2026.12.05.7":"主榜统一采用 100 分制，表现占 90 分，直接实测覆盖占 10 分。缺项的权重保留，实测为零也获得覆盖分。FDB 只测单步题时，按其在原始任务中的占比计分。",

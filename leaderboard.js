@@ -50,6 +50,8 @@
   const families = {
     f10:"FDB v1.0", f15:"FDB v1.5", f3:"FDB v3", act:"DuplexAct-Bench", interaction:"InteractionBench",
     multi:"MultiPartyTurnBench", mtalk:"MultiTalkBench", joi:"Joi-Bench-Task",
+    instructS2S:"InstructS2S-Eval", spokenQA:t("Spoken QA", "口语问答"), humdialWindow:"HumDial-FDBench",
+    duplexActions:"DuplexAct", m3duplex:"M3-DuplexBench", voicebenchD2:"VoiceBench",
     ttfa:t("Vendor launch", "厂商发布"), tau:"Tau Voice v2"
   };
   function referenceReadings(model, key) {
@@ -207,8 +209,8 @@
     window.dispatchEvent(new CustomEvent("atlas:boardchange", {detail:url.href}));
   }
 
-  function sourceLink(run) {
-    const source = data.sources[run.citation];
+  function sourceLink(run, metricId) {
+    const source = data.sources[run.metricSources?.[metricId] || run.citation];
     return link(source.name + " ↗", source.url, true);
   }
   function inspect(model, kind, key, text, panel) {
@@ -596,7 +598,7 @@
             setup.append(comparisons);
           }
         }
-        sectionNode.querySelector(".board-section-head").append(sourceLink(run));
+        sectionNode.querySelector(".board-section-head").append(sourceLink(run, metricId));
         sectionNode.append(scroller);
         sections.push(sectionNode);
       }
@@ -752,7 +754,7 @@
     find("board-search").value = state.q;
     const words = state.q.trim().normalize("NFKC").toLowerCase().split(/\s+/);
     const list = ranking.models.filter(model => {
-      const name = (model.name + " " + model.profile.provider).normalize("NFKC").toLowerCase();
+      const name = [model.name, model.profile.provider, ...(model.profile.aliases || [])].join(" ").normalize("NFKC").toLowerCase();
       return (state.access === "all" || model.access === state.access) && words.every(word => name.includes(word));
     });
     const shortcuts = find("board-calculated-links");
@@ -814,7 +816,9 @@
       const original = run.rows.find(row => row.model === model.id);
       const group = el("section", "board-source");
       group.dataset.run = runId;
-      group.append(el("h3", "", run.name), sourceLink(run));
+      group.append(el("h3", "", run.name));
+      const sources = new Map(values.map(({metricId}) => [run.metricSources?.[metricId] || run.citation, metricId]));
+      for (const metricId of sources.values()) group.append(sourceLink(run, metricId));
       const table = el("table", "board-raw");
       table.setAttribute("aria-label", run.name);
       const body = table.createTBody();
@@ -1041,7 +1045,7 @@
       } else {
         const run = runs.get(input.runId);
         item.append(link(t("Source observation · ", "来源实测 · ") + value, metricLink(run.id, input.metricId, row.id)),
-          " · ", sourceLink(run));
+          " · ", sourceLink(run, input.metricId));
         if (input.otherReadings?.length) {
           const other = el("small", "", t("This input uses the report matched to the other FDB scores. Other reported results · ",
             "此项采用与其他 FDB 成绩配对的报告。同指标的其他实测 · "));
@@ -1101,7 +1105,7 @@
       const run = runs.get(item.runId), metric = data.metrics[item.metricId];
       const entry = el("li");
       entry.append(link(run.short + " · " + metric.label + " · " + number(item.raw, metric),
-        metricLink(run.id, item.metricId, row.id)), " · ", sourceLink(run));
+        metricLink(run.id, item.metricId, row.id)), " · ", sourceLink(run, item.metricId));
       list.append(entry);
     }
     detail.append(list);
