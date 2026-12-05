@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#102b2c">
+  <meta name="theme-color" content="#11182b">
   <meta name="description" content="比较全双工语音模型的行为、测试条件与同硬件时延，按公开实测换算流式处理耗时。">
   <link rel="alternate" hreflang="en" href="https://duplex-atlas.github.io/">
   <link rel="alternate" hreflang="zh-CN" href="https://duplex-atlas.github.io/zh/">
@@ -33,10 +33,12 @@
 <main id="top">
 <section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
   <div class="board-mast"><div class="wrap board-mast-inner">
-    <div><p class="board-date">公开评测快照 · <time id="board-date"></time></p>
+    <div class="mast-copy"><p class="board-date">公开评测快照 <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">19 个交互行为合计 90 分表现分，六项能力的直接实测背书共占 10 分。点开模型总分可查成绩和原始报告。<a href="#atlas-method">评分规则与算例</a> · <a href="?basis=measured#leaderboard">只看实测</a></p></div>
-    <a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a>
+      <p class="board-intro">19 个交互行为合计 90 分表现分，六项能力的直接实测背书共占 10 分。点开模型总分可查成绩和原始报告。</p>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分规则与算例</a><a href="?basis=measured#leaderboard">只看实测</a></div>
+    </div>
+    <div class="voiceprint" aria-hidden="true"></div>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
   <noscript><div class="wrap">请启用 JavaScript 查看排行榜，或 <a href="../atlas-data.js">打开公开数据文件</a>。</div></noscript>

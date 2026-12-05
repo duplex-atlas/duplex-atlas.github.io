@@ -125,7 +125,10 @@
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
       <span id="board-count" role="status"></span>
     </div>
-    <div id="board-calculated-links" role="navigation" aria-label="${t("Calculated results by measure", "按指标查看推算结果")}" hidden></div>
+    <details id="board-calculations" hidden>
+      <summary>${t("Calculated results", "推算结果")}</summary>
+      <div id="board-calculated-links" role="navigation" aria-label="${t("Calculated results by measure", "按指标查看推算结果")}"></div>
+    </details>
     <div id="board-results"></div>
     <dialog id="board-evidence" aria-labelledby="board-evidence-title">
       <div class="board-dialog-head"><h2 id="board-evidence-title"></h2><button type="button" class="board-close">${t("Close", "关闭")}</button></div>
@@ -136,6 +139,10 @@
   const output = find("board-results");
   const dialog = find("board-evidence");
   const accessGroup = root.querySelector(".board-access");
+  const calculations = find("board-calculations");
+  const expandedBoard = window.matchMedia("(min-width: 761px)");
+  calculations.open = expandedBoard.matches;
+  expandedBoard.addEventListener("change", event => { calculations.open = event.matches; });
   for (const [key, name] of Object.entries(accessNames)) {
     const button = action(name, "");
     button.id = "board-access-" + key;
@@ -773,8 +780,7 @@
         shortcuts.append(details);
       }
     }
-    shortcuts.hidden = !shortcuts.childElementCount;
-    if (!shortcuts.hidden) shortcuts.prepend(el("strong", "", t("Calculated results", "推算结果")));
+    calculations.hidden = !shortcuts.childElementCount;
     if (atlas) {
       const shown = list.map(model => boardRows[state.basis].get(model.id));
       const ranked = shown.filter(row => row.rank).length;
