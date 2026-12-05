@@ -87,7 +87,7 @@
 .board-more-estimates summary { cursor:pointer }
 .board-scroll .board-more-estimates { margin-top:5px }
 #board-score-help, #board-atlas-help { font-size: 14px; font-weight: 600 }
-#board-count { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 550 }
+#board-count { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 550; overflow-wrap: anywhere }
 .board-section {
   min-width: 0;
   background: var(--panel);

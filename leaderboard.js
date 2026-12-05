@@ -933,7 +933,20 @@
       const board = atlasRows();
       const shown = list.map(model => board.get(boardId(model)));
       const ranked = shown.filter(row => row.rank).length;
-      find("board-count").textContent = t(ranked + " ranked · " + list.length + " model versions and configurations", ranked + " 个有排名 · 共 " + list.length + " 个模型版本及配置");
+      const count = find("board-count");
+      count.textContent = t(ranked + " ranked · " + list.length + " model versions and configurations", ranked + " 个有排名 · 共 " + list.length + " 个模型版本及配置");
+      const filters = [state.q.trim(), state.access === "all" ? "" : accessNames[state.access]].filter(Boolean);
+      if (filters.length) {
+        const summary = filters.join(" · ");
+        count.textContent = t("Showing " + list.length + " matching “" + summary + "” · ranks are global",
+          "「" + summary + "」匹配 " + list.length + " 项 · 显示全榜名次");
+        const fullBoard = new URL(location.href);
+        fullBoard.search = "";
+        if (state.basis !== defaults.basis) fullBoard.searchParams.set("basis", state.basis);
+        if (state.repeats !== defaults.repeats) fullBoard.searchParams.set("repeats", state.repeats);
+        fullBoard.hash = "leaderboard";
+        count.append(" · ", link(t("View full ranking", "查看完整排名"), fullBoard.href));
+      }
     } else if (matrix) {
       find("board-count").textContent = t(list.length + " model versions", list.length + " 个模型版本");
     } else if (!atlas) {

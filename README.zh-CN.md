@@ -22,7 +22,7 @@ Atlas 将全双工交互分成七个评价方面。六项能力覆盖 19 种可�
 
 每项能力有 15 分表现分，由所属行为等分。对于“回应打断后的新请求”和“听者附和后继续原话题”，一份认可实测即可取得整个行为的计分权重。按预先规定的顺序优先采用 FDB v1.5 的实测，其次采用 InteractionBench 的原始成绩，零分照常选用。这两种协议的结果尚无可靠换算关系，版本对照表另列重叠语音行为仅用 FDB 时的名次。真正不同的条件保留各自权重，例如对话前与对话中途收到静默指令。[评分方法](https://duplex-atlas.github.io/zh/#atlas-method) · [全部 36 个版本的新旧排名](./reviews/2026.12.05.9.md)
 
-同一指标有多份可比的独立实测时，主榜默认采用最近公开的那次评测，也可切换到各报告等权平均。Moshi 两次打断应答率分别为 50% 和 61%，听者附和后继续说话的比例分别为 6% 和 26%。默认取 61% 和 26%，均值为 55.5% 和 16%。[默认排名](https://duplex-atlas.github.io/zh/?q=Moshi#leaderboard) · [按报告平均](https://duplex-atlas.github.io/zh/?q=Moshi&repeats=mean#leaderboard)
+同一指标有多份可比的独立实测时，主榜默认采用最近公开的那次评测，也可切换到各报告等权平均。Moshi 两次打断应答率分别为 50% 和 61%，听者附和后继续说话的比例分别为 6% 和 26%。默认取 61% 和 26%，均值为 55.5% 和 16%。[默认排名](https://duplex-atlas.github.io/zh/#leaderboard) · [完整榜单（按报告平均）](https://duplex-atlas.github.io/zh/?repeats=mean#leaderboard)
 
 GPT-Live-1 可搭配不同推理后端。主榜按各报告确认的受测配置分别计算表现、能力背书和名次。InteractionBench 用 GPT-5.5，OpenAI 的 FDB v3 工具测试用 Terra 低推理档，Joi 用 GPT-5.6-Terra，Sierra 用 GPT-6 Astra 中推理档。MultiPartyTurnBench 记录了由模型自行控制话轮的 Marin 会话，未披露推理后端，该报告的成绩单列。[查看 GPT-Live-1 的受测配置](https://duplex-atlas.github.io/zh/?q=GPT-Live-1#leaderboard) · [InteractionBench 配置](https://arxiv.org/html/2611.02430v1#S5.T3) · [MultiPartyTurnBench 配置](https://arxiv.org/html/2610.20172v1#A7.T33)
 
