@@ -57,7 +57,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-当前快照包含 41 个模型条目，其中 21 个开放权重、20 个托管 API，6 个具备计算 FDB 三项综合分所需的完整数据。徽章标明受测版本的开放方式，按开放方式筛选会保留所选排名范围内的分数和名次。另有 9 个研究基线或人类参照，可在场景评测与模型资料中查看。
+当前快照包含 68 个模型条目，其中 38 个开放权重、30 个托管 API。65 个有 Atlas 名次，6 个具备完整 FDB 三项综合分。另有 23 个研究或人类基线可在场景评测和模型资料中查看。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -75,11 +75,13 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 ## 数据与维护
 
+每周一、周四按来源清单检查作者网站、结果仓库、正式投稿和论文修订。可使用 `python scripts/audit-fdb.py`、`python scripts/audit-speech-sources.py` 与 `python scripts/audit-published.py` 对支持逐格比对的原表复核。主榜点击列名可切换排序方向。延迟显示计时事件和单位，点击可追溯至该次实测。[作者原表](https://duplex-atlas.github.io/zh/#published) · [FDB 渠道](./reviews/sources-fdb.json) · [对话评测渠道](./reviews/sources-conversation.json) · [语音评测渠道](./reviews/sources-speech.json) · [服务与视听评测渠道](./reviews/sources-serving.json)
+
 每周一、周四更新时检查 DuplexAct-Bench 的作者结果页、该页的 Git 提交记录和 arXiv 修订。作者官网表 1、表 2 对应论文表 2、表 3，两处发布的是同一组 12 个系统的成绩。8 个系统测了中英两种语言，另外 4 个只测英语。运行 `python scripts/audit-duplexact.py` 可逐格对照本站和作者官网，也可以传入保存的作者页面 HTML，复核特定快照。[Atlas 行为正确率](https://duplex-atlas.github.io/zh/?run=act&metric=userN#explore) · [Atlas 内容与时机](https://duplex-atlas.github.io/zh/?run=act-content-timing&metric=actUserContent#explore) · [作者结果页](https://alitaxky.icu/DuplexAct-Bench/#results) · [官网修改记录](https://github.com/Alita-xky/DuplexAct-Bench/commits/main/index.html) · [论文版本](https://arxiv.org/abs/2609.39446)
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.05.11` 快照收录 42 张评测表中的 1,246 个公开数值，覆盖 41 个模型条目和 9 个基线。38 个条目可计算 Atlas 名次。三项跨数据集估计均可在对应指标上计分，另有 15 项同一协议内的推算结果可供查看。硬件换算工具收录 7 个实测 RTF 和 1 个显存不足结果。Daily-Omni 部署实验包含两种配置，每种列出四项实测。[数据与修订记录](./atlas-data.js) · [评分代码](./atlas-ranking.js) · [估计代码](./atlas-transfer.js)
+`2026.12.05.12` 的 79 张场景评测表含 3,180 个公开实测数值。另有 49 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存；Daily-Omni 列出两种部署各 10 项指标。[逐模型分数变化](./reviews/2026.12.05.12.md) · [数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

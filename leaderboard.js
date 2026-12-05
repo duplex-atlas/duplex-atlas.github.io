@@ -54,9 +54,29 @@
     duplexActions:"DuplexAct", m3duplex:"M3-DuplexBench", voicebenchD2:"VoiceBench",
     ttfa:t("Vendor launch", "厂商发布"), tau:"Tau Voice v2"
   };
-  function referenceReadings(model, key) {
-    const {family, metricId} = ranking.referenceMeasures[key];
-    return model.evidence[key].filter(item => item.metricId === metricId && runs.get(item.runId).family === family);
+  // Pick a published endpoint independently of its measured value. Retain the
+  // exact run so the cell link and latency sort refer to the same observation.
+  const preferredTimings = ["stop", "bayStopSec", "ibOnsetMs", "firstAudio", "d2TurnLatency", "mptStopP50",
+    "smoothLatency", "mtLiveOnset", "hwLatency", "m3ChatTurnLatency", "daYieldLatency", "jint", "reply", "f3FirstWord"];
+  function timingPriority(reading) {
+    if (reading.runId === "aa-speech-speed" && reading.metricId === "firstAudio") return -1;
+    const index = preferredTimings.indexOf(reading.metricId);
+    return index < 0 ? preferredTimings.length : index;
+  }
+  const shownTimings = new Map();
+  for (const model of models.values()) {
+    const readings = model.evidence.latency;
+    if (!readings.length) continue;
+    const reading = readings.reduce((best, current) => timingPriority(current) < timingPriority(best) ? current : best);
+    const run = runs.get(reading.runId);
+    const sourceRow = run.rows.find(row => row.model === model.id);
+    const cohort = globalThis.atlasConditions.timingGroup(run, model.id, reading.metricId);
+    // AA names the individual tested configuration in row.cohort. All those
+    // rows measure Big Bench Audio TTFA on the author's one comparison table.
+    const authorSpeedTable = run.id === "aa-speech-speed";
+    shownTimings.set(model.id, {...reading, run, metric:data.metrics[reading.metricId], cohort,
+      condition:authorSpeedTable ? "" : sourceRow.cohort || "",
+      configuration:authorSpeedTable ? sourceRow.cohort : "", count:readings.length});
   }
   const statusText = {
     derived:t("Reference score", "参考指标得分"), "raw-only":t("See measures", "查看实测"), unmeasured:t("Not indexed", "尚未收录")
@@ -72,7 +92,7 @@
     interrupt: ["interrupt"], continue: ["bc", "side", "bg"], tools: ["pass"]
   };
   const accessNames = {all:t("All", "全部"), open:t("Open weights", "开放权重"), hosted:t("Hosted API", "托管 API")};
-  const defaults = {board:"atlas", basis:"mixed", access:"all", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", q:""};
+  const defaults = {board:"atlas", basis:"mixed", access:"all", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:""};
   const state = {...defaults};
   const missingText = t("No value indexed", "本站尚未收录数值");
   const scoringHelp = t("How is this score calculated?", "这个分数怎么算？");
@@ -181,11 +201,14 @@
       board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], access:Object.keys(accessNames), sort:Object.keys(scoreNames),
       scope:["combined", "report"], ability:["all", ...ranking.capabilities], axis:["overall", ...ranking.capabilities]
     };
+    allowed.column = ["rank", "model", "overall", ...ranking.capabilities];
+    allowed.direction = ["asc", "desc"];
     for (const [key, options] of Object.entries(allowed)) {
       const value = params.get(key);
       state[key] = options.includes(value) ? value : defaults[key];
     }
     if (!params.has("board") && (params.has("sort") || params.has("scope"))) state.board = "fdb";
+    if (!state.column) state.direction = "";
     const measure = params.get("measure");
     // These published links used turn-taking before initiative and control had its own column.
     if (state.axis === "turn" && measure && ranking.measuresFor("control").some(item => measureId(item) === measure)) state.axis = "control";
@@ -302,6 +325,25 @@
     group.append(head);
     return group;
   }
+  function naturalDirection(key) {
+    return ["rank", "model", "latency"].includes(key) ? "asc" : "desc";
+  }
+  function tableDirection() {
+    return state.direction || naturalDirection(state.column || "overall");
+  }
+  function sortAtlasColumn(button) {
+    const key = button.dataset.sortColumn;
+    const currentGroup = button.closest(".board-section").dataset.latencyGroup;
+    const scrollLeft = button.closest("thead").scrollLeft;
+    state.direction = state.column === key ? (tableDirection() === "asc" ? "desc" : "asc") : naturalDirection(key);
+    setState("column", key);
+    const section = currentGroup && [...output.children].find(node => node.dataset.latencyGroup === currentGroup);
+    const next = (section || output).querySelector(`[data-sort-column="${key}"]`);
+    if (next) {
+      next.closest("thead").scrollLeft = scrollLeft;
+      next.focus({preventScroll:true});
+    }
+  }
   function makeTable(title, columns, kind = "score", sortKey = state.sort) {
     const scroller = el("div", "board-scroll");
     scroller.setAttribute("role", "region");
@@ -311,10 +353,24 @@
     table.setAttribute("aria-label", title);
     const head = table.createTHead().insertRow();
     for (const [key, title] of columns) {
-      const cell = el("th", "", title);
+      const cell = el("th");
       cell.scope = "col";
       cell.dataset.col = key;
-      if (key === sortKey) cell.setAttribute("aria-sort", "descending");
+      if (kind === "atlas") {
+        const selected = key === (state.column || "overall");
+        if (selected) cell.setAttribute("aria-sort", tableDirection() === "asc" ? "ascending" : "descending");
+        const button = action(title, "board-column-sort");
+        button.dataset.sortColumn = key;
+        const arrow = el("span", "board-sort-arrow", selected ? (tableDirection() === "asc" ? "↑" : "↓") : "↕");
+        arrow.setAttribute("aria-hidden", "true");
+        button.append(arrow);
+        const next = state.column === key ? (tableDirection() === "asc" ? "desc" : "asc") : naturalDirection(key);
+        button.setAttribute("aria-label", title + " · " + (next === "asc" ? t("Sort ascending", "升序排列") : t("Sort descending", "降序排列")));
+        cell.append(button);
+      } else {
+        cell.textContent = title;
+        if (key === sortKey) cell.setAttribute("aria-sort", "descending");
+      }
       head.append(cell);
     }
     scroller.append(table);
@@ -479,7 +535,25 @@
           cell.dataset.coveredScenarios = ability.coveredScenarios;
           cell.dataset.totalScenarios = ability.scenarios.length;
         }
-        if (Number.isFinite(ability?.score)) {
+        if (key === "latency" && shownTimings.has(row.id)) {
+          const timing = shownTimings.get(row.id);
+          cell.dataset.status = "raw-only";
+          cell.dataset.timingRun = timing.runId;
+          cell.dataset.timingMetric = timing.metricId;
+          const value = number(timing.value, timing.metric);
+          const detail = link(value, metricLink(timing.runId, timing.metricId, row.id));
+          detail.className = "board-timing-value";
+          detail.title = [timing.configuration || model.name, timing.metric.label, value, timing.run.name, timing.metric.definition].join(" · ");
+          detail.setAttribute("aria-label", detail.title);
+          cell.append(detail, el("small", "board-timing-label", timing.metric.label));
+          if (timing.configuration && timing.configuration !== model.name)
+            cell.append(el("small", "board-timing-label", timing.configuration));
+          if (timing.count > 1) {
+            const all = inspect(model, "atlas-ability", key, t("All " + timing.count, "全部 " + timing.count + " 项"));
+            all.classList.add("board-timing-more");
+            cell.append(all);
+          }
+        } else if (Number.isFinite(ability?.score)) {
           const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
           cell.dataset.status = estimated ? "estimated" : "derived";
           const value = scoreText(ability.score, estimated);
@@ -488,9 +562,7 @@
           cell.append(button);
         } else if (model.evidence[key].length) {
           cell.dataset.status = "raw-only";
-          const times = key === "latency" ? referenceReadings(model, key) : [];
-          const value = times.length ? times.map(item => number(item.value, data.metrics[item.metricId])).join(" / ") : statusText["raw-only"];
-          cell.append(inspect(model, "atlas-ability", key, value));
+          cell.append(inspect(model, "atlas-ability", key, statusText["raw-only"]));
         } else {
           cell.dataset.status = "unmeasured";
           cell.append(el("span", "board-missing", statusText.unmeasured));
@@ -516,6 +588,22 @@
     if (selectedEstimate()) return renderEstimateTable(list, selectedEstimate());
     if (state.axis !== "overall") return renderReferenceTables(list);
     const rows = list.map(model => boardRows[state.basis].get(model.id));
+    if (state.column === "latency") return latencyTables(rows);
+    if (state.column) {
+      const key = state.column;
+      const direction = tableDirection() === "asc" ? 1 : -1;
+      const value = row => key === "rank" ? row.rank : key === "overall" ? row.score : row.abilities[key]?.score;
+      rows.sort((a,b) => {
+        if (key === "model") return direction * byName(a.model,b.model) || a.id.localeCompare(b.id);
+        const v = value(a), w = value(b);
+        if (Number.isFinite(v) !== Number.isFinite(w)) return Number.isFinite(v) ? -1 : 1;
+        return (Number.isFinite(v) ? direction * (v - w) : 0) ||
+          (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a.model,b.model);
+      });
+      return [atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
+        t("Rank is the global position for the selected score basis. Click a heading again to reverse the order.",
+          "名次为所选计分方式下的全局名次。再次点击同一表头可反向排序。"), rows)];
+    }
     const sorted = rows.filter(row => row.rank).sort((a,b) => a.rank - b.rank || b.score - a.score || a.id.localeCompare(b.id));
     const other = rows.filter(row => !row.rank).sort((a,b) => byName(a.model, b.model));
     const groups = [];
@@ -529,6 +617,34 @@
     if (other.length) groups.push(atlasTable(t("Without a comparable score", "暂无可比总分"),
       t("Open the available measurements to inspect missing inputs or differences in the tested configuration.",
         "点开已有实测，可核对缺失指标和受测配置差异。"), other));
+    return groups;
+  }
+  function latencyTables(rows) {
+    const panels = new Map(), missing = [];
+    for (const row of rows) {
+      const timing = shownTimings.get(row.id);
+      if (!timing) { missing.push(row); continue; }
+      const key = JSON.stringify([timing.runId, timing.metricId, timing.cohort || timing.condition]);
+      if (!panels.has(key)) panels.set(key, {timing, entries:[]});
+      panels.get(key).entries.push(row);
+    }
+    const sorted = [...panels.values()].sort((a,b) => timingPriority(a.timing) - timingPriority(b.timing) ||
+      a.timing.runId.localeCompare(b.timing.runId) || a.timing.metricId.localeCompare(b.timing.metricId) ||
+      a.timing.condition.localeCompare(b.timing.condition));
+    const direction = tableDirection() === "asc" ? 1 : -1;
+    const groups = sorted.map(({timing, entries}) => {
+      entries.sort((a,b) => direction * (shownTimings.get(a.id).value - shownTimings.get(b.id).value) || byName(a.model,b.model));
+      const title = [timing.run.name, timing.metric.label, timing.condition].filter(Boolean).join(" · ");
+      const note = timing.cohort
+        ? t("Sorted within this verified timing group. Rank refers to the global Atlas score.", "在已核实的同条件计时组内排序。名次列指 Atlas 全局名次。")
+        : t("Sorted by the reported value for this experiment and endpoint. Hardware, network or effective trials can vary. Rank refers to the global Atlas score.",
+          "按本实验中同一指标的记录值排序。硬件、网络或有效试次可能不同。名次列指 Atlas 全局名次。");
+      const section = atlasTable(title, note, entries);
+      section.dataset.latencyGroup = JSON.stringify([timing.runId, timing.metricId, timing.cohort || timing.condition]);
+      return section;
+    });
+    if (missing.length) groups.push(atlasTable(t("No latency measurement", "暂无延迟实测"),
+      t("No timing endpoint is indexed for these versions.", "这些版本尚无已收录的计时数值。"), missing.sort((a,b)=>byName(a.model,b.model))));
     return groups;
   }
   function renderEstimateTable(list, measure) {
@@ -1332,6 +1448,8 @@
   }
   find("board-search").addEventListener("input", event => setState("q", event.target.value));
   output.addEventListener("click", event => {
+    const sort = event.target.closest("button[data-sort-column]");
+    if (sort) { sortAtlasColumn(sort); return; }
     const button = event.target.closest("button[data-inspect]");
     if (button) showEvidence(button);
   });

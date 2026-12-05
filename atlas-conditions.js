@@ -3,10 +3,10 @@
 // Comparisons describe the systems as tested. A model's access or licence in
 // the library does not establish how a particular paper ran that model.
 globalThis.atlasConditions = (() => {
-  const timeMetrics = new Set(["stop", "reply", "smoothLatency", "jint", "toolS", "toolM",
+  const timeMetrics = new Set(["lycheeStop", "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "mtLiveOnset", "mtLiveStop", "stop", "reply", "smoothLatency", "jint", "toolS", "toolM",
     "annS", "annM", "ibOnsetMs", "f3CompletionLatency", "f3FirstWord", "f3FirstCall", "firstAudio",
     "mptStopP50", "mptStopP10", "mptStopP90", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90",
-    "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
+    "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
     "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
     "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency"]);
   const isTimeMetric = id => timeMetrics.has(id);
@@ -34,7 +34,7 @@ globalThis.atlasConditions = (() => {
       nem3Api:"api", q35:"api", grok:"api", rt21:"api", gem25:"api"},
     multi: {gptlive:"api", gem38:"api", step:"api", mini:"h100", vuns:"h100"},
     mtalk: {human:"human"},
-    "tau-i18n": {gptlive:"api"},
+    "tau-i18n": {gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api"},
     ttfa: {gem4:"api"}
   };
   function pathFor(run, id) {
@@ -61,7 +61,7 @@ globalThis.atlasConditions = (() => {
     "f10-d2":["D² reports FDB v1.0 takeovers at completed Candor turns and successful waiting on synthetic pauses. Its latency adds the chunk duration to the event-aligned acoustic gap, excluding computation and network time.", "D² 报告了 FDB v1.0 中 Candor 真实话轮结束时的接话率和合成停顿时的等待成功率。其时延为音频事件间隔加分块时长，计算及网络耗时未计入。"],
     humdialWindow:["The study injects HumDial clips during a model’s answer and reads its stop signal within two seconds. Yield and false-stop rates use separate sets of valid injections. The independent silence diagnostic follows a completed answer.", "该研究在模型回答时注入 HumDial 语音片段，读取两秒内的停声信号。真实打断和附和误停分别按有效注入次数计算。另有独立的答后静默测试。"],
     duplexActions:["DuplexAct measures eight actions using direct audio replay or simulator-timed interventions. Immediate success uses eligible trials. Follow-through is graded only after immediate success. Simulator cue timing adapts to the model’s speech.", "DuplexAct 通过直接音频回放或模拟器择时介入测试八种动作。即时成功率以有效试次为分母，后续成功率只计即时成功的试次。模拟器按模型的实际发言选择介入时间。"],
-    m3duplex:["The English panel separates recorded chats and synthetic QA. Read each endpoint within its context condition. The authors report means and 95% confidence intervals.", "英语评测分别使用真实聊天和合成问答。各指标按对应的上下文条件解读，作者报告均值与 95% 置信区间。"],
+    m3duplex:["The English and Japanese panels each separate recorded chats and synthetic QA. Read each endpoint within its context condition. The authors report means and 95% confidence intervals.", "英语和日语分别使用各自的真实聊天和合成问答。各指标按对应的上下文条件解读，作者报告均值与 95% 置信区间。"],
     "f3-openai":["Two vendor release charts report FDB v3 tool calls and spoken response quality. GPT-Live-1 used Terra at low reasoning effort. Per-system sample counts and endpoint settings are undisclosed.", "厂商以两张图报告 FDB v3 工具调用与口头回复质量。GPT-Live-1 使用 Terra 后端、低推理档。逐系统分母和端点设置未披露。"],
     "f15-nemotron":["Table 2 classifies the tested model's reactions to a listener backchannel. The paper does not give the number of scored trials or the inference precision for this evaluation.", "表 2 对该模型遇到用户附和时的行为进行分类。这项评测未披露有效试次数或推理精度。"],
     "f3-nemotron":["Table 4 reports the authors’ FDB v3 evaluation. The tested model must complete each required tool call with correct arguments. The exact serving settings are undisclosed.", "表 4 给出作者在 FDB v3 上的评测。模型需完成规定工具调用且参数正确。具体服务部署设置未披露。"],
@@ -78,9 +78,11 @@ globalThis.atlasConditions = (() => {
     "act-content-timing":["Each action has a mean content score on a 0–5 scale. The four latency columns use different events and include the evaluation interval assigned to failures. Backchannel timing uses a 0–1 overlap score. User interruption includes only trials where the model was speaking when interrupted.", "各动作分别报告 0–5 分的平均内容分。四列时延的计时事件不同，均包含作者为失败试次计入的评估时长。模型附和的时机用 0–1 的重叠分数衡量。用户打断仅计介入时模型正在说话的试次。"],
     multi:["120 agent scenarios, three repeats. Eligibility depends on the agent creating an observable opportunity. START and STOP use different positive and negative events. Output is measured on a virtual playout timeline.", "120 个代理场景，每种探测重复三次。仅在模型形成可观察机会时计入。START 与 STOP 各有自己的正负事件，以虚拟播放时间线测量输出。"],
     mtalk:["104 recorded bilingual group conversations. The reported rubric covers general quality, group interaction and designated roles. Human speech provides a reference.", "104 段录制的中英多人对话。原量表涵盖一般质量、多人互动和指定角色。真人发言提供参照。"],
+    "mtalk-interaction":["A separate live interaction experiment compares two checkpoints. The paper does not specify trial counts, software, hardware, inference precision or timing boundaries for these values.","两款模型另行参加直接交互实验；该组数据未报告试次数、软件、硬件、推理精度或计时边界。"],
     vislive:["Streaming video evaluation: read each dataset, access mode and metric separately, including accuracy, PAUC and probe-mode accuracy.", "流式视频评测按数据集、访问方式和指标分别比较，包含准确率、PAUC 和探测模式准确率。"],
     visoff:["Offline video evaluation provides the complete sample. Each score uses the original dataset's criteria.", "离线视频评测提供完整样本，每个分数使用该数据集自己的标准。"],
-    ttfa:["Google's launch result gives time to first audio. The methods describe the Artificial Analysis speech-speed evaluation. Only one numerical result is indexed for this endpoint.", "Google 发布结果提供首段音频延迟。方法说明引用 Artificial Analysis 语音速度测试。本站仅收录一个该端点的确切数值。"],
+    ttfa:["Google’s launch quotes the Artificial Analysis Big Bench Audio first-audio measurement. The author table lists additional configurations, each with its own reported settings.", "Google 发布时引用 Artificial Analysis 的 Big Bench Audio 首段音频实测。评测方原表另列多种配置及各自设置。"],
+    "aa-speech-speed":["Artificial Analysis reports the tested model configuration, Big Bench Audio reasoning accuracy and average time to first audio. Hardware, network paths and evaluation windows may differ across services.", "Artificial Analysis 按配置报告 Big Bench Audio 推理正确率和平均首段音频时间。不同服务的硬件、网络路径和测试时段可能不同。"],
     "tau-i18n":["Sierra’s archived voice-v2 task-completion score uses six languages and three service domains. GPT Live 1 used the gpt-6-astra reasoning backend at medium effort.", "Sierra 的 voice-v2 任务完成率汇总六种语言、三个客服领域的归档试次。GPT Live 1 使用 gpt-6-astra 后端和中推理档。"],
     tau:["Vendor-reported Tau Voice v2 completion. High thinking is specified for Gemini 4 Live. An equivalent setting for the comparator is unconfirmed.", "厂商报告的 Tau Voice v2 任务完成成绩。Gemini 4 Live 明确采用高思考档。对照版本的对应设置尚未核实。"]
   };
@@ -93,7 +95,8 @@ globalThis.atlasConditions = (() => {
     "f3-qwen":["f3"], "f3-venus":["f3"], "f3-latencies":["f3"],
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
     multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"],
-    "tau-i18n":["tauGptTrials","tauGptSetup"]
+    "tau-i18n":["tauManifest","tauBoard"],
+    "aa-speech-speed":["aaSpeech"]
   };
 
   // Only panels explicitly tied to one tested system in the paper share a
@@ -107,6 +110,10 @@ globalThis.atlasConditions = (() => {
   // One results table can contain several distinct experiments. Only pair
   // a quality or success observation with timing from the same test condition.
   const testConditions = {
+    "aa-speech-speed": [["aaSpeechReason", "firstAudio"]],
+    f15Raon: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],
+    f10: [["smoothTOR","raonSmoothTOR","smoothLatency"], ["f10IntrTor","raonIntrQuality","f10IntrQual","f10LfmQual","f10IntrLatency"], ["f10BcTor","f10BcFreq","f10BcJsd"], ["pauseSynTOR"], ["pauseCandorTOR"]],
+    f15: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],
     "act-content-timing": [["actAgentContent", "actAgentLatency"], ["actUserContent", "actUserLatency"],
       ["actResistContent", "actResistLatency"], ["actInitContent", "actInitLatency"], ["actBcContent", "actBcBas"]],
     instructS2S: [["bayTurn3s", "bayReplyQuality"], ["bayStop2s", "bayStopSec", "bayQ2Quality"]],
@@ -176,7 +183,7 @@ globalThis.atlasConditions = (() => {
     const campaign = run.id === "act" && metricId === "userN" ? "act-content-timing/actUserContent"
       : matched ? run.id + "/" + matched[0] : campaigns[run.id];
     const manifest = citedConfig(row.inferenceConfig,row.inferenceConfig?.metrics?.[metricId]);
-    const tested = {...testedSystems[campaign]?.[modelId],...manifest};
+    const tested = {...testedSystems[campaigns[run.id]]?.[modelId],...testedSystems[campaign]?.[modelId],...manifest};
     const config = {
       modelId, experiment:campaign ? campaign+"/"+modelId : null,
       sourceIds:[...new Set([run.metricSources?.[metricId] || run.citation,
@@ -406,6 +413,7 @@ globalThis.atlasConditions = (() => {
       return say("conditional","Only trials with an observable opportunity enter this measure, so systems can have different denominators.","只有形成可观察机会的试验才计入该指标，各系统的分母可能不同。");
     if (isJoi(run)) return say("conditional","Case definitions and tools match. Reasoning, parallel calls, delivery scheduling and clocks are service specific.","用例与工具相同。推理、并发调用、交付调度和时钟取决于具体服务。");
     if (run.id === "tau") return say("insufficient","An equivalent thinking setting for the two services is unconfirmed.","目前无法核实这两个服务采用等效的思考档位。");
+    if (run.id === "mtalk-interaction") return say("conditional","Both measurements come from the authors’ interaction comparison. Matching stimuli and effective counts are unconfirmed.","两行来自作者的交互对照实验；原文未确认二者的语音样本与有效分母一致。");
     if (run.family === "mtalk" && pa !== "human" && pb !== "human")
       return say("matched","Same recorded group-conversation benchmark, language slice and role rubric for this reported measure.","此指标使用相同的录制多人对话评测、语言分组与角色评分规则。");
     if (run.id === "act") return say("matched","Both rows cover the same language set, behavior and instruction condition.","两行的受测语言、动作与指令条件相同。");

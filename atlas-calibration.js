@@ -20,7 +20,13 @@
     ["accuracyPct", zh ? "任务正确率" : "Task accuracy", "%"],
     ["meanRequestSeconds", zh ? "平均整请求耗时" : "Mean end-to-end request time", zh ? " 秒" : " s"],
     ["meanFirstAudioSeconds", zh ? "平均首音包时间" : "Mean time to first audio packet", zh ? " 秒" : " s"],
-    ["meanFirstTextSeconds", zh ? "平均首次文本输出时间" : "Mean time to first text output", zh ? " 秒" : " s"]
+    ["meanFirstTextSeconds", zh ? "平均首次文本输出时间" : "Mean time to first text output", zh ? " 秒" : " s"],
+    ["throughput", zh ? "处理吞吐量" : "Throughput", zh ? " 请求/秒" : " req/s"],
+    ["meanAudioRtf", zh ? "平均音频实时因子" : "Mean audio real-time factor", ""],
+    ["meanTpot", zh ? "阶段 0 平均每输出 token 耗时" : "Stage 0 mean time per output token", " ms"],
+    ["meanItl", zh ? "阶段 0 平均 token 间延迟" : "Stage 0 mean inter-token latency", " ms"],
+    ["medianTpot", zh ? "阶段 0 每输出 token 耗时中位数" : "Stage 0 median time per output token", " ms"],
+    ["medianItl", zh ? "阶段 0 token 间延迟中位数" : "Stage 0 median inter-token latency", " ms"]
   ]) {
     const tr = servingRows.insertRow();
     const heading = document.createElement("th");
@@ -58,7 +64,7 @@
     for (const [j, value] of config.rtf.entries()) {
       const exhausted = config.outOfMemory?.includes(j);
       const missing = exhausted ? (zh ? "显存不足" : "Out of memory") : (zh ? "未收录" : "Not reported");
-      tr.insertCell().textContent = Number.isFinite(value) ? value.toFixed(2) : missing;
+      tr.insertCell().textContent = Number.isFinite(value) ? value.toFixed(2) + " / " + config.memoryGB[j] + " GB" : missing;
     }
   }
   data.devices.forEach((name, i) => source.add(new Option(name, String(i))));

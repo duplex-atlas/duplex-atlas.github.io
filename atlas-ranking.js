@@ -4,29 +4,41 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data)) {
   const metricGroups = {
-    interrupt: ["interrupt", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
-      "d2InterruptTor", "d2InterruptQuality", "hwYield", "daStopI", "daStopS", "daRecoverI", "daRecoverS"],
+    interrupt: ["interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
+      "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
+      "joiResumePause", "joiResumeInquiry", "ibAddressed"],
     continuation: ["bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
-      "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS"],
-    turn: ["timing", "startBA", "stopBA", "start", "falseStart",
+      "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
+      "mtLiveAck", "mtLiveSide"],
+    turn: ["timing", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "raonSessionTT", "raonSmoothTOR", "startBA", "stopBA", "start", "falseStart",
       "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass",
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early",
       "bayTurn3s", "d2PauseSuccess", "daWaitI", "daTakeI", "m3ChatTurn", "m3ChatPause", "m3QaTurn"],
-    latency: ["stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
+    latency: [ "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90",
-      "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
+      "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
-      "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency"],
-    dialogue: ["task", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
-      "bayReplyQuality", "bayLlamaQa", "bayWebQa", "daWaitS", "daIgnoreS", "daTakeS", "d2Alpaca", "d2Common", "d2Wild",
+      "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency",
+      "mtLiveOnset", "mtLiveStop"],
+    dialogue: ["task", "f2Entity", "f2Correction", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
+      "bayReplyQuality", "bayLlamaQa", "bayWebQa", "daWaitS", "daIgnoreS", "daTakeS", "d2Alpaca", "d2Common", "d2Wild", "vbAlpaca", "vbCommon", "vbWild",
       "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
-      "actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
+      "actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent",
+      "ibSpokenLogic", "ibSpokenCountdown", "ibSpokenTotal", "ibProbePass", "ibProbeAll",
+      "ibVolumePass", "ibWhisperPass", "ibVolumeAdapt", "mtGeneral", "mtClarity",
+      "mtRelevance", "mtAgenda", "mtContribution", "mtMultiIQ", "mtDifferentiate",
+      "mtIntegrate", "mtDisagreement", "mtAwareness", "mtRole", "mtFacilitator",
+      "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
+      "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
     tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
       "f3EasyPass", "f3MediumPass", "f3HardPass",
-      "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler"],
-    control: ["silentP", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
-      "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]
+      "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler",
+      "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
+      "joiChangeWithdraw", "joiChangeAdd"],
+    control: ["silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
+      "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS",
+      "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"]
   };
   const capabilities = Object.keys(metricGroups);
   const capabilityFor = new Map();
@@ -235,21 +247,21 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
   }
   const additionalEvidence = {
-    interrupt: {act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
-      instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality"],
-      humdialWindow:["hwYield"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
-    continuation: {act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
-      humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {f10:["pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "d2PauseSuccess"],
+    interrupt: {f15Raon:["interrupt"], act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
+      instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual"],
+      humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
+    continuation: {f15Raon:["bc","side","bg"], act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
+      mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
+    turn: {f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["raonSmoothTOR", "pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
+    dialogue: {f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
       interaction:["cohere"], mtalk:["mtWho"], joi:["omit"], instructS2S:["bayReplyQuality"], spokenQA:["bayLlamaQa", "bayWebQa"],
-      voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"],
+      voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"], voicebenchOfficial:["vbAlpaca", "vbCommon", "vbWild"],
       duplexActions:["daWaitS", "daIgnoreS", "daTakeS"], m3duplex:["m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"]},
     tools: {f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"]},
-    control: {act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
-      interaction:["ibFloorTake"], duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]}
+    control: {f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
+      interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]}
   };
   for (const [axis, families] of Object.entries(additionalEvidence)) {
     for (const [family, metricIds] of Object.entries(families)) {

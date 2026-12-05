@@ -28,31 +28,56 @@
   // The metric order here sets the preferred question when a report covers
   // several questions in the same scenario. All values still come from its run.
   const scenarios = [
-    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "actUserContent", "actUserLatency", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
-      "bayStop2s", "bayStopSec", "bayQ2Quality", "d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency",
-      "hwYield", "hwLatency", "hwF1", "hwSensitivity", "hwCriterion", "daStopI", "daStopS", "daRecoverI", "daRecoverS", "daYieldLatency", "daRecoverLatency", "m3ChatBargeLatency", "m3QaBargeLatency"],
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "apiFdbInteractivity", "f15DeltaWpm", "f15DeltaMeanPitch", "f15DeltaSdPitch", "f15DeltaMeanIntensity", "f15DeltaSdIntensity", "f15DeltaUtm", "raonIntrQuality", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "actUserContent", "actUserLatency", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
+      "bayStop2s", "bayStopSec", "bayQ2Quality", "f10IntrTor", "lycheeStop", "f10IntrQual", "f10LfmQual", "f10IntrLatency", "d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency",
+      "hwYield", "hwLatency", "hdInterrupt", "hdDelay", "hwF1", "hwSensitivity", "hwCriterion", "daStopI", "daStopS", "daRecoverI", "daRecoverS", "daYieldLatency", "daRecoverLatency", "m3ChatBargeLatency", "m3QaBargeLatency",
+      "joiResumePause", "joiResumeInquiry", "joiOmitPause", "joiOmitInquiry", "ibAddressed",
+      "mtLiveStop", "ibInjectCutOnset", "ibInjectCutEnd", "mptCancelInt", "mptResume2s"],
       question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
-    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "ibUserBcPass", "ibDerail", "falseYield", "hwFalseStop", "m3ChatBcLatency"],
+    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "f15BcStop", "f15BcReply", "ibUserBcPass", "ibDerail", "falseYield", "hwFalseStop", "m3ChatBcLatency",
+      "mtLiveAck", "mptCancelBc", "ibInjectFirstBc", "ibInjectSecondBc", "ibListenerNoReply"],
       question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
-    {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg"],
+    {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg", "f15SideRespond", "f15SideUncertain", "f15SideUnknown", "f15SideStop", "f15SideReply", "f15BgRespond", "f15BgUncertain", "f15BgUnknown", "f15BgStop", "f15BgReply",
+      "mtLiveSide"],
       question: label("Does it keep talking when I address someone else?", "我转向别人说话时，模型会继续讲吗？")},
     {name: label("The activity continues", "继续当前活动"), run: "act", metrics: ["resistN", "actResistP", "actResistInterpI", "actResistSingI", "actResistContent", "actResistLatency"],
       question: label("Does the model keep the activity going when I speak during it?", "我在活动中开口时，模型能继续完成当前活动吗？")},
-    {name: label("The model takes initiative", "模型主动介入"), run: "act", metrics: ["actAgentN", "actAgentP", "actAgentI", "actInitP", "initN",
+    {name: label("The model takes initiative", "模型主动介入"), run: "act", metrics: ["actAgentN", "f10BcTor", "lycheeBfreq", "f10BcFreq", "f10BcJsd", "actAgentP", "actAgentI", "actInitP", "initN",
       "actBcP", "actBcI", "actBcN", "actAgentContent", "actAgentLatency", "actInitContent", "actInitLatency", "actBcContent", "actBcBas",
-      "ibAgentBcPass", "ibFloorTake", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS", "daInterruptOffset"],
+      "ibAgentBcPass", "ibFloorTake", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS", "daInterruptOffset",
+      "ibSpokenGrammar", "ibSpokenKeyword", "ibSpokenQuiet", "ibMeanAck"],
       question: label("Does the model recognize when it should interrupt me without being told?", "没有显式指令时，模型能判断何时应该打断我吗？")},
-    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "ibOnsetMs", "ibPausePass", "ibBargeIn", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
+    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "raonSmoothTOR", "dfTurnV3", "lycheePtor", "raonSessionTT", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "ibOnsetMs", "ibPausePass", "ibBargeIn", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
       "bayTurn3s", "d2TurnLatency", "d2PauseSuccess", "m3ChatTurn", "m3ChatPause", "m3QaTurn", "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3QaTurnLatency",
-      "daWaitI", "daWaitS", "daIgnoreI", "daIgnoreS", "daTakeI", "daTakeS", "daHoldI", "daHoldS", "hwReopen", "hwSpeech"],
+      "daWaitI", "daWaitS", "daIgnoreI", "daIgnoreS", "daTakeI", "daTakeS", "daHoldI", "daHoldS", "hwReopen", "hwSpeech",
+      "mtLiveOnset", "ibPauseNoReply", "ibTurnResponse", "ibTurnClean", "ibClockAckServer",
+      "ibClockAckClient", "ibClockPauseServer", "ibClockPauseClient", "ibClockTurnServer", "ibClockTurnClient",
+      "ibClockUserAckServer", "ibClockUserAckClient", "ibClockInterruptServer", "ibClockInterruptClient", "ibClockAggregateServer",
+      "ibClockAggregateClient", "ibRuleTurn50", "ibRuleTurn150", "ibRuleTurn300", "ibRulePauseStrict",
+      "ibRulePauseBc", "ibRuleWhisper4", "ibRuleWhisper6", "ibRuleWhisper8", "ibRuleGrammar300",
+      "ibRuleGrammar1000", "ibRuleGrammarAny", "ibRuleTimingRules", "ibRuleTimingLenient"],
       question: label("Does the reply start within the turn-taking window?", "模型能在规定的话轮窗口内开始回答吗？")},
-    {name: label("I ask a question", "我提个问题"), run: "bayling-qa", metrics: ["bayLlamaQa", "bayWebQa", "bayReplyQuality",
+    {name: label("I ask a question", "我提个问题"), run: "bayling-qa", metrics: ["bayLlamaQa", "raonSessionIF", "raonSessionTask", "f2Correction", "f2Entity", "f2Safety", "f2DailyIF", "f2CorrectionIF", "f2EntityIF", "f2SafetyIF", "bayWebQa", "bayReplyQuality",
       "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
-      "d2Alpaca", "d2Common", "d2Wild", "d2Sdqa", "d2Mmsu", "d2Obqa", "d2Bbh", "d2If", "d2Adv", "d2VoiceOverall"],
+      "d2Alpaca", "d2Common", "d2Wild", "d2Sdqa", "d2Mmsu", "d2Obqa", "d2Bbh", "d2If", "d2Adv", "d2VoiceOverall", "vbAlpaca", "vbCommon", "vbWild", "vbSdqa", "vbMmsu", "vbObqa", "vbBbh", "vbIf", "vbAdv", "vbOverall",
+      "ibSpokenLogic", "ibSpokenCountdown", "ibSpokenTotal", "ibProbePass", "ibProbeValid",
+      "ibProbeAll", "ibWhisperPass", "ibWhisperNone", "ibVolumePass", "ibVolumeAdapt",
+      "ibVolumeNone", "ibAltCount"],
       question: label("How well does the model answer a spoken question?", "模型回答口语问题的表现如何？")},
-    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau"],
+    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "f3BySpeechFiller", "f3BySpeechPause", "f3BySpeechHesitation", "f3BySpeechFalseStart", "f3BySpeechSelfCorrection", "f3ByDomainEcommerce", "f3ByDomainFinance", "f3ByDomainHousing", "f3ByDomainTravel", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau",
+      "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
+      "joiChangeWithdraw", "joiChangeAdd"],
       question: label("Can the model complete the task with the right tool calls?", "模型能用正确的工具完成任务吗？")},
-    {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise"],
+    {name: label("We talk in a group", "我们多人交谈"), run: "multi", metrics: ["startBA", "stopBA", "start", "falseStart", "yield", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90", "mtTotal", "mtEN", "mtZH", "mtWho", "mtNoise",
+      "mtGeneral", "mtClarity", "mtRelevance", "mtAgenda", "mtContribution",
+      "mtMultiIQ", "mtDifferentiate", "mtIntegrate", "mtDisagreement", "mtAwareness",
+      "mtRole", "mtFacilitator", "mtDriver", "mtCollaborator", "mtEvaluator",
+      "mtParticipation", "mtSubsetThree", "mtSubsetMore", "mtSubsetShort", "mtSubsetLong",
+      "mptActionBias", "mptStartCiLow", "mptStartCiHigh", "mptStopCiLow", "mptStopCiHigh",
+      "mptStart2", "mptStart3", "mptStart4", "mptStartCons", "mptHold2",
+      "mptHold3", "mptHold4", "mptHoldCons", "mptYield2", "mptYield3",
+      "mptYield4", "mptYieldCons", "mptKeep2", "mptKeep3", "mptKeep4",
+      "mptKeepCons"],
       question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},
     {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream", "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
       question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")}
@@ -131,7 +156,8 @@
     const url = new URL(location.href);
     const controls = {run:"run", metric:"metric", a:"model-a", b:"model-b", pair:"compare-run"};
     for (const [param, id] of Object.entries(controls)) {
-      url.searchParams.set(param, byId(id).value);
+      if (byId(id).value) url.searchParams.set(param, byId(id).value);
+      else url.searchParams.delete(param);
     }
     if (pairMode === "reports") url.searchParams.set("pairMode", pairMode);
     else url.searchParams.delete("pairMode");
@@ -161,7 +187,7 @@
   // experiment or pair in the query string, without an anchor.
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
-    library: "library", methodology: "methodology", "atlas-method": "methodology",
+    library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology",
     "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
   const innerAnchors = ["compare", "updates", "atlas-method", "fdb-method", "comparison-method", "precision-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
@@ -175,6 +201,11 @@
       else if (params.has("pair") || params.has("a") || params.has("b")) target = "compare";
     }
     const page = routes[target];
+    if (page === "leaderboard" && hash) {
+      const clean = new URL(location.href);
+      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable"]) clean.searchParams.delete(key);
+      if (clean.href !== location.href) history.replaceState(null, "", clean);
+    }
     for (const section of document.querySelectorAll("main section[data-page]")) {
       section.hidden = section.dataset.page !== page;
     }
@@ -250,6 +281,45 @@
   function numberCell(value, metric) {
     return element("span", value === null ? "missing" : "numeric", measure(value, metric));
   }
+
+  const publishedSelect = byId("published-select");
+  const publishedFilter = byId("published-filter");
+  const published = data.publishedTables;
+  const localText = pair => label(pair[0], pair[1]);
+  for (const report of published) publishedSelect.add(new Option(localText(report.title), report.id));
+  restore(publishedSelect, query.get("sourceTable"), "aa-speech");
+
+  function renderPublished() {
+    const report = published.find(item => item.id === publishedSelect.value);
+    byId("published-note").textContent = localText(report.note);
+    byId("published-link").href = report.url;
+    const matched = report.rows.filter(row => matchText(row.filter(value => typeof value === "string"), publishedFilter.value));
+    const entries = matched.map(row => row.map((value, column) => {
+      if (value == null) return "—";
+      if (column === 1 && report.id.startsWith("tau-")) {
+        const link = element("a", "", value);
+        const filename = report.id === "tau-voice" ? "submission.json" : "benchmark-metadata.json";
+        link.href = data.sources.tauManifest.url.replace(/manifest\.json$/, encodeURIComponent(value) + "/" + filename);
+        return link;
+      }
+      if (typeof value === "number") return format.format(value);
+      if (report.id === "venus-vision" && column === 1) return value === "Online" ? label("Online", "在线") : label("Offline", "离线");
+      return value;
+    }));
+    byId("published-count").textContent = label("Showing ", "显示 ") + matched.length + " / " + report.rows.length;
+    byId("published-grid").replaceChildren(table(report.columns.map(localText), entries));
+  }
+  publishedSelect.addEventListener("change", () => {
+    publishedFilter.value = "";
+    const url = new URL(location.href);
+    url.search = new URLSearchParams({sourceTable:publishedSelect.value}).toString();
+    url.hash = "published";
+    history.replaceState(null, "", url);
+    syncLanguageLink(url);
+    renderPublished();
+  });
+  publishedFilter.addEventListener("input", renderPublished);
+  renderPublished();
 
   function resetMetrics(preferred) {
     const run = runById.get(byId("run").value);
@@ -573,6 +643,13 @@
     byId("protocol").replaceChildren(element("h4", "", run.title),
       element("p", "", run.method), infoList([[label("Sample and report", "样本与报告"), run.sample], [label("Comparability", "比较边界"), run.caveat]]),
       links([run.citation, ...run.links]));
+    const snapshot = run.publishedTable || ({ttfa:"aa-speech", "aa-speech-speed":"aa-speech",
+      vislive:"venus-vision", visoff:"venus-vision", "tau-i18n":"tau-v2", "d2-voicebench":"voicebench"})[run.id];
+    if (snapshot && published.some(item => item.id === snapshot)) {
+      const link = element("a", "", label("View all configurations in the author table", "查看作者原表中的全部配置"));
+      link.href = "?sourceTable=" + encodeURIComponent(snapshot) + "#published";
+      byId("protocol").append(link);
+    }
   }
 
   const profileFields = model => [

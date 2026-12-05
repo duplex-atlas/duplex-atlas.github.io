@@ -1,0 +1,89 @@
+[
+  {
+    "family": [
+      "vislive",
+      "visoff"
+    ],
+    "name": "Realtime-Venus · audiovisual evaluation",
+    "channels": [
+      "https://github.com/inclusionAI/Realtime-Venus",
+      "https://huggingface.co/inclusionAI/Realtime-Venus",
+      "https://arxiv.org/abs/2609.13814",
+      "https://streamingbench.github.io/",
+      "https://github.com/JoeLeelyf/OVO-Bench",
+      "https://github.com/yellow-binary-tree/ProactiveVideoQA",
+      "https://ruixiangzhao.github.io/OmniPro/",
+      "https://jaaackhongggg.github.io/WorldSense/",
+      "https://lliar-liar.github.io/Daily-Omni/",
+      "https://omnivideobench.github.io/omnivideobench_home/",
+      "https://kd-tao.github.io/LVOmniBench/",
+      "https://omnivideobench.github.io/omnivideobench_home/static/data/leaderboard.json",
+      "https://raw.githubusercontent.com/JoeLeelyf/OVO-Bench/main/images/leaderboard.png",
+      "https://github.com/RuixiangZhao/OmniPro",
+      "https://arxiv.org/abs/2501.05510",
+      "https://arxiv.org/abs/2507.09313",
+      "https://arxiv.org/abs/2605.18577",
+      "https://github.com/CG-Bench/CG-Bench",
+      "https://longvideobench.github.io/"
+    ],
+    "finding": "Venus Table 2 has 12 systems on eight benchmarks, including seven offline references. Table 3 has four memory configurations and eight duration bins. The eight benchmark authors provide 19 additional result tables here, including all 30 WorldSense, 19 OmniVideoBench and 13 LVOmniBench leaderboard rows. OVO-Bench publishes its table in the paper and as an image. The ProactiveVideoQA and OmniPro studies publish paper tables.",
+    "limits": "Offline and online model groups, video modalities and memory settings are retained separately. The tables use accuracy, PAUC and probe-mode accuracy depending on the column."
+  },
+  {
+    "family": [
+      "ttfa"
+    ],
+    "name": "Artificial Analysis · Big Bench Audio / Google launch",
+    "channels": [
+      "https://artificialanalysis.ai/speech-to-speech/",
+      "https://artificialanalysis.ai/speech-to-speech/arena",
+      "https://deepmind.google/models/evals-methodology/gemini-4-live/",
+      "https://deepmind.google/models/model-cards/gemini-4-audio/"
+    ],
+    "finding": "The evaluator’s model table published 49 configurations. Its Big Bench Audio row explicitly labels Gemini 4 Live (High) and records 0.39 seconds and 98.3% reasoning accuracy. The source view includes all rows, native metrics and reported prices.",
+    "limits": "A configuration may lack a latency. Time to first audio is a workload-specific serving observation. The arena is a separate preference evaluation."
+  },
+  {
+    "family": [
+      "tau"
+    ],
+    "name": "Sierra · τ-Voice",
+    "channels": [
+      "https://taubench.com/",
+      "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/public/submissions",
+      "https://github.com/sierra-research/tau2-bench/commits/main/web/leaderboard/public/submissions/manifest.json",
+      "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/src/data",
+      "https://sierra.ai/blog/tau-i18n"
+    ],
+    "finding": "The official manifest has six core voice-v2 submissions, six standalone domain packages and 33 original voice submissions. The old Atlas task-completion experiment contained one of the six core submissions. The current source tables preserve these tracks and configurations.",
+    "limits": "The core score equally weights language–domain cells. Interaction and generation have their own eligible calls. Intake uses crossed pass³. Legacy pass^k, costs and banking have distinct definitions."
+  },
+  {
+    "family": [
+      "hardwareCalibration",
+      "servingComparison"
+    ],
+    "name": "MiniCPM-o 4.5 · runtime and Daily-Omni serving",
+    "channels": [
+      "https://arxiv.org/abs/2604.27393",
+      "https://huggingface.co/openbmb/MiniCPM-o-4_5",
+      "https://github.com/vllm-project/vllm-omni/commits/main/recipes/OpenBMB/MiniCPM-o-4_5.md",
+      "https://github.com/vllm-project/vllm-omni/pull/5228"
+    ],
+    "finding": "Table 12 covers eight runtime/device cells. Seven memory figures and the OOM status now accompany the real-time factors. The vLLM Daily-Omni recipe has ten distinct measures per deployment after splitting Stage 0 TPOT and ITL.",
+    "limits": "The two-GPU serving workload and the 4090/Spark calibration use different deployment conditions."
+  },
+  {
+    "family": [
+      "act"
+    ],
+    "name": "Xing and Ding · DuplexAct-Bench",
+    "channels": [
+      "https://alitaxky.icu/DuplexAct-Bench/#results",
+      "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/index.html",
+      "https://arxiv.org/abs/2609.39446"
+    ],
+    "finding": "The two author tables cover 12 systems and 300 cells: 286 reported values and 14 omissions. The existing audit checks source headers, language cohorts, model coverage and every cell.",
+    "limits": "The four English-only systems are a distinct cohort. Dong et al.’s DuplexAct uses a different protocol."
+  }
+]

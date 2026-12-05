@@ -1,0 +1,56 @@
+[
+  {
+    "family": [
+      "joi"
+    ],
+    "name": "Joi-Bench-Task",
+    "channels": [
+      "https://arxiv.org/abs/2611.12118",
+      "https://arxiv.org/html/2611.12118v1#S5.T4"
+    ],
+    "finding": "The author report evaluates five API systems. Tables 4–5 were already indexed. Tables 6–7 add 55 published results on reporting revised requests and resuming interrupted announcements for the same five systems.",
+    "limits": "No separate author leaderboard or data repository was identified. The overall and conditional figures reuse the same 700 conversations. Simulator delivery and intervention timing are checks of the simulator."
+  },
+  {
+    "family": [
+      "interaction"
+    ],
+    "name": "InteractionBench (AveraLabs)",
+    "channels": [
+      "https://avera-labs.github.io/InteractionBench/",
+      "https://avera-labs.github.io/InteractionBench/data/manifest.json",
+      "https://github.com/avera-labs/InteractionBench/commits/main/docs/data/manifest.json",
+      "https://arxiv.org/abs/2611.02430"
+    ],
+    "finding": "The official machine-readable dashboard and paper agree on all seven systems, including the turn-based cascade. Added 278 observations from Tables 6–8 and 12–14 and dashboard diagnostics, with original counts, denominators, rules and clock distinctions.",
+    "limits": "The server-clock sensitivity applies only to GPT-Live. Dashboard clips are examples. Compare the published per-scenario aggregates across versions, and keep scored repeats and alternative thresholds separate."
+  },
+  {
+    "family": [
+      "multi"
+    ],
+    "name": "MultiPartyTurnBench",
+    "channels": [
+      "https://multipartyturnbench.github.io/",
+      "https://github.com/MultiPartyTurnBench/code",
+      "https://huggingface.co/datasets/puneetUMD/MultiPartyTurnBench",
+      "https://arxiv.org/abs/2610.20172"
+    ],
+    "finding": "The project results page and Tables 4 and 34–36 cover the same five full-duplex agents. Added STOP action bias, balanced-accuracy interval bounds, action accuracy by party count, repeat consistency, cancellation and short resumption (120 cells).",
+    "limits": "The 12 offline detectors in Table 3 identify audio events and are linked as a separate track. Valid agent opportunities and service cancellation-event availability vary by system."
+  },
+  {
+    "family": [
+      "mtalk"
+    ],
+    "name": "MultiTalkBench",
+    "channels": [
+      "https://arxiv.org/abs/2609.36903",
+      "https://github.com/multitalk-ai/MultiTalk/tree/main/MultiTalkBench",
+      "https://huggingface.co/datasets/MultiTalk/MultiTalkBench",
+      "https://openreview.net/forum?id=G9Adf8ZYoP"
+    ],
+    "finding": "The author harness lists the same five model adapters as the paper, alongside the paper's human reference. All 21 score rows of Table 2 are indexed. Section 3.2 contributes eight direct interaction measurements and four evaluation-slice scores (108 added cells in total).",
+    "limits": "The repository generates local cross-model reports and does not distribute run outputs. Table 3 compares judges. Training-data ablations and cross-architecture transfer figures are not counted as evaluations of the released model versions."
+  }
+]

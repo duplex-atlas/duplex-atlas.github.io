@@ -26,7 +26,7 @@
 <a class="skip" href="#leaderboard">跳至主要内容</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a></nav>
+  <nav aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#published">作者原表</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a></nav>
   <a id="language-switch" lang="en" hreflang="en" href="../index.html">English</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
@@ -90,6 +90,12 @@
   <div id="pair-table"></div><div id="pair-evidence" class="cmp-evidence"></div><details class="coverage"><summary>查看这两个版本在各组实验的覆盖情况</summary><div id="coverage"></div></details>
   <details class="profile-detail"><summary>模型资料、训练与许可</summary><div id="profiles"></div></details>
 </div></section>
+<section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
+  <div class="section-head"><div><h2 id="published-title">作者原表</h2></div></div>
+  <div class="lib-tools"><label>结果表<select id="published-select"></select></label><label>筛选行<input id="published-filter" type="search"></label></div>
+  <p id="published-note"></p><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">查看作者原表</a></p>
+  <div id="published-grid"></div>
+</section>
 <section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>模型资料</h2><p>查阅各版本解决的问题、输入输出、训练数据、训练方法、权重与使用许可。</p></div></div>
   <div class="lib-tools"><label class="searchlabel"><span class="sr-only">搜索模型资料</span><span aria-hidden="true">⌕</span><input type="search" id="library-search" placeholder="模型名、团队或能力"></label><label><span class="sr-only">模型资料开放方式</span><select id="lib-access"><option value="">所有开放方式</option><option>开放权重</option><option>托管 API</option><option>研究基线</option></select></label><span id="lib-count" class="small" aria-live="polite"></span></div>
   <div id="catalog"></div><button type="button" class="more" id="more-models">显示更多模型</button>
@@ -116,7 +122,7 @@
     <details class="index-input-list"><summary>评估语音模型还需要看什么？</summary><p>MultiTalkBench 在较长的多人对话中测模型能否分清谁说了什么。InteractionBench 另有耳语输出及对不同音量的响应测试。这些结果采用专门的裁判量表，或把听和说汇成同一个分数，适合查看原单位和题目构成。主榜目前也不足以评价多语种表现是否一致、音色是否自然、不同噪声强度下是否稳健，以及长时间运行会否退化。<a href="?run=mtalk&amp;metric=mtWho#explore">说话人归因</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">分语言的对话结果</a> · <a href="?run=interaction&amp;metric=whisper#explore">耳语和音量测试</a></p></details>
     <p><strong>百聆 BayLing-Duplex。</strong>作者先测模型能否在两秒内停声，再用 1–5 分评价它对打断者新问题的回答。这两项都为打断处理能力提供背书。HumDial 则单独测量听者附和时的误停率。各表保留原判定窗口与单位。D2 团队还测了 FDB v1.0 自然话轮结束后的接话率，这项百分比直接计入话轮表现分。<a href="?q=BayLing#leaderboard">百聆得分明细</a> · <a href="?run=bayling-instruct&amp;metric=bayQ2Quality#explore">作者实测</a> · <a href="https://arxiv.org/html/2610.35581v4#S5.T2">HumDial 结果</a> · <a href="https://arxiv.org/html/2610.17124v1#S4.T1">D2 结果</a></p>
     <h3>同一行为有两套评测时怎样计分？</h3>
-    <p>对于打断后回答新请求、听者附和后继续回答这两个行为，优先采用符合条件的 FDB v1.5 实测，其次采用 InteractionBench。每个行为有一份可用成绩就能按完整行为预算计分。主表标记采用 InteractionBench 的模型；两套都有时，详情列出两个结果。成功率沿用原协议的题目和评分口径。本版仅有 Freeze-Omni 是两份报告的共同模型：打断后应答分别为 72% 和 73%，附和后继续分别为 80% 和 40%。两者之间的难度换算仍待验证。<a href="https://arxiv.org/html/2507.23159v4#S3.T2">FDB v1.5 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.9.md">只用 FDB 两项重叠语音成绩时的名次对照</a></p>
+    <p>对于打断后回答新请求、听者附和后继续回答这两个行为，优先采用符合条件的 FDB v1.5 实测，其次采用 InteractionBench。每个行为有一份可用成绩就能按完整行为预算计分。主表标记采用 InteractionBench 的模型；两套都有时，详情列出两个结果。成功率沿用原协议的题目和评分口径。Freeze-Omni 在 FDB 原报告的打断应答／附和继续率为 72%／80%，Lychee 复测为 27%／63%。原协议的重复测量有冲突，主榜采用 InteractionBench 的 73%／40%。Gemini 3.1 Flash Live 在 Joy 的 FDB 评测为 77%／95%，在 InteractionBench 为 100%／83%。这两例尚不足以校准协议难度。 <a href="https://arxiv.org/html/2608.01119v1#S3.T5">Joy · FDB</a> · <a href="https://arxiv.org/html/2607.06540v2#S4.T2">Lychee · FDB</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.12.md">本次分数与名次变化</a></p>
     <p><strong>Qwen-Audio-3.0-Realtime。</strong>在 FDB 的听者附和、旁人交谈、背景人声三个场景中，续答率分别为 98%、82%、26%。每项满分 5 分，分别贡献 4.90、4.10、1.30 分，抗误打断的表现共得 <strong>10.30/15 分</strong>。这些实测也为该能力取得一次 10/6 分的背书。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
     <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”取得 <strong>3.75 × 79.6% = 2.985 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
   </section>
@@ -160,7 +166,7 @@
       </div>
       <p id="calibration-observed"></p>
       <output id="calibration-result" aria-live="polite" for="calibration-mode calibration-quality calibration-duration calibration-device calibration-stack"></output>
-      <details><summary>查看论文实测的 RTF</summary><table><thead><tr><th scope="col">配置</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
+      <details><summary>查看实测实时因子／显存（GB）</summary><table><thead><tr><th scope="col">配置</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
     </div>
     <div id="daily-omni" class="calibration-card">
       <h3 id="daily-omni-heading">同用两张 H200 的 Daily-Omni 正确率与延迟实测</h3>
