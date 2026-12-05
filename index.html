@@ -113,6 +113,7 @@
       <dt>Interruption and backchannels</dt><dd>Check the stimulus, when speech was injected, whether the agent was speaking, the valid-trial denominator and whether a server’s VAD cancelled the response. Responding to a new request, yielding and resuming an old answer measure different behaviors.</dd>
       <dt>Turn-taking</dt><dd>Match the acceptable reply window, silence threshold, audio chunk length and timing reference. Reconstructed arrival, wall time and simulated stream time can give different outcomes on the same audio.</dd>
       <dt>Latency</dt><dd>Match the event that starts and stops the timer, units, mean or percentile, valid cases and deployment path. For local inference, check device type/count, precision, runtime, streams, warm-up, concurrency and workload. For hosted services, a client’s elapsed time includes its network and serving path where applicable.</dd>
+      <dt id="precision-method">Which latency goes with a capability score?</dt><dd>Use timing from the deployment that produced the score. Across experiments, verify the checkpoint, inference precision, quantization scheme and runtime for that test. BF16 and FP16 use different formats. Two INT4 releases can quantize different components. If a paper reports quality and timing together but omits the dtype, show that observed pair and mark the precision as undisclosed.</dd>
       <dt>Dialogue quality</dt><dd>Match the language, conversation length, probe set, judge, rubric and exclusions. Reported percentages can have different denominators even within the same experiment.</dd>
       <dt>Task execution</dt><dd>Match the tasks, available tools, definition of success, attempts, parallel-call settings, and reasoning back end. Single-tool and multi-tool first-attempt rates have their own denominators.</dd>
     </dl>
@@ -120,15 +121,27 @@
   </section>
   <section id="hardware-calibration" class="index-method">
     <h2>Estimate streaming processing time across hardware</h2>
-    <p>MiniCPM-o 4.5 Table 12 measures real-time factor (RTF) on two devices at the same framework and precision. An RTF of 0.27 means about 0.27 seconds of processing for one second of media in that workload. Choose a matching row to estimate how long both devices would take. <a href="https://arxiv.org/html/2604.27393v1#S7.T12">Source · Table 12</a></p>
+    <p>Start with the capability result whose speed you want to evaluate. The calculator shows timing observed in that deployment when available. A hardware estimate requires evidence that the calibration used the same inference configuration and workload. For an independent estimate of streaming throughput, choose “Streaming workload only”. <a href="https://arxiv.org/html/2604.27393v1#S7.T12">MiniCPM-o 4.5 hardware measurements · Table 12</a></p>
     <div class="calibration-card">
       <div id="calibration-controls" class="calibration-controls">
+        <label>Use this estimate<select id="calibration-mode"><option value="linked">With a published capability result</option><option value="standalone">Streaming workload only</option></select></label>
+        <label id="calibration-quality-label">MiniCPM-o 4.5 capability result<select id="calibration-quality"></select></label>
         <label>Runtime and precision<select id="calibration-stack"></select></label>
         <label>Source device<select id="calibration-device"></select></label>
         <label>Media duration (seconds)<input type="number" min="0" step="any" value="10" id="calibration-duration"></label>
       </div>
-      <output id="calibration-result" aria-live="polite" for="calibration-duration calibration-device calibration-stack"></output>
+      <p id="calibration-observed"></p>
+      <output id="calibration-result" aria-live="polite" for="calibration-mode calibration-quality calibration-duration calibration-device calibration-stack"></output>
       <details><summary>Published RTF measurements</summary><table><thead><tr><th scope="col">Configuration</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
+    </div>
+    <div id="daily-omni" class="calibration-card">
+      <h3 id="daily-omni-heading">Daily-Omni accuracy and latency on two H200 GPUs</h3>
+      <p>Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 audiovisual multiple-choice questions with text and audio. Both runs used the same two H200 GPUs and a concurrency limit of 10. The report leaves the inference precision and quantization settings unspecified.</p>
+      <table aria-labelledby="daily-omni-heading">
+        <thead><tr><th scope="col">Measurement</th><th scope="col">Two-stage</th><th scope="col">Three-stage batching</th></tr></thead>
+        <tbody id="serving-results"></tbody>
+      </table>
+      <p>The three-stage deployment delivered audio sooner and text later. The server returned text in a single chunk. Atlas lists this question-answering test separately from the six duplex capabilities. <a href="https://github.com/vllm-project/vllm-omni/pull/5228#issuecomment-5067234382">Original hardware and results</a> · <a href="https://github.com/vllm-project/vllm-omni/blob/ad3a162eb8a843c734b48f8462ecb63abbf4df9b/recipes/OpenBMB/MiniCPM-o-4_5.md#performance-comparison">Benchmark configuration at publication</a></p>
     </div>
     <p>The estimate multiplies media duration by the measured RTF. The target-to-source time ratio is target RTF divided by source RTF. It assumes the paper’s workload and sustained rate. First-packet delay, user interruption, VAD, queueing and network transport need their own measurements. The source gives no repeated-run uncertainty for these ratios. Peak FLOPS describe an upper limit. Memory bandwidth and runtime overhead can determine the actual speed. <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">NVIDIA GPU performance guide</a></p>
   </section>

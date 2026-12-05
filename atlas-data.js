@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.1",
+  "revision": "2026.12.05.2",
   "sources": {
     "f15": {"name":"FDB v1.5 · original paper, Table 2","url":"https://arxiv.org/html/2507.23159v4#S3.T2"},
     "f3": {"name":"FDB v3 · original paper, Table 2","url":"https://arxiv.org/html/2604.04847v1#S4.T2"},
@@ -51,6 +51,8 @@ globalThis.DUPLEX_ATLAS = {
     "cpmcard": {"name":"OpenBMB · MiniCPM-o 4.5 model card","url":"https://huggingface.co/openbmb/MiniCPM-o-4_5"},
     "cpmpaper": {"name":"MiniCPM-o 4.5 · technical report","url":"https://arxiv.org/html/2604.27393v1#S4"},
     "cpmrtf": {"name":"MiniCPM-o 4.5 · framework and hardware RTF (Table 12)","url":"https://arxiv.org/html/2604.27393v1#S7.T12"},
+    "dailyServing": {"name":"vLLM-Omni · MiniCPM-o 4.5 Daily-Omni serving benchmark","url":"https://github.com/vllm-project/vllm-omni/blob/ad3a162eb8a843c734b48f8462ecb63abbf4df9b/recipes/OpenBMB/MiniCPM-o-4_5.md#performance-comparison"},
+    "dailyHardware": {"name":"vLLM-Omni · benchmark author's two-H200 results","url":"https://github.com/vllm-project/vllm-omni/pull/5228#issuecomment-5067234382"},
     "vcard": {"name":"inclusionAI · Realtime-Venus model card","url":"https://huggingface.co/inclusionAI/Realtime-Venus"},
     "moshi": {"name":"Kyutai · Moshi paper","url":"https://arxiv.org/abs/2410.00037"},
     "moshikocard": {"name":"Kyutai · Moshiko model card","url":"https://huggingface.co/kyutai/moshiko-pytorch-bf16"},
@@ -160,7 +162,7 @@ globalThis.DUPLEX_ATLAS = {
       "data": "The paper describes processing millions of hours of natural speech. It also lists spoken conversations re-recorded by actors, streaming web audio and video, and human-labeled examples of proactive alerts.",
       "recipe": "Qwen3-8B connects to SigLIP2, Whisper and CosyVoice2. Joint instruction tuning starts with large-scale adaptation, followed by refinement with human annotations. TAIL aligns speech and text in time slices.",
       "license": "The model weights use Apache-2.0.",
-      "sources": ["cpmcard","cpmpaper","cpmrtf"]
+      "sources": ["cpmcard","cpmpaper","cpmrtf","dailyServing","dailyHardware"]
     },
     "vo": {
       "name": "Realtime-Venus-Omni",
@@ -1030,7 +1032,21 @@ globalThis.DUPLEX_ATLAS = {
       {"runtime":"llama.cpp-omni","precision":"INT4","rtf":[0.21,0.20]}
     ]
   },
+  "servingComparison": {
+    "model": "mini", "benchmark": "Daily-Omni", "sources": ["dailyServing","dailyHardware"],
+    "device": "NVIDIA H200", "deviceCount": 2, "samples": 1197, "maxConcurrency": 10,
+    "inferencePrecision": null,
+    "rows": [
+      {"stages":2,"accuracyPct":64.83,"meanRequestSeconds":16.17,"meanFirstAudioSeconds":16.17,"meanFirstTextSeconds":0.92},
+      {"stages":3,"accuracyPct":64.83,"meanRequestSeconds":5.07,"meanFirstAudioSeconds":3.24,"meanFirstTextSeconds":1.28}
+    ]
+  },
   "changes": [
+    {
+      "date": "2026-12-05",
+      "text": "Linked capability results to timing evidence from the tested deployment. Hardware conversion now checks the inference configuration and workload of the selected capability evaluation. Added paired Daily-Omni accuracy and latency on two H200s.",
+      "id": "2026.12.05.2"
+    },
     {
       "date": "2026-12-05",
       "text": "Added evaluation conditions and per-metric comparability checks. Stop, reply and tool timings keep their original clocks and units. Added MiniCPM-o 4.5 hardware estimates based on paired, published real-time factors.",

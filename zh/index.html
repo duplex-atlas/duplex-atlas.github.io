@@ -114,6 +114,7 @@
       <dt>打断与附和</dt><dd>核对语音刺激的内容和注入时机、当时模型是否正在说话、有效试次分母，以及服务端语音活动检测是否取消了回复。接住新请求、让出话轮和恢复旧话题分别记录。</dd>
       <dt>话轮时机</dt><dd>核对允许的回复窗口、静音阈值、输入音频分块和计时时钟。网络到达时间、重建时间和模拟流时间会影响相同音频的判定。</dd>
       <dt>交互延迟</dt><dd>核对起止事件、单位、均值或分位数、有效样本和部署路径。本地推理看设备型号与数量、计算精度、运行时、预热、并发和负载。托管服务还应区分客户端观测时间、网络路径与服务端处理时间。</dd>
+      <dt id="precision-method">哪条延迟能与这项能力成绩配对？</dt><dd>优先采用测出这项成绩的部署所记录的延迟。引用其他实验时，要逐项核对权重版本、实际推理精度、量化方案和运行时。BF16 与 FP16 的数值格式不同，同为 INT4 也可能量化了不同的组件。如果作者在同一部署测了能力和延迟，但未说明推理精度，页面并列展示两项实测并标明精度未披露。</dd>
       <dt>对话质量</dt><dd>核对语言、对话长度、题目、裁判、评分规则和排除条件。同一实验的两个模型也可能有不同数量的可评分追问。</dd>
       <dt>任务执行</dt><dd>核对任务、可用工具、成功标准、尝试次数、并行调用策略和推理后端。单工具、多工具的首次成功率各自保留分母。</dd>
     </dl>
@@ -121,15 +122,27 @@
   </section>
   <section id="hardware-calibration" class="index-method">
     <h2>换算不同硬件上的流式处理耗时</h2>
-    <p>MiniCPM-o 4.5 的表 12 给出了两台设备在相同框架与精度下的实测实时因子（RTF）。RTF 为 0.27 表示在该工作负载下，每秒媒体内容约需 0.27 秒处理。选择配置即可分别估算两台设备的处理耗时。 <a href="https://arxiv.org/html/2604.27393v1#S7.T12">原论文表 12</a></p>
+    <p>先选一项能力成绩，查看测出这项成绩的部署是否也记录了延迟。推算另一台设备的耗时，还需确认校准实验采用相同的推理配置和负载。若只想比较硬件处理同一段媒体的速度，可选择“仅估算流式处理耗时”。 <a href="https://arxiv.org/html/2604.27393v1#S7.T12">MiniCPM-o 4.5 硬件实测 · 表 12</a></p>
     <div class="calibration-card">
       <div id="calibration-controls" class="calibration-controls">
+        <label>换算用途<select id="calibration-mode"><option value="linked">与公开能力成绩配对</option><option value="standalone">仅估算流式处理耗时</option></select></label>
+        <label id="calibration-quality-label">MiniCPM-o 4.5 的能力实测<select id="calibration-quality"></select></label>
         <label>框架与精度<select id="calibration-stack"></select></label>
         <label>源设备<select id="calibration-device"></select></label>
         <label>媒体时长（秒）<input type="number" min="0" step="any" value="10" id="calibration-duration"></label>
       </div>
-      <output id="calibration-result" aria-live="polite" for="calibration-duration calibration-device calibration-stack"></output>
+      <p id="calibration-observed"></p>
+      <output id="calibration-result" aria-live="polite" for="calibration-mode calibration-quality calibration-duration calibration-device calibration-stack"></output>
       <details><summary>查看论文实测的 RTF</summary><table><thead><tr><th scope="col">配置</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
+    </div>
+    <div id="daily-omni" class="calibration-card">
+      <h3 id="daily-omni-heading">同用两张 H200 的 Daily-Omni 正确率与延迟实测</h3>
+      <p>两种 vLLM-Omni 部署运行 MiniCPM-o 4.5，以文本和语音回答相同的 1,197 道视听选择题。两次测试使用同样的两张 H200，并发上限均为 10。报告未披露本次推理使用的数值精度和量化设置。</p>
+      <table aria-labelledby="daily-omni-heading">
+        <thead><tr><th scope="col">实测指标</th><th scope="col">两阶段</th><th scope="col">三阶段批处理</th></tr></thead>
+        <tbody id="serving-results"></tbody>
+      </table>
+      <p>三阶段部署更早返回首个音频包，首次返回文本的时间稍晚。这次部署将生成的文本合并为一块返回。Atlas 单独展示这项视听问答实验，六项全双工能力沿用各自的实测。<a href="https://github.com/vllm-project/vllm-omni/pull/5228#issuecomment-5067234382">硬件与成绩原表</a> · <a href="https://github.com/vllm-project/vllm-omni/blob/ad3a162eb8a843c734b48f8462ecb63abbf4df9b/recipes/OpenBMB/MiniCPM-o-4_5.md#performance-comparison">发布时的评测配置</a></p>
     </div>
     <p>估算耗时等于媒体时长乘以实测 RTF，目标设备与源设备的耗时比等于两者的 RTF 之比。换算假定与论文相同的负载及稳定处理速率。首包、打断、语音活动检测、排队和网络传输需要各自的测量。论文未给出这些倍率的重复测试误差。峰值 FLOPS 是理论上限，实际速度还受显存带宽和运行时开销影响。 <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">NVIDIA GPU 性能指南</a></p>
   </section>

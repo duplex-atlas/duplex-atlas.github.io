@@ -51,6 +51,8 @@
       "cpmcard": {"name":"OpenBMB · MiniCPM-o 4.5 模型卡"},
       "cpmpaper": {"name":"MiniCPM-o 4.5 · 技术报告"},
       "cpmrtf": {"name":"MiniCPM-o 4.5 · 框架与硬件的实时因子（表 12）"},
+      "dailyServing": {"name":"vLLM-Omni · MiniCPM-o 4.5 的 Daily-Omni 服务评测"},
+      "dailyHardware": {"name":"vLLM-Omni · 评测者发布的双 H200 实测"},
       "vcard": {"name":"inclusionAI · Realtime-Venus 模型卡"},
       "moshi": {"name":"Kyutai · Moshi 论文"},
       "moshikocard": {"name":"Kyutai · Moshiko 模型卡"},
@@ -751,6 +753,7 @@
       }
     },
     "changes": {
+      "2026.12.05.2": "按能力评测的实际部署配对延迟。跨硬件换算时核对该项能力实测的推理配置和负载。补录双 H200 上两种部署的 Daily-Omni 正确率与三种服务延迟。",
       "2026.12.05.1": "补充实验条件，逐指标判断两项结果能否直接比较。停声、回复和工具调用分别保留原始计时口径。新增基于公开成对实测实时因子的 MiniCPM-o 4.5 硬件换算。",
       "2026.12.04.2": "补录 InteractionBench 话轮、打断与附和细项，Joi-Bench 单工具与多工具结果，以及 FDB 轮替和延迟指标。Atlas 的六个计分指标各自限定一种行为，其他实测分别保留定义、单位和原表。",
       "2026.12.04.1": "对照公开来源复核 15 组实验的 306 个数值。修订工具选择 F1 的单位说明、InteractionBench 的耳语与对话事实评分、MultiTalkBench 的输入优先级指标，并区分 MultiPartyTurnBench 完整语料与代理实验的人数范围。",

@@ -14,7 +14,11 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 选择两个系统，可以逐项看同一报告，也可以为两侧各选一份来源及指标。页面解释行为、样本、统计量及运行配置的差异，并提供原表。选单项时可按来源查看同一实验内的结果。[同一张 H100 上的停声行为](https://duplex-atlas.github.io/zh/?a=mini&b=vuns&pair=multi-latency&run=multi-latency&metric=mptStopP50#compare) · [两份报告中的停声用时](https://duplex-atlas.github.io/zh/?a=freeze&b=rt2&pairMode=reports&runA=f15-orig&metricA=stop&runB=f15-qwen&metricB=stop#compare) · [比较条件说明](https://duplex-atlas.github.io/zh/#comparison-method)
 
-硬件换算工具使用 MiniCPM-o 4.5 原论文中的成对实测实时因子（RTF）。采用 llama.cpp-omni FP16 时，RTX 4090 和 DGX Spark 的 RTF 分别为 0.27 和 0.46，按该负载推算，处理 10 秒媒体内容约需 2.7 秒和 4.6 秒。INT4 的换算倍率不同。要换算端到端的停声或起声时间，还需要能分离硬件处理与其他链路耗时的实测依据。[硬件换算工具](https://duplex-atlas.github.io/zh/#hardware-calibration) · [原论文表 12](https://arxiv.org/html/2604.27393v1#S7.T12)
+能力成绩优先配对同一部署测得的延迟。例如，MultiPartyTurnBench 中 MiniCPM-o 4.5 面对真实打断时，在 1.5 秒窗口内让出话轮的比例为 **1.4%**，从打断注入到当前发言结束的中位时间为 **8.6 秒**。两项实测来自同一套单卡 H100 部署，论文未披露这次推理使用的数值精度。[查看这组实测](https://duplex-atlas.github.io/zh/?a=mini&b=mini&pairMode=reports&runA=multi&metricA=yield&runB=multi-latency&metricB=mptStopP50#compare) · [能力原表](https://arxiv.org/html/2610.20172v1#S6.T4) · [计时原表与实验条件](https://arxiv.org/html/2610.20172v1#A7.SS2)
+
+硬件换算工具默认从所选能力成绩出发。要推算另一台设备上的耗时，需要核实该项能力实测所用的权重版本、推理精度、量化方案、运行时、负载，并为所要推算的计时指标找到实测校准。独立的流式处理测试中，llama.cpp-omni FP16 在 RTX 4090 和 DGX Spark 上的实时因子分别为 0.27 和 0.46，处理 10 秒媒体约需 2.7 秒和 4.6 秒。上述 H100 打断实验缺少把这个倍率用于停声延迟的依据。[硬件换算工具](https://duplex-atlas.github.io/zh/#hardware-calibration) · [硬件实测 · 表 12](https://arxiv.org/html/2604.27393v1#S7.T12)
+
+两种 vLLM-Omni 部署运行 MiniCPM-o 4.5，在同样的两张 H200 上以 10 路并发回答相同的 1,197 道 Daily-Omni 题，两者正确率均为 64.83%。两阶段和三阶段部署返回首个音频包的平均时间分别为 16.17 秒、3.24 秒，报告未披露推理精度和量化设置。[部署实测对照](https://duplex-atlas.github.io/zh/#daily-omni) · [硬件与成绩原表](https://github.com/vllm-project/vllm-omni/pull/5228#issuecomment-5067234382) · [评测配置](https://github.com/vllm-project/vllm-omni/blob/ad3a162eb8a843c734b48f8462ecb63abbf4df9b/recipes/OpenBMB/MiniCPM-o-4_5.md#performance-comparison)
 
 ## FDB 三项综合分
 
@@ -38,7 +42,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 ## 数据与维护
 
-`2026.12.05.1` 快照收录 20 张评测结果表、35 个模型版本与基线条目、492 个公开数值。硬件换算工具另外收录 7 个实测 RTF 和 1 个显存不足结果。[数据与修订记录](./atlas-data.js)
+`2026.12.05.2` 快照收录 20 张评测结果表、35 个模型版本与基线条目、492 个公开数值。硬件换算工具另外收录 7 个实测 RTF 和 1 个显存不足结果。独立展示的 Daily-Omni 部署实验包含两种配置，每种列出四项实测指标。[数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

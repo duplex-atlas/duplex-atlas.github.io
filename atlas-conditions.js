@@ -66,6 +66,165 @@ globalThis.atlasConditions = (() => {
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
     multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"]
   };
+
+  // Only panels explicitly tied to one tested system in the paper share a
+  // campaign. A benchmark family, checkpoint name or API alias is insufficient.
+  const campaigns = {
+    "f15-orig":"f15-original", "f10-qwen":"qwen-f10", "f15-qwen":"qwen-f15",
+    "f3-orig":"f3-original", "f3-latencies":"f3-original",
+    interaction:"ib", "interaction-timing":"ib", joi:"joi", "joi-tools":"joi",
+    multi:"mpt", "multi-latency":"mpt"
+  };
+  const testedSystems = {
+    ib:{
+      moska:{revision:"kyutai/moshika-pytorch-bf16@a49141e",weightFormat:"BF16"},
+      pers:{revision:"nvidia/personaplex-7b-v1@fdaf409"},
+      freeze:{revision:"VITA-MLLM/Freeze-Omni@c8b1918 + Qwen/Qwen2-7B-Instruct@f2826a0"},
+      gptlive:{endpoint:"gpt-live-1",backend:"gpt-5.5"},
+      rt21:{endpoint:"gpt-realtime-2.1"}, gem31:{endpoint:"gemini-3.1-flash-live-preview"}
+    },
+    joi:{gptlive:{backend:"GPT-5.6-Terra"}},
+    mpt:{mini:{hardware:"1 × H100 80 GB"},vuns:{hardware:"1 × H100 80 GB"}},
+    "f15-original":{
+      gpt4o:{endpoint:"gpt-4o-realtime-preview-2024-12-17"},
+      sonic:{endpoint:"amazon.nova-sonic-v1:0"},gem20:{endpoint:"gemini-2.0-flash-live-001"}
+    },
+    "f3-original":{
+      rt15:{endpoint:"gpt-realtime-1.5"},gem25:{endpoint:"gemini-2.5-flash-native-audio-preview-12-2025"},
+      gem31:{endpoint:"gemini-3.1-flash-live-preview"}
+    }
+  };
+  // These fields concern the deployed inference pipeline, including the scope
+  // of mixed precision. Weight storage format alone never fills them.
+  const configFields = {
+    revision:["weight revision","权重版本"],precision:["inference precision","推理精度"],weightFormat:["weight format","权重格式"],
+    quantization:["quantization recipe","量化方案"],quantizationScope:["quantized components","量化组件范围"],
+    runtime:["inference runtime","推理框架"],runtimeVersion:["runtime version","运行时版本"],
+    backend:["reasoning backend","推理后端"],endpoint:["service endpoint","服务端点"],
+    hardware:["hardware","硬件"],workload:["workload","工作负载"],
+    execution:["execution settings","运行设置"],performanceEndpoint:["timing boundary","计时端点"]
+  };
+  // A metric override inherits the documented row settings. Only separately
+  // sourced records may change them (e.g. a distinct tool-use backend).
+  function citedConfig(...records) {
+    const config = {}, ids = new Set();
+    for (const record of records) {
+      if (!record) continue;
+      const references = record.sourceIds ?? [...ids];
+      const valid = Array.isArray(references) && references.length &&
+        references.every(id=>globalThis.DUPLEX_ATLAS?.sources[id]?.url);
+      if (valid) references.forEach(id=>ids.add(id));
+      for (const key of Object.keys(configFields)) {
+        if (!Object.hasOwn(record,key)) continue;
+        const value = valid && typeof record[key] === "string" ? record[key].trim() : "";
+        config[key] = /^(?:|unknown|unspecified|unconfirmed|unreported|not reported|n\/a|mixed|未知|未披露|不详)$/i.test(value) ? null : value;
+      }
+    }
+    return {...config,sourceIds:[...ids]};
+  }
+  function configFor(run,modelId,metricId) {
+    const row = findRow(run,modelId);
+    if (!row || (metricId != null && !hasMeasurement(run,metricId,modelId))) return null;
+    const campaign = campaigns[run.id];
+    const manifest = citedConfig(row.inferenceConfig,row.inferenceConfig?.metrics?.[metricId]);
+    const tested = {...testedSystems[campaign]?.[modelId],...manifest};
+    const config = {
+      modelId, experiment:campaign ? campaign+"/"+modelId : null,
+      sourceIds:[...new Set([run.citation,
+        ...(sourceIds[run.id] || sourceIds[run.family] || []),...manifest.sourceIds])]
+    };
+    for (const key of Object.keys(configFields)) config[key] = tested[key] || null;
+    return config;
+  }
+  function precision(run,modelId,zh=false,metricId) {
+    const cfg = configFor(run,modelId,metricId);
+    if (modelId === "human" && cfg) return {label:zh?"真人参照":"Human reference",reason:zh?"真人录音不涉及模型推理精度。":"Recorded human speech has no inference precision."};
+    const label = cfg?.precision || (zh?"推理精度未披露":"Inference precision unreported");
+    let reason;
+    if (cfg?.weightFormat && !cfg.precision) reason = zh
+      ? "所列权重为 "+cfg.weightFormat+"。实际计算精度和量化设置未经证实。"
+      : "The listed checkpoint is "+cfg.weightFormat+". The evaluation's compute precision and quantization settings are unconfirmed.";
+    else if (cfg?.precision) reason = zh
+      ? "受测配置的推理精度为 "+cfg.precision+"，量化方案为 "+(cfg.quantization || "未披露")+"。"
+      : "The evaluation used "+cfg.precision+" inference. Quantization scheme: "+(cfg.quantization || "unreported")+".";
+    else reason = zh ? "该次评测所用的计算精度和量化设置尚未核实。" : "The evaluation's compute precision and quantization settings are unconfirmed.";
+    if (cfg?.runtime) reason += zh ? " 推理框架为 "+cfg.runtime+"。" : " Runtime: "+cfg.runtime+".";
+    return {label,reason};
+  }
+  const linkLabels = {
+    "same-run":["Same evaluation deployment","同一评测部署"],verified:["Verified deployment match","已核实部署一致"],
+    different:["Different configurations","配置不同"],unknown:["Configuration unverified","配置尚未核实"]
+  };
+  const transferFields = ["revision","weightFormat","precision","quantization","runtime","runtimeVersion","workload","execution","performanceEndpoint"];
+  function numericConfigMatches(a,b) {
+    if (!a.quantization || a.quantization !== b.quantization) return false;
+    if (/^(?:none|unquantized)$/i.test(a.quantization)) return true;
+    // A bit count or W/A shorthand does not identify a quantizer or its scope.
+    return !/^(?:[a-z]*int\d+|\d+[- ]?bits?|w\d+a\d+)$/i.test(a.quantization) &&
+      !!a.quantizationScope && a.quantizationScope === b.quantizationScope;
+  }
+  function linkPerformance(qualityRun,qualityMetric,modelId,timing,zh=false) {
+    const answer = (status,en,cn) => ({status,label:pick(linkLabels[status],zh),reason:zh?cn:en,canEstimate:false});
+    const ability = configFor(qualityRun,modelId,qualityMetric);
+    if (!ability || !qualityMetric || isTimeMetric(qualityMetric) || !timing)
+      return answer("unknown","Select a reported ability result and a timing measurement.","请选择已收录的能力实测值及计时结果。");
+    const timingModel = timing.modelId || timing.calibration?.model || modelId;
+    if (timingModel !== modelId)
+      return answer("different","These results describe different models.","两条结果对应不同模型。");
+    const isCalibration = !!timing.calibration;
+    let speed;
+    if (isCalibration) {
+      const table = globalThis.DUPLEX_ATLAS?.hardwareCalibration, c = timing.configuration;
+      if (!table || table !== timing.calibration || table.model !== modelId || !table.configurations.includes(c))
+        return answer("unknown","The selected calibration row has no verified source.","所选标定记录缺少已核实的来源。");
+      // Table 12 calls its column dtype. INT4 does not specify activation
+      // precision, quantizer or which components were quantized.
+      speed = {...citedConfig(table.inferenceConfig,c.inferenceConfig),runtime:c.runtime,weightFormat:c.precision};
+    } else {
+      speed = configFor(timing.run,timingModel,timing.metricId);
+      if (!speed || !isTimeMetric(timing.metricId))
+        return answer("unknown","The timing endpoint has no reported observation for this model.","此模型在所选延迟端点没有原始实测值。");
+      if (pathFor(timing.run,timingModel) === "simulated")
+        return answer("different","This offline cascade uses a prescribed response delay. It cannot establish a measured inference or service delay.","此离线级联的回复时间按协议设定，无法提供实际推理或服务延迟。");
+    }
+    const conflicts = Object.keys(configFields).filter(k=>ability[k] && speed[k] && ability[k] !== speed[k]);
+    if (conflicts.length) {
+      const values = conflicts.map(k=>pick(configFields[k],zh)+" ("+ability[k]+" / "+speed[k]+")").join(zh?"、":", ");
+      return answer("different","The tested settings differ in "+values+".","两条记录在以下设置上有已知差异："+values+"。");
+    }
+    if (!isCalibration && ability.experiment && ability.experiment === speed.experiment) {
+      const note = precision(qualityRun,modelId,zh,qualityMetric).reason;
+      return answer("same-run","The report used the same tested system for both results. The outcomes can cover different trials or response subsets. "+note+" Use the published time for this setup only.",
+        "两条结果来自报告中的同一受测系统，所含题目或有效回复子集可能不同。"+note+" 原始用时仅适用于该受测配置。");
+    }
+    if (isCalibration) {
+      const table = timing.calibration, c = timing.configuration;
+      const sourceDeviceIndex = table.devices.indexOf(ability.hardware);
+      const validPair = table.metric === "RTF" && table.devices.length === 2 &&
+        new Set(table.devices).size === 2 && c.rtf?.length === 2 &&
+        c.rtf.every(n=>Number.isFinite(n) && n>0) && !c.outOfMemory?.length;
+      if (validPair && sourceDeviceIndex >= 0 && speed.performanceEndpoint === "streaming-processing" && numericConfigMatches(ability,speed) &&
+          transferFields.every(k=>ability[k] && ability[k] === speed[k]) &&
+          ["backend","endpoint"].every(k=>ability[k] === (speed[k] || null))) {
+        const verified = answer("verified","The cited run matches the calibration's revision, numeric configuration, runtime, streaming workload and source device. The paired RTFs estimate processing time for that workload.",
+          "所引资料确认权重版本、数值配置、运行时、流式工作负载及源设备均与标定一致。可用成对 RTF 估算该负载的处理耗时。");
+        return {...verified,canEstimate:true,sourceDeviceIndex};
+      }
+      return answer("unknown","Table 12 measures streaming processing cost. The sources do not link this ability run to that calibration workload and exact deployment, including compute precision and quantization. Conversation delay cannot be derived from RTF.",
+        "表 12 实测流式处理耗时。现有来源无法将此能力评测对应到相同标定负载和完整部署配置（包括计算精度及量化方案），无法据此推算对话延迟。");
+    }
+    // Even identical manifests can only associate the two published results.
+    // Transferring a delay to other equipment needs an endpoint calibration.
+    if (numericConfigMatches(ability,speed) && [...transferFields.filter(k=>k!=="performanceEndpoint"),"hardware"].every(k=>ability[k] && ability[k]===speed[k]) &&
+        ["backend","endpoint"].every(k=>ability[k]===speed[k]))
+      return answer("verified","The cited configurations match for the two published observations. Keep the reported delay on its tested hardware and endpoint.","两次观测的来源记录了相同部署配置，仅可使用原硬件及计时端点的实测值。");
+    return answer("unknown","These evaluations do not establish the same deployed revision, compute precision, quantization and runtime under a matched workload.","两次评测缺少足以核实权重版本、计算精度、量化、运行时和工作负载一致的部署记录。");
+  }
+  function pairAbilityLatency(ra,ma,a,rb,mb,b,zh=false) {
+    if (isTimeMetric(ma) === isTimeMetric(mb)) return null;
+    if (isTimeMetric(ma)) return linkPerformance(rb,mb,b,{run:ra,metricId:ma,modelId:a},zh);
+    return linkPerformance(ra,ma,a,{run:rb,metricId:mb,modelId:b},zh);
+  }
   function conditionSources(run, modelId, zh = false) {
     if (!run) return [];
     const dataSources = globalThis.DUPLEX_ATLAS?.sources || {};
@@ -76,6 +235,10 @@ globalThis.atlasConditions = (() => {
       if (!sources.some(item => item.url === url)) sources.push({name:pick(name,zh),url});
     }
     if (isIB(run)) add(["InteractionBench · protocol limitations","InteractionBench · 实验条件与局限"],"https://arxiv.org/html/2611.02430v1#S7");
+    if (isIB(run)) add(["InteractionBench · authors’ checkpoint and server records","InteractionBench · 作者记录的检查点及服务配置"],"https://github.com/avera-labs/InteractionBench#systems-evaluated");
+    if (run.family === "multi") add(["MultiPartyTurnBench · compute resources (Table 38)","MultiPartyTurnBench · 计算资源（表 38）"],"https://arxiv.org/html/2610.20172v1#A10.T38");
+    if (modelId === "mini") add(["MiniCPM-o 4.5 · model architecture (Appendix A)","MiniCPM-o 4.5 · 模型架构（附录 A）"],"https://arxiv.org/html/2604.27393v1#A1");
+    if (run.id === "mtalk" && modelId === "mtb") add(["MultiTalk · training precision (Appendix B)","MultiTalk · 训练精度（附录 B）"],"https://arxiv.org/html/2609.36903v1#A2");
     if (run.family === "multi" && !dataSources.mptconditions) add(["MultiPartyTurnBench · agent configuration and clocks","MultiPartyTurnBench · 代理配置与时钟"],"https://arxiv.org/html/2610.20172v1#A7");
     if (modelId === "mos" && run.id === "f15-orig") add(["Moshi · authors' deployment measurements","Moshi · 作者的部署实测"],"https://github.com/kyutai-labs/moshi");
     return sources;
@@ -91,6 +254,8 @@ globalThis.atlasConditions = (() => {
     field("Deployment", "部署路径", pick(pathNames[path],zh));
     if (row.setup) field("System as tested", "受测配置", row.setup);
     if (row.cohort) field("Reported condition", "原文标注的条件", row.cohort);
+    field("Evaluation precision","评测推理精度",precision(run,modelId,zh).reason);
+    if (run.id === "mtalk" && modelId === "mtb") field("Training precision","训练精度",zh ? "附录 B 报告使用 BF16 混合精度训练 Moshi-MTB。推理配置另需评测记录确认。" : "Appendix B reports BF16 mixed-precision training for Moshi-MTB. The evaluation's inference configuration requires separate evidence.");
     if (isIB(run)) {
       if (Number.isInteger(groundingCounts[modelId])) field("Groundedness denominator","对话事实题分母",zh ? "表 8 中该系统有 "+groundingCounts[modelId]+" 道可评分题，原设计共 52 道。" : "Table 8 scores "+groundingCounts[modelId]+" of 52 planned probes for this system.");
       if (ibPrompts[modelId]) field("Service path","服务路径",zh ? "三种托管服务使用同一代理与文本指令。客户端用时包含网络和缓冲。" : "The three hosted services used one proxy and the same text instruction. Client times include network and buffering.");
@@ -108,7 +273,7 @@ globalThis.atlasConditions = (() => {
       }
       field("Timing controls","计时条件",pick(detail,zh));
     }
-    if (modelId === "mini") field("Hardware evidence","硬件证据",zh ? "MiniCPM-o 4.5 原论文表 12 按硬件、框架与精度实测实时因子 RTF。此证据仅适用于所报告的流式工作负载。" : "MiniCPM-o 4.5 Table 12 measures streaming real-time factor by hardware, framework and precision. It applies to the reported workload.");
+    if (modelId === "mini") field("Hardware evidence","硬件证据",zh ? "MiniCPM-o 4.5 附录 A 记载模型使用 BF16。表 12 按硬件、框架与精度实测流式实时因子 RTF。将其中一档关联到此能力评测还需查证该次运行的实际配置。" : "MiniCPM-o 4.5 Appendix A describes the model in BF16. Table 12 measures streaming real-time factor by hardware, framework and precision. Linking a Table 12 row to this evaluation requires evidence of the configuration actually tested.");
     if (modelId === "mos" && run.id === "f15-orig") field("Hardware evidence","硬件证据",zh ? "Moshi 作者另报 L4 上系统延迟最低 200 毫秒。FDB 使用演示服务，缺少把该数值换算为此处打断停声时间的标定。" : "Moshi's authors separately report overall latency as low as 200 ms on L4. The FDB demo-server result lacks a calibration connecting that measure to interruption stop time.");
     return fields;
   }
@@ -178,5 +343,5 @@ globalThis.atlasConditions = (() => {
     if (isTimeMetric(ma)) return say("insufficient","The reports share a metric name. A common clock, deployment path, workload and hardware or validated endpoint-specific calibration have not been established.","两份报告使用同名指标。共同的时钟、部署路径、工作负载、硬件或针对该端点验证过的标定关系尚未核实。");
     return say("conditional","The protocol and measure agree across reports. Verify the tested samples, effective denominators, judge and system setup before comparing values.","两份报告的协议与指标相同。比较时还需核实测试样本、实际分母、裁判与受测系统设置。");
   }
-  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric};
+  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency};
 })();

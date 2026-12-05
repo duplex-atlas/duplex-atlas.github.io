@@ -148,9 +148,9 @@
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     library: "library", methodology: "methodology", "atlas-method": "methodology",
-    "fdb-method": "methodology", "comparison-method": "methodology", "hardware-calibration": "methodology", updates: "methodology"
+    "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["compare", "updates", "atlas-method", "fdb-method", "comparison-method", "hardware-calibration"];
+  const innerAnchors = ["compare", "updates", "atlas-method", "fdb-method", "comparison-method", "precision-method", "hardware-calibration", "daily-omni"];
   const homeTitle = document.title;
   function showPage(scroll) {
     const hash = location.hash.slice(1);
@@ -425,6 +425,8 @@
       identity.append(pick);
       if (row.cohort) identity.append(element("small", "row-cohort", row.cohort));
       identity.append(setupDetails(run, row, label("Test setup", "测试设置")));
+      const pairLink = pairingLink(run, key, row);
+      if (pairLink) identity.append(pairLink);
       return [identity, ...metricKeys.map(id => numberCell(cellValue(row, run.metrics.indexOf(id)), metrics[id]))];
     });
     const result = table([label("Model version", "模型版本"), ...headings], entries);
@@ -595,6 +597,14 @@
     return details;
   }
 
+  function precisionNote(run, id, metric) {
+    const precision = conditions.precision(run, id, zh, metric);
+    const panel = element("div", "observation-precision");
+    panel.append(element("span", "", label("Inference precision", "实测推理精度")),
+      element("strong", "", precision.label), element("p", "", precision.reason));
+    return panel;
+  }
+
   function observations(model) {
     return runs.flatMap(run => {
       const row = valuesFor(run, model);
@@ -602,8 +612,53 @@
     });
   }
 
+  // When several outcomes share a deployment, start with the one measuring
+  // the related event. The configuration verdict still comes from the evidence.
+  const companionMetric = {
+    stop:"interrupt", reply:"interrupt", interrupt:"stop", ibOnsetMs:"ibTurnPass", ibTurnPass:"ibOnsetMs",
+    smoothLatency:"smoothTOR", smoothTOR:"smoothLatency", f3FirstCall:"pass", f3FirstWord:"pass",
+    f3CompletionLatency:"pass", pass:"f3CompletionLatency", start:"mptOnsetP50", startBA:"mptOnsetP50", yield:"mptStopP50",
+    mptOnsetP50:"start", mptOnsetP10:"start", mptOnsetP90:"start",
+    mptStopP50:"yield", mptStopP10:"yield", mptStopP90:"yield"
+  };
+
+  function pairWithCompanion(selected, readings) {
+    const {run, row, id} = selected;
+    const isTime = conditions.isTimeMetric(id);
+    const candidates = readings.filter(obs => conditions.isTimeMetric(obs.id) !== isTime);
+    const supported = candidates.filter(obs => {
+      const verdict = conditions.pairAbilityLatency(run, id, row.model, obs.run, obs.id, row.model, zh);
+      return verdict.status === "same-run" || verdict.status === "verified";
+    });
+    const peer = supported.find(obs => obs.id === companionMetric[id] && obs.run.family === run.family)
+      || supported.find(obs => obs.run.id === run.id) || supported[0]
+      || candidates.find(obs => obs.run.id === run.id) || candidates[0];
+    if (!peer) return null;
+    return isTime ? [peer, selected] : [selected, peer];
+  }
+
+  function pairingLink(run, metricId, row) {
+    if (cellValue(row, run.metrics.indexOf(metricId)) === null) return null;
+    const pair = pairWithCompanion({run, row, id:metricId}, observations(row.model));
+    if (!pair) return null;
+    const [score,timing] = pair;
+    const destination = new URL(location.href);
+    destination.search = new URLSearchParams({a:row.model,b:row.model,pairMode:"reports",
+      runA:score.run.id,metricA:score.id,runB:timing.run.id,metricB:timing.id}).toString();
+    destination.hash = "compare";
+    const link = element("a", "pairing-link", label("Check score–latency pairing", "核对成绩与延迟"));
+    link.href = destination.href;
+    link.setAttribute("aria-label", models[row.model].name + " · " + link.textContent);
+    return link;
+  }
+
   function crossDefault(observationsA, observationsB) {
     const selectedMetric = byId("metric").value;
+    if (observationsA.length && observationsB.length && observationsA[0].row.model === observationsB[0].row.model) {
+      const preferred = observationsA.find(obs => obs.run.id === byId("run").value && obs.id === selectedMetric) || observationsA[0];
+      const pair = pairWithCompanion(preferred, observationsA);
+      if (pair) return pair;
+    }
     let best = null, bestScore = -1;
     for (const a of observationsA) {
       for (const b of observationsB) {
@@ -645,7 +700,8 @@
     }
     const metric = metrics[chosen.id];
     card.append(element("p", "cross-value", measure(chosen.value, metric)),
-      element("p", "cross-definition", metric.definition), sourceLink(chosen.run.citation));
+      element("p", "cross-definition", metric.definition), precisionNote(chosen.run, chosen.row.model, chosen.id),
+      sourceLink(chosen.run.citation));
     if (chosen.row.cohort) card.append(element("p", "cross-definition", chosen.row.cohort));
     card.append(setupDetails(chosen.run, chosen.row, label("Test setup and sources", "测试设置与来源")));
     return {card, chosen};
@@ -663,12 +719,26 @@
     const first = crossPicker("A", left, defaults[0]), second = crossPicker("B", right, defaults[1]);
     const items = element("div", "cross-observations");
     items.append(first.card, second.card);
-    const verdict = conditions.compareAcross(first.chosen.run, first.chosen.id, a, second.chosen.run, second.chosen.id, b, zh);
-    const summary = element("div", "cross-assessment");
+    const args = [first.chosen.run, first.chosen.id, a, second.chosen.run, second.chosen.id, b, zh];
+    const pairing = conditions.pairAbilityLatency(...args);
+    const verdict = conditions.compareAcross(...args);
+    const summary = element(pairing ? "details" : "div", "cross-assessment");
     summary.dataset.status = verdict.status;
-    summary.setAttribute("aria-live", "polite");
-    summary.append(element("strong","",verdict.label), element("p","",verdict.reason), methodLink());
-    byId("pair-table").replaceChildren(summary, items);
+    summary.append(element(pairing ? "summary" : "strong", "",
+      label("Metric comparability · ", "指标可比性 · ") + verdict.label), element("p","",verdict.reason), methodLink());
+    const container = byId("pair-table");
+    container.replaceChildren();
+    if (pairing) {
+      const match = element("section", "performance-pair");
+      match.setAttribute("aria-live", "polite");
+      match.dataset.status = pairing.status;
+      const rules = element("a", "plain-link", label("Precision and pairing rules", "精度与配对规则"));
+      rules.href = "#precision-method";
+      match.append(element("h3", "", label("Score and latency from the same configuration?", "这条成绩与延迟是否来自同一受测配置？")),
+        element("strong", "", pairing.label), element("p", "", pairing.reason), rules);
+      container.append(match);
+    } else summary.setAttribute("aria-live", "polite");
+    container.append(summary, items);
     byId("pair-evidence").replaceChildren();
   }
 
@@ -745,10 +815,20 @@
       })));
     const evidence = byId("pair-evidence");
     evidence.replaceChildren(element("p", "", run.caveat));
+    const setups = element("div", "cross-observations pair-setups");
     for (const [letter, row] of [["A", ra], ["B", rb]]) {
-      if (row) evidence.append(setupDetails(run,row,letter + " · " + models[row.model].name + label(" · test setup"," · 测试设置")));
+      if (row) {
+        const selected = metricOrder.find(({index}) => cellValue(row, index) !== null);
+        const panel = element("section","source-observation");
+        panel.append(element("h3","",letter + " · " + models[row.model].name),
+          precisionNote(run,row.model,selected?.id));
+        const link = selected && pairingLink(run, selected.id, row);
+        if (link) panel.append(link);
+        panel.append(setupDetails(run,row,label("Test setup and sources","测试设置与来源")));
+        setups.append(panel);
+      }
     }
-    evidence.append(sourceLink(run.citation), methodLink());
+    evidence.append(setups,sourceLink(run.citation), methodLink());
   }
 
   function changePair(changed, previous) {
