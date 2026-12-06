@@ -107,7 +107,11 @@
   }
   const missingText = t("No value indexed", "本站尚未收录数值");
   const scoringHelp = t("How is this score calculated?", "这个分数怎么算？");
-  const number = (value, metric) => rawFormat.format(value) + (metric.unit === "%" ? "%" : " " + metric.unit);
+  function number(value, metric) {
+    const unit = globalThis.atlasConditions.displayUnit(metric.unit);
+    if (unit === "s") return globalThis.atlasConditions.formatSeconds(value, metric.unit) + " s";
+    return rawFormat.format(value) + (unit === "%" ? "%" : " " + unit);
+  }
   const scoreKey = key => key === "continue" ? "continuation" : key;
 
   function el(tag, cls, text) {
@@ -1370,8 +1374,8 @@
     }
     if (ability.scenarios.length) addScenarios(container, row, key);
     if (key === "latency") container.append(el("p", "board-intro", t(
-      "Latency is reported separately using the original clock, units and deployment. Compare it alongside the capability result measured at the same precision.",
-      "延迟单列，保留原始计时口径、单位与部署条件。对照能力成绩时，使用相同推理精度下的延迟实测。")),
+      "Latency is shown in seconds using the report’s clock and deployment. Compare it alongside the capability result measured at the same precision.",
+      "延迟统一以秒（s）显示，保留报告的计时口径和部署条件。对照能力成绩时，使用相同推理精度下的延迟实测。")),
       link(t("Hardware and timing calibration", "硬件与计时校准"), "#hardware-calibration"));
     const values = model.evidence[key];
     if (values.length) {

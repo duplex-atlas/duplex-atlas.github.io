@@ -101,6 +101,7 @@
 
   function measure(value, metric) {
     if (value === null) return missing;
+    if (conditions.displayUnit(metric.unit) === "s") return conditions.formatSeconds(value, metric.unit) + " s";
     const separator = metric.unit === "%" ? "" : " ";
     return format.format(value) + separator + metric.unit;
   }
@@ -291,9 +292,20 @@
 
   function renderPublished() {
     const report = published.find(item => item.id === publishedSelect.value);
+    // Source tables put the value's unit either in a column header or in the
+    // first cell of a metric row. A chunk size inside a model name is a setting.
+    const timeUnit = text => typeof text === "string" ? text.match(/\((s|ms)\)/)?.[1] : undefined;
+    const columnUnits = report.columns.map(([en]) => timeUnit(en));
+    const rowMeasureColumns = report.rowMeasureColumns || [];
+    const headings = report.columns.map((pair, column) => columnUnits[column]
+      ? localText(pair).replace("(ms)", "(s)").replace(/（(?:毫秒|秒)）/, "（s）") : localText(pair));
     byId("published-note").textContent = localText(report.note);
     byId("published-link").href = report.url;
-    const matched = report.rows.filter(row => matchText(row.filter(value => typeof value === "string"), publishedFilter.value));
+    const matched = report.rows.filter(row => {
+      const searchable = row.filter(value => typeof value === "string");
+      if (rowMeasureColumns.length && timeUnit(row[0]) === "ms") searchable.push(row[0].replace("(ms)", "(s)"));
+      return matchText(searchable, publishedFilter.value);
+    });
     const entries = matched.map(row => row.map((value, column) => {
       if (value == null) return "—";
       if (column === 1 && report.id.startsWith("tau-")) {
@@ -302,12 +314,17 @@
         link.href = data.sources.tauManifest.url.replace(/manifest\.json$/, encodeURIComponent(value) + "/" + filename);
         return link;
       }
-      if (typeof value === "number") return format.format(value);
+      const rowUnit = rowMeasureColumns.length ? timeUnit(row[0]) : undefined;
+      if (typeof value === "number") {
+        const unit = rowMeasureColumns.includes(column) ? rowUnit : columnUnits[column];
+        return unit ? conditions.formatSeconds(value, unit) : format.format(value);
+      }
+      if (column === 0 && rowUnit === "ms") return value.replace("(ms)", "(s)");
       if (report.id === "venus-vision" && column === 1) return value === "Online" ? label("Online", "在线") : label("Offline", "离线");
       return value;
     }));
     byId("published-count").textContent = label("Showing ", "显示 ") + matched.length + " / " + report.rows.length;
-    byId("published-grid").replaceChildren(table(report.columns.map(localText), entries));
+    byId("published-grid").replaceChildren(table(headings, entries));
   }
   publishedSelect.addEventListener("change", () => {
     publishedFilter.value = "";
@@ -615,7 +632,10 @@
       const axisRow = element("div", "axis-row");
       axisRow.setAttribute("aria-hidden", "true");
       const axis = element("div", "axis");
-      for (let i = 0; i <= 4; i++) axis.append(element("span", "", format.format(min + span * i / 4)));
+      for (let i = 0; i <= 4; i++) {
+        const tick = min + span * i / 4;
+        axis.append(element("span", "", conditions.displayUnit(metric.unit) === "s" ? measure(tick, metric) : format.format(tick)));
+      }
       axisRow.append(element("span"), axis, element("span"));
       plot.append(axisRow);
     } else {

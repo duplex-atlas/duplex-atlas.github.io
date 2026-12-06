@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.13",
+  "revision": "2026.12.05.14",
   "boardConfigurations": [
     {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
     {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
@@ -1918,7 +1918,7 @@ globalThis.DUPLEX_ATLAS = {
       "name": "FDB v1.0 · Lychee-FD comparison",
       "short": "FDB v1.0 · Lychee-FD comparison",
       "title": "Which models take the turn or hold during speech?",
-      "method": "The authors use the FDB settings and report takeover rates, backchannel frequency on their native scale and interruption stop delay in milliseconds.",
+      "method": "The authors use the FDB settings. Atlas shows takeover rates, the authors’ backchannel frequency scale and interruption stop delay in seconds.",
       "sample": "English · six systems · FDB v1.0 columns of Table 2.",
       "caveat": "The P-TOR column does not identify the pause subset. B-Freq is retained in the printed scale. The stop time is distinct from reply onset.",
       "citation": "lycheePaper",
@@ -2651,7 +2651,7 @@ globalThis.DUPLEX_ATLAS = {
       "title": "Can the systems continue through a listener acknowledgment or side conversation?",
       "method": "The authors separately exercised the tuned Moshi-MTB and its Moshiko-7B backbone in a direct interaction test alongside the recorded-conversation benchmark.",
       "sample": "Two model versions. The report gives no trial counts for these four figures.",
-      "caveat": "Hardware, inference precision and timing boundaries for these figures are unspecified. Keep the reported milliseconds and protocol separate from FDB measurements.",
+      "caveat": "Hardware, inference precision and timing boundaries for these figures are unspecified. Atlas shows the reported times in seconds under the MultiTalkBench protocol.",
       "citation": "mtAnalyses",
       "links": ["mt","mtProject"],
       "metrics": ["mtLiveOnset","mtLiveStop","mtLiveAck","mtLiveSide"],
@@ -2749,7 +2749,7 @@ globalThis.DUPLEX_ATLAS = {
       "name": "InteractionBench · five timing scenarios",
       "short": "InteractionBench · Table 5",
       "title": "When does the agent acknowledge, wait, take a turn or yield to a new request?",
-      "method": "Table 5 breaks down the timing trials pooled in Table 4. Each scenario has its own pass criterion and diagnostic. Published proportions are shown as percentages. Reply onset retains the original milliseconds.",
+      "method": "Table 5 breaks down the timing trials pooled in Table 4. Each scenario has its own pass criterion and diagnostic. Published proportions are shown as percentages. Reply onset is shown in seconds.",
       "sample": "20 planned agent-backchannel items and 30 each for pause, turn-taking, user backchannel and interruption. Depending on the system, 132–140 timing trials were scorable.",
       "caveat": "Hosted timing includes network delay. The test harness varied interruption placement and user-backchannel stimuli across systems. Moshi’s onset median rests on one reply. The turn-based cascade cannot hear the user while it speaks.",
       "citation": "ibtiming",
@@ -2793,7 +2793,7 @@ globalThis.DUPLEX_ATLAS = {
       "name": "MultiPartyTurnBench · speech onset and stopping times",
       "short": "MultiPartyTurnBench · Table 35",
       "title": "When does an agent start and stop speaking in a group?",
-      "method": "Times are relative to the genuine turn end (START) or injection of interrupting speech (STOP). Table 35 reports the 10th, 50th and 90th percentiles in milliseconds.",
+      "method": "Times are relative to the genuine turn end (START) or injection of interrupting speech (STOP). The 10th, 50th and 90th percentiles from Table 35 are shown in seconds.",
       "sample": "Same audio across systems. Per-system notes give the count of valid trials with a measurable response.",
       "caveat": "The two local systems ran on one H100 using 16 kHz audio and 1 s causal chunks. Intervals use virtual playout. Gemini uses provider-side voice activity cancellation. The authors observed that the two local systems tended to finish their utterances after interruptions.",
       "citation": "mpttiming",
@@ -4076,8 +4076,9 @@ globalThis.DUPLEX_ATLAS = {
     },
     {
       "id": "d2-encoder-ablation",
+      "rowMeasureColumns": [1, 2, 3],
       "title": ["D2 · streaming encoder ablation","D2 · 流式编码器消融"],
-      "note": ["Table 4 tests three 100-ms LLaMA-Omni 2-D2 training conditions. The first column gives the outcome and its native unit.","论文表 4 在 100 毫秒分块的 LLaMA-Omni 2-D2 上比较三种训练方式。首列列出结果及原单位。"],
+      "note": ["Table 4 tests three 100-ms LLaMA-Omni 2-D2 training conditions. The first column names the outcome. Latencies are displayed in seconds.","论文表 4 在 100 毫秒分块的 LLaMA-Omni 2-D2 上比较三种训练方式。首列列出指标名称，延迟以秒显示。"],
       "url": "https://arxiv.org/html/2610.17124v1#S6.T4",
       "columns": [["Outcome","结果"],["Distillation","蒸馏"],["Supervised","监督训练"],["No stage I","无第一阶段"]],
       "rows": [
@@ -4498,6 +4499,10 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05","id":"2026.12.05.14",
+      "text":"All latency displays now use seconds (s), including source-table views, charts and serving diagnostics. The dataset preserves the published measurements and units."
+    },
     {
       "date":"2026-12-05","id":"2026.12.05.13",
       "text":"The Atlas composite now uses the latest comparable independent evaluation for a repeated measurement. An optional equal-report mean shows how the ranking changes. GPT-Live-1 and its successor GPT-Live-1.1 have separate configuration rows and direct comparisons in paired public evaluations."

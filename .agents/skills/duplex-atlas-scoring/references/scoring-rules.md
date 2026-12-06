@@ -1,6 +1,6 @@
 # How Duplex Atlas scores a model version
 
-The homepage covers six scored abilities and 19 behaviors. Interaction latency is a seventh area, reported in native units. The release-specific sources, denominators and units are in [atlas-data.js](../../../../atlas-data.js). The executable rules are in [atlas-ranking.js](../../../../atlas-ranking.js).
+The homepage covers six scored abilities and 19 behaviors. Interaction latency is a seventh area, displayed in seconds. Keep the numeric readings and units as reported in the dataset and convert only for display. The release-specific sources, denominators and units are in [atlas-data.js](../../../../atlas-data.js). The executable rules are in [atlas-ranking.js](../../../../atlas-ranking.js).
 
 ## Behavior map
 
@@ -68,7 +68,7 @@ Interruption and strict Pass@1 each have weight 1/3. Each continuation rate has 
 
 For a native metric use its own unit, direction and trial definition. The reference view groups models only when every member has the same set of directly matched peers under `atlasConditions.compare`. Within a verified group of two or more, rank the raw values in the metric’s direction with ties at exact raw equality. A latency group must also share the verified `timingGroup`. In the scenario explorer, descriptive timing distributions retain source order. `atlasRanked()` serves the historical five-reference index. The production homepage uses `atlasBoard()`.
 
-To pair accuracy with latency, start with the deployment and inference precision actually used for the ability result. Record endpoint clocks, conditional trial subset, hardware, checkpoint, backend, numeric precision and quantization, workload, and statistic. Apply the same-run/verified/unknown distinctions in [atlas-conditions.js](../../../../atlas-conditions.js). A cross-device time conversion needs matching runtime and workload plus a paired calibration for the specific timing endpoint. A streaming real-time factor gives processing time for that workload. Peak device throughput alone cannot convert stop or reply latency. Keep these times in native units outside the composite.
+To pair accuracy with latency, start with the deployment and inference precision actually used for the ability result. Record endpoint clocks, conditional trial subset, hardware, checkpoint, backend, numeric precision and quantization, workload, and statistic. Apply the same-run/verified/unknown distinctions in [atlas-conditions.js](../../../../atlas-conditions.js). A cross-device time conversion needs matching runtime and workload plus a paired calibration for the specific timing endpoint. A streaming real-time factor gives processing time for that workload. Peak device throughput alone cannot convert stop or reply latency. Keep these times outside the composite and display them in seconds, with their original endpoint and source.
 
 ## Worked example
 

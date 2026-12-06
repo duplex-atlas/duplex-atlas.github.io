@@ -11,6 +11,12 @@ globalThis.atlasConditions = (() => {
     "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency",
     "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50"]);
   const isTimeMetric = id => timeMetrics.has(id);
+  const secondsFormat = new Intl.NumberFormat("en", {useGrouping:false, maximumFractionDigits:9});
+  const displayUnit = unit => unit === "ms" ? "s" : unit;
+  const displayValue = (value, unit) => unit === "ms" && Number.isFinite(value) ? value / 1000 : value;
+  function formatSeconds(value, unit) {
+    return Number.isFinite(value) ? secondsFormat.format(displayValue(value, unit)) : "—";
+  }
   const isIB = run => run.family === "interaction";
   const isJoi = run => run.family === "joi";
   const findRow = (run, model) => run?.rows?.find(row => row.model === model);
@@ -346,7 +352,7 @@ globalThis.atlasConditions = (() => {
       field("Timing controls","计时条件",pick(detail,zh));
     }
     if (modelId === "mini") field("Hardware evidence","硬件证据",zh ? "MiniCPM-o 4.5 附录 A 记载模型使用 BF16。表 12 按硬件、框架与精度实测流式实时因子 RTF。将其中一档关联到此能力评测还需查证该次运行的实际配置。" : "MiniCPM-o 4.5 Appendix A describes the model in BF16. Table 12 measures streaming real-time factor by hardware, framework and precision. Linking a Table 12 row to this evaluation requires evidence of the configuration actually tested.");
-    if (modelId === "mos" && run.id === "f15-orig") field("Hardware evidence","硬件证据",zh ? "Moshi 作者另报 L4 上系统延迟最低 200 毫秒。FDB 使用演示服务，缺少把该数值换算为此处打断停声时间的标定。" : "Moshi's authors separately report overall latency as low as 200 ms on L4. The FDB demo-server result lacks a calibration connecting that measure to interruption stop time.");
+    if (modelId === "mos" && run.id === "f15-orig") field("Hardware evidence","硬件证据",zh ? "Moshi 作者另报 L4 上系统延迟最低 0.2 s。FDB 使用演示服务，缺少把该数值换算为此处打断停声时间的标定。" : "Moshi's authors separately report overall latency as low as 0.2 s on L4. The FDB demo-server result lacks a calibration connecting that measure to interruption stop time.");
     return fields;
   }
 
@@ -435,5 +441,6 @@ globalThis.atlasConditions = (() => {
     if (isTimeMetric(ma)) return say("insufficient","The reports share a metric name. A common clock, deployment path, workload and hardware or validated endpoint-specific calibration have not been established.","两份报告使用同名指标。共同的时钟、部署路径、工作负载、硬件或针对该端点验证过的标定关系尚未核实。");
     return say("conditional","The protocol and measure agree across reports. Verify the tested samples, effective denominators, judge and system setup before comparing values.","两份报告的协议与指标相同。比较时还需核实测试样本、实际分母、裁判与受测系统设置。");
   }
-  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency,actLanguages};
+  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency,actLanguages,
+    displayUnit,displayValue,formatSeconds};
 })();

@@ -18,22 +18,26 @@
   const servingRows = document.getElementById("serving-results");
   for (const [key, title, unit] of [
     ["accuracyPct", zh ? "任务正确率" : "Task accuracy", "%"],
-    ["meanRequestSeconds", zh ? "平均整请求耗时" : "Mean end-to-end request time", zh ? " 秒" : " s"],
-    ["meanFirstAudioSeconds", zh ? "平均首音包时间" : "Mean time to first audio packet", zh ? " 秒" : " s"],
-    ["meanFirstTextSeconds", zh ? "平均首次文本输出时间" : "Mean time to first text output", zh ? " 秒" : " s"],
+    ["meanRequestSeconds", zh ? "平均整请求耗时" : "Mean end-to-end request time", "s"],
+    ["meanFirstAudioSeconds", zh ? "平均首音包时间" : "Mean time to first audio packet", "s"],
+    ["meanFirstTextSeconds", zh ? "平均首次文本输出时间" : "Mean time to first text output", "s"],
     ["throughput", zh ? "处理吞吐量" : "Throughput", zh ? " 请求/秒" : " req/s"],
     ["meanAudioRtf", zh ? "平均音频实时因子" : "Mean audio real-time factor", ""],
-    ["meanTpot", zh ? "阶段 0 平均每输出 token 耗时" : "Stage 0 mean time per output token", " ms"],
-    ["meanItl", zh ? "阶段 0 平均 token 间延迟" : "Stage 0 mean inter-token latency", " ms"],
-    ["medianTpot", zh ? "阶段 0 每输出 token 耗时中位数" : "Stage 0 median time per output token", " ms"],
-    ["medianItl", zh ? "阶段 0 token 间延迟中位数" : "Stage 0 median inter-token latency", " ms"]
+    ["meanTpot", zh ? "阶段 0 平均每输出 token 耗时" : "Stage 0 mean time per output token", "ms"],
+    ["meanItl", zh ? "阶段 0 平均 token 间延迟" : "Stage 0 mean inter-token latency", "ms"],
+    ["medianTpot", zh ? "阶段 0 每输出 token 耗时中位数" : "Stage 0 median time per output token", "ms"],
+    ["medianItl", zh ? "阶段 0 token 间延迟中位数" : "Stage 0 median inter-token latency", "ms"]
   ]) {
     const tr = servingRows.insertRow();
     const heading = document.createElement("th");
     heading.scope = "row";
     heading.textContent = title;
     tr.append(heading);
-    for (const deployment of atlas.servingComparison.rows) tr.insertCell().textContent = deployment[key].toFixed(2) + unit;
+    for (const deployment of atlas.servingComparison.rows) {
+      const value = deployment[key];
+      tr.insertCell().textContent = conditions.displayUnit(unit) === "s"
+        ? conditions.formatSeconds(value, unit) + " s" : value.toFixed(2) + unit;
+    }
   }
   const results = [];
   for (const run of atlas.runs) {
@@ -86,12 +90,12 @@
     const link = conditions.linkPerformance(run, metricId, data.model, {run:timing, metricId:timeMetric, modelId:data.model}, zh);
     if (link.status !== "same-run") return;
     const row = timing.rows.find(r => r.model === data.model);
-    const seconds = row.values[timing.metrics.indexOf(timeMetric)] / 1000;
+    const seconds = conditions.formatSeconds(row.values[timing.metrics.indexOf(timeMetric)], atlas.metrics[timeMetric].unit);
     const label = metricId === "yield" ? (zh ? "打断后停声中位数" : "median stopping time") : (zh ? "话轮结束后起声中位数" : "median reply onset");
     const ref = document.createElement("a");
     ref.href = atlas.sources[timing.citation].url;
     ref.textContent = zh ? "同配置时延原表" : "Timing in the same deployment";
-    observed.append((zh ? "。同一受测配置的" + label + "为 " + seconds + " 秒。" : ". Observed " + label + " in this deployment: " + seconds + " s. "), ref);
+    observed.append((zh ? "。同一受测配置的" + label + "为 " + seconds + " s。" : ". Observed " + label + " in this deployment: " + seconds + " s. "), ref);
   }
 
   function updateEstimate() {
@@ -139,7 +143,7 @@
     const toSeconds = fmt.format(seconds * c.rtf[to]);
     const ratio = (c.rtf[to] / c.rtf[from]).toFixed(2);
     result.textContent = zh
-      ? "估算处理耗时：" + fromName + " 约 " + fromSeconds + " 秒，" + toName + " 约 " + toSeconds + " 秒。目标设备耗时约为源设备的 " + ratio + " 倍。"
+      ? "估算处理耗时：" + fromName + " 约 " + fromSeconds + " s，" + toName + " 约 " + toSeconds + " s。目标设备耗时约为源设备的 " + ratio + " 倍。"
       : "Estimated processing time on " + fromName + " is " + fromSeconds + " s, and on " + toName + " it is " + toSeconds + " s. The target takes about " + ratio + "× the source time.";
   }
   controls.addEventListener("input", updateEstimate);
