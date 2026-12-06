@@ -5,6 +5,7 @@
   const data = globalThis.DUPLEX_ATLAS;
   const estimates = globalThis.buildAtlasEstimates(data);
   const ranking = globalThis.buildAtlasRanking(data, estimates);
+  const extensions = globalThis.buildAtlasExtensions(data);
   const boardCache = new Map();
   const zh = document.documentElement.lang === "zh-CN";
   const t = (en, cn) => zh ? cn : en;
@@ -16,6 +17,7 @@
   const models = new Map(ranking.models.map(model => [model.id, model]));
   const boardId = model => model.boardConfig?.id || model.id;
   const boardModels = new Map(ranking.boardModels.map(model => [boardId(model), model]));
+  const extensionProfiles = new Map(ranking.boardModels.map(model => [boardId(model), extensions.forModel(model)]));
   const configLabel = model => (zh ? model.boardConfig?.labelZh : "") || model.boardConfig?.label || "";
   const displayName = model => model.boardConfig ? model.name + " · " + configLabel(model) : model.name;
   const runs = new Map(data.runs.map(run => [run.id, run]));
@@ -36,6 +38,13 @@
     control: t("Interaction initiative & control", "主动交互与指令控制")
   };
   const indexName = t("Atlas composite", "Atlas 综合分");
+  const extensionName = t("Multimodal & affect", "多模态与情感能力");
+  const extensionLabels = {
+    vision:t("Visual understanding", "视觉理解"),
+    emotionPerception:t("Emotion perception", "情绪感知"),
+    emotionGeneration:t("Emotional speech generation", "情绪语音生成")
+  };
+  const measuredExtensions = model => extensions.axes.filter(key => extensionProfiles.get(boardId(model))[key].length);
   const compactBehaviors = {
     newRequest:t("New request", "打断后应答"), selectiveYield:t("Yield or continue", "打断与附和辨别"),
     acknowledgment:t("Backchannel", "听者附和"), sideTalk:t("Side talk", "旁人交谈"),
@@ -223,7 +232,7 @@
       board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], repeats:["latest","mean"], access:Object.keys(accessNames), sort:Object.keys(scoreNames),
       scope:["combined", "report"], ability:["all", ...ranking.capabilities], axis:["overall", ...ranking.capabilities]
     };
-    allowed.column = ["rank", "model", "overall", ...ranking.capabilities];
+    allowed.column = ["rank", "model", "overall", ...ranking.capabilities, "extensions"];
     allowed.direction = ["asc", "desc"];
     for (const [key, options] of Object.entries(allowed)) {
       const value = params.get(key);
@@ -390,7 +399,13 @@
         button.append(arrow);
         const next = state.column === key ? (tableDirection() === "asc" ? "desc" : "asc") : naturalDirection(key);
         button.setAttribute("aria-label", title + " · " + (next === "asc" ? t("Sort ascending", "升序排列") : t("Sort descending", "降序排列")));
+        if (key === "extensions") {
+          const order = t("Number of areas with public results", "按有公开实测的类别数排序");
+          button.title = order;
+          button.setAttribute("aria-label", button.getAttribute("aria-label") + " · " + order);
+        }
         cell.append(button);
+        if (key === "extensions") cell.append(el("small", "board-extension-note", t("Outside score", "不计入总分")));
       } else {
         cell.textContent = title;
         if (key === sortKey) cell.setAttribute("aria-sort", "descending");
@@ -508,7 +523,7 @@
     const group = section(title, note);
     group.dataset.tier = entries[0].tier;
     const columns = [["rank", t("Rank", "名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
-      ["overall", indexName], ...ranking.capabilities.map(key => [key, dimensions[key]])];
+      ["overall", indexName], ...ranking.capabilities.map(key => [key, dimensions[key]]), ["extensions", extensionName]];
     const {scroller, body} = makeTable(title, columns, "atlas", "overall");
     for (const row of entries) {
       const {model} = row;
@@ -610,6 +625,14 @@
           cell.append(el("small", "board-scenario-caption", t("FDB single-step subset", "FDB 单步子集")));
         if (state.basis === "mixed") appendEstimateButtons(cell, model, key);
       }
+      const extra = tr.insertCell();
+      extra.dataset.col = "extensions";
+      const measured = measuredExtensions(model);
+      extra.dataset.measuredAreas = measured.length;
+      const label = measured.length ? measured.map(key => extensionLabels[key]).join(t(", ", "、")) : t("None indexed", "暂无收录");
+      const details = inspect(model, "extensions", "", label);
+      details.setAttribute("aria-label", [displayName(model), extensionName, label].join(" · "));
+      extra.append(el("span", "board-phone-label", extensionName + t(" · outside score", " · 不计入总分")), details);
     }
     group.append(scroller);
     return group;
@@ -624,7 +647,8 @@
     if (state.column) {
       const key = state.column;
       const direction = tableDirection() === "asc" ? 1 : -1;
-      const value = row => key === "rank" ? row.rank : key === "overall" ? row.score : row.abilities[key]?.score;
+      const value = row => key === "rank" ? row.rank : key === "overall" ? row.score :
+        key === "extensions" ? measuredExtensions(row.model).length : row.abilities[key]?.score;
       rows.sort((a,b) => {
         if (key === "model") return direction * byName(a.model,b.model) || a.id.localeCompare(b.id);
         const v = value(a), w = value(b);
@@ -633,6 +657,8 @@
           (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a.model,b.model);
       });
       return [atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
+        key === "extensions" ? t("Sorted by the number of multimodal or affect areas with published measurements. Rank shows the Atlas composite position.",
+          "当前按有公开实测的多模态与情感类别数排序。名次列显示 Atlas 综合排名。") :
         t("Rank is the global position for the selected score basis. Click a heading again to reverse the order.",
           "名次为所选计分方式下的全局名次。再次点击同一表头可反向排序。"), rows)];
     }
@@ -1474,6 +1500,53 @@
     return detail;
   }
 
+  function addExtensionEvidence(container, model) {
+    const profile = extensionProfiles.get(boardId(model));
+    container.append(el("p", "board-intro", t(
+      "This column lists published benchmark results for the tested model. Each measurement keeps its original scale. These results carry no Atlas points.",
+      "本栏收录受测模型的公开评测结果。各指标沿用原量表，独立于 Atlas 总分。")));
+    for (const key of extensions.axes) {
+      const area = el("section", "board-extension-area");
+      area.dataset.extensionArea = key;
+      area.append(el("h3", "", extensionLabels[key]));
+      const groups = new Map();
+      for (const result of profile[key]) {
+        const id = JSON.stringify([result.runId || result.tableId, result.sourceUrl, result.title]);
+        if (!groups.has(id)) groups.set(id, []);
+        groups.get(id).push(result);
+      }
+      if (!groups.size) area.append(el("p", "board-extension-absent", t(
+        "No public measurement indexed for this model.", "本站尚未收录此模型的该项公开实测。")));
+      for (const results of groups.values()) {
+        const report = results[0];
+        const section = el("section", "board-extension-report");
+        section.append(el("h4", "", report.title));
+        const commonContext = report.context && results.every(result => result.context === report.context);
+        if (commonContext) section.append(el("p", "board-scenario-caption", report.context));
+        if (report.caveat) section.append(el("p", "board-scenario-caption", report.caveat));
+        const table = el("table", "board-raw");
+        table.setAttribute("aria-label", report.title + " · " + extensionLabels[key]);
+        const body = table.createTBody();
+        for (const result of results) {
+          const row = body.insertRow();
+          const metric = el("th");
+          metric.scope = "row";
+          if (result.runId) metric.append(link(result.label, metricLink(result.runId, result.metricId, model.id)));
+          else metric.textContent = result.label;
+          if (result.context && !commonContext) metric.append(el("small", "board-scenario-caption", result.context));
+          row.append(metric);
+          row.insertCell().textContent = number(result.value, {unit:result.unit});
+        }
+        section.append(table, link(t("Original report ↗", "原始报告 ↗"), report.sourceUrl, true));
+        if (report.tableId) section.append(" · ", link(t("Author’s table", "作者原表"),
+          "?sourceTable=" + encodeURIComponent(report.tableId) + "#published"));
+        area.append(section);
+      }
+      container.append(area);
+    }
+    container.append(link(t("What qualifies for this column?", "本栏收录哪些评测？"), "#extension-method"));
+  }
+
   function showEvidence(button) {
     const {inspect:kind, key, report} = button.dataset;
     const model = button.dataset.boardRow ? boardModels.get(button.dataset.boardRow) : models.get(button.dataset.model);
@@ -1481,7 +1554,7 @@
     const title = find("board-evidence-title");
     const subtitle = {model:t("Published evidence", "已公开结果"), license:t("Access and license", "开放方式与许可"),
       score:scoreNames[key], capability:dimensions[key], "atlas-score":indexName, "atlas-ability":dimensions[key],
-      estimate:t("Calculated result", "推算结果")};
+      extensions:extensionName, estimate:t("Calculated result", "推算结果")};
     title.textContent = displayName(model) + " · " + subtitle[kind];
     body.replaceChildren();
     if (model.boardConfig) {
@@ -1506,6 +1579,8 @@
       const details = el("details", "board-license");
       details.append(el("summary", "", t("Access, license and model sources", "开放方式、许可与模型来源")));
       license(details, model); body.append(details);
+    } else if (kind === "extensions") {
+      addExtensionEvidence(body, model);
     } else if (kind === "estimate") {
       const row = modelEstimates(model).find(row => row.metricId === key);
       addEstimate(body, model, row);

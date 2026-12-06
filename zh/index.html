@@ -18,6 +18,7 @@
   <script src="../atlas-ranking.js" defer></script>
   <script src="../atlas-estimates.js" defer></script>
   <script src="../atlas-transfer.js" defer></script>
+  <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas.js" defer></script>
   <script src="../leaderboard.js" defer></script>
@@ -102,10 +103,10 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
+  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
-    <p>Atlas 综合分评价模型如何参与语音交互。七个评价方面中，六项参与计分，另列一项交互延迟，保留产生该结果的硬件、推理精度与计时边界。说话人归因、较长对话、声音表达另有专项证据，入口见下方。</p>
+    <p>Atlas 综合分衡量六项语音交互能力。主榜另列交互延迟及其测试条件，并展示各模型已有的多模态与情感能力实测。</p>
     <p><strong>10 分看哪些能力已有实测背书。</strong>六项能力各占 10/6 分。只要有一项认可测试的原始结果能对上受测模型和该能力，这项能力就拿满约 1.67 分。实测为零也算测过。另一份报告再测这项能力，只补充证据。点开能力分可查看认可的测项和报告出处。</p>
     <p><strong>90 分看具体表现。</strong>六项能力各有 15 分，该能力下的行为均分这 15 分。每个行为用其分值乘以成功率，或乘以换算为越高越好的成绩占满分的比例。直接实测和通过审核的推算都可贡献表现分。尚无证据的行为保留预算，当前得零分。行为划分和 90/10 配比由本站设定。</p>
     <details class="index-input-list" open><summary>七个评价方面及其子指标</summary><dl>
@@ -126,6 +127,16 @@
     <p>在「打断后应答」与「听者附和后继续」两个行为上，Atlas 优先采用符合条件的 FDB v1.5 实测，其次采用 InteractionBench。Moshi 的 FDB 原报告记录为 50% 和 6%，Lychee-FD 后来报告 61% 和 26%。「较新实测」取 61% 和 26%，「按报告取平均」取 55.5% 和 16%。两种方式都只为每项能力发放一次实测背书。<a href="https://arxiv.org/html/2507.23159v1#S4.T2">FDB v1.5</a> · <a href="https://arxiv.org/pdf/2607.06540v5#page=8">Lychee-FD</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.13.md">逐模型分数变化</a></p>
     <p><strong>Qwen-Audio-3.0-Realtime。</strong>在 FDB 的听者附和、旁人交谈、背景人声三个场景中，续答率分别为 98%、82%、26%。每项满分 5 分，分别贡献 4.90、4.10、1.30 分，抗误打断的表现共得 <strong>10.30/15 分</strong>。这些实测也为该能力取得一次 10/6 分的背书。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
     <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”取得 <strong>3.75 × 79.6% = 2.985 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
+  </section>
+  <section id="extension-method" class="index-method">
+    <h2>多模态与情感能力</h2>
+    <p>点开模型的这一栏，可以查看该版本或配置在哪些方面有公开实测，以及各项测试的任务、原始指标和来源。</p>
+    <dl>
+      <dt>视觉理解</dt><dd>模型能否利用图像或视频中的信息回答问题？边看边答、看完整段再答、同时利用画面与声音，是不同的测试条件。</dd>
+      <dt>情绪感知</dt><dd>模型能否辨认说话者的情绪？需要结合测试提供的输入和可选的情绪类别解读。</dd>
+      <dt>情绪生成</dt><dd>模型说出的话能否传达指定情绪？阅读时可查看具体任务，以及是谁在判断输出语音中的情绪。</dd>
+    </dl>
+    <p>点击列标题可按已有实测的能力项数排序。“暂无实测”表示 Atlas 尚未收录与该版本匹配的评测。模型说明和演示可以描述其支持的功能，表内仅展示有公开结果的评测。这一栏在 Atlas 综合分和实测背书分中的权重均为零。</p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
@@ -204,7 +215,7 @@
     </section>
     <section><h2>七个评价方面</h2>
       <p>能力矩阵涵盖真实打断、抗误打断、话轮时机、交互延迟、对话质量、任务执行，以及主动交互与指令控制。点开可看指标定义、测试条件与来源。矩阵的覆盖度按至少有一项实测的能力数计算。</p>
-      <p>停声、回复和首段音频的计时起止点各异；模拟时钟和实时音频的测量条件也不同。请结合原实验解读延迟。视觉实验单独列为补充结果。</p>
+      <p>停声、回复和首段音频的计时起止点各异，模拟时钟和实时音频的测量条件也不同。请结合原实验解读延迟。多模态与情感能力的专项结果可从 Atlas 主榜的新栏查看。</p>
       <p><a href="?board=capabilities#leaderboard">查看能力矩阵 →</a></p>
     </section>
   </div>

@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.14",
+  "revision": "2026.12.05.15",
   "boardConfigurations": [
     {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
     {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
@@ -21,6 +21,10 @@ globalThis.DUPLEX_ATLAS = {
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
 
   "sources": {
+    "miniMeld": {"name":"OpenBMB · speech emotion recognition on MELD (Table 4)","url":"https://arxiv.org/html/2604.27393v1#S6.T4"},
+    "miniAffectControl": {"name":"OpenBMB · emotion and style control (Table 5)","url":"https://arxiv.org/html/2604.27393v1#S6.T5"},
+    "miniAudioModes": {"name":"OpenBMB · model versions and evaluation settings","url":"https://huggingface.co/openbmb/MiniCPM-o-4_5/blob/a0b28789837801b80ca674a178cc5cb27843fba8/README.md"},
+    "esdEmotionBaseline": {"name":"Zhao et al. · baseline emotional voice conversion (Table 2)","url":"https://aclanthology.org/2026.findings-aacl.97.pdf#page=6"},
     "spekoDuplex": {"name":"Speko · Full-duplex models, US East paired calls (2026-11-20)","url":"https://speko.com/benchmarks/s2s#:~:text=Full-duplex%20models"},
     "mptSession": {"name":"MultiPartyTurnBench · Live session and agent configuration (Appendix G)","url":"https://arxiv.org/html/2610.20172v1#A7.T33"},
     "aaSpeech": {"name":"Artificial Analysis · speech-to-speech scores and time to first audio","url":"https://artificialanalysis.ai/speech-to-speech/"},
@@ -884,6 +888,12 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "meldEmotion": {"label":"MELD · reported emotion score","unit":"pts","direction":"up","definition":"OpenBMB’s MELD result in its audio understanding table. The report leaves the scoring rule unspecified."},
+    "esdControl": {"label":"ESD · neutral-reference emotion control","unit":"pts","direction":"up","definition":"OpenBMB’s ESD result for speech generation with neutral reference audio. The table does not identify the scorer."},
+    "expressoControl": {"label":"Expresso · neutral-reference style control","unit":"pts","direction":"up","definition":"OpenBMB’s Expresso expressive-style score with neutral reference audio."},
+    "esdMatchEmotion2vec": {"label":"Target emotion match · emotion2vec+large","unit":"%","direction":"up","definition":"Mean of four target-emotion match rates from the emotion2vec+large judge on converted ESD speech."},
+    "esdMatchQwen3": {"label":"Target emotion match · Qwen3-Omni","unit":"%","direction":"up","definition":"Mean of four target-emotion match rates from the Qwen3-Omni judge on converted ESD speech."},
+    "esdMatchWavlm": {"label":"Target emotion match · WavLM","unit":"%","direction":"up","definition":"Mean of four target-emotion match rates from the WavLM judge on converted ESD speech."},
     "ckTaskCompletion":{"label":"Caller’s main task completed","unit":"%","direction":"up","definition":"Share of calls in which the agent completed the caller’s main task, as judged from the tools the agent called."},
     "ckTaskPass":{"label":"Call score ≥ 80/100","unit":"%","direction":"up","definition":"Share of individual calls earning a score of at least 80 out of 100 across three runs per caller."},
     "ckTaskTriples":{"label":"Callers passing all three runs (of 70)","unit":"callers","direction":"up","definition":"Count of recorded callers for which every one of three runs earned a passing score of at least 80."},
@@ -2830,6 +2840,51 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "affect-perception",
+      "family": "miniMeld",
+      "tier": "Additional benchmarks",
+      "name": "MELD · speech emotion recognition",
+      "short": "MELD · recognition",
+      "title": "How well does the model recognize emotion in speech?",
+      "method": "OpenBMB reports MELD in its audio understanding evaluation. Its model card identifies the instruction-tuned versions.",
+      "sample": "MELD · OpenBMB Table 4 · instruct mode",
+      "caveat": "The report does not specify how it aggregates MELD scores or give a per-class breakdown.",
+      "citation": "miniMeld",
+      "links": ["miniAudioModes"],
+      "metrics": ["meldEmotion"],
+      "rows": [{"model":"mini","values":[60.2]},{"model":"q3","values":[56.8]}]
+    },
+    {
+      "id": "affect-generation",
+      "family": "esdEmotionBaseline",
+      "tier": "Additional benchmarks",
+      "name": "ESD · emotional voice conversion before intervention",
+      "short": "ESD · voice conversion",
+      "title": "Can the model repeat an utterance in the requested emotion?",
+      "method": "The model repeats neutral English speech with an angry, happy, sad or surprised delivery. Three automatic judges label the output independently. Table 2 gives each judge’s average target match before any neuron intervention.",
+      "sample": "ESD English · 800 seen-speaker and 700 unseen-speaker test utterances, each with four target emotions",
+      "caveat": "These rates describe the same outputs. The judges differ in their ability to recognize emotions on ESD.",
+      "citation": "esdEmotionBaseline",
+      "links": [],
+      "metrics": ["esdMatchEmotion2vec","esdMatchQwen3","esdMatchWavlm"],
+      "rows": [{"model":"mini","values":[2.07,7.88,4.39]}]
+    },
+    {
+      "id": "affect-generation-openbmb",
+      "family": "miniAffectControl",
+      "tier": "Additional benchmarks",
+      "name": "OpenBMB · emotion and style in speech synthesis",
+      "short": "ESD / Expresso · synthesis",
+      "title": "How well can the model control expression with neutral reference audio?",
+      "method": "OpenBMB reports ESD emotion control and Expresso style control for speech synthesis with neutral reference audio.",
+      "sample": "MiniCPM-o 4.5, instruct mode · OpenBMB Table 5",
+      "caveat": "The report omits the judge and aggregation rule. The ESD voice-conversion study uses a different task and scoring protocol.",
+      "citation": "miniAffectControl",
+      "links": ["miniAudioModes"],
+      "metrics": ["esdControl","expressoControl"],
+      "rows": [{"model":"mini","values":[82.1,29.8]}]
+    },
+    {
       "id": "vislive",
       "family": "vislive",
       "tier": "Additional benchmarks",
@@ -4499,6 +4554,10 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05","id":"2026.12.05.15",
+      "text":"The Atlas leaderboard now lists public visual understanding, emotion perception and emotion generation results for each tested model or configuration. The column sorts by the number of areas measured and carries no scoring weight."
+    },
     {
       "date":"2026-12-05","id":"2026.12.05.14",
       "text":"All latency displays now use seconds (s), including source-table views, charts and serving diagnostics. The dataset preserves the published measurements and units."

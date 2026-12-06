@@ -6,7 +6,7 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 ## What the Atlas score covers
 
-The Atlas board measures full-duplex interaction in seven areas. Six contribute to the score across 19 observable behaviors. The seventh, latency, is displayed in seconds (s) for the tested hardware, inference precision and clock. Atlas divides measurements reported in milliseconds by 1,000. The dataset preserves each source value and unit. Source reports have additional evaluations of speaker attribution, conversational consistency over longer recordings and vocal delivery. [Behavior map, scoring rules and limitations](https://duplex-atlas.github.io/#atlas-method)
+Six speech interaction abilities contribute to the score across 19 observable behaviors. The leaderboard also displays latency in seconds under the tested hardware, inference precision and clock, and lists published multimodal and affect evaluations for each model. [Behavior map and scoring rules](https://duplex-atlas.github.io/#atlas-method)
 
 | Area | Behaviors or measurements |
 | --- | --- |
@@ -17,6 +17,9 @@ The Atlas board measures full-duplex interaction in seven areas. Six contribute 
 | Task execution | Strict tool-task success, multi-tool first-attempt success, handling a changed request, and completing an end-to-end spoken service task. |
 | Interaction initiative and control | Respect a silence instruction, speak proactively when called for and acknowledge the speaker while listening. |
 | Interaction latency | Stop latency, reply or first-audio onset and tool-result delivery under the source test conditions. |
+| Multimodal & affect | Visual understanding, emotion perception and emotion generation. Open a cell for the tasks, measurements and sources. |
+
+The **Multimodal & affect** column sorts by how many of its three areas have a published result for the named version or configuration. Read each result on its own scale. A video question, a test of recognizing emotion and a test of producing expressive speech answer different questions. Empty areas identify gaps in indexed evidence. These evaluations carry no performance or coverage points in the speech composite. Future updates can register additional areas and cite model-matched results in the [evidence registry](./atlas-extensions.js). [Multimodal and affect methodology](https://duplex-atlas.github.io/#extension-method)
 
 The main score combines **90 performance points and 10 points for directly tested abilities**. Each of six abilities earns its full 10/6 points as soon as one recognized public test directly measures it for that model version. A measured zero qualifies. Additional reports on the same ability add evidence and earn no duplicate credit. The detail lists the reports behind each ability.
 
@@ -87,7 +90,7 @@ The Monday and Thursday update checks the DuplexAct-Bench authors’ results pag
 
 Two repository skills document the calculations and include read-only Node.js audits. Use `$duplex-atlas-estimates` to decide whether a missing result can be inferred and inspect its held-out errors. Use `$duplex-atlas-scoring` to trace a model from the original measurements through its behavior weights, Atlas rank and separate FDB score. Each skill includes a worked example and a command to reproduce it. [Missing-result estimates](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [Scores and rankings](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-Release `2026.12.05.14` contains 3,226 published numeric results in 83 scenario tables. Another 54 author tables retain original configurations, diagnostics and trial counts and overlap some scenario results. Three cross-dataset estimates and 15 within-protocol calculations are available. The hardware table includes real-time factor and memory by device. The Daily-Omni comparison lists ten measurements for each deployment. [Model-by-model changes](./reviews/2026.12.05.13.md) · [Dataset and revisions](./atlas-data.js)
+Release `2026.12.05.15` contains 3,233 published numeric results in 86 scenario tables. Another 54 author tables retain original configurations, diagnostics and trial counts and overlap some scenario results. Three cross-dataset estimates and 15 within-protocol calculations are available. The hardware table includes real-time factor and memory by device. The Daily-Omni comparison lists ten measurements for each deployment. [Model-by-model changes](./reviews/2026.12.05.13.md) · [Dataset and revisions](./atlas-data.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

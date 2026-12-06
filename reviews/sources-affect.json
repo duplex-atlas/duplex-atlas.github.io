@@ -1,0 +1,22 @@
+[
+  {
+    "family": ["miniMeld", "miniAffectControl"],
+    "name": "OpenBMB · MiniCPM-o 4.5 speech understanding and synthesis",
+    "channels": [
+      "https://arxiv.org/abs/2604.27393",
+      "https://huggingface.co/openbmb/MiniCPM-o-4_5/commits/main/README.md"
+    ],
+    "finding": "Table 4 reports MELD for the instruct models. Table 5 reports ESD emotion control and Expresso expressive-style control with neutral reference audio. The model card names the Qwen3-Omni-30B-A3B-Instruct comparison.",
+    "limits": "Keep each native score with its protocol. The report does not give the MELD averaging rule or the generation scorer."
+  },
+  {
+    "family": ["esdEmotionBaseline"],
+    "name": "Zhao et al. · Neuron-Level Emotion Control",
+    "channels": [
+      "https://aclanthology.org/2026.findings-aacl.97/",
+      "https://github.com/xiutian/neuron-emotion-speech-control"
+    ],
+    "finding": "Table 2 tests neutral-to-emotional conversion with the original models. It publishes four emotion match rates and their average for each of three automatic judges. Table 6 identifies the MiniCPM-o 4.5 checkpoint.",
+    "limits": "Preserve the judge and task. Neuron-steered conditions and human preferences between interventions have separate interpretations."
+  }
+]

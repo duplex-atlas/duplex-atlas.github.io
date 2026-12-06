@@ -4,6 +4,10 @@
 (() => {
   const text = {
     "sources": {
+      "miniMeld": {"name":"OpenBMB · MELD 语音情绪识别（表 4）"},
+      "miniAffectControl": {"name":"OpenBMB · 情绪与风格控制（表 5）"},
+      "miniAudioModes": {"name":"OpenBMB · 受测版本与评测设置"},
+      "esdEmotionBaseline": {"name":"Zhao 等 · 未干预模型的情绪语音转换（表 2）"},
       "spekoDuplex": {"name":"Speko · 两个全双工模型的同场通话对照（2026-11-20）"},
       "f10TableFirst": {"name":"FDB v1.0 · 首次列出所用实测值的论文版本（表 III）"},
       "f15TableFirst": {"name":"FDB v1.5 · 首次发布的重叠语音结果（表 2）"},
@@ -720,6 +724,12 @@
       }
     },
     "metrics": {
+      "meldEmotion": {"label":"MELD · 情绪识别原始得分","definition":"OpenBMB 在语音理解表中报告的 MELD 得分。报告未说明评分方式。"},
+      "esdControl": {"label":"ESD · 中性参考语音下的情绪控制","definition":"以中性参考语音生成目标情绪语音的 OpenBMB ESD 原始得分。原表未注明评分器。"},
+      "expressoControl": {"label":"Expresso · 中性参考语音下的风格控制","definition":"OpenBMB 报告的 Expresso 表达风格控制得分，参考语音为中性。"},
+      "esdMatchEmotion2vec": {"label":"目标情绪匹配率 · emotion2vec+large","definition":"由 emotion2vec+large 判读转换后的 ESD 语音，对四种目标情绪的匹配率取平均。"},
+      "esdMatchQwen3": {"label":"目标情绪匹配率 · Qwen3-Omni","definition":"由 Qwen3-Omni 判读转换后的 ESD 语音，对四种目标情绪的匹配率取平均。"},
+      "esdMatchWavlm": {"label":"目标情绪匹配率 · WavLM","definition":"由 WavLM 判读转换后的 ESD 语音，对四种目标情绪的匹配率取平均。"},
       "platinHeard": {"label":"正确复述的听写信息（共 60 项）","unit":"项","definition":"来电录音中的姓氏和电话号码分别核对。30 通电话，每通两项。"},
       "platinName": {"label":"正确复述的姓氏（共 30 个）","unit":"个","definition":"来电者逐个字母拼读姓氏后，模型正确复述的姓氏数。"},
       "platinNumber": {"label":"正确复述的电话号码（共 30 个）","unit":"个","definition":"模型正确复述来电者口述的电话号码数。"},
@@ -1747,6 +1757,33 @@
           "human": {"setup":"原始人类发言经同一评审流程评分。","cohort":"人工参考"}
         }
       },
+      "affect-perception": {
+        "tier": "扩展评测",
+        "name": "MELD · 语音情绪识别",
+        "short": "MELD · 情绪识别",
+        "title": "模型能否识别语音中的情绪？",
+        "method": "OpenBMB 把 MELD 列入语音理解评测，模型卡列出了具体的指令版本。",
+        "sample": "MELD · OpenBMB 表 4 · 指令模式",
+        "caveat": "报告未列明得分如何汇总，也未公布按情绪类别拆分的结果。"
+      },
+      "affect-generation": {
+        "tier": "扩展评测",
+        "name": "ESD · 未干预模型的情绪语音转换",
+        "short": "ESD · 情绪语音转换",
+        "title": "模型能否用指定情绪复述原话？",
+        "method": "模型把英语中性语音复述成愤怒、快乐、悲伤或惊讶的语气。三种自动评审分别为输出标注情绪。表 2 列出神经元干预前各评审的平均匹配率。",
+        "sample": "英语 ESD · 已见说话人 800 条，未见说话人 700 条，每条对应四种目标情绪",
+        "caveat": "三项结果来自同一批输出，各评审在 ESD 上识别情绪的能力有所不同。"
+      },
+      "affect-generation-openbmb": {
+        "tier": "扩展评测",
+        "name": "OpenBMB · 语音合成中的情绪与风格",
+        "short": "ESD / Expresso · 语音合成",
+        "title": "使用中性参考语音时，模型能否控制生成语音的情绪与风格？",
+        "method": "OpenBMB 使用中性参考语音评估合成效果，分别报告 ESD 情绪控制和 Expresso 风格控制得分。",
+        "sample": "MiniCPM-o 4.5 指令模式 · OpenBMB 表 5",
+        "caveat": "报告未列出评分器和得分汇总方式。ESD 语音转换研究采用了不同的任务和评分协议。"
+      },
       "vislive": {
         "tier": "扩展评测",
         "name": "实时视觉 · Venus 报告",
@@ -1827,6 +1864,7 @@
       }
     },
     "changes": {
+      "2026.12.05.15":"主榜按受测模型或配置展示视觉理解、情绪感知与情绪生成的公开实测。新栏可按已测类别数排序，计分权重为零。",
       "2026.12.05.14":"网站的延迟统一用秒（s）显示，包括榜单、图表、原表视图和服务性能表。数据文件保留报告中的原始数值与单位。",
       "2026.12.05.13":"同一指标有多份可比的独立实测时，Atlas 总分默认取较新结果，也支持按报告等权平均。GPT-Live-1 和后续版本 1.1 按受测配置分别排名，并收录两代在相同条件下的直接实测。",
       "2026.12.05.12":"逐项核查已收录评测的作者来源，补录系统、受测配置、行为分项、原始延迟及作者成绩表。主榜支持点列名正反排序，每项参考延迟标明对应事件。",

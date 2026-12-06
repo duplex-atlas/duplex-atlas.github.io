@@ -17,6 +17,7 @@
   <script src="./atlas-ranking.js" defer></script>
   <script src="./atlas-estimates.js" defer></script>
   <script src="./atlas-transfer.js" defer></script>
+  <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas.js" defer></script>
   <script src="./leaderboard.js" defer></script>
@@ -101,10 +102,10 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
+  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
     <h2>What goes into the Atlas composite?</h2>
-    <p>The Atlas score describes interactive behavior. Its seven areas separate what the model does from how long it takes. Six abilities contribute to the score today. Latency remains a measured profile under the hardware, precision and clock that produced each result. Benchmarks for speaker attribution, extended conversation and vocal delivery provide additional evidence below.</p>
+    <p>Six speech interaction abilities contribute to the Atlas score. The leaderboard also shows latency under the tested conditions and a separate profile of multimodal and affective abilities.</p>
     <p><strong>10 points for abilities tested.</strong> Each of the six abilities earns 10/6 points once the model has a traceable direct result from any accepted test of that ability. A zero qualifies. More reports measuring the same ability provide more evidence and keep the same credit. Open an ability to see its qualifying measurements and original reports.</p>
     <p><strong>90 points for performance.</strong> Each of six abilities has 15 points. Its behaviors split those points equally. For each behavior, multiply its budget by the fraction of trials passed or the direction-adjusted score divided by 100. A direct result or an accepted estimate can earn points. An untested behavior keeps its budget and currently earns zero. Atlas defines the behavior map and 90/10 split.</p>
     <details class="index-input-list" open><summary>Seven areas and their component behaviors</summary><dl>
@@ -125,6 +126,16 @@
     <p>For interruption response and continuing through a listener acknowledgment, Atlas uses an eligible FDB v1.5 result first, then InteractionBench. The original FDB report records 50% and 6% for Moshi. The later Lychee-FD report gives 61% and 26%. Latest uses 61% and 26%. The equal-report means are 55.5% and 16%. Each ability earns its direct-evidence credit once in either view. <a href="https://arxiv.org/html/2507.23159v1#S4.T2">FDB v1.5</a> · <a href="https://arxiv.org/pdf/2607.06540v5#page=8">Lychee-FD</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.13.md">Impact on scores and ranks</a></p>
     <p><strong>Qwen-Audio-3.0-Realtime.</strong> FDB measured 98% on listener acknowledgments, 82% on side talk and 26% on background speech. These earn 4.90, 4.10 and 1.30 points respectively, or <strong>10.30/15</strong> for this ability’s performance. The same direct measurements earn one ability credit of 10/6. <a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen Table 10</a> · <a href="?q=Qwen-Audio#leaderboard">Compare Qwen versions</a></p>
     <p><strong>Gemini 4 Live.</strong> Google reported 79.6% on Tau Voice v2 at high thinking. This earns <strong>3.75 × 79.6% = 2.985 performance points</strong> for end-to-end voice task completion and establishes direct evidence for task execution. The benchmark uses its own task goals and success criteria. FDB and Joi keep their separate behaviors. <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google’s reported results</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau benchmark protocol</a></p>
+  </section>
+  <section id="extension-method" class="index-method">
+    <h2>Multimodal &amp; affect</h2>
+    <p>Open a model’s cell to see which of the following abilities have a published evaluation for that version or configuration. Each reading keeps the original task, metric and source.</p>
+    <dl>
+      <dt>Visual understanding</dt><dd>Does the model use information in images or video to answer a question? Streaming video, access to an entire clip, and tasks that combine sight and sound have different test conditions.</dd>
+      <dt>Emotion perception</dt><dd>Can the model recognize the speaker’s emotion? The input and the emotion labels belong to the named test.</dd>
+      <dt>Emotion generation</dt><dd>Can the model produce speech that conveys a target emotion? Read the result alongside the task and the listener or classifier that judged the audio.</dd>
+    </dl>
+    <p>Sorting this column counts areas with a published measurement. An empty area means Atlas has yet to index a matching measurement. Model specifications and demos can describe support, but only an evaluation with a reported result appears here. These areas have zero weight in both the Atlas composite and its direct-test credit.</p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>Estimating a score on a second dataset</h2>
@@ -203,7 +214,7 @@
     </section>
     <section><h2>Seven evaluation areas</h2>
       <p>The matrix covers genuine interruptions, false interruptions, turn-taking, latency, dialogue quality, task execution, and interaction initiative and control. Open a cell for the metric definition, test conditions and source. Matrix coverage counts areas with at least one published measure.</p>
-      <p>Stop time, reply time and time to first audio use different timing boundaries. Simulated and real-time clocks also differ. Read these values in their original settings. Vision tests remain available as supplementary results.</p>
+      <p>Stop time, reply time and time to first audio use different timing boundaries. Simulated and real-time clocks also differ. Read these values in their original settings. The Atlas leaderboard links multimodal and affect results from a separate column.</p>
       <p><a href="?board=capabilities#leaderboard">Open the capability matrix →</a></p>
     </section>
   </div>

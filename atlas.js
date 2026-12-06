@@ -80,7 +80,11 @@
       "mptKeepCons"],
       question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},
     {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream", "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
-      question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")}
+      question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")},
+    {name: label("It recognizes emotion", "听出情绪"), run: "affect-perception", metrics: ["meldEmotion"],
+      question: label("Can the model recognize a speaker’s emotion?", "模型能听出说话者的情绪吗？")},
+    {name: label("It speaks with emotion", "用声音表达情绪"), run: "affect-generation", metrics: ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm", "esdControl"],
+      question: label("Can the model convey a requested emotion in its voice?", "模型能用声音表达指定的情绪吗？")}
   ];
 
   function element(tag, className, content) {
@@ -188,10 +192,10 @@
   // experiment or pair in the query string, without an anchor.
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
-    library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology",
+    library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["compare", "updates", "atlas-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["compare", "updates", "atlas-method", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
   function showPage(scroll) {
     const hash = location.hash.slice(1);
