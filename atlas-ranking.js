@@ -291,8 +291,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // The reconstructed FDB partition gives the original fraction of strict-task
   // trials represented by a single-step result. Joi's alternative mix does not.
   const singleStepShare = estimates?.fdbSingleStepShare;
-  const performanceFraction = 0.9;
-  const measuredCredit = 10;
+  const directCreditBudget = 5;
+  const performanceBudget = 100 - directCreditBudget;
+  const performanceFraction = performanceBudget / 100;
 
   // Evidence that an ability was tested can be narrower, on a different scale,
   // or use a different scorer than one of the fixed performance tests.
@@ -564,7 +565,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const total = (items, key) => items.reduce((sum, item) => sum + item[key], 0);
     for (const [axis, ability] of Object.entries(abilities)) {
       ability.measuredEvidence = evidence.filter(item => item.axis === axis);
-      ability.coverageCredit = ability.measuredEvidence.length ? measuredCredit / boardScoreAxes.length : 0;
+      ability.coverageCredit = ability.measuredEvidence.length ? directCreditBudget / boardScoreAxes.length : 0;
       ability.performancePoints = total(ability.inputs, "performancePoints");
       if (ability.inputs.length || ability.measuredEvidence.length)
         ability.score = (ability.performancePoints + ability.coverageCredit) * boardScoreAxes.length;
@@ -586,13 +587,13 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const unknownWeight = Math.max(0, 1 - measuredWeight - estimatedWeight);
     const measuredPerformance = total(observed, "performancePoints");
     const estimatedPerformance = total(estimated, "performancePoints");
-    const coverageCredit = measuredCredit * measuredAxisCount / boardScoreAxes.length;
+    const coverageCredit = directCreditBudget * measuredAxisCount / boardScoreAxes.length;
     const score = axisCount && !configurationConflict ? measuredPerformance + estimatedPerformance + coverageCredit : null;
     const tier = score === null ? "unscored" : "composite";
     // Hold scored inputs fixed. Outstanding performance slots and each still
     // unendorsed ability can earn their remaining points independently.
     const fullCoverageRange = score === null ? null : [score, Math.min(100,
-      score + 100 * performanceFraction * unknownWeight + measuredCredit - coverageCredit)];
+      score + performanceBudget * unknownWeight + directCreditBudget - coverageCredit)];
     return {id, model, config:model.boardConfig || null, abilities, inputs, axisCount, sourceFamilies, configurationConflict,
       estimatedCount:estimated.length, observedCount:observed.length, tier, score, fullCoverageRange, rank:null,
       measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, measuredAxisCount, coverageCredit};
@@ -624,6 +625,23 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         rank:null, withheldPoints, excludedInputs};
     });
     return [...assignRanks(rows.filter(row => row.score !== null)), ...rows.filter(row => row.score === null)];
+  }
+
+  function atlasCreditSensitivity(creditBudget, basis, repeatPolicy) {
+    const fraction = (100 - creditBudget) / 100;
+    const rows = atlasBoard(basis, repeatPolicy).filter(row => row.score !== null);
+    const projections = rows.map(row => {
+      // Use the board's grouping and full precision, including at rounding ties.
+      let measured = 0, estimated = 0;
+      for (const input of row.inputs) {
+        const points = input.weight * fraction * input.score;
+        if (input.kind === "estimated") estimated += points;
+        else measured += points;
+      }
+      const credit = creditBudget * row.measuredAxisCount / boardScoreAxes.length;
+      return {id:row.id, model:row.model, score:measured + estimated + credit};
+    });
+    return assignRanks(projections);
   }
 
   function measuresFor(axis) {
@@ -693,5 +711,6 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   }
 
   return {models, boardModels, baselines, capabilities, scoreAxes, boardScoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
-    atlasBoard, atlasOverlapSensitivity, endorsementAxes, atlasRanked: () => atlasResults.slice()};
+    atlasBoard, atlasOverlapSensitivity, atlasCreditSensitivity, performanceBudget, directCreditBudget,
+    endorsementAxes, atlasRanked: () => atlasResults.slice()};
 };

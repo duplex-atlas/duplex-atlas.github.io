@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.16",
+  "revision": "2026.12.05.17",
   "boardConfigurations": [
     {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
     {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
@@ -4629,6 +4629,10 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05","id":"2026.12.05.17",
+      "text":"The Atlas composite allocates 95 points to performance and 5 points to direct evidence of the seven abilities. Each directly tested ability earns 5/7 points once, including a measured zero."
+    },
     {
       "date":"2026-12-05","id":"2026.12.05.16",
       "text":"The Atlas composite now scores seven equally weighted abilities across 22 behaviors. Multimodal and affect performance uses audiovisual question answering, emotion recognition and target-emotion speech generation. A direct test can earn the new ability’s credit once."

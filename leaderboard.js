@@ -40,7 +40,8 @@
   };
   const indexName = t("Atlas composite", "Atlas 综合分");
   const tableAxes = [...ranking.capabilities, "extensions"];
-  const abilityBudget = 90 / ranking.boardScoreAxes.length;
+  const {performanceBudget, directCreditBudget} = ranking;
+  const abilityBudget = performanceBudget / ranking.boardScoreAxes.length;
   const extensionLabels = {
     vision:t("Visual understanding", "视觉理解"),
     emotionPerception:t("Emotion perception", "情绪感知"),
@@ -670,8 +671,8 @@
     const groups = [];
     if (sorted.length) {
       const group = atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
-        t("Seven abilities share 90 performance points equally. Open a score for its behaviors, direct evidence and sources.",
-          "七项能力均分 90 分表现预算。点开分数，可查看各个行为的得分、实测背书及来源。"), sorted);
+        t(`Seven abilities share ${performanceBudget} performance points equally. Open a score for its behaviors, direct evidence and sources.`,
+          `七项能力均分 ${performanceBudget} 分表现预算。点开分数，可查看各个行为的得分、实测背书及来源。`), sorted);
       group.querySelector(".board-section-head").append(link(t("Qwen and Gemini scoring examples", "Qwen 与 Gemini 计分算例"), "#atlas-method"));
       groups.push(group);
     }
@@ -1308,7 +1309,7 @@
       }
       if (isError) item.append(el("small", "", t("Higher-is-better score ", "换算成越高越好的得分 ") + expression));
       if (Number.isFinite(row.score)) {
-        const equation = pointsFormat.format(90 * input.weight) + " × " +
+        const equation = pointsFormat.format(performanceBudget * input.weight) + " × " +
           estimateFormat.format(input.score) + "% ≈ " + pointsFormat.format(input.performancePoints) +
           t(" performance points", " 表现分");
         item.append(el("small", "board-input-equation", equation));
@@ -1349,7 +1350,7 @@
     }
     const detail = el("details", "board-coverage-sensitivity");
     detail.dataset.endorsement = key;
-    const credit = estimateFormat.format(10 / ranking.boardScoreAxes.length);
+    const credit = estimateFormat.format(directCreditBudget / ranking.boardScoreAxes.length);
     const reportNames = [...new Set(evidence.map(item => item.supplement?.title || runs.get(item.runId).short))];
     const awarded = Number.isFinite(row.score) ? "+" + credit + t(" points", " 分") : t("Unranked", "未入榜");
     detail.append(el("summary", "", t("Directly tested · ", "实测背书 · ") + awarded + " · " + reportNames.join(t(", ", "、"))));
@@ -1380,7 +1381,7 @@
         const estimated = scenario.inputs.some(input => input.kind === "estimated");
         title.append(" · " + scoreText(scenario.score, estimated) + t(" performance", " 表现分"));
         block.append(title);
-        const budget = scenario.inputs[0].scenarioWeight * 90;
+        const budget = scenario.inputs[0].scenarioWeight * performanceBudget;
         const earned = scenario.inputs.reduce((sum, input) => sum + input.performancePoints, 0);
         if (Number.isFinite(row.score)) block.append(el("small", "",
           t("Contribution to total · ", "对总分的贡献 · ") + pointsFormat.format(earned) + " / " + pointsFormat.format(budget)));
@@ -1410,8 +1411,8 @@
       const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
       container.append(el("p", "board-computed", scoreText(ability.score, estimated) + " / 100"),
         el("p", "board-intro", inputCounts(ability.inputs.length - estimated, estimated) + " · " +
-          t("On this 100-point scale, the behaviors share 90 points and a qualifying direct test earns 10 points. The ability contributes one seventh of its score to the composite.",
-            "本项按百分制展示，下属行为均分 90 分，一项认可的直接实测可再获 10 分。该能力分的七分之一计入综合分。")));
+          t(`On this 100-point scale, the behaviors share ${performanceBudget} points and a qualifying direct test earns ${directCreditBudget} points. The ability contributes one seventh of its score to the composite.`,
+            `本项按百分制展示，下属行为均分 ${performanceBudget} 分，一项认可的直接实测可再获 ${directCreditBudget} 分。该能力分的七分之一计入综合分。`)));
       if (Number.isFinite(row.score)) container.append(el("p", "board-calculation",
         t("Contribution to the composite · ", "计入总分 · ") + estimateFormat.format(ability.performancePoints) +
         t(" performance + ", " 表现分 ＋ ") + estimateFormat.format(ability.coverageCredit) + t(" ability credit", " 能力实测分")));
@@ -1455,10 +1456,10 @@
       breakdown.append(part);
     }
     container.append(breakdown, el("p", "", t(
-      "Each ability with an accepted direct measurement earns 10/7 points once, including when the measurement is zero. More tests can supply performance results. An estimate contributes to performance, and its original measurement can independently support the ability it actually tested.",
-      "每项能力只要有认可的直接实测，就获得一次 10/7 分，实测为零同样有效。其他测试可以补充表现数据。推算只贡献表现分，其来源实测可以为实际测过的能力提供背书。")),
+      `Each ability with an accepted direct measurement earns ${directCreditBudget}/${ranking.boardScoreAxes.length} points once, including when the measurement is zero. More tests can supply performance results. An estimate contributes to performance, and its original measurement can independently support the ability it actually tested.`,
+      `每项能力只要有认可的直接实测，就获得一次 ${directCreditBudget}/${ranking.boardScoreAxes.length} 分，实测为零同样有效。其他测试可以补充表现数据。推算只贡献表现分，其来源实测可以为实际测过的能力提供背书。`)),
       el("p", "board-calculation", t("Performance ", "表现 ") + estimateFormat.format(row.measuredPerformance + row.estimatedPerformance) +
-        " + (" + row.measuredAxisCount + "/" + ranking.boardScoreAxes.length + " × 10) → " + scoreText(row.score, row.estimatedCount)));
+        " + (" + row.measuredAxisCount + "/" + ranking.boardScoreAxes.length + " × " + directCreditBudget + ") → " + scoreText(row.score, row.estimatedCount)));
     const covered = ranking.boardScoreAxes.filter(axis => Number.isFinite(row.abilities[axis]?.score));
     if (row.fullCoverageRange && row.fullCoverageRange[1] - row.score > 1e-10) {
       const [low,high] = row.fullCoverageRange.map(value => value.toFixed(1));
@@ -1500,22 +1501,15 @@
     detail.append(el("summary", "", t("How does credit for tested abilities affect the rank?", "能力实测分的占比如何影响名次？")),
       el("p", "", t("Vary the points shared by the seven abilities for direct measurement. The remaining points reward performance on the same tests. Totals tied at one decimal share a rank.",
         "调整由七项能力平分的实测分上限，其余分值用于相同测试上的表现。得分保留一位小数后相同的模型并列。")));
-    const ranked = [...atlasRows().values()].filter(candidate => Number.isFinite(candidate.score));
     const list = el("ul", "board-sensitivity-list");
-    for (const coverageMax of [5, 10, 15]) {
-      const results = ranked.map(candidate => {
-        const performance = candidate.measuredPerformance + candidate.estimatedPerformance;
-        const total = coverageMax === 10 ? candidate.score : performance * (100 - coverageMax) / 90 +
-          candidate.measuredAxisCount / ranking.boardScoreAxes.length * coverageMax;
-        return {id:candidate.id, model:candidate.model, shown:Number(total.toFixed(1))};
-      });
-      const own = results.find(result => result.id === row.id).shown;
-      const rank = 1 + results.filter(result => result.shown > own).length;
-      const high = Math.max(...results.map(result => result.shown));
-      const leaders = results.filter(result => result.shown === high).map(result => result.model.name).join(t(", ", "、"));
+    for (const coverageMax of [directCreditBudget, 10, 15]) {
+      const results = ranking.atlasCreditSensitivity(coverageMax, state.basis, state.repeats);
+      const own = results.find(result => result.id === row.id);
+      const leaders = results.filter(result => result.rank === 1).map(result => displayName(result.model)).join(t(", ", "、"));
       const item = el("li");
-      item.append(el("strong", "", t(coverageMax + " points for tested abilities", "能力实测占 " + coverageMax + " 分")),
-        " · #" + rank + " (" + own.toFixed(1) + ") · " + t("Leader ", "榜首 ") + leaders);
+      const policy = coverageMax === directCreditBudget ? t(" · current", " · 当前") : coverageMax === 10 ? t(" · previous", " · 上版") : "";
+      item.append(el("strong", "", t(coverageMax + " points for tested abilities", "能力实测占 " + coverageMax + " 分") + policy),
+        " · #" + own.rank + " (" + own.score.toFixed(1) + ") · " + t("Leader ", "榜首 ") + leaders);
       list.append(item);
     }
     detail.append(list);

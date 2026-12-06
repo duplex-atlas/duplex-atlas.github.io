@@ -21,11 +21,11 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 **多模态与情感能力**可按能力分排序，三项行为等权。视听问答优先使用 Daily-Omni 的音视频正确率，缺项时采用 WorldSense 音视频正确率。情绪感知使用 StreamingBench 的视听情绪识别准确率。情绪生成使用 ESD 语音转换实验，三位裁判评判同一批生成语音的目标情绪匹配率，等权平均后计一次。其他能对应到受测版本的专项实测可为整栏提供一次背书。例如 MELD 的原表未说明汇总口径，原值可在详情查看。[计分细则](https://duplex-atlas.github.io/zh/#extension-method) · [实测登记表](./atlas-extensions.js)
 
-主榜满分 100 分，**90 分看具体表现，10 分看有几项能力得到直接实测背书**。七项能力各占 10/7 分。任一认可的公开测试直接测过该版本模型的某项能力，该能力就拿满约 1.43 分。实测为零也算。其他报告再测同一能力，只补充证据，不重复加背书分。能力详情列出支持它的原始报告。
+主榜满分 100 分，**95 分看具体表现，5 分看有几项能力得到直接实测背书**。七项能力各占 5/7 分。任一认可的公开测试直接测过该版本模型的某项能力，该能力就拿满约 0.71 分。实测为零也算。其他报告再测同一能力，只补充证据，不重复加背书分。七项都有实测时，背书合计最多贡献 5 分。能力详情列出支持它的原始报告。
 
-以 VITA-1.5 为例，WorldSense 音视频问答准确率为 36.9%，StreamingBench 情绪识别准确率为 42.8%，情绪生成缺测。因此该栏为 `10 + 30 × 0.369 + 30 × 0.428 = 33.91` 分，为 Atlas 总分贡献 **4.84 分**。没有匹配证据的模型也使用相同的七项分母。当前暂无通过验证的多模态与情感能力跨评测估算。[查看 VITA-1.5](https://duplex-atlas.github.io/zh/?q=VITA-1.5#leaderboard) · [全部配置的新旧分数和名次](./reviews/2026.12.05.16.md)
+以 VITA-1.5 为例，WorldSense 音视频问答准确率为 36.9%，StreamingBench 情绪识别准确率为 42.8%，情绪生成缺测。因此该栏为 `5 + (95/3) × (0.369 + 0.428) ≈ 30.24` 分，为 Atlas 总分贡献 **4.32 分**。没有匹配证据的模型也使用相同的七项分母。当前暂无通过验证的多模态与情感能力跨评测估算。[查看 VITA-1.5](https://duplex-atlas.github.io/zh/?q=VITA-1.5#leaderboard) · [全部配置的新旧分数和名次](./reviews/2026.12.05.17.md)
 
-每项能力有 90/7 分（约 12.86 分）表现分，由所属行为等分。对于“回应打断后的新请求”和“听者附和后继续原话题”，一份认可实测即可取得整个行为的计分权重。按预先规定的顺序优先采用 FDB v1.5 的实测，其次采用 InteractionBench 的原始成绩，零分照常选用。这两种协议的结果尚无可靠换算关系，版本对照表另列重叠语音行为仅用 FDB 时的名次。真正不同的条件保留各自权重，例如对话前与对话中途收到静默指令。[评分方法](https://duplex-atlas.github.io/zh/#atlas-method) · [全部 36 个版本的新旧排名](./reviews/2026.12.05.9.md)
+每项能力有 95/7 分（约 13.57 分）表现分，由所属行为等分。对于“回应打断后的新请求”和“听者附和后继续原话题”，一份认可实测即可取得整个行为的计分权重。按预先规定的顺序优先采用 FDB v1.5 的实测，其次采用 InteractionBench 的原始成绩，零分照常选用。这两种协议的结果尚无可靠换算关系，版本对照表另列重叠语音行为仅用 FDB 时的名次。真正不同的条件保留各自权重，例如对话前与对话中途收到静默指令。[评分方法](https://duplex-atlas.github.io/zh/#atlas-method) · [全部 36 个版本的新旧排名](./reviews/2026.12.05.9.md)
 
 同一指标有多份可比的独立实测时，主榜默认采用最近公开的那次评测，也可切换到各报告等权平均。Moshi 两次打断应答率分别为 50% 和 61%，听者附和后继续说话的比例分别为 6% 和 26%。默认取 61% 和 26%，均值为 55.5% 和 16%。[默认排名](https://duplex-atlas.github.io/zh/#leaderboard) · [完整榜单（按报告平均）](https://duplex-atlas.github.io/zh/?repeats=mean#leaderboard)
 
@@ -33,7 +33,7 @@ GPT-Live-1 可搭配不同推理后端。主榜按各报告确认的受测配置
 
 比较初版与 1.1，可以直接看同条件实测。搭配 GPT-6 Sol 低推理档，两代在 Cekura 上的任务完成率分别为 81.9% 和 83.8%。CellCog 在开场即提问的实验中记录到，两代分别成功转交 134/160 和 91/160 个问题。把首次提问推迟到第 10 秒，两者都是 48/60。[Cekura 原表](https://benchmarks.cekura.ai/speech-to-speech/real-calls) · [并排查看 CellCog 两代成绩](https://duplex-atlas.github.io/zh/?run=cellcog-live-11&metric=cellDirect&a=gptlive&b=gptlive11&pair=cellcog-live-11#compare)
 
-Qwen-Audio-3.0 在听者附和、旁人交谈和背景人声下的续答率是 98%、82%、26%，分别贡献约 4.20、3.51、1.11 分，按未舍入值相加，抗误打断的表现分为 **8.83/12.86**。Google 披露 Gemini 4 Live 在 Tau Voice v2 上取得 79.6%，为“端到端任务完成”贡献 **2.56/3.21 分**，同时为任务执行能力提供一次实测背书。[Qwen 表 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Google 原始报告](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)
+Qwen-Audio-3.0 在听者附和、旁人交谈和背景人声下的续答率是 98%、82%、26%，分别贡献约 4.43、3.71、1.18 分，按未舍入值相加，抗误打断的表现分为 **9.32/13.57**。Google 披露 Gemini 4 Live 在 Tau Voice v2 上取得 79.6%，为“端到端任务完成”贡献 **2.70/3.39 分**，同时为任务执行能力提供一次实测背书。[Qwen 表 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Google 原始报告](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)
 
 Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 79.9%，已按该配置单独收录。Sierra 的 Gemini 3.8 Live 68.5% 明确采用扩展思考档，Google 的 65.1% 未披露对应档位。两份成绩保留各自的设置。[Sierra 原始报告](https://sierra.ai/blog/tau-i18n) · [已收录的 Sierra 实测](https://duplex-atlas.github.io/zh/?run=tau-i18n&metric=tau#explore)
 
@@ -92,7 +92,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.05.16` 的 90 张场景评测表含 3,238 个来源已公开的数值。另有 54 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[逐模型分数变化](./reviews/2026.12.05.16.md) · [数据与修订记录](./atlas-data.js)
+`2026.12.05.17` 的 90 张场景评测表含 3,238 个来源已公开的数值。另有 54 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[逐模型分数变化](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

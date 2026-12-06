@@ -45,6 +45,12 @@ const testsPerBehavior = {
 assert.deepEqual(ranking.boardScoreAxes, Object.keys(testsPerBehavior));
 assert.equal(Object.values(testsPerBehavior).flatMap(Object.keys).length, 22);
 const axes = 7;
+// Recompute against the published weights independently of the production engine.
+const performanceBudget = 95;
+const directCreditBudget = 5;
+const performanceFraction = performanceBudget / 100;
+assert.equal(ranking.performanceBudget, performanceBudget);
+assert.equal(ranking.directCreditBudget, directCreditBudget);
 
 function auditRow(row, basis, policy) {
   const label = `${basis}/${policy}/${row.id}`;
@@ -83,7 +89,7 @@ function auditRow(row, basis, policy) {
       sourceFamilies.add(run.family);
     }
     const credited = evidenceKeys.size > 0;
-    const axisCredit = credited ? 10 / axes : 0;
+    const axisCredit = credited ? directCreditBudget / axes : 0;
     if (credited) measuredAxes++;
     close(axis.coverageCredit, axisCredit, label);
     let used = 0, axisPoints = 0;
@@ -141,7 +147,7 @@ function auditRow(row, basis, policy) {
         const score = data.metrics[input.metricId].direction === "down" ? 100 - input.raw : input.raw;
         close(input.score, score, label);
         close(input.weight, weight, label);
-        const performance = 0.9 * score * weight;
+        const performance = performanceFraction * score * weight;
         if (input.kind === "observed") {
           measured++;
           measuredWeight += weight;
@@ -164,7 +170,7 @@ function auditRow(row, basis, policy) {
         close(input.contribution, performance, label);
         points += performance;
       }
-      close(scenario.score, points / (0.9 * behaviorWeight), label);
+      close(scenario.score, points / (performanceFraction * behaviorWeight), label);
       axisPoints += points;
     }
     assert.equal(axis.coveredScenarios, used, label);
@@ -188,7 +194,7 @@ function auditRow(row, basis, policy) {
   assert.ok(unknownWeight >= -1e-8, label);
   close(row.measuredPerformance, measuredPerformance, label);
   close(row.estimatedPerformance, estimatedPerformance, label);
-  const coverageCredit = 10 * measuredAxes / axes;
+  const coverageCredit = directCreditBudget * measuredAxes / axes;
   close(row.coverageCredit, coverageCredit, label);
   if (!axesUsed || row.configurationConflict) {
     assert.equal(row.tier, "unscored", label);
@@ -201,7 +207,7 @@ function auditRow(row, basis, policy) {
   const total = measuredPerformance + estimatedPerformance + coverageCredit;
   close(row.score, total, label);
   close(row.fullCoverageRange[0], total, label);
-  close(row.fullCoverageRange[1], Math.min(100, total + 90 * unknownWeight + 10 - coverageCredit), label);
+  close(row.fullCoverageRange[1], Math.min(100, total + performanceBudget * unknownWeight + directCreditBudget - coverageCredit), label);
 }
 
 // Use one published run at a time so later independent measurements cannot fill the same slot.
@@ -221,7 +227,7 @@ function isolatedRow(modelId, runId, values) {
 
 function auditEndorsements() {
   const first = isolatedRow("mini", "act", {initN: 0});
-  close(first.score, 10 / axes, "first direct zero");
+  close(first.score, directCreditBudget / axes, "first direct zero");
   close(first.measuredPerformance, 0, "zero-success performance");
   assert.equal(first.measuredAxisCount, 1);
   assert.equal(isolatedRow("mini", "act", {}).score, null);
@@ -232,40 +238,40 @@ function auditEndorsements() {
   const twice = isolatedRow("mini", "act", {silentP: silent, initN: 0});
   assert.equal(twice.abilities.control.measuredEvidence.length, 2);
   close(twice.score, once.score, "additional zero in an already tested ability");
-  close(twice.coverageCredit, 10 / axes, "one credit for both tests");
+  close(twice.coverageCredit, directCreditBudget / axes, "one credit for both tests");
 
   const englishOnly = isolatedRow("vita15", "act", {silentP: 100});
   assert.equal(englishOnly.inputs.length, 0, "English-only silence cannot fill the bilingual performance slot");
-  close(englishOnly.coverageCredit, 10 / axes, "English-only silence establishes control");
+  close(englishOnly.coverageCredit, directCreditBudget / axes, "English-only silence establishes control");
   const contentAndTiming = isolatedRow("vita15", "act-content-timing", {actUserContent: 3, actUserLatency: 2});
   assert.equal(contentAndTiming.inputs.length, 0);
-  close(contentAndTiming.score, 10 / axes, "native content establishes dialogue quality");
+  close(contentAndTiming.score, directCreditBudget / axes, "native content establishes dialogue quality");
   assert.equal(contentAndTiming.abilities.dialogue.measuredEvidence[0].metricId, "actUserContent");
 
   const other = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82});
   const weak = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82, bg: 26});
   close(weak.coverageCredit, other.coverageCredit, "same continuation credit");
-  close(weak.score - other.score, 0.9 * 26 / 21, "weak result adds performance");
-  close(weak.measuredPerformance, 0.9 * (98 + 82 + 26) / 21, "98%, 82%, 26% fill all three continuation behaviors");
+  close(weak.score - other.score, performanceFraction * 26 / 21, "weak result adds performance");
+  close(weak.measuredPerformance, performanceFraction * (98 + 82 + 26) / 21, "98%, 82%, 26% fill all three continuation behaviors");
 
   const rawOnly = isolatedRow("grok3", "joi-tools", {joiPassSingle: 96.67});
   assert.equal(rawOnly.inputs.length, 0, "Joi single tool is outside the fixed performance grid");
   close(rawOnly.measuredWeight, 0, "raw-only evidence");
-  close(rawOnly.score, 10 / axes, "raw-only tool result establishes the ability");
+  close(rawOnly.score, directCreditBudget / axes, "raw-only tool result establishes the ability");
   assert.equal(rawOnly.abilities.tools.measuredEvidence[0].metricId, "joiPassSingle");
 
   const tau = isolatedRow("gem4", "tau", {tau: 79.6});
   assert.equal(tau.inputs.length, 1, "one native end-to-end performance result");
   assert.equal(tau.abilities.tools.measuredEvidence[0].metricId, "tau");
   assert.equal(tau.inputs[0].scenarioId, "endToEndTask");
-  close(tau.measuredPerformance, 0.9 * 79.6 / 28, "79.6% of the fixed end-to-end task share");
-  close(tau.coverageCredit, 10 / axes, "one task-execution credit");
-  close(tau.score, 0.9 * 79.6 / 28 + 10 / axes, "Tau native task performance and ability credit");
+  close(tau.measuredPerformance, performanceFraction * 79.6 / 28, "79.6% of the fixed end-to-end task share");
+  close(tau.coverageCredit, directCreditBudget / axes, "one task-execution credit");
+  close(tau.score, performanceFraction * 79.6 / 28 + directCreditBudget / axes, "Tau native task performance and ability credit");
 
   const easy = isolatedRow("rt15", "f3-difficulty", {f3EasyPass: 75});
   close(easy.measuredWeight, 0.36 / 28, "36 of 100 original FDB cases");
-  close(easy.measuredPerformance, 0.9 * 75 * 0.36 / 28, "single-step performance scope");
-  close(easy.coverageCredit, 10 / axes, "full task-execution credit from one direct subset");
+  close(easy.measuredPerformance, performanceFraction * 75 * 0.36 / 28, "single-step performance scope");
+  close(easy.coverageCredit, directCreditBudget / axes, "full task-execution credit from one direct subset");
   assert.equal(isolatedRow("qao30", "f15-qwen", {stop: 0.5}).score, null, "timing alone");
 
   const mixed = ranking.atlasBoard("mixed");
@@ -307,7 +313,7 @@ function auditNativeRoutes() {
     set(primary, metricId, null);
     const alternate = select();
     assert.equal(alternate.inputs[0].metricId, otherMetric, "secondary alone supplies the native result");
-    close(alternate.measuredPerformance, 0.9 * 95 * weight, "no penalty for absent primary");
+    close(alternate.measuredPerformance, performanceFraction * 95 * weight, "no penalty for absent primary");
     close(alternate.coverageCredit, both.coverageCredit, "duplicate reports do not raise endorsement");
     const transfer = {id: "audit-only", value: 99, transfer: {
       source: {runId: secondary.id, metricId: otherMetric}, target: {runId: primary.id, metricId}
@@ -327,8 +333,8 @@ function auditNativeRoutes() {
   assert.equal(select().inputs.length, 1, "an explicitly attributed copy does not occupy another route");
   const pre = isolatedRow("mini", "act", {silentP: 100});
   const preAndIn = isolatedRow("mini", "act", {silentP: 100, silentI: 100});
-  close(pre.measuredPerformance, 90 / 42, "pre-session silence is one of two distinct conditions");
-  close(preAndIn.measuredPerformance, 90 / 21, "both distinct silence conditions fill the behavior");
+  close(pre.measuredPerformance, performanceBudget / 42, "pre-session silence is one of two distinct conditions");
+  close(preAndIn.measuredPerformance, performanceBudget / 21, "both distinct silence conditions fill the behavior");
 }
 
 function auditExtensionSources() {
@@ -360,23 +366,23 @@ function auditExtensionSources() {
 
   const measuredZero = isolatedRow("mini", "openbmb-clip-qa", {daily:0, world:100});
   close(measuredZero.abilities.extensions.performancePoints, 0, "zero on preferred audiovisual dataset");
-  close(measuredZero.coverageCredit, 10 / axes, "seventh-axis measured zero earns credit");
+  close(measuredZero.coverageCredit, directCreditBudget / axes, "seventh-axis measured zero earns credit");
   assert.equal(measuredZero.inputs[0].metricId, "daily");
   const fallback = isolatedRow("mini", "openbmb-clip-qa", {world:100});
   assert.equal(fallback.inputs[0].metricId, "world");
-  close(fallback.measuredPerformance, 90 / 21, "documented fallback fills one behavior");
+  close(fallback.measuredPerformance, performanceBudget / 21, "documented fallback fills one behavior");
   const unverifiedTrack = isolatedRow("vo", "visoff", {daily:100});
-  close(unverifiedTrack.score, 10 / axes, "unverified input modality establishes evidence only");
+  close(unverifiedTrack.score, directCreditBudget / axes, "unverified input modality establishes evidence only");
   const native = isolatedRow("mini", "affect-perception", {meldEmotion:100});
   assert.equal(native.inputs.length, 0, "native MELD score has no registered percent scale");
-  close(native.score, 10 / axes, "MELD establishes the seventh ability");
+  close(native.score, directCreditBudget / axes, "MELD establishes the seventh ability");
   const styleOnly = isolatedRow("mini", "affect-generation-openbmb", {expressoControl:100});
   assert.equal(styleOnly.score, null, "style alone does not establish emotion");
   const synthesis = isolatedRow("mini", "affect-generation-openbmb", {esdControl:100});
-  close(synthesis.score, 10 / axes, "synthesis earns only direct credit");
+  close(synthesis.score, directCreditBudget / axes, "synthesis earns only direct credit");
   const partial = isolatedRow("mini", "affect-generation", {esdMatchEmotion2vec:100, esdMatchWavlm:75, esdJudgeMean:100});
   assert.equal(partial.inputs.length, 0, "two judges cannot supply a complete panel");
-  close(partial.score, 10 / axes, "partial measured judge panel earns direct credit");
+  close(partial.score, directCreditBudget / axes, "partial measured judge panel earns direct credit");
   const empty = isolatedRow("mini", "affect-generation", {esdJudgeMean:100});
   assert.equal(empty.score, null, "an unsupported derived number cannot establish direct evidence");
   const esdRun = runs.get("affect-generation");
@@ -390,7 +396,7 @@ function auditExtensionSources() {
   close(allZero.abilities.extensions.performancePoints, 0, "three measured zeroes are retained");
   assert.equal(allZero.inputs[0].components.length, 3);
   assert.equal(allZero.inputs.length, 1, "three judges share one behavior");
-  close(allZero.score, 10 / axes, "judges earn a single direct credit");
+  close(allZero.score, directCreditBudget / axes, "judges earn a single direct credit");
 
   const copy = structuredClone(data);
   copy.boardConfigurations = [
@@ -404,8 +410,8 @@ function auditExtensionSources() {
     const speech = board.find(row => row.id === "audit-mini-speech");
     assert.deepEqual(visual.inputs.map(i => i.scenarioId), ["visualQA"]);
     assert.deepEqual(speech.inputs.map(i => i.scenarioId), ["emotionGeneration"]);
-    close(visual.score, 0.9 * 80.2 / 21 + 10 / axes, "only visual performance");
-    close(speech.score, 0.9 * 4.78 / 21 + 10 / axes, "only voice conversion");
+    close(visual.score, performanceFraction * 80.2 / 21 + directCreditBudget / axes, "only visual performance");
+    close(speech.score, performanceFraction * 4.78 / 21 + directCreditBudget / axes, "only voice conversion");
     for (const row of [visual, speech]) {
       assert.equal(row.measuredAxisCount, 1);
       assert.equal(row.estimatedCount, 0);
@@ -430,7 +436,7 @@ function auditUnscoredExtensionEvidence() {
     for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean"]) {
       const result = get(basis, policy);
       assert.equal(result.inputs.length, 0, "video-only QA keeps its native track");
-      close(result.score, 10 / axes, "standalone published table establishes the seventh ability");
+      close(result.score, directCreditBudget / axes, "standalone published table establishes the seventh ability");
       assert.equal(result.measuredAxisCount, 1);
       assert.equal(result.observedCount, 0, "off-grid evidence has no independent performance input");
       close(result.unknownWeight, 1, "the full performance weight is still unknown");
@@ -465,7 +471,7 @@ function auditExtensionRepeatedPanels() {
       assert.equal(row.observedCount, 1, "repeated ESD panels fill one behavior");
       assert.equal(row.inputs[0].components.length, count, "the selected reports retain all underlying judge readings");
       close(row.inputs[0].raw, value, "complete native panels carry equal report weights");
-      close(row.score, 0.9 * value / 21 + 10 / axes, "one extension ability endorsement across reports");
+      close(row.score, performanceFraction * value / 21 + directCreditBudget / axes, "one extension ability endorsement across reports");
     }
   }
 }
@@ -504,9 +510,9 @@ function auditRepeatPolicies() {
     const latest = select("latest", basis), avg = select("mean", basis);
     assert.deepEqual(rates(latest), [61, 26]);
     assert.deepEqual(rates(avg), [55.5, 16]);
-    close(latest.measuredPerformance, 0.9 * (61 / 14 + 26 / 21), "Moshi latest performance");
-    close(avg.measuredPerformance, 0.9 * (55.5 / 14 + 16 / 21), "Moshi equal-report performance");
-    close(latest.coverageCredit, 20 / axes, "two directly evidenced abilities");
+    close(latest.measuredPerformance, performanceFraction * (61 / 14 + 26 / 21), "Moshi latest performance");
+    close(avg.measuredPerformance, performanceFraction * (55.5 / 14 + 16 / 21), "Moshi equal-report performance");
+    close(latest.coverageCredit, 2 * directCreditBudget / axes, "two directly evidenced abilities");
     close(latest.coverageCredit, avg.coverageCredit, "equal endorsement across policies");
     close(latest.measuredWeight, avg.measuredWeight, "one weight per observed behavior");
     assert.equal(latest.observedCount, 2);
@@ -653,7 +659,7 @@ function auditConfigurationIsolation() {
       }
     }
     const taskOnly = variants.find(row => row.id === scoped[1].id);
-    close(taskOnly.score, 0.9 * observed(target, "tau-i18n", "tau") / 28 + 10 / axes, "source-isolated task deployment");
+    close(taskOnly.score, performanceFraction * observed(target, "tau-i18n", "tau") / 28 + directCreditBudget / axes, "source-isolated task deployment");
   }
   assert.ok(isolated.models.find(model => model.id === target).evidence.tools.some(item => item.runId === "f3-openai"),
     "unassigned evidence remains accessible on the canonical model");
@@ -667,7 +673,7 @@ function auditPairedVoiceReports() {
       const row = ranking.atlasBoard().find(row => row.id === id + "-" + report);
       assert.deepEqual(ranking.boardScoreAxes.filter(axis => row.abilities[axis].measuredEvidence.length), creditedAxes);
       assert.equal(row.inputs.length, 0, "native paired-call endpoints establish evidence only");
-      close(row.score, creditedAxes.length * 10 / axes, id + "/" + report);
+      close(row.score, creditedAxes.length * directCreditBudget / axes, id + "/" + report);
       if (report === "ck-task") {
         assert.ok(row.model.evidence.latency.some(reading => reading.metricId === "ckTaskP50"));
         for (const metric of ["ckTaskHearing", "ckTaskSpeaking"]) {
@@ -719,6 +725,18 @@ for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean
   assert.equal(rows.length, boardIds.length);
   for (const row of rows) auditRow(row, basis, policy);
   auditRanks(rows.filter(row => row.tier === "composite"));
+  const eligible = new Map(rows.filter(row => row.rank).map(row => [row.id, row]));
+  for (const credit of [directCreditBudget, 10, 15]) {
+    const projected = ranking.atlasCreditSensitivity(credit, basis, policy);
+    assert.equal(projected.length, eligible.size);
+    for (const projection of projected) {
+      const row = eligible.get(projection.id);
+      const performance = (row.measuredPerformance + row.estimatedPerformance) / performanceBudget;
+      close(projection.score, (100 - credit) * performance + credit * row.measuredAxisCount / axes, row.id);
+      if (credit === directCreditBudget) assert.equal(projection.rank, row.rank, row.id);
+    }
+    auditRanks(projected);
+  }
   if (args.length) for (const row of rows.filter(row => row.id === args[0] || row.model.id === args[0])) explain(row, basis, policy);
   console.log(`Verified ${rows.length} ${basis}/${policy} board rows.`);
 }
