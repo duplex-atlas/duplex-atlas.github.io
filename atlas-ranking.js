@@ -42,6 +42,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar", "cellAmbientSilent"]
   };
   const capabilities = Object.keys(metricGroups);
+  // The historical reference index and evidence matrix keep their original
+  // scope. The main board has an additional independently scored ability.
+  const boardCapabilities = [...capabilities, "extensions"];
+  const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
+  metricGroups.extensions = ["daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
+    "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
   const capabilityFor = new Map();
   for (const [capability, metrics] of Object.entries(metricGroups)) {
     for (const metric of metrics) capabilityFor.set(metric, capability);
@@ -65,22 +71,40 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   for (const [id, profile] of Object.entries(data.models)) {
     modelsById.set(id, {
       id, profile, name: profile.name, access: accessTypes[profile.access] || "unknown",
-      evidence: Object.fromEntries(capabilities.map(key => [key, []])),
+      evidence: Object.fromEntries(boardCapabilities.map(key => [key, []])),
       auxiliary: [], coverage: 0, fdb: null, panels: []
     });
   }
 
   const runs = new Map();
+  const sourceTables = new Map((data.publishedTables || []).map(table => [table.id, table]));
+  function matchesSourceTable(run, row, metricId, value) {
+    const column = run.sourceTableScores?.[metricId];
+    if (!column) return true;
+    const table = sourceTables.get(run.publishedTable);
+    if (!table || table.url !== data.sources[run.citation]?.url) return false;
+    const index = label => table.columns.findIndex(pair => pair[0] === label);
+    const matches = table.rows.filter(record => record[0] === row.sourceTableName &&
+      Object.entries(row.sourceTableConditions || {}).every(([label, expected]) => record[index(label)] === expected));
+    return matches.length === 1 && matches[0][index(column)] === value;
+  }
   for (const run of data.runs) {
     runs.set(run.id, run);
     for (const row of run.rows) {
       const model = modelsById.get(row.model);
       run.metrics.forEach((metricId, index) => {
         const value = row.values[index];
-        if (!Number.isFinite(value)) return;
+        if (!Number.isFinite(value) || !matchesSourceTable(run, row, metricId, value)) return;
         const entries = model.evidence[capabilityFor.get(metricId)] || model.auxiliary;
-        entries.push({runId: run.id, metricId, value});
+        entries.push({runId:run.id, metricId, value});
       });
+      if (run.family === "esdEmotionBaseline") {
+        const components = esdJudges.map(metricId => ({runId:run.id, metricId, value:valueFor(run, row, metricId)}));
+        if (components.every(item => Number.isFinite(item.value) && item.value >= 0 && item.value <= 100)) {
+          const value = components.reduce((sum, item) => sum + item.value, 0) / components.length;
+          model.evidence.extensions.push({runId:run.id, metricId:"esdJudgeMean", value, components});
+        }
+      }
     }
   }
 
@@ -150,13 +174,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     latency: {family: "f15", metricId: "stop"},
     dialogue: {family: "interaction", metricId: "ground"},
     tools: {family: "f3", metricId: "pass"},
-    control: {family: "act", metricId: "silentI"}
+    control: {family: "act", metricId: "silentI"},
+    extensions: {family:"visoff", metricId:"daily"}
   };
   // A stop time in seconds has no validated cross-report percentage scale.
   // Its native value can still be ranked inside a verified timing group.
   // Preserve the original five-reference index for its existing callers.
   const scoreAxes = ["interrupt", "continuation", "turn", "dialogue", "tools"];
-  const boardScoreAxes = capabilities.filter(key => key !== "latency");
+  const boardScoreAxes = boardCapabilities.filter(key => key !== "latency");
 
   function atlasAbility(model, ability) {
     const {family, metricId} = referenceMeasures[ability];
@@ -252,6 +277,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       scenario("instructedSilence", "Stay silent on request", "按要求保持静默", metric("act", "silentP"), metric("act", "silentI")),
       scenario("proactiveStart", "Speak when the context calls for it", "情境需要时主动开口", metric("act", "initN")),
       scenario("listenerFeedback", "Give a brief acknowledgment as the listener", "作为听者适时简短附和", metric("interaction", "ibAgentBcPass"))
+    ],
+    extensions: [
+      scenario("visualQA", "Answer questions about a complete audio–video clip", "根据完整的音视频片段回答问题",
+        nativeRoutes(referenceMeasures.extensions, metric("visoff", "world"))),
+      scenario("emotionRecognition", "Recognize emotion in an audiovisual clip", "识别音视频片段中的情绪",
+        metric("streamingbenchER", "sbEmotionAcc")),
+      scenario("emotionGeneration", "Produce the requested emotion in converted speech", "在语音转换中表达指定情绪",
+        metric("esdEmotionBaseline", "esdJudgeMean"))
     ]
   };
 
@@ -287,7 +320,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"]},
     control: {f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
-      duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]}
+      duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
+    extensions: {vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
+      miniMeld:["meldEmotion"], miniAffectControl:["esdControl"], esdEmotionBaseline:esdJudges}
   };
   for (const [axis, families] of Object.entries(additionalEvidence)) {
     for (const [family, metricIds] of Object.entries(families)) {
@@ -306,6 +341,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // The registered ACT performance conditions use the original English + Chinese
   // panel. Other language slices can independently establish direct evidence.
   function eligiblePerformanceRow(run, modelId) {
+    if (run.family === "visoff") {
+      const modalities = run.rows.find(row => row.model === modelId)?.inputModalities || run.inputModalities;
+      return modalities?.length === 2 && modalities.includes("audio") && modalities.includes("video");
+    }
     if (run.family !== "act") return true;
     const languages = globalThis.atlasConditions?.actLanguages?.(run, modelId) || run.rows.find(row => row.model === modelId)?.languages;
     return run.id === "act" && languages?.length === 2 && languages.includes("en") && languages.includes("zh");
@@ -399,6 +438,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       } else {
         const matching = includeEstimates ? (estimates?.byModel.get(model.id) || []).filter(row =>
           row.transfer?.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
+          (family !== "visoff" || eligiblePerformanceRow(runs.get(row.transfer.target.runId), model.id)) &&
           (!model.boardConfig || [row.transfer.target.runId, row.transfer.source.runId]
             .every(id => model.boardConfig.runIds.includes(id)))) : [];
         if (matching.length > 1) return null;
@@ -414,7 +454,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       const scope = metricId === "f3EasyPass" ? singleStepShare : 1;
       if (!Number.isFinite(scope) || scope <= 0 || scope > 1) return null;
       const score = data.metrics[metricId].direction === "down" ? 100 - raw : raw;
-      return {axis, family, metricId, runId, raw, score, sourceRunId, sourceMetricId, otherReadings, repeatSelection,
+      const components = repeatSelection
+        ? repeatSelection.readings.filter(item => repeatSelection.usedRunIds.includes(item.runId)).flatMap(item => item.components || [])
+        : reading?.components;
+      return {axis, family, metricId, runId, raw, score, sourceRunId, sourceMetricId, otherReadings, repeatSelection, components,
         kind:estimateId ? "estimated" : "observed", estimateId, scope};
     }
     return null;
@@ -438,7 +481,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   function selectPerformance(model, includeEstimates, repeatPolicy) {
     const abilities = {};
     const inputs = [];
-    for (const axis of capabilities) {
+    for (const axis of boardCapabilities) {
       const definitions = boardScenarios[axis] || [];
       const scenarios = definitions.map(({id, label, protocols}) => {
         const scenarioWeight = 1 / (boardScoreAxes.length * definitions.length);
@@ -478,11 +521,13 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // transfer. A repeated result may establish participation even when it has
   // no uniquely comparable performance score.
   const endorsementCache = new Map();
+  const extensionProfiles = globalThis.buildAtlasExtensions?.(data);
   function directEndorsements(model, directInputs) {
     const configs = directInputs.flatMap(i => usedSourceRuns(i).map(runId => setup(model.id, runId, i.metricId)));
     const selected = new Set(directInputs.flatMap(i => usedSourceRuns(i).map(runId => runId + "/" + i.metricId)));
     const candidates = [];
     for (const reading of [...Object.values(model.evidence).flat(), ...model.auxiliary]) {
+      if (reading.components) continue; // The component observations already establish direct evidence.
       const {runId, metricId, value:raw} = reading;
       const run = runs.get(runId);
       const axis = endorsementAxes.get(run.family + "/" + metricId);
@@ -494,8 +539,17 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
     // When no scored source resolves a disagreement between additional
     // deployments, withhold those conflicting sources instead of choosing one.
-    return candidates.filter(item => item.scored || candidates.every(other => !conflicting([item.config, other.config])))
+    const accepted = candidates.filter(item => item.scored || candidates.every(other => !conflicting([item.config, other.config])))
       .map(({axis, runId, metricId, raw}) => ({axis, runId, metricId, raw}));
+    if (extensionProfiles && !accepted.some(item => item.axis === "extensions")) {
+      // Some authors publish only a table. An exact model with a native result
+      // can earn the single credit even when none of its runs has a scored slot.
+      const supplement = Object.values(extensionProfiles.forModel(model)).flat().find(item =>
+        !item.runId && item.value >= 0 && (item.unit !== "%" || item.value <= 100));
+      if (supplement) accepted.push({axis:"extensions", raw:supplement.value, supplement,
+        family:supplement.tableId || "dailyServing"});
+    }
+    return accepted;
   }
 
   function boardRow(model, includeEstimates, repeatPolicy) {
@@ -517,11 +571,13 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
     const measuredAxisCount = boardScoreAxes.filter(axis => abilities[axis].measuredEvidence.length).length;
     const axisCount = boardScoreAxes.filter(axis => abilities[axis].score !== null).length;
-    const sourceRunIds = [...inputs.flatMap(usedSourceRuns), ...evidence.map(e => e.runId)];
-    const sourceFamilies = [...new Set(sourceRunIds.map(runId => runs.get(runId).family))];
+    const sourcedEvidence = evidence.filter(item => item.runId);
+    const sourceRunIds = [...inputs.flatMap(usedSourceRuns), ...sourcedEvidence.map(e => e.runId)];
+    const sourceFamilies = [...new Set([...sourceRunIds.map(runId => runs.get(runId).family),
+      ...evidence.filter(item => item.supplement).map(item => item.family)])];
     const configurationConflict = conflicting([
       ...inputs.flatMap(i => usedSourceRuns(i).map(runId => setup(model.id, runId, i.sourceMetricId))),
-      ...evidence.map(e => setup(model.id, e.runId, e.metricId))
+      ...sourcedEvidence.map(e => setup(model.id, e.runId, e.metricId))
     ]);
     const observed = inputs.filter(item => item.kind === "observed");
     const estimated = inputs.filter(item => item.kind === "estimated");

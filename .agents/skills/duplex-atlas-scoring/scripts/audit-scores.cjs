@@ -4,7 +4,7 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(__dirname, "../../../..");
-for (const file of ["atlas-data.js", "atlas-conditions.js", "atlas-transfer.js", "atlas-estimates.js", "atlas-ranking.js"]) {
+for (const file of ["atlas-data.js", "atlas-conditions.js", "atlas-transfer.js", "atlas-estimates.js", "atlas-extensions.js", "atlas-ranking.js"]) {
   require(path.join(root, file));
 }
 const data = globalThis.DUPLEX_ATLAS;
@@ -21,7 +21,14 @@ function close(actual, expected, label) {
 
 function observed(model, runId, metricId) {
   const run = runs.get(runId);
-  return run?.rows.find(row => row.model === model)?.values[run.metrics.indexOf(metricId)];
+  const source = run?.rows.find(row => row.model === model);
+  if (!source) return undefined;
+  if (metricId === "esdJudgeMean") {
+    const values = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"]
+      .map(judge => source.values[run.metrics.indexOf(judge)]);
+    return values.every(v => Number.isFinite(v) && v >= 0 && v <= 100) ? mean(values) : undefined;
+  }
+  return source.values[run.metrics.indexOf(metricId)];
 }
 
 // Fixed conditions per behavior. Equivalent native routes compete for a single condition.
@@ -32,7 +39,12 @@ const testsPerBehavior = {
   dialogue: {grounding: 1, spokenResult: 1},
   tools: {strictCalls: 1, multiTool: 1, changedRequest: 1, endToEndTask: 1},
   control: {instructedSilence: 2, proactiveStart: 1, listenerFeedback: 1},
+  extensions: {visualQA: 1, emotionRecognition: 1, emotionGeneration: 1},
 };
+
+assert.deepEqual(ranking.boardScoreAxes, Object.keys(testsPerBehavior));
+assert.equal(Object.values(testsPerBehavior).flatMap(Object.keys).length, 22);
+const axes = 7;
 
 function auditRow(row, basis, policy) {
   const label = `${basis}/${policy}/${row.id}`;
@@ -44,10 +56,22 @@ function auditRow(row, basis, policy) {
   for (const [id, counts] of Object.entries(testsPerBehavior)) {
     const axis = row.abilities[id];
     const numBehaviors = Object.keys(counts).length;
-    const behaviorWeight = 1 / (6 * numBehaviors);
+    const behaviorWeight = 1 / (axes * numBehaviors);
     assert.deepEqual(axis.scenarios.map(s => s.id), Object.keys(counts), label);
     const evidenceKeys = new Set();
     for (const witness of axis.measuredEvidence) {
+      if (witness.supplement) {
+        const item = witness.supplement;
+        assert.equal(id, "extensions", label);
+        assert.ok(!row.config && !witness.runId && !witness.metricId, label);
+        assert.ok(item.sourceUrl && item.label && item.unit, label);
+        if (item.tableId) assert.equal(data.publishedTables.find(t => t.id === item.tableId)?.url, item.sourceUrl, label);
+        else assert.equal(data.sources.dailyServing?.url, item.sourceUrl, label);
+        close(witness.raw, item.value, label);
+        evidenceKeys.add(JSON.stringify([witness.family,item.label]));
+        sourceFamilies.add(witness.family);
+        continue;
+      }
       const run = runs.get(witness.runId);
       scoped(witness.runId);
       assert.ok(run && data.sources[run.citation]?.url, `${label} lacks public endorsement source`);
@@ -59,7 +83,7 @@ function auditRow(row, basis, policy) {
       sourceFamilies.add(run.family);
     }
     const credited = evidenceKeys.size > 0;
-    const axisCredit = credited ? 10 / 6 : 0;
+    const axisCredit = credited ? 10 / axes : 0;
     if (credited) measuredAxes++;
     close(axis.coverageCredit, axisCredit, label);
     let used = 0, axisPoints = 0;
@@ -104,6 +128,16 @@ function auditRow(row, basis, policy) {
         // Tables 2 and 4 of the original FDB v3 report uniquely determine 36 single-step cases out of 100.
         const scope = input.metricId === "f3EasyPass" ? 36 / 100 : 1;
         const weight = scope * behaviorWeight / testCount;
+        if (input.metricId === "esdJudgeMean" && input.kind === "observed") {
+          const judgeIds = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
+          assert.equal(input.components.length, judgeIds.length * sourceIds.length, label);
+          for (const id of sourceIds) {
+            const judges = input.components.filter(component => component.runId === id);
+            assert.deepEqual(new Set(judges.map(c => c.metricId)), new Set(judgeIds), label);
+            for (const c of judges) close(c.value, observed(modelId, id, c.metricId), label);
+          }
+          close(input.raw, mean(input.components.map(c => c.value)), label);
+        }
         const score = data.metrics[input.metricId].direction === "down" ? 100 - input.raw : input.raw;
         close(input.score, score, label);
         close(input.weight, weight, label);
@@ -137,7 +171,7 @@ function auditRow(row, basis, policy) {
     close(axis.performancePoints, axisPoints, label);
     if (used || credited) {
       axesUsed++;
-      close(axis.score, 6 * (axisPoints + axisCredit), label);
+      close(axis.score, axes * (axisPoints + axisCredit), label);
     } else {
       assert.equal(axis.score, null, label);
     }
@@ -154,7 +188,7 @@ function auditRow(row, basis, policy) {
   assert.ok(unknownWeight >= -1e-8, label);
   close(row.measuredPerformance, measuredPerformance, label);
   close(row.estimatedPerformance, estimatedPerformance, label);
-  const coverageCredit = 10 * measuredAxes / 6;
+  const coverageCredit = 10 * measuredAxes / axes;
   close(row.coverageCredit, coverageCredit, label);
   if (!axesUsed || row.configurationConflict) {
     assert.equal(row.tier, "unscored", label);
@@ -177,6 +211,8 @@ function isolatedRow(modelId, runId, values) {
   const model = run.rows.find(r => r.model === modelId);
   model.values = run.metrics.map(metric => values[metric] ?? null);
   copy.runs = [run];
+  copy.publishedTables = copy.publishedTables.filter(table => table.id === run.publishedTable);
+  copy.servingComparison = null;
   copy.transferSpecs = [];
   // Retain the verified original FDB partition even though this fixture contains a single run.
   const subsetOnly = {rows: [], byModel: new Map(), fdbSingleStepShare: estimates.fdbSingleStepShare};
@@ -185,7 +221,7 @@ function isolatedRow(modelId, runId, values) {
 
 function auditEndorsements() {
   const first = isolatedRow("mini", "act", {initN: 0});
-  close(first.score, 10 / 6, "first direct zero");
+  close(first.score, 10 / axes, "first direct zero");
   close(first.measuredPerformance, 0, "zero-success performance");
   assert.equal(first.measuredAxisCount, 1);
   assert.equal(isolatedRow("mini", "act", {}).score, null);
@@ -196,40 +232,40 @@ function auditEndorsements() {
   const twice = isolatedRow("mini", "act", {silentP: silent, initN: 0});
   assert.equal(twice.abilities.control.measuredEvidence.length, 2);
   close(twice.score, once.score, "additional zero in an already tested ability");
-  close(twice.coverageCredit, 10 / 6, "one credit for both tests");
+  close(twice.coverageCredit, 10 / axes, "one credit for both tests");
 
   const englishOnly = isolatedRow("vita15", "act", {silentP: 100});
   assert.equal(englishOnly.inputs.length, 0, "English-only silence cannot fill the bilingual performance slot");
-  close(englishOnly.coverageCredit, 10 / 6, "English-only silence establishes control");
+  close(englishOnly.coverageCredit, 10 / axes, "English-only silence establishes control");
   const contentAndTiming = isolatedRow("vita15", "act-content-timing", {actUserContent: 3, actUserLatency: 2});
   assert.equal(contentAndTiming.inputs.length, 0);
-  close(contentAndTiming.score, 10 / 6, "native content establishes dialogue quality");
+  close(contentAndTiming.score, 10 / axes, "native content establishes dialogue quality");
   assert.equal(contentAndTiming.abilities.dialogue.measuredEvidence[0].metricId, "actUserContent");
 
   const other = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82});
   const weak = isolatedRow("qao30", "f15-qwen", {bc: 98, side: 82, bg: 26});
   close(weak.coverageCredit, other.coverageCredit, "same continuation credit");
-  close(weak.score - other.score, 0.9 * 26 / 18, "weak result adds performance");
-  close(weak.measuredPerformance, 10.3, "98%, 82%, 26% fill all three continuation behaviors");
+  close(weak.score - other.score, 0.9 * 26 / 21, "weak result adds performance");
+  close(weak.measuredPerformance, 0.9 * (98 + 82 + 26) / 21, "98%, 82%, 26% fill all three continuation behaviors");
 
   const rawOnly = isolatedRow("grok3", "joi-tools", {joiPassSingle: 96.67});
   assert.equal(rawOnly.inputs.length, 0, "Joi single tool is outside the fixed performance grid");
   close(rawOnly.measuredWeight, 0, "raw-only evidence");
-  close(rawOnly.score, 10 / 6, "raw-only tool result establishes the ability");
+  close(rawOnly.score, 10 / axes, "raw-only tool result establishes the ability");
   assert.equal(rawOnly.abilities.tools.measuredEvidence[0].metricId, "joiPassSingle");
 
   const tau = isolatedRow("gem4", "tau", {tau: 79.6});
   assert.equal(tau.inputs.length, 1, "one native end-to-end performance result");
   assert.equal(tau.abilities.tools.measuredEvidence[0].metricId, "tau");
   assert.equal(tau.inputs[0].scenarioId, "endToEndTask");
-  close(tau.measuredPerformance, 2.985, "79.6% earns its share of the 3.75 end-to-end task points");
-  close(tau.coverageCredit, 10 / 6, "one task-execution credit");
-  close(tau.score, 2.985 + 10 / 6, "Tau native task performance and ability credit");
+  close(tau.measuredPerformance, 0.9 * 79.6 / 28, "79.6% of the fixed end-to-end task share");
+  close(tau.coverageCredit, 10 / axes, "one task-execution credit");
+  close(tau.score, 0.9 * 79.6 / 28 + 10 / axes, "Tau native task performance and ability credit");
 
   const easy = isolatedRow("rt15", "f3-difficulty", {f3EasyPass: 75});
-  close(easy.measuredWeight, 0.36 / 24, "36 of 100 original FDB cases");
-  close(easy.measuredPerformance, 0.9 * 75 * 0.36 / 24, "single-step performance scope");
-  close(easy.coverageCredit, 10 / 6, "full task-execution credit from one direct subset");
+  close(easy.measuredWeight, 0.36 / 28, "36 of 100 original FDB cases");
+  close(easy.measuredPerformance, 0.9 * 75 * 0.36 / 28, "single-step performance scope");
+  close(easy.coverageCredit, 10 / axes, "full task-execution credit from one direct subset");
   assert.equal(isolatedRow("qao30", "f15-qwen", {stop: 0.5}).score, null, "timing alone");
 
   const mixed = ranking.atlasBoard("mixed");
@@ -257,7 +293,7 @@ function auditNativeRoutes() {
   const select = (mode = "measured", prediction) => globalThis.buildAtlasRanking(copy, prediction)
     .atlasBoard(mode).find(row => row.id === "freeze");
   for (const [metricId, otherMetric, weight] of [
-    ["interrupt", "ibInterruptPass", 1 / 12], ["bc", "ibUserBcPass", 1 / 18]
+    ["interrupt", "ibInterruptPass", 1 / 14], ["bc", "ibUserBcPass", 1 / 21]
   ]) {
     set(primary, metricId, 0);
     set(secondary, otherMetric, 95);
@@ -291,8 +327,147 @@ function auditNativeRoutes() {
   assert.equal(select().inputs.length, 1, "an explicitly attributed copy does not occupy another route");
   const pre = isolatedRow("mini", "act", {silentP: 100});
   const preAndIn = isolatedRow("mini", "act", {silentP: 100, silentI: 100});
-  close(pre.measuredPerformance, 2.5, "pre-session silence is one of two distinct conditions");
-  close(preAndIn.measuredPerformance, 5, "both distinct silence conditions fill the behavior");
+  close(pre.measuredPerformance, 90 / 42, "pre-session silence is one of two distinct conditions");
+  close(preAndIn.measuredPerformance, 90 / 21, "both distinct silence conditions fill the behavior");
+}
+
+function auditExtensionSources() {
+  const sourceColumn = (id, sourceName, column, condition) => {
+    const table = data.publishedTables.find(table => table.id === id);
+    const index = name => table.columns.findIndex(col => col[0] === name);
+    const rows = table.rows.filter(row => row[0] === sourceName &&
+      (!condition || row[index(condition[0])] === condition[1]));
+    assert.equal(rows.length, 1, id);
+    assert.ok(index(column) >= 0, id);
+    return rows[0][index(column)];
+  };
+  const sourceCells = [
+    ["q3", "daily-av-author", "daily", "dailyomni-av", "Qwen3-Omni-30B-A3B-Instruct (Open)", "Average"],
+    ["vita15", "world-av-author", "world", "worldsense-official", "VITA-1.5", "Average", ["Modality","A+V"]],
+    ["vita15", "streamingbench-er-author", "sbEmotionAcc", "streamingbench-omnisource", "VITA-1.5", "ER"]
+  ];
+  for (const [model, run, metric, table, name, column, condition] of sourceCells) {
+    close(observed(model, run, metric), sourceColumn(table, name, column, condition), run);
+  }
+  const copies = [
+    ["mini", "openbmb-clip-qa", "daily", 80.2],
+    ["mini", "openbmb-clip-qa", "world", 55.7],
+    ["mini", "affect-generation", "esdMatchEmotion2vec", 2.07],
+    ["mini", "affect-generation", "esdMatchQwen3", 7.88],
+    ["mini", "affect-generation", "esdMatchWavlm", 4.39]
+  ];
+  for (const [model, run, metric, value] of copies) close(observed(model, run, metric), value, run);
+
+  const measuredZero = isolatedRow("mini", "openbmb-clip-qa", {daily:0, world:100});
+  close(measuredZero.abilities.extensions.performancePoints, 0, "zero on preferred audiovisual dataset");
+  close(measuredZero.coverageCredit, 10 / axes, "seventh-axis measured zero earns credit");
+  assert.equal(measuredZero.inputs[0].metricId, "daily");
+  const fallback = isolatedRow("mini", "openbmb-clip-qa", {world:100});
+  assert.equal(fallback.inputs[0].metricId, "world");
+  close(fallback.measuredPerformance, 90 / 21, "documented fallback fills one behavior");
+  const unverifiedTrack = isolatedRow("vo", "visoff", {daily:100});
+  close(unverifiedTrack.score, 10 / axes, "unverified input modality establishes evidence only");
+  const native = isolatedRow("mini", "affect-perception", {meldEmotion:100});
+  assert.equal(native.inputs.length, 0, "native MELD score has no registered percent scale");
+  close(native.score, 10 / axes, "MELD establishes the seventh ability");
+  const styleOnly = isolatedRow("mini", "affect-generation-openbmb", {expressoControl:100});
+  assert.equal(styleOnly.score, null, "style alone does not establish emotion");
+  const synthesis = isolatedRow("mini", "affect-generation-openbmb", {esdControl:100});
+  close(synthesis.score, 10 / axes, "synthesis earns only direct credit");
+  const partial = isolatedRow("mini", "affect-generation", {esdMatchEmotion2vec:100, esdMatchWavlm:75, esdJudgeMean:100});
+  assert.equal(partial.inputs.length, 0, "two judges cannot supply a complete panel");
+  close(partial.score, 10 / axes, "partial measured judge panel earns direct credit");
+  const empty = isolatedRow("mini", "affect-generation", {esdJudgeMean:100});
+  assert.equal(empty.score, null, "an unsupported derived number cannot establish direct evidence");
+  const esdRun = runs.get("affect-generation");
+  assert.ok(!esdRun.metrics.includes("esdJudgeMean"), "an Atlas mean is not a fourth source metric");
+  for (const row of esdRun.rows) assert.equal(row.values.length, esdRun.metrics.length, "one raw cell per original metric");
+  const adjusted = isolatedRow("mini", "affect-generation",
+    {esdMatchEmotion2vec:20, esdMatchQwen3:35, esdMatchWavlm:50});
+  close(adjusted.inputs[0].raw, 35, "the derived input follows the three original judge rates");
+  const allZero = isolatedRow("mini", "affect-generation",
+    {esdMatchEmotion2vec:0, esdMatchQwen3:0, esdMatchWavlm:0, esdJudgeMean:0});
+  close(allZero.abilities.extensions.performancePoints, 0, "three measured zeroes are retained");
+  assert.equal(allZero.inputs[0].components.length, 3);
+  assert.equal(allZero.inputs.length, 1, "three judges share one behavior");
+  close(allZero.score, 10 / axes, "judges earn a single direct credit");
+
+  const copy = structuredClone(data);
+  copy.boardConfigurations = [
+    {id:"audit-mini-visual", modelId:"mini", label:"Vision", sourceIds:["miniMeld"], runIds:["openbmb-clip-qa"]},
+    {id:"audit-mini-speech", modelId:"mini", label:"Speech", sourceIds:["esdEmotionBaseline"], runIds:["affect-generation"]}
+  ];
+  const engine = globalThis.buildAtlasRanking(copy, {byModel:new Map()});
+  for (const basis of ["measured", "mixed"]) for (const policy of ["latest","mean"]) {
+    const board = engine.atlasBoard(basis, policy);
+    const visual = board.find(row => row.id === "audit-mini-visual");
+    const speech = board.find(row => row.id === "audit-mini-speech");
+    assert.deepEqual(visual.inputs.map(i => i.scenarioId), ["visualQA"]);
+    assert.deepEqual(speech.inputs.map(i => i.scenarioId), ["emotionGeneration"]);
+    close(visual.score, 0.9 * 80.2 / 21 + 10 / axes, "only visual performance");
+    close(speech.score, 0.9 * 4.78 / 21 + 10 / axes, "only voice conversion");
+    for (const row of [visual, speech]) {
+      assert.equal(row.measuredAxisCount, 1);
+      assert.equal(row.estimatedCount, 0);
+      assert.ok(row.abilities.extensions.measuredEvidence.every(w => row.config.runIds.includes(w.runId)));
+    }
+  }
+}
+
+function auditUnscoredExtensionEvidence() {
+  const copy = structuredClone(data);
+  copy.runs = [];
+  copy.publishedTables = copy.publishedTables.filter(table => table.id === "dailyomni-v");
+  copy.servingComparison = null;
+  const table = copy.publishedTables[0];
+  const row = table.rows.find(row => row[0] === "Qwen3-Omni-30B-A3B-Instruct (Open)");
+  const score = table.columns.findIndex(c => c[0] === "Average");
+  assert.ok(row && score >= 0);
+  const get = (basis, policy) => globalThis.buildAtlasRanking(copy, {byModel:new Map()})
+    .atlasBoard(basis, policy).find(model => model.id === "q3");
+  for (const value of [row[score], 0]) {
+    row[score] = value;
+    for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean"]) {
+      const result = get(basis, policy);
+      assert.equal(result.inputs.length, 0, "video-only QA keeps its native track");
+      close(result.score, 10 / axes, "standalone published table establishes the seventh ability");
+      assert.equal(result.measuredAxisCount, 1);
+      assert.equal(result.observedCount, 0, "off-grid evidence has no independent performance input");
+      close(result.unknownWeight, 1, "the full performance weight is still unknown");
+      const witnesses = result.abilities.extensions.measuredEvidence;
+      assert.equal(witnesses.length, 1);
+      assert.equal(witnesses[0].supplement.tableId, table.id);
+      assert.equal(witnesses[0].supplement.sourceUrl, table.url);
+      close(witnesses[0].raw, value, table.id);
+    }
+  }
+  row[score] = null;
+  assert.equal(get("measured", "latest").score, null, "empty author-table score supplies no credit");
+}
+
+function auditExtensionRepeatedPanels() {
+  const copy = structuredClone(data);
+  const first = copy.runs.find(run => run.id === "affect-generation");
+  const second = structuredClone(first);
+  second.id = "audit-repeat-emotion";
+  second.rows = [{model:"mini", values:second.metrics.map(key => ({
+    esdMatchEmotion2vec:30, esdMatchQwen3:60, esdMatchWavlm:90, esdJudgeMean:60
+  })[key] ?? null)}];
+  copy.runs = [first, second];
+  copy.repeatPanels = [{family:first.family, models:["mini"], metrics:["esdJudgeMean"], reports:[
+    {runId:first.id, reportId:first.id, date:"2025-11-01"},
+    {runId:second.id, reportId:second.id, date:"2026-11-01"}
+  ]}];
+  const engine = globalThis.buildAtlasRanking(copy, {byModel:new Map()});
+  for (const basis of ["mixed", "measured"]) {
+    for (const [policy, value, count] of [["latest",60,3], ["mean",(60 + 4.78) / 2,6]]) {
+      const row = engine.atlasBoard(basis, policy).find(row => row.id === "mini");
+      assert.equal(row.observedCount, 1, "repeated ESD panels fill one behavior");
+      assert.equal(row.inputs[0].components.length, count, "the selected reports retain all underlying judge readings");
+      close(row.inputs[0].raw, value, "complete native panels carry equal report weights");
+      close(row.score, 0.9 * value / 21 + 10 / axes, "one extension ability endorsement across reports");
+    }
+  }
 }
 
 function auditRanks(rows) {
@@ -329,9 +504,9 @@ function auditRepeatPolicies() {
     const latest = select("latest", basis), avg = select("mean", basis);
     assert.deepEqual(rates(latest), [61, 26]);
     assert.deepEqual(rates(avg), [55.5, 16]);
-    close(latest.measuredPerformance, 61 * 0.075 + 26 * 0.05, "Moshi latest performance");
-    close(avg.measuredPerformance, 55.5 * 0.075 + 16 * 0.05, "Moshi equal-report performance");
-    close(latest.coverageCredit, 20 / 6, "two directly evidenced abilities");
+    close(latest.measuredPerformance, 0.9 * (61 / 14 + 26 / 21), "Moshi latest performance");
+    close(avg.measuredPerformance, 0.9 * (55.5 / 14 + 16 / 21), "Moshi equal-report performance");
+    close(latest.coverageCredit, 20 / axes, "two directly evidenced abilities");
     close(latest.coverageCredit, avg.coverageCredit, "equal endorsement across policies");
     close(latest.measuredWeight, avg.measuredWeight, "one weight per observed behavior");
     assert.equal(latest.observedCount, 2);
@@ -478,7 +653,7 @@ function auditConfigurationIsolation() {
       }
     }
     const taskOnly = variants.find(row => row.id === scoped[1].id);
-    close(taskOnly.score, 0.9 * observed(target, "tau-i18n", "tau") / 24 + 10 / 6, "source-isolated task deployment");
+    close(taskOnly.score, 0.9 * observed(target, "tau-i18n", "tau") / 28 + 10 / axes, "source-isolated task deployment");
   }
   assert.ok(isolated.models.find(model => model.id === target).evidence.tools.some(item => item.runId === "f3-openai"),
     "unassigned evidence remains accessible on the canonical model");
@@ -488,11 +663,11 @@ function auditPairedVoiceReports() {
   for (const [id, values] of [["gptlive", [1137,1358,3.4,0,100]], ["gptlive11", [1326,1428,2.9,0,100]]]) {
     const endpoints = ["spekoFirstSoundMs", "spekoAnswerMs", "spekoOvertalk", "spekoEarlyAnswer", "spekoResponseCoverage"];
     assert.deepEqual(endpoints.map(metric => observed(id, "speko-duplex-20261120", metric)), values);
-    for (const [report, axes] of [["speko", ["turn"]], ["cellcog", ["tools","control"]], ["platin", ["dialogue"]], ["ck-task", ["turn","tools"]]]) {
+    for (const [report, creditedAxes] of [["speko", ["turn"]], ["cellcog", ["tools","control"]], ["platin", ["dialogue"]], ["ck-task", ["turn","tools"]]]) {
       const row = ranking.atlasBoard().find(row => row.id === id + "-" + report);
-      assert.deepEqual(ranking.boardScoreAxes.filter(axis => row.abilities[axis].measuredEvidence.length), axes);
+      assert.deepEqual(ranking.boardScoreAxes.filter(axis => row.abilities[axis].measuredEvidence.length), creditedAxes);
       assert.equal(row.inputs.length, 0, "native paired-call endpoints establish evidence only");
-      close(row.score, axes.length * 10 / 6, id + "/" + report);
+      close(row.score, creditedAxes.length * 10 / axes, id + "/" + report);
       if (report === "ck-task") {
         assert.ok(row.model.evidence.latency.some(reading => reading.metricId === "ckTaskP50"));
         for (const metric of ["ckTaskHearing", "ckTaskSpeaking"]) {
@@ -508,14 +683,17 @@ function explain(row, basis, policy) {
   console.log(`Sources: ${row.observedCount} observed, ${row.estimatedCount} estimated; tested protocols: ${row.sourceFamilies.join(", ") || "—"}`);
   if (row.configurationConflict) console.log("Conflicting reported configurations suppress the composite.");
   if (row.fullCoverageRange) {
-    console.log(`Performance: ${fmt(row.measuredPerformance)} measured + ${fmt(row.estimatedPerformance)} estimated; ability credit: ${fmt(row.coverageCredit)} points (${row.measuredAxisCount}/6 directly evidenced)`);
+    console.log(`Performance: ${fmt(row.measuredPerformance)} measured + ${fmt(row.estimatedPerformance)} estimated; ability credit: ${fmt(row.coverageCredit)} points (${row.measuredAxisCount}/${axes} directly evidenced)`);
     console.log(`Fixed performance-test weight: ${fmt(100 * row.measuredWeight)}% measured, ${fmt(100 * row.estimatedWeight)}% estimated, ${fmt(100 * row.unknownWeight)}% unknown`);
     console.log("Current total to perfect results on unknown tests and evidence for every remaining ability:", row.fullCoverageRange.map(fmt).join(" to "));
   }
   for (const axis of ranking.boardScoreAxes) {
     const ability = row.abilities[axis];
     console.log(`  ${axis} ${fmt(ability.score)} (${ability.coveredScenarios}/${ability.scenarios.length} behaviors)`);
-    for (const witness of ability.measuredEvidence) console.log(`    direct ability evidence · ${witness.runId}/${witness.metricId} · raw ${witness.raw}`);
+    for (const witness of ability.measuredEvidence) {
+      const source = witness.supplement ? witness.supplement.sourceUrl : witness.runId + "/" + witness.metricId;
+      console.log(`    direct ability evidence · ${source} · raw ${witness.raw}`);
+    }
     for (const item of ability.inputs) {
       const source = item.estimateId ? ` from ${item.sourceRunId}/${item.sourceMetricId} via ${item.estimateId}` : "";
       console.log(`    ${item.scenarioId} · ${item.runId}/${item.metricId} · ${item.kind}${source} · raw ${item.raw} · score ${fmt(item.score)} · weight ${(100 * item.weight).toFixed(2)}% · points ${item.contribution.toFixed(3)}`);
@@ -547,6 +725,10 @@ for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean
 auditEndorsements();
 console.log("Verified first direct zero, same-ability repeats, weak measurements, off-grid evidence and identical credit on both boards.");
 auditNativeRoutes();
+auditExtensionSources();
+auditExtensionRepeatedPanels();
+auditUnscoredExtensionEvidence();
+console.log("Verified audiovisual input modes, source-table columns, seven fixed credit shares, three-judge panels and modality-specific deployments.");
 console.log("Verified native route precedence, held-out reports, estimates, conflicting repeats, silence conditions and end-to-end task points.");
 auditRepeatPolicies();
 auditRepeatRegistry();

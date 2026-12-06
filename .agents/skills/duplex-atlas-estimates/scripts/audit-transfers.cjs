@@ -1,5 +1,6 @@
 "use strict";
 
+const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(__dirname, "../../../..");
 for (const file of ["atlas-data.js", "atlas-conditions.js", "atlas-transfer.js"]) {
@@ -26,6 +27,24 @@ const runs = new Map(data.runs.map(run => [run.id, run]));
 const {rows, diagnostics} = globalThis.buildAtlasTransfers(data, selected);
 console.log(`Atlas ${data.revision} | ${selected.length} transfer specification(s)`);
 
+// A newly observed target, including zero, retires its prediction in the same
+// configuration. Use a copy so the published data and other candidates are unchanged.
+function auditMeasuredReplacement(prediction, spec) {
+  const copy = structuredClone(data);
+  const target = copy.runs.find(run => run.id === prediction.transfer.target.runId);
+  const metricIndex = target.metrics.indexOf(prediction.transfer.target.metricId);
+  assert.ok(metricIndex >= 0, spec.id);
+  let row = target.rows.find(row => row.model === prediction.modelId);
+  if (!row) {
+    row = {model: prediction.modelId, values: Array(target.metrics.length).fill(null)};
+    target.rows.push(row);
+  }
+  assert.ok(row.values[metricIndex] == null, "published target still missing before replacement");
+  row.values[metricIndex] = 0;
+  const replay = globalThis.buildAtlasTransfers(copy, [spec]);
+  assert.ok(!replay.rows.some(result => result.modelId === prediction.modelId), "observed target zero suppresses transfer");
+}
+
 function printFolds(label, folds, mae, copyMae, meanMae) {
   if (!folds.length) {
     console.log(`  ${label} | no holdout prediction | error unknown`);
@@ -42,6 +61,16 @@ function printFolds(label, folds, mae, copyMae, meanMae) {
 
 for (const [index, spec] of selected.entries()) {
   const diagnostic = diagnostics[index];
+  for (const prediction of rows.filter(row => row.id === spec.id)) {
+    const t = prediction.transfer;
+    assert.ok(Number.isFinite(t.offset) && Number.isFinite(t.sourceValue), spec.id);
+    assert.ok(Math.abs(prediction.value - (t.sourceValue + t.offset)) < 1e-9, "report the fitted point prediction on its native scale");
+    assert.ok(prediction.value >= 0 && prediction.value <= 100, spec.id);
+    assert.equal(data.metrics[t.source.metricId]?.unit, "%", spec.id);
+    assert.equal(data.metrics[t.target.metricId]?.unit, "%", spec.id);
+    assert.equal(data.metrics[t.source.metricId]?.direction, data.metrics[t.target.metricId]?.direction, spec.id);
+    auditMeasuredReplacement(prediction, spec);
+  }
   console.log(`\n${spec.id} | ${spec.estimator || "mean-offset"}`);
   console.log(`  ${spec.source.datasetId}/${spec.source.metricId} -> ${spec.target.datasetId}/${spec.target.metricId}`);
   if (diagnostic.reason) console.log(`  Specification withheld | ${diagnostic.reason}`);

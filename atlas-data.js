@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-05",
-  "revision": "2026.12.05.15",
+  "revision": "2026.12.05.16",
   "boardConfigurations": [
     {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
     {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
@@ -21,6 +21,10 @@ globalThis.DUPLEX_ATLAS = {
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
 
   "sources": {
+    "dailyAVLeaderboard": {"name":"Daily-Omni · official audio + video leaderboard","url":"https://lliar-liar.github.io/Daily-Omni/#leaderboard"},
+    "worldAVLeaderboard": {"name":"WorldSense · official leaderboard by input modality","url":"https://jaaackhongggg.github.io/WorldSense/#leaderboard"},
+    "streamEmotionLeaderboard": {"name":"StreamingBench · official omni-source ER leaderboard","url":"https://streamingbench.github.io/#leaderboard"},
+    "miniOmniClipQA": {"name":"OpenBMB · audio–video understanding in simplex settings (Table 7)","url":"https://arxiv.org/html/2604.27393v1#S6.T7"},
     "miniMeld": {"name":"OpenBMB · speech emotion recognition on MELD (Table 4)","url":"https://arxiv.org/html/2604.27393v1#S6.T4"},
     "miniAffectControl": {"name":"OpenBMB · emotion and style control (Table 5)","url":"https://arxiv.org/html/2604.27393v1#S6.T5"},
     "miniAudioModes": {"name":"OpenBMB · model versions and evaluation settings","url":"https://huggingface.co/openbmb/MiniCPM-o-4_5/blob/a0b28789837801b80ca674a178cc5cb27843fba8/README.md"},
@@ -888,6 +892,8 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "sbEmotionAcc": {"label":"StreamingBench · audiovisual emotion recognition","unit":"%","direction":"up","definition":"Accuracy on the ER questions about a person's emotion in audiovisual clips."},
+    "esdJudgeMean": {"label":"ESD · Atlas mean across three judges","unit":"%","direction":"up","definition":"Atlas averages the published emotion2vec+large, Qwen3-Omni and WavLM target-emotion match rates on the same converted utterances. Each rate already averages four target emotions."},
     "meldEmotion": {"label":"MELD · reported emotion score","unit":"pts","direction":"up","definition":"OpenBMB’s MELD result in its audio understanding table. The report leaves the scoring rule unspecified."},
     "esdControl": {"label":"ESD · neutral-reference emotion control","unit":"pts","direction":"up","definition":"OpenBMB’s ESD result for speech generation with neutral reference audio. The table does not identify the scorer."},
     "expressoControl": {"label":"Expresso · neutral-reference style control","unit":"pts","direction":"up","definition":"OpenBMB’s Expresso expressive-style score with neutral reference audio."},
@@ -2840,6 +2846,75 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "daily-av-author",
+      "family": "visoff",
+      "tier": "Additional benchmarks",
+      "name": "Daily-Omni · audio + video",
+      "short": "Daily-Omni · A+V",
+      "title": "Can the model answer questions about a complete audiovisual clip?",
+      "method": "Average multiple-choice accuracy in the official audio + video panel for the exact published Instruct model.",
+      "sample": "Daily-Omni · complete clips · audio + video",
+      "caveat": "The leaderboard has separate video-only and audio-only panels and a distinct Thinking checkpoint.",
+      "citation": "dailyAVLeaderboard",
+      "links": [],
+      "inputModalities": ["audio","video"],
+      "publishedTable": "dailyomni-av",
+      "sourceTableScores": {"daily":"Average"},
+      "metrics": ["daily"],
+      "rows": [{"model":"q3","sourceTableName":"Qwen3-Omni-30B-A3B-Instruct (Open)","values":[71.85]}]
+    },
+    {
+      "id": "world-av-author",
+      "family": "visoff",
+      "tier": "Additional benchmarks",
+      "name": "WorldSense · audio + video",
+      "short": "WorldSense · A+V",
+      "title": "Can the model answer questions about real-world audiovisual clips?",
+      "method": "Overall multiple-choice accuracy in the official A+V row for this model version.",
+      "sample": "WorldSense · complete clips · audio + video",
+      "caveat": "The leaderboard includes separate tracks by input modality. WorldSense and Daily-Omni differ in question content and difficulty.",
+      "citation": "worldAVLeaderboard",
+      "links": [],
+      "inputModalities": ["audio","video"],
+      "publishedTable": "worldsense-official",
+      "sourceTableScores": {"world":"Average"},
+      "metrics": ["world"],
+      "rows": [{"model":"vita15","sourceTableName":"VITA-1.5","sourceTableConditions":{"Modality":"A+V"},"values":[36.9]}]
+    },
+    {
+      "id": "openbmb-clip-qa",
+      "family": "visoff",
+      "tier": "Additional benchmarks",
+      "name": "OpenBMB · audiovisual clip understanding",
+      "short": "OpenBMB · clip QA",
+      "title": "Can the model answer questions about a clip using its video and audio?",
+      "method": "Table 7 reports overall accuracy in simplex settings. Section 6.1 identifies the time-aligned video and audio input streams.",
+      "sample": "Daily-Omni and WorldSense · simplex · audio + video",
+      "caveat": "Results measure clip understanding under OpenBMB’s evaluation. The table does not establish full-duplex response timing.",
+      "citation": "miniOmniClipQA",
+      "links": ["miniAudioModes"],
+      "inputModalities": ["audio","video"],
+      "metrics": ["daily","world"],
+      "rows": [{"model":"mini","values":[80.2,55.7]}]
+    },
+    {
+      "id": "streamingbench-er-author",
+      "family": "streamingbenchER",
+      "tier": "Additional benchmarks",
+      "name": "StreamingBench · audiovisual emotion recognition",
+      "short": "StreamingBench · ER",
+      "title": "Can the model recognize a person’s emotion in an audiovisual clip?",
+      "method": "Accuracy on the Emotion Recognition (ER) subtask within StreamingBench’s omni-source panel.",
+      "sample": "VITA-1.5 · 16 frames · audiovisual clips",
+      "caveat": "Recognizing a person's emotion in video and recognizing emotion from speech alone use different inputs.",
+      "citation": "streamEmotionLeaderboard",
+      "links": [],
+      "publishedTable": "streamingbench-omnisource",
+      "sourceTableScores": {"sbEmotionAcc":"ER"},
+      "metrics": ["sbEmotionAcc"],
+      "rows": [{"model":"vita15","sourceTableName":"VITA-1.5","sourceTableConditions":{"Frames":16},"values":[42.8]}]
+    },
+    {
       "id": "affect-perception",
       "family": "miniMeld",
       "tier": "Additional benchmarks",
@@ -2908,10 +2983,10 @@ globalThis.DUPLEX_ATLAS = {
       "tier": "Additional benchmarks",
       "name": "Offline vision · Venus report",
       "short": "Offline vision",
-      "title": "Can the model answer accurately given the full audiovisual sample?",
+      "title": "Can the model answer accurately given the complete clip?",
       "method": "The same two front ends are evaluated on four offline understanding datasets. The models receive the complete sample, and the evaluation reports accuracy.",
       "sample": "Realtime-Venus v3, Table 2 · same two front ends",
-      "caveat": "Offline accuracy alone cannot establish how well a model times its streaming interactions or handles spoken interruptions.",
+      "caveat": "Table 2 does not label the input tracks for each model and dataset. Atlas retains these native clip results as direct visual evidence. Only explicitly identified audio + video inputs qualify for clip-QA performance points.",
       "citation": "vision",
       "links": ["cpmcard","vcard"],
       "metrics": ["world","daily","ovb","lvo"],
@@ -4554,6 +4629,10 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-05","id":"2026.12.05.16",
+      "text":"The Atlas composite now scores seven equally weighted abilities across 22 behaviors. Multimodal and affect performance uses audiovisual question answering, emotion recognition and target-emotion speech generation. A direct test can earn the new ability’s credit once."
+    },
     {
       "date":"2026-12-05","id":"2026.12.05.15",
       "text":"The Atlas leaderboard now lists public visual understanding, emotion perception and emotion generation results for each tested model or configuration. The column sorts by the number of areas measured and carries no scoring weight."

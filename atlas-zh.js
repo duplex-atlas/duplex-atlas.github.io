@@ -4,6 +4,10 @@
 (() => {
   const text = {
     "sources": {
+      "dailyAVLeaderboard": {"name":"Daily-Omni · 官方音视频榜单"},
+      "worldAVLeaderboard": {"name":"WorldSense · 官方分模态榜单"},
+      "streamEmotionLeaderboard": {"name":"StreamingBench · 官方多源情绪识别分项"},
+      "miniOmniClipQA": {"name":"OpenBMB · 单工音视频理解实测（表 7）"},
       "miniMeld": {"name":"OpenBMB · MELD 语音情绪识别（表 4）"},
       "miniAffectControl": {"name":"OpenBMB · 情绪与风格控制（表 5）"},
       "miniAudioModes": {"name":"OpenBMB · 受测版本与评测设置"},
@@ -724,6 +728,8 @@
       }
     },
     "metrics": {
+      "sbEmotionAcc": {"label":"StreamingBench · 音视频情绪识别","definition":"StreamingBench 多源理解分项中，正确识别音视频片段里人物情绪的比例。"},
+      "esdJudgeMean": {"label":"ESD · Atlas 三位裁判的平均匹配率","definition":"Atlas 对 emotion2vec+large、Qwen3-Omni 和 WavLM 在同一批转换语音上的情绪匹配率取算术平均。每位裁判的数值已经对四种目标情绪取平均。"},
       "meldEmotion": {"label":"MELD · 情绪识别原始得分","definition":"OpenBMB 在语音理解表中报告的 MELD 得分。报告未说明评分方式。"},
       "esdControl": {"label":"ESD · 中性参考语音下的情绪控制","definition":"以中性参考语音生成目标情绪语音的 OpenBMB ESD 原始得分。原表未注明评分器。"},
       "expressoControl": {"label":"Expresso · 中性参考语音下的风格控制","definition":"OpenBMB 报告的 Expresso 表达风格控制得分，参考语音为中性。"},
@@ -1111,6 +1117,10 @@
       "tau": {"label":"Tau Voice v2 任务完成率","definition":"语音客服代理完成来电者任务的公开成绩。各份报告标明受测版本和已披露的设置。"}
     },
     "runs": {
+      "daily-av-author": {"tier":"补充评测","name":"Daily-Omni · 音频与视频","short":"Daily-Omni · 音视频","title":"模型能否利用完整音视频片段回答问题？","method":"取作者音视频榜单中对应 Instruct 版本在选择题上的平均准确率。","sample":"Daily-Omni · 完整片段 · 音频与视频输入","caveat":"作者分别列出仅视频和仅音频结果，以及独立的 Thinking 模型。"},
+      "world-av-author": {"tier":"补充评测","name":"WorldSense · 音频与视频","short":"WorldSense · 音视频","title":"模型能否回答关于真实音视频片段的问题？","method":"取官方榜单对应模型版本在音视频输入条件下回答选择题的总体准确率。","sample":"WorldSense · 完整片段 · 音频与视频输入","caveat":"作者按输入模态区分测试。WorldSense 和 Daily-Omni 的题目与难度有差异。"},
+      "openbmb-clip-qa": {"tier":"补充评测","name":"OpenBMB · 音视频片段理解","short":"OpenBMB · 片段问答","title":"模型能否根据片段中的画面和声音回答问题？","method":"表 7 列出单工条件下的总体准确率；第 6.1 节说明该测试使用时间对齐的视频与音频输入流。","sample":"Daily-Omni 与 WorldSense · 单工模式 · 音频与视频输入","caveat":"该结果衡量 OpenBMB 设置下的片段理解能力。全双工响应时机须单独测量。"},
+      "streamingbench-er-author": {"tier":"补充评测","name":"StreamingBench · 音视频情绪识别","short":"StreamingBench · 情绪识别","title":"模型能否识别音视频片段中人物的情绪？","method":"取 StreamingBench 多源理解榜单中的情绪识别（ER）子任务准确率。","sample":"VITA-1.5 · 16 帧 · 音视频片段","caveat":"识别音视频中人物的情绪与仅凭语音识别情绪使用不同输入。"},
       "ck-task-live": {
         "tier":"扩展评测","name":"Cekura CK-Task · GPT-Live 两代 API 同配置对照","short":"CK-Task · 真人通话录音",
         "title":"两个 API 版本如何应对同一组客户来电？",
@@ -1796,10 +1806,10 @@
       "visoff": {
         "tier": "扩展评测",
         "name": "离线视觉 · Venus 报告",
-        "title": "能否根据完整音视频样本准确回答？",
+        "title": "模型能否根据完整片段准确回答？",
         "method": "同两款前端在四个离线理解集上的准确率。实验提供完整样本以评估理解能力。",
         "sample": "Realtime-Venus v3 表 2 · 同两款前端",
-        "caveat": "离线准确率不能推断流式交互时机或语音打断能力。",
+        "caveat": "表 2 未逐一注明各模型在每个数据集上实际使用的输入模态。本站将这些结果作为视觉实测背书；音视频片段问答的表现分要求来源明确两种输入均已使用。",
         "short": "离线视觉"
       },
       "aa-speech-speed": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与首段音频","short":"AA · Big Bench Audio","title":"这一受测配置输出首段音频需要多久？","method":"Big Bench Audio 测量各配置的语音推理和首段音频时间。作者原表保留全部受测配置。","sample":"2026-12-05 核对的公开语音到语音评测表。","caveat":"可对照同一配置的推理成绩和首段音频时间。各模型的硬件、推理档位与服务路径可能不同。"},
@@ -1864,7 +1874,8 @@
       }
     },
     "changes": {
-      "2026.12.05.15":"主榜按受测模型或配置展示视觉理解、情绪感知与情绪生成的公开实测。新栏可按已测类别数排序，计分权重为零。",
+      "2026.12.05.16":"Atlas 综合分改为七项能力等权，共 22 种行为。新一栏分别衡量视听问答、情绪识别和目标情绪语音生成，一项合格的直接实测即可获得该栏的一次性背书分。",
+      "2026.12.05.15":"主榜按受测模型或配置展示视觉理解、情绪感知与情绪生成的公开实测。该版按已测类别数排序，计分权重为零。",
       "2026.12.05.14":"网站的延迟统一用秒（s）显示，包括榜单、图表、原表视图和服务性能表。数据文件保留报告中的原始数值与单位。",
       "2026.12.05.13":"同一指标有多份可比的独立实测时，Atlas 总分默认取较新结果，也支持按报告等权平均。GPT-Live-1 和后续版本 1.1 按受测配置分别排名，并收录两代在相同条件下的直接实测。",
       "2026.12.05.12":"逐项核查已收录评测的作者来源，补录系统、受测配置、行为分项、原始延迟及作者成绩表。主榜支持点列名正反排序，每项参考延迟标明对应事件。",

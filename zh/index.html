@@ -36,7 +36,7 @@
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div class="mast-copy"><p class="board-date">公开评测快照 <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">19 个交互行为合计 90 分表现分，六项能力的直接实测背书共占 10 分。点开模型总分可查成绩和原始报告。</p>
+      <p class="board-intro">22 个行为合计 90 分表现分，七项能力的直接实测背书共占 10 分。点开模型总分可查成绩和原始报告。</p>
       <div class="mast-actions"><a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分规则与算例</a><a href="?basis=measured#leaderboard">只看实测</a></div>
     </div>
     <div class="voiceprint" aria-hidden="true"></div>
@@ -106,17 +106,18 @@
   <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
-    <p>Atlas 综合分衡量六项语音交互能力。主榜另列交互延迟及其测试条件，并展示各模型已有的多模态与情感能力实测。</p>
-    <p><strong>10 分看哪些能力已有实测背书。</strong>六项能力各占 10/6 分。只要有一项认可测试的原始结果能对上受测模型和该能力，这项能力就拿满约 1.67 分。实测为零也算测过。另一份报告再测这项能力，只补充证据。点开能力分可查看认可的测项和报告出处。</p>
-    <p><strong>90 分看具体表现。</strong>六项能力各有 15 分，该能力下的行为均分这 15 分。每个行为用其分值乘以成功率，或乘以换算为越高越好的成绩占满分的比例。直接实测和通过审核的推算都可贡献表现分。尚无证据的行为保留预算，当前得零分。行为划分和 90/10 配比由本站设定。</p>
-    <details class="index-input-list" open><summary>七个评价方面及其子指标</summary><dl>
+    <p>Atlas 综合分衡量七项等权能力，包括多模态与情感能力。交互延迟另列为秒数，并注明测试条件。</p>
+    <p><strong>10 分看哪些能力已有实测背书。</strong>七项能力各占 10/7 分。只要有一项认可测试的原始结果能对上受测模型和该能力，这项能力就拿满约 1.43 分。实测为零也算测过。另一份报告再测这项能力，只补充证据。点开能力分可查看认可的测项和报告出处。</p>
+    <p><strong>90 分看具体表现。</strong>七项能力各有 90/7 分（约 12.86 分），该能力下的行为均分这些表现分。每个行为用其分值乘以成功率，或乘以换算为越高越好的成绩占满分的比例。直接实测和通过审核的推算都可贡献表现分。尚无证据的行为保留预算，当前得零分。行为划分和 90/10 配比由本站设定。</p>
+    <details class="index-input-list" open><summary>七项计分能力、22 个行为及交互延迟</summary><dl>
       <dt>真实打断处理 · 2 个行为</dt><dd>分别衡量模型能否回答打断时提出的新请求，以及能否在多人对话中分辨真实打断与听者附和。多人测试同时看该让出时让出、该继续时继续两种结果。</dd>
-      <dt>抗误打断 · 3 个行为</dt><dd>听者简短附和、用户转头与旁人说话、出现背景人声时，分别测模型能否继续原来的回答。每种行为占 5 分。FDB v1.5 分开报告这三种情况，InteractionBench 也报告听者附和时的结果。</dd>
+      <dt>抗误打断 · 3 个行为</dt><dd>听者简短附和、用户转头与旁人说话、出现背景人声时，分别测模型能否继续原来的回答。每种行为占 90/21 分（约 4.29 分）。FDB v1.5 分开报告这三种情况，InteractionBench 也报告听者附和时的结果。</dd>
       <dt>话轮时机 · 5 个情境</dt><dd>InteractionBench 分别测在规定窗口内开口、等过插入的停顿后再回答。FDB v1.0 分别测 Candor 自然话轮结束后能否接话、含句中停顿的片段是否被判为抢话。后一项用 100 减去抢话率。MultiPartyTurnBench 用 START 平衡准确率测能否区分多人对话中的话轮交接与句中停顿，组成它的原始比率可在原表查看。Qwen 报告未披露停顿评分器的具体阈值。Raon 的评分器另列。</dd>
       <dt>交互延迟</dt><dd>停声、回复起声和工具任务完成耗时都以秒（s）显示，各实验保留自己的计时起止点和时钟。已收录的 FDB 报告使用不同部署路径，目前缺少可跨报告使用的停声时延校准数据。</dd>
       <dt>对话质量 · 2 个情境</dt><dd>InteractionBench 测能否依据前文回答追问。FDB v3 另测工具调用后能否用语音准确传达用户需要的结果，取裁判归一到 0–100 的分数。选对工具后，仍可能遗漏口头回答中的关键信息。</dd>
-      <dt>任务执行 · 4 个行为</dt><dd>FDB v3 测工具任务严格通过。Joi 分别测多工具首次调用成功和变更或撤回请求的处理。Tau Voice v2 测端到端语音任务完成。四项各占 3.75 分。若 FDB 只有单步结果，该子集覆盖原始 100 道任务中的 36 道，可占严格工具执行分值的 36%。</dd>
+      <dt>任务执行 · 4 个行为</dt><dd>FDB v3 测工具任务严格通过。Joi 分别测多工具首次调用成功和变更或撤回请求的处理。Tau Voice v2 测端到端语音任务完成。四项各占 90/28 分（约 3.21 分）。若 FDB 只有单步结果，该子集覆盖原始 100 道任务中的 36 道，可占严格工具执行分值的 36%。</dd>
       <dt>主动交互与指令控制 · 3 个行为</dt><dd>按要求保持静默、情境需要时主动开口、作为听者适时简短附和。DuplexAct-Bench 分别测量在对话前和对话中收到静默指令的表现。两种条件共享静默行为的权重。固定表现分采用中英双语组，仅英语组的实测可为对应能力提供背书。InteractionBench 测模型作为听者时发出的附和。<a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct-Bench 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a></dd>
+      <dt>多模态与情感能力 · 3 个行为</dt><dd>结合画面和声音回答问题、识别音视频片段中的情绪、通过语音转换表达目标情绪。每项行为各占 90/21 分。<a href="#extension-method">评测协议与计分示例</a></dd>
     </dl></details>
     <p>本站按评测协议、测项、模型版本和受测能力认定实测。某份报告即使使用不同任务或不同量表，只要其认可测项直接衡量该能力，也能给予能力背书。跨数据集推算可贡献表现分；它依据的原始实测若符合认定规则，也可独立背书该能力。有相容证据的模型进入统一排名，按一位小数同分并列。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
     <p id="repeat-method"><strong>多份实测如何计分？</strong> 同一受测版本、协议和指标有多份可比实测时，默认采用最近一次公开的独立评测。「按报告取平均」给每份独立评测相同权重。同一批结果的转引只计一次。一份报告内的不同随机种子沿用作者的汇总值。分数详情列出原表、日期和各次读数。FDB 工具通过率与回答质量有唯一配套报告时，仍使用该报告完成配套比较。<a href="?repeats=mean#leaderboard">查看平均值榜</a></p>
@@ -125,18 +126,19 @@
     <p><strong>百聆 BayLing-Duplex。</strong>作者先测模型能否在两秒内停声，再用 1–5 分评价它对打断者新问题的回答。这两项都为打断处理能力提供背书。HumDial 则单独测量听者附和时的误停率。各表保留原判定窗口与单位。D2 团队还测了 FDB v1.0 自然话轮结束后的接话率，这项百分比直接计入话轮表现分。<a href="?q=BayLing#leaderboard">百聆得分明细</a> · <a href="?run=bayling-instruct&amp;metric=bayQ2Quality#explore">作者实测</a> · <a href="https://arxiv.org/html/2610.35581v4#S5.T2">HumDial 结果</a> · <a href="https://arxiv.org/html/2610.17124v1#S4.T1">D2 结果</a></p>
     <h3>同一行为有两套评测时怎样计分？</h3>
     <p>在「打断后应答」与「听者附和后继续」两个行为上，Atlas 优先采用符合条件的 FDB v1.5 实测，其次采用 InteractionBench。Moshi 的 FDB 原报告记录为 50% 和 6%，Lychee-FD 后来报告 61% 和 26%。「较新实测」取 61% 和 26%，「按报告取平均」取 55.5% 和 16%。两种方式都只为每项能力发放一次实测背书。<a href="https://arxiv.org/html/2507.23159v1#S4.T2">FDB v1.5</a> · <a href="https://arxiv.org/pdf/2607.06540v5#page=8">Lychee-FD</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.13.md">逐模型分数变化</a></p>
-    <p><strong>Qwen-Audio-3.0-Realtime。</strong>在 FDB 的听者附和、旁人交谈、背景人声三个场景中，续答率分别为 98%、82%、26%。每项满分 5 分，分别贡献 4.90、4.10、1.30 分，抗误打断的表现共得 <strong>10.30/15 分</strong>。这些实测也为该能力取得一次 10/6 分的背书。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
-    <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”取得 <strong>3.75 × 79.6% = 2.985 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
+    <p><strong>Qwen-Audio-3.0-Realtime。</strong>在 FDB 的听者附和、旁人交谈、背景人声三个场景中，续答率分别为 98%、82%、26%。各成功率乘以 90/21 分，分别贡献约 4.20、3.51 和 1.11 分，按未舍入的数值合计得到 <strong>8.83/12.86 分</strong>表现分。这些实测也为该能力取得一次 10/7 分的背书。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
+    <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”取得 <strong>(90/28) × 79.6% ≈ 2.559 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
   </section>
   <section id="extension-method" class="index-method">
     <h2>多模态与情感能力</h2>
-    <p>点开模型的这一栏，可以查看该版本或配置在哪些方面有公开实测，以及各项测试的任务、原始指标和来源。</p>
+    <p>这项能力占 Atlas 综合分的七分之一。下列三个行为各有 90/21 分（约 4.29 分）的表现预算。任一认可的公开实测可为整项能力取得一次 10/7 分的直接背书。</p>
     <dl>
-      <dt>视觉理解</dt><dd>模型能否利用图像或视频中的信息回答问题？边看边答、看完整段再答、同时利用画面与声音，是不同的测试条件。</dd>
-      <dt>情绪感知</dt><dd>模型能否辨认说话者的情绪？需要结合测试提供的输入和可选的情绪类别解读。</dd>
-      <dt>情绪生成</dt><dd>模型说出的话能否传达指定情绪？阅读时可查看具体任务，以及是谁在判断输出语音中的情绪。</dd>
+      <dt>视觉理解</dt><dd>视听问答优先采用 Daily-Omni 音频＋视频组准确率，缺失时采用 WorldSense 音频＋视频组准确率。两套题的难度可能有差异。流式、仅视频和特定部署的测试各自保留原始结果。<a href="?run=openbmb-clip-qa&amp;metric=daily#explore">OpenBMB 视听问答</a> · <a href="?run=world-av-author&amp;metric=world#explore">WorldSense 音视频组</a></dd>
+      <dt>情绪感知</dt><dd>计表现分时采用 StreamingBench Omni-Source 音视频片段的情绪识别准确率。MELD 的语音情绪识别测试可提供实测背书，它的输入模态、情绪标签与评分口径均需单独解读。<a href="?run=streamingbench-er-author&amp;metric=sbEmotionAcc#explore">StreamingBench 情绪识别</a> · <a href="?run=affect-perception&amp;metric=meldEmotion#explore">MELD</a></dd>
+      <dt>情绪生成</dt><dd>ESD 情绪语音转换采用 emotion2vec、Qwen3-Omni 和 WavLM 对同一批生成音频判定的情绪匹配率，三项取平均，合计一个行为结果。OpenBMB 的中性参考音 ESD 生成测试可独立提供实测背书。<a href="?run=affect-generation&amp;metric=esdMatchEmotion2vec#explore">ESD 语音转换</a> · <a href="?run=affect-generation-openbmb&amp;metric=esdControl#explore">OpenBMB 语音生成</a></dd>
     </dl>
-    <p>点击列标题可按已有实测的能力项数排序。“暂无实测”表示 Atlas 尚未收录与该版本匹配的评测。模型说明和演示可以描述其支持的功能，表内仅展示有公开结果的评测。这一栏在 Atlas 综合分和实测背书分中的权重均为零。</p>
+    <p>主表将本项能力折算为百分制，每个行为最多贡献 30 分，认可的实测背书另占 10 分。缺测行为保留原权重。如果只有其他协议的直接实测，这一栏显示 10 分，计表现分的行为覆盖数为 0。点开能力分可核对原始值、权重和出处。<a href="?column=extensions&amp;direction=desc#leaderboard">按此项能力分排序</a></p>
+    <p><strong>VITA-1.5。</strong>WorldSense 视听问答准确率为 36.9%，StreamingBench 情绪识别率为 42.8%，覆盖两个行为。情绪语音转换尚无计分结果。本项能力得 <strong>10 + 30 × 0.369 + 30 × 0.428 = 33.91/100 分</strong>，计入 Atlas 综合分约 4.84 分。<a href="?q=VITA-1.5#leaderboard">核对 VITA-1.5 的实测</a></p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
@@ -187,7 +189,7 @@
         <thead><tr><th scope="col">实测指标</th><th scope="col">两阶段</th><th scope="col">三阶段批处理</th></tr></thead>
         <tbody id="serving-results"></tbody>
       </table>
-      <p>三阶段部署更早返回首个音频包，首次返回文本的时间稍晚。这次部署将生成的文本合并为一块返回。Atlas 单独展示这项视听问答实验，六项全双工能力沿用各自的实测。<a href="https://github.com/vllm-project/vllm-omni/pull/5228#issuecomment-5067234382">硬件与成绩原表</a> · <a href="https://github.com/vllm-project/vllm-omni/blob/ad3a162eb8a843c734b48f8462ecb63abbf4df9b/recipes/OpenBMB/MiniCPM-o-4_5.md#performance-comparison">发布时的评测配置</a></p>
+      <p>三阶段部署更早返回首个音频包，首次返回文本的时间稍晚。这次部署将生成的文本合并为一块返回。Atlas 在视听问答结果旁展示这组部署实验，并标明每项结果的受测部署。<a href="https://github.com/vllm-project/vllm-omni/pull/5228#issuecomment-5067234382">硬件与成绩原表</a> · <a href="https://github.com/vllm-project/vllm-omni/blob/ad3a162eb8a843c734b48f8462ecb63abbf4df9b/recipes/OpenBMB/MiniCPM-o-4_5.md#performance-comparison">发布时的评测配置</a></p>
     </div>
     <p>估算耗时等于媒体时长乘以实测 RTF，目标设备与源设备的耗时比等于两者的 RTF 之比。换算假定与论文相同的负载及稳定处理速率。首包、打断、语音活动检测、排队和网络传输需要各自的测量。论文未给出这些倍率的重复测试误差。峰值 FLOPS 是理论上限，实际速度还受显存带宽和运行时开销影响。 <a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">NVIDIA GPU 性能指南</a></p>
   </section>
@@ -213,9 +215,9 @@
       <p>跨报告排名为暂列顺序。Qwen 和 Realtime-Venus 报告评测的模型版本和设置各有差异。切换到报告内排名可以查看同一报告中的对比。开放方式筛选会保留所选范围内的分数和名次。</p>
       <p>权重分配、模型快照和评测设置都会影响名次。点开分数可核对输入值和原表。FDB 指标缺失的模型仍可查看已有单项结果。研究基线和人类参照可在场景评测与模型资料中查看。</p>
     </section>
-    <section><h2>七个评价方面</h2>
+    <section><h2>按能力查找实测指标</h2>
       <p>能力矩阵涵盖真实打断、抗误打断、话轮时机、交互延迟、对话质量、任务执行，以及主动交互与指令控制。点开可看指标定义、测试条件与来源。矩阵的覆盖度按至少有一项实测的能力数计算。</p>
-      <p>停声、回复和首段音频的计时起止点各异，模拟时钟和实时音频的测量条件也不同。请结合原实验解读延迟。多模态与情感能力的专项结果可从 Atlas 主榜的新栏查看。</p>
+      <p>停声、回复和首段音频的计时起止点各异，模拟时钟和实时音频的测量条件也不同。请结合原实验解读延迟。点开 Atlas 主榜的多模态与情感能力分，可查到计分指标及其他专项实测。</p>
       <p><a href="?board=capabilities#leaderboard">查看能力矩阵 →</a></p>
     </section>
   </div>

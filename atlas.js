@@ -81,8 +81,8 @@
       question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},
     {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream", "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
       question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")},
-    {name: label("It recognizes emotion", "听出情绪"), run: "affect-perception", metrics: ["meldEmotion"],
-      question: label("Can the model recognize a speaker’s emotion?", "模型能听出说话者的情绪吗？")},
+    {name: label("It recognizes emotion", "辨认情绪"), run: "affect-perception", metrics: ["meldEmotion", "sbEmotionAcc"],
+      question: label("Can the model recognize emotion in speech or audiovisual clips?", "模型能识别语音或音视频片段中的情绪吗？")},
     {name: label("It speaks with emotion", "用声音表达情绪"), run: "affect-generation", metrics: ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm", "esdControl"],
       question: label("Can the model convey a requested emotion in its voice?", "模型能用声音表达指定的情绪吗？")}
   ];

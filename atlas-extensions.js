@@ -15,6 +15,10 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
   const runMetrics = [
     ["vislive", "vision", ["stream", "ovo", "pauc", "probe"], "venus-vision"],
     ["visoff", "vision", ["world", "daily", "ovb", "lvo"], "venus-vision"],
+    ["openbmb-clip-qa", "vision", ["daily", "world"]],
+    ["daily-av-author", "vision", ["daily"], "dailyomni-av"],
+    ["world-av-author", "vision", ["world"], "worldsense-official"],
+    ["streamingbench-er-author", "emotionPerception", ["sbEmotionAcc"], "streamingbench-omnisource"],
     ["affect-perception", "emotionPerception", ["meldEmotion"]],
     ["affect-generation", "emotionGeneration", ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"]],
     // Expresso in this same table evaluates expressive styles without a separate emotion endpoint.
@@ -46,12 +50,8 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
   const videoOnly = ["Video-only input", "仅视频输入"];
   const tableSpecs = [
     {tableId:"streamingbench-realtime", models:[vita], column:"Real-Time Visual Understanding (%)", label:accuracy, frames:"Frames"},
-    {tableId:"streamingbench-omnisource", axis:"emotionPerception", models:[vita], column:"ER", frames:"Frames",
-      label:["Emotion recognition in audiovisual clips", "音视频片段中的情绪识别"]},
-    {tableId:"worldsense-official", models:[vita], column:"Average", where:{Modality:"A+V"}, label:accuracy, context:audiovisual},
     {tableId:"lvomnibench-official", models:[mini], column:"Average", where:{Modality:"A + V"}, label:accuracy, context:audiovisual},
     {tableId:"omnivideobench-official", models:[vita], column:"Overall (%)", frames:"Frames", label:accuracy},
-    {tableId:"dailyomni-av", models:[qwen], column:"Average", label:accuracy, context:audiovisual},
     {tableId:"dailyomni-v", models:[qwen], column:"Average", label:accuracy, context:videoOnly},
     {tableId:"omnipro-probe", models:[mini], column:"Mean", label:["Mean probe accuracy", "探测模式平均准确率"]},
     {tableId:"omnipro-online", models:[mini], column:"Mean", label:["Mean online F1", "在线模式平均 F1"], context:audiovisual, unit:"/100"},
