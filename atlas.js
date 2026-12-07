@@ -12,6 +12,7 @@
   const modelIds = Object.keys(models);
   const runById = new Map(runs.map(run => [run.id, run]));
   const format = new Intl.NumberFormat(language, {maximumFractionDigits: 4});
+  const threeDecimals = new Intl.NumberFormat(language, {minimumFractionDigits: 3, maximumFractionDigits: 3});
   const query = new URLSearchParams(location.search);
   let pairMode = query.get("pairMode") === "reports" ? "reports" : "shared";
   let crossSelection = Object.fromEntries(["runA", "metricA", "runB", "metricB"].map(key => [key, query.get(key)]));
@@ -193,9 +194,9 @@
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
-    "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
+    "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["compare", "updates", "atlas-method", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["compare", "updates", "atlas-method", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
   function showPage(scroll) {
     const hash = location.hash.slice(1);
@@ -320,6 +321,7 @@
       }
       const rowUnit = rowMeasureColumns.length ? timeUnit(row[0]) : undefined;
       if (typeof value === "number") {
+        if (report.threeDecimalColumns?.includes(column)) return threeDecimals.format(value);
         const unit = rowMeasureColumns.includes(column) ? rowUnit : columnUnits[column];
         return unit ? conditions.formatSeconds(value, unit) : format.format(value);
       }
@@ -329,6 +331,8 @@
     }));
     byId("published-count").textContent = label("Showing ", "显示 ") + matched.length + " / " + report.rows.length;
     byId("published-grid").replaceChildren(table(headings, entries));
+    const relatedSources = (report.sourceIds || []).filter(id => sources[id].url !== report.url);
+    if (relatedSources.length) byId("published-grid").append(links(relatedSources));
   }
   publishedSelect.addEventListener("change", () => {
     publishedFilter.value = "";

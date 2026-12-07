@@ -4,6 +4,10 @@
 (() => {
   const text = {
     "sources": {
+      "turnbenchBoard": {"name":"Sesame · TurnBench 官方榜单"},
+      "turnbenchV2Test": {"name":"Sesame · TurnBench v2 留出测试集成绩"},
+      "turnbenchV2Protocol": {"name":"Sesame · TurnBench v2 评分协议"},
+      "turnbenchAudit": {"name":"Skantze · TurnBench v1 评分审计与新协议提案"},
       "dailyAVLeaderboard": {"name":"Daily-Omni · 官方音视频榜单"},
       "worldAVLeaderboard": {"name":"WorldSense · 官方分模态榜单"},
       "streamEmotionLeaderboard": {"name":"StreamingBench · 官方多源情绪识别分项"},
@@ -1874,6 +1878,7 @@
       }
     },
     "changes": {
+      "2026.12.07.1":"新增 TurnBench v2 换人／续说和打断／附和两张组件表。回放方法新增 Qwen Audio Agent 2.2.0 的停播、后台任务与结果播报记录口径。",
       "2026.12.05.17":"Atlas 综合分改为 95 分看表现、5 分看七项能力的直接实测背书。每项能力首次取得合格实测时获得 5/7 分，实测为零也可获得这一次背书。",
       "2026.12.05.16":"Atlas 综合分改为七项能力等权，共 22 种行为。新一栏分别衡量视听问答、情绪识别和目标情绪语音生成，一项合格的直接实测即可获得该栏的一次性背书分。",
       "2026.12.05.15":"主榜按受测模型或配置展示视觉理解、情绪感知与情绪生成的公开实测。该版按已测类别数排序，计分权重为零。",

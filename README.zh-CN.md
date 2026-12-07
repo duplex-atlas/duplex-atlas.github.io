@@ -80,19 +80,25 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 2. **在一张表里读同一份报告。** 点列头可将该指标移到模型名旁边。页面会说明何时可按数值浏览、何时保留原表顺序。描述性时延分布保留正负号。「未收录」表示缺少数值，实测零值显示为 0。手机端可展开「更换报告、排序与筛选」调整选项。
 3. **直接勾选两行模型进行对比。** 打开对比即可并排查看两个版本在该报告里的成绩。遇到不同测试条件时，可对照模型快照、计时方式、推理设置和原始出处。[对比 GPT-4o Realtime 与 Nova Sonic v1 在 FDB v1.5 中的表现](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop&a=gpt4o&b=sonic&pair=f15-orig#compare)
 
+## 话轮预测组件与语音网关回放
+
+TurnBench v2 在留出对话上比较独立检测器。双方静音 0.2 秒时，VAP 区分换人和续说的 AUC 为 0.822，语音活动基线为 0.718。双方重叠发声 0.2 秒时，WavLM Large Anchor 区分打断和附和的 AUC 最高，为 0.812。这两个时点都是评测器读取预测的时刻。12 月 3 日的审计发现，旧版允许检测器等对方已经开口再报出换人。[换人／续说表](https://duplex-atlas.github.io/zh/?sourceTable=turnbench-v2-eot#published) · [打断／附和表](https://duplex-atlas.github.io/zh/?sourceTable=turnbench-v2-int#published) · [评分审计](https://arxiv.org/html/2612.05869v1)
+
+Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任务网关。回放时，原回答何时停播、委派的任务如何结束、哪一版结果真正播出，各自都有对应的测量依据。[回放方法与两份接入说明](https://duplex-atlas.github.io/zh/#gateway-method)
+
 ## 模型资料
 
 模型资料列出各版本的输入输出、训练资料、权重和使用许可，并链接到原始文档。[浏览模型资料](https://duplex-atlas.github.io/zh/#library)
 
 ## 数据与维护
 
-每周一、周四按来源清单检查作者网站、结果仓库、正式投稿和论文修订。可使用 `python scripts/audit-fdb.py`、`python scripts/audit-speech-sources.py` 与 `python scripts/audit-published.py` 对支持逐格比对的原表复核。主榜点击列名可切换排序方向。延迟显示计时事件和单位，点击可追溯至该次实测。[作者原表](https://duplex-atlas.github.io/zh/#published) · [FDB 渠道](./reviews/sources-fdb.json) · [对话评测渠道](./reviews/sources-conversation.json) · [语音评测渠道](./reviews/sources-speech.json) · [服务与视听评测渠道](./reviews/sources-serving.json) · [情绪评测渠道](./reviews/sources-affect.json)
+每周一、周四按来源清单检查作者网站、结果仓库、正式投稿和论文修订。可使用 `python scripts/audit-fdb.py`、`python scripts/audit-speech-sources.py` 与 `python scripts/audit-published.py` 对支持逐格比对的原表复核。主榜点击列名可切换排序方向。延迟显示计时事件和单位，点击可追溯至该次实测。[作者原表](https://duplex-atlas.github.io/zh/#published) · [FDB 渠道](./reviews/sources-fdb.json) · [对话评测渠道](./reviews/sources-conversation.json) · [语音评测渠道](./reviews/sources-speech.json) · [服务与视听评测渠道](./reviews/sources-serving.json) · [情绪评测渠道](./reviews/sources-affect.json) · [话轮组件与语音网关渠道](./reviews/sources-components.json)
 
 每周一、周四更新时检查 DuplexAct-Bench 的作者结果页、该页的 Git 提交记录和 arXiv 修订。作者官网表 1、表 2 对应论文表 2、表 3，两处发布的是同一组 12 个系统的成绩。8 个系统测了中英两种语言，另外 4 个只测英语。运行 `python scripts/audit-duplexact.py` 可逐格对照本站和作者官网，也可以传入保存的作者页面 HTML，复核特定快照。[Atlas 行为正确率](https://duplex-atlas.github.io/zh/?run=act&metric=userN#explore) · [Atlas 内容与时机](https://duplex-atlas.github.io/zh/?run=act-content-timing&metric=actUserContent#explore) · [作者结果页](https://alitaxky.icu/DuplexAct-Bench/#results) · [官网修改记录](https://github.com/Alita-xky/DuplexAct-Bench/commits/main/index.html) · [论文版本](https://arxiv.org/abs/2609.39446)
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.05.17` 的 90 张场景评测表含 3,238 个来源已公开的数值。另有 54 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[逐模型分数变化](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
+`2026.12.07.1` 的 90 张场景评测表含 3,238 个来源已公开的数值。另有 56 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[上一版计分调整明细](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

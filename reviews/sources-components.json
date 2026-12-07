@@ -1,0 +1,32 @@
+[
+  {
+    "family": ["turnbench-v2-eot", "turnbench-v2-int"],
+    "name": "Sesame · TurnBench component evaluation",
+    "channels": [
+      "https://turnbench.sesame.com/",
+      "https://raw.githubusercontent.com/SesameAILabs/turnbench/main/results/leaderboard-v2-test.json",
+      "https://github.com/SesameAILabs/turnbench/blob/main/docs/V2.md",
+      "https://github.com/SesameAILabs/turnbench",
+      "https://arxiv.org/abs/2608.25218",
+      "https://arxiv.org/abs/2612.05869",
+      "https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev",
+      "https://huggingface.co/datasets/mundo-ai/turn-benchmark-test"
+    ],
+    "finding": "The authors maintain separate end-of-turn and interruption component leaderboards. The v2 test tables rank per-frame probabilities by ROC AUC at a hidden decision point 0.200 s after an offset or onset. End-of-turn compares a shift with a hold during mutual silence. Interruption compares a takeover with a backchannel or non-content during overlap. The authors also publish AUC at 0 and 0.500 s and balanced accuracy at 0.200 s using a threshold chosen on dev.",
+    "limits": "The readout offset specifies when the evaluator samples a detector prediction. End-to-end playback, task execution and model latency require separate observations. The archived v1 track used event recall. Check the evaluator, protocol and test results together on each refresh."
+  },
+  {
+    "family": ["qwen-audio-agent"],
+    "name": "Qwen Audio Agent · voice frontend documentation",
+    "channels": [
+      "https://github.com/QwenAudio/qwen-audio-agent/releases",
+      "https://qwenaudio.github.io/qwen-audio-agent/voice-frontends/qwen-audio-live",
+      "https://qwenaudio.github.io/qwen-audio-agent/voice-frontends/gpt-live-1",
+      "https://github.com/QwenAudio/qwen-audio-agent/releases/tag/v2.2.0",
+      "https://github.com/QwenAudio/qwen-audio-agent/blob/v2.2.0/docs/voice-frontends/qwen-audio-live.md",
+      "https://github.com/QwenAudio/qwen-audio-agent/blob/v2.2.0/docs/voice-frontends/gpt-live-1.md"
+    ],
+    "finding": "Version 2.2.0 documents separate playback interruption, background task cancellation and result delivery for Qwen Audio 3.1 Live and GPT-Live 1. Refresh the release channel and both frontend guides and check each change against its tagged version.",
+    "limits": "The adapter guides define framework behavior. They supply no comparative model scores or direct evidence credit. A replay needs distinct observations for playback stopping, task termination and the result actually played."
+  }
+]

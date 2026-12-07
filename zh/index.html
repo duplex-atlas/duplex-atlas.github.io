@@ -37,7 +37,7 @@
     <div class="mast-copy"><p class="board-date">公开评测快照 <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
       <p class="board-intro">22 个行为合计 95 分表现分，七项能力的直接实测背书共占 5 分。点开模型总分可查成绩和原始报告。</p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分规则与算例</a><a href="?basis=measured#leaderboard">只看实测</a></div>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分规则与算例</a><a href="?basis=measured#leaderboard">只看实测</a><a href="?sourceTable=turnbench-v2-eot#published">话轮预测组件对比</a></div>
     </div>
     <div class="voiceprint" aria-hidden="true"></div>
   </div></div>
@@ -93,6 +93,7 @@
 </div></section>
 <section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
   <div class="section-head"><div><h2 id="published-title">作者原表</h2></div></div>
+  <nav class="method-jumps" aria-label="组件对比"><a href="?sourceTable=turnbench-v2-eot#published">TurnBench · 换人还是续说</a><a href="?sourceTable=turnbench-v2-int#published">TurnBench · 打断还是附和</a></nav>
   <div class="lib-tools"><label>结果表<select id="published-select"></select></label><label>筛选行<input id="published-filter" type="search"></label></div>
   <p id="published-note"></p><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">查看作者原表</a></p>
   <div id="published-grid"></div>
@@ -103,7 +104,7 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
+  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#gateway-method">语音网关回放</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <h2>Atlas 综合分怎么算？</h2>
     <p>Atlas 综合分衡量七项等权能力，包括多模态与情感能力。交互延迟另列为秒数，并注明测试条件。</p>
@@ -166,6 +167,16 @@
       <dt>任务执行</dt><dd>核对任务、可用工具、成功标准、尝试次数、并行调用策略和推理后端。单工具、多工具的首次成功率各自保留分母。</dd>
     </dl>
     <p><strong>同硬件实例。</strong>MultiPartyTurnBench 在单张 H100 上本地运行 MiniCPM-o 4.5 和 Realtime-Venus，采用 16 kHz 音频与 1 秒因果分块。从注入打断语音到当前发言结束，两者的中位用时分别为 <strong>8.6 秒和 3.0 秒</strong>，各有 74 次可测。作者观察到，两者常在说完当前回答后才停声，这一行为也包含在耗时内。 <a href="?a=mini&amp;b=vuns&amp;pair=multi-latency&amp;run=multi-latency&amp;metric=mptStopP50#compare">查看两者逐项对照</a> · <a href="https://arxiv.org/html/2610.20172v1#A7.SS2">原始条件与延迟分布</a></p>
+  </section>
+  <section id="gateway-method" class="index-method">
+    <h2>用户打断后，播报和后台任务各自怎样了？</h2>
+    <p>Qwen Audio Agent 2.2.0 将 Qwen Audio 3.1 Live 和 GPT-Live 1 接到同一任务网关。两种接入方式下，用户打断播报后，已委派的任务都可能继续运行。服务端确认收到结果时，扬声器也可能尚未播出。Atlas 建议每次回放分别记录以下三项。</p>
+    <dl class="index-input-list">
+      <dt>实际停播</dt><dd>在同一份录音上标出用户开始打断的时刻，以及被打断的那段回答最后可听的时刻。两者的差值以秒记录。</dd>
+      <dt>后台任务</dt><dd>按任务 ID 查网关日志，记录结束时间和最终状态。如果回放结束时任务仍在运行，保留这一状态。</dd>
+      <dt>实际播报的结果</dt><dd>将结果 ID 或版本与录音中真正播出的内容对齐，标明是否只播了一部分、漏播或播出了较早版本。</dd>
+    </dl>
+    <p>接入文档描述的是框架行为。比较两款模型的表现，还需要同条件的实测回放。 <a href="https://github.com/QwenAudio/qwen-audio-agent/releases/tag/v2.2.0">2.2.0 发布记录</a> · <a href="https://github.com/QwenAudio/qwen-audio-agent/blob/v2.2.0/docs/voice-frontends/qwen-audio-live.md">Qwen 接入说明</a> · <a href="https://github.com/QwenAudio/qwen-audio-agent/blob/v2.2.0/docs/voice-frontends/gpt-live-1.md">GPT 接入说明</a></p>
   </section>
   <section id="hardware-calibration" class="index-method">
     <h2>换算不同硬件上的流式处理耗时</h2>

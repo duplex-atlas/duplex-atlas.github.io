@@ -1,8 +1,8 @@
 // Register public sources before adding results. Keep each evaluation run separate.
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
-  "asOf": "2026-12-05",
-  "revision": "2026.12.05.17",
+  "asOf": "2026-12-07",
+  "revision": "2026.12.07.1",
   "boardConfigurations": [
     {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
     {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
@@ -21,6 +21,10 @@ globalThis.DUPLEX_ATLAS = {
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
 
   "sources": {
+    "turnbenchBoard": {"name":"Sesame · TurnBench official leaderboard","url":"https://turnbench.sesame.com/"},
+    "turnbenchV2Test": {"name":"Sesame · TurnBench v2 held-out test scores","url":"https://github.com/SesameAILabs/turnbench/blob/407b11b2df172b1969d70d67943e2adb37eb7e34/results/leaderboard-v2-test.json"},
+    "turnbenchV2Protocol": {"name":"Sesame · TurnBench v2 evaluation protocol","url":"https://github.com/SesameAILabs/turnbench/blob/407b11b2df172b1969d70d67943e2adb37eb7e34/docs/V2.md"},
+    "turnbenchAudit": {"name":"Skantze · TurnBench v1 scoring audit and decision-point proposal","url":"https://arxiv.org/html/2612.05869v1"},
     "dailyAVLeaderboard": {"name":"Daily-Omni · official audio + video leaderboard","url":"https://lliar-liar.github.io/Daily-Omni/#leaderboard"},
     "worldAVLeaderboard": {"name":"WorldSense · official leaderboard by input modality","url":"https://jaaackhongggg.github.io/WorldSense/#leaderboard"},
     "streamEmotionLeaderboard": {"name":"StreamingBench · official omni-source ER leaderboard","url":"https://streamingbench.github.io/#leaderboard"},
@@ -3101,6 +3105,48 @@ globalThis.DUPLEX_ATLAS = {
   ],
   "publishedTables": [
     {
+      "id": "turnbench-v2-eot",
+      "threeDecimalColumns": [1,2,3,4],
+      "title": ["TurnBench v2 · turn handoff or hold","TurnBench v2 · 换人还是续说"],
+      "note": ["The December 3 audit showed that v1 could reward a detector for firing after the next speaker had started. The frozen v1 track reports event recall. The v2 table ranks detectors by AUC on the held-out test set at +0.2 s. After a speaker stops, both speakers must stay silent until the decision point. At +0.2 s the test contains 953 handoffs and 1,101 holds. The +0.5 s column requires a longer silence. Balanced accuracy uses the threshold selected on dev. These scores describe the detector in recorded conversations. Atlas ranks complete dialogue systems separately.","12 月 3 日的审计发现，旧版允许检测器等对方已开口再报出换人。旧榜已冻结，主指标为事件召回率。下表为 v2 官方留出测试集，按 +0.2 秒的 AUC 排名。说话人停下后，双方须保持安静直到读取预测。+0.2 秒时有 953 次换人、1,101 次原说话人续说；+0.5 秒列要求更长的静音。平衡准确率采用开发集选定的阈值。此表比较录音上的检测组件，整机对话模型另列于 Atlas 主榜。"],
+      "url": "https://github.com/SesameAILabs/turnbench/blob/407b11b2df172b1969d70d67943e2adb37eb7e34/results/leaderboard-v2-test.json",
+      "sourceIds": ["turnbenchBoard","turnbenchV2Test","turnbenchV2Protocol","turnbenchAudit"],
+      "columns": [["Detector / baseline","检测器／基线"],["AUC at +0.2 s ↑","AUC · +0.2 秒 ↑"],["AUC at +0 s","AUC · +0 秒"],["AUC at +0.5 s","AUC · +0.5 秒"],["Balanced accuracy at +0.2 s","平衡准确率 · +0.2 秒"],["Decision threshold (dev)","判定阈值（开发集）"]],
+      "rows": [
+        ["Voice Activity Projection",0.822406,0.731584,0.846187,0.741964,0.250958],
+        ["ESPnet Turntaking Perchannel",0.815048,0.743742,0.797536,0.739454,0.062483],
+        ["Mimi Endpointer",0.801012,0.615164,0.757156,0.738819,0.2465],
+        ["ESPnet Turntaking",0.785541,0.754033,0.510318,0.725801,0.041589],
+        ["WavLM Large Anchor",0.722517,0.656029,0.724342,0.654518,0.547381],
+        ["WavLM Large Causal",0.718642,0.682679,0.710594,0.653714,0.405991],
+        ["VAD-only (logistic)",0.718379,0.705546,0.680756,0.655483,0.405494],
+        ["WavLM Base Causal",0.697845,0.685533,0.686465,0.627915,0.689857],
+        ["Kyutai Semantic VAD",0.694232,0.6359,0.762002,0.650931,0.0718],
+        ["Smart Turn v3",0.501931,0.501787,0.501991,0.501261,0.603047]
+      ]
+    },
+    {
+      "id": "turnbench-v2-int",
+      "threeDecimalColumns": [1,2,3,4],
+      "title": ["TurnBench v2 · interruption or backchannel","TurnBench v2 · 打断还是附和"],
+      "note": ["The v2 evaluator samples a single probability for each eligible overlap. The table ranks detectors by AUC on the held-out test set at +0.2 s. When the listener starts speaking during another person’s turn, both voices must continue until the decision point. At +0.2 s the test contains 735 interruptions and 11,719 backchannels or other non-content events. The eligible examples can change with the offset. Balanced accuracy uses the threshold selected on dev. Playback stop latency requires a separate end-to-end measurement.","v2 对每个符合条件的重叠发声事件读取一次预测概率。官方留出测试集按 +0.2 秒的 AUC 排名。听者在对方发言中出声后，双方须持续发声直到读取预测。+0.2 秒时有 735 次打断、11,719 次附和或其他非实质发声。读取时点会影响入选样本。平衡准确率采用开发集选定的阈值。实际停播耗时须在完整系统上另行测量。"],
+      "url": "https://github.com/SesameAILabs/turnbench/blob/407b11b2df172b1969d70d67943e2adb37eb7e34/results/leaderboard-v2-test.json",
+      "sourceIds": ["turnbenchBoard","turnbenchV2Test","turnbenchV2Protocol","turnbenchAudit"],
+      "columns": [["Detector / baseline","检测器／基线"],["AUC at +0.2 s ↑","AUC · +0.2 秒 ↑"],["AUC at +0 s","AUC · +0 秒"],["AUC at +0.5 s","AUC · +0.5 秒"],["Balanced accuracy at +0.2 s","平衡准确率 · +0.2 秒"],["Decision threshold (dev)","判定阈值（开发集）"]],
+      "rows": [
+        ["WavLM Large Anchor",0.812084,0.712872,0.885616,0.745505,0.445356],
+        ["Voice Activity Projection",0.800722,0.625357,0.891884,0.756826,0.377014],
+        ["WavLM Base Causal",0.779524,0.715885,0.828041,0.704627,0.030066],
+        ["ESPnet Turntaking",0.768995,0.543689,0.695262,0.721923,0.016422],
+        ["VAD-only (logistic)",0.745101,0.53451,0.803494,0.693181,0.0964],
+        ["ESPnet Turntaking Perchannel",0.704978,0.603517,0.684273,0.638082,0.021037],
+        ["WavLM Large Causal",0.703008,0.655739,0.777195,0.650029,0.051253],
+        ["Mimi Endpointer",0.677994,0.532923,0.748724,0.611348,0.150474],
+        ["Smart Turn v3",0.601446,0.465147,0.662043,0.599155,0.994],
+        ["Kyutai Semantic VAD",0.544734,0.485277,0.821019,0.569439,0.829105]
+      ]
+    },
+    {
       "id":"cekura-live-versions",
       "title":["Cekura CK-Task · matched GPT-Live versions","Cekura CK-Task · 同条件 GPT-Live 两代实测"],
       "note":["December 3 board. Each version used GPT-6 Sol on low thinking, Marin voice and service turn detection. The pass rate uses the 80/100 call-score threshold. Task completion is judged from the actions the agent took. Pass³ requires three successful runs for a caller. Percentiles use the end of caller speech and audible reply onset.","12 月 3 日榜单。两代都用低推理档 GPT-6 Sol、Marin 声线和服务端话轮检测。通话总评达到 80/100 算通过。任务完成率按代理调用工具是否实现请求判定。Pass³ 要求同一来电者三次都通过。延迟统计从用户说完到系统开始语音答复。"],
@@ -4629,6 +4675,10 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {
+      "date":"2026-12-07","id":"2026.12.07.1",
+      "text":"Added TurnBench v2 component results for handoffs and interruptions. The replay guide now distinguishes playback, background task state and spoken result delivery in Qwen Audio Agent 2.2.0."
+    },
     {
       "date":"2026-12-05","id":"2026.12.05.17",
       "text":"The Atlas composite allocates 95 points to performance and 5 points to direct evidence of the seven abilities. Each directly tested ability earns 5/7 points once, including a measured zero."

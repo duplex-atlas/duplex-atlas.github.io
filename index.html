@@ -36,7 +36,7 @@
     <div class="mast-copy"><p class="board-date">Public benchmark snapshot <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex model leaderboard</h1>
       <p class="board-intro">Earn up to 95 points on 22 behaviors and 5 for direct evidence across seven abilities. Open any model’s score for its results and sources.</p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">How scoring works</a><a href="?basis=measured#leaderboard">Measured only</a></div>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">How scoring works</a><a href="?basis=measured#leaderboard">Measured only</a><a href="?sourceTable=turnbench-v2-eot#published">Turn-prediction components</a></div>
     </div>
     <div class="voiceprint" aria-hidden="true"></div>
   </div></div>
@@ -92,6 +92,7 @@
 </div></section>
 <section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
   <div class="section-head"><div><h2 id="published-title">Source tables</h2></div></div>
+  <nav class="method-jumps" aria-label="Component comparisons"><a href="?sourceTable=turnbench-v2-eot#published">TurnBench · handoff or hold</a><a href="?sourceTable=turnbench-v2-int#published">TurnBench · interruption or backchannel</a></nav>
   <div class="lib-tools"><label>Results table<select id="published-select"></select></label><label>Filter rows<input id="published-filter" type="search"></label></div>
   <p id="published-note"></p><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">Open author source</a></p>
   <div id="published-grid"></div>
@@ -102,7 +103,7 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
+  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#gateway-method">Voice gateway replay</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
     <h2>What goes into the Atlas composite?</h2>
     <p>Seven equally weighted abilities contribute to the Atlas score, including multimodal and affect. The leaderboard shows latency separately in seconds under the tested conditions.</p>
@@ -165,6 +166,16 @@
       <dt>Task execution</dt><dd>Match the tasks, available tools, definition of success, attempts, parallel-call settings, and reasoning back end. Single-tool and multi-tool first-attempt rates have their own denominators.</dd>
     </dl>
     <p><strong>Same hardware, measurable difference.</strong> In MultiPartyTurnBench, MiniCPM-o 4.5 and Realtime-Venus both ran locally on one H100 with 16 kHz input and one-second causal chunks. Their median time to finish the current utterance after an interruption was <strong>8.6 s and 3.0 s</strong>, respectively, over 74 measurable trials each. The authors report that both often finished speaking before going silent. The result includes that behavior. <a href="?a=mini&amp;b=vuns&amp;pair=multi-latency&amp;run=multi-latency&amp;metric=mptStopP50#compare">Compare the two systems</a> · <a href="https://arxiv.org/html/2610.20172v1#A7.SS2">Protocol and latency distributions</a></p>
+  </section>
+  <section id="gateway-method" class="index-method">
+    <h2>After a spoken interruption, what actually stops?</h2>
+    <p>Qwen Audio Agent 2.2.0 connects Qwen Audio 3.1 Live and GPT-Live 1 to the same task gateway. With either frontend, interrupting speech can leave a delegated task running. The service can acknowledge a result before any of it reaches the speaker. Atlas recommends recording three observations for each replay.</p>
+    <dl class="index-input-list">
+      <dt>Playback</dt><dd>Mark the onset of the user’s interruption and the last audible sample of the interrupted response on the same recording. Report the elapsed time in seconds.</dd>
+      <dt>Background task</dt><dd>Follow the task ID in the gateway. Record its final state and time, or mark it as still running at the end of the replay.</dd>
+      <dt>Spoken result</dt><dd>Match the result ID or revision to the words actually played. Use the output recording to identify a partial, missing or superseded result.</dd>
+    </dl>
+    <p>The adapter guides document framework behavior. A model comparison requires measured replays under the same conditions. <a href="https://github.com/QwenAudio/qwen-audio-agent/releases/tag/v2.2.0">2.2.0 release</a> · <a href="https://github.com/QwenAudio/qwen-audio-agent/blob/v2.2.0/docs/voice-frontends/qwen-audio-live.md">Qwen adapter</a> · <a href="https://github.com/QwenAudio/qwen-audio-agent/blob/v2.2.0/docs/voice-frontends/gpt-live-1.md">GPT adapter</a></p>
   </section>
   <section id="hardware-calibration" class="index-method">
     <h2>Estimate streaming processing time across hardware</h2>
