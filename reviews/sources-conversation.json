@@ -1,6 +1,19 @@
 [
   {
     "family": [
+      "bridge-speaker-base",
+      "bridge-listener-base"
+    ],
+    "name": "Zhang et al. · BRIDGE on DuplexAct",
+    "channels": [
+      "https://arxiv.org/abs/2612.07578",
+      "https://arxiv.org/html/2612.07578v1"
+    ],
+    "finding": "Tables 1 and 4 compare native replays with learned gates. Tables 9–13 preserve each condition and applicable count. Table 18 scores the same proactive interventions under two timing windows.",
+    "limits": "Gate AUROC measures a latent readout. Keep original, cue-relative and grace windows distinct. The active-speaker trial counts depend on backbone eligibility."
+  },
+  {
+    "family": [
       "platin"
     ],
     "name": "Platin Digital · GPT-Live phone test",
@@ -30,8 +43,9 @@
       "https://speko.com/benchmarks/s2s",
       "https://speko.com/benchmarks/data.json"
     ],
-    "finding": "The dated Full-duplex models table compares both GPT-Live versions on the same US East calls.",
-    "limits": "Track the run date and panel title. The surrounding aggregate leaderboard reports different populations and summary values."
+    "finding": "The November 20 Full-duplex models panel compares two GPT-Live versions. The s2s object in data.json lists 16 endpoints on six task scenarios, including Gemini 4 Live first measured December 6. Check the result date on each row and any later latency dates on individual cells.",
+    "snapshot": {"checked":"2026-12-07","tables":{"speko-s2s":"b4107178673560b0abb1a9960bf15fcb3e59c313fb5f153da0430fef167c939b"},"hash":"SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"},
+    "limits": "The six-scenario task and paired duplex panels have different outcomes. GPT-Live-1 latency in the task table was measured November 20 with GPT-Live-1.1. Keep both timing dates and use each source observation once. The December 6 reference system also answered faster."
   },
   {
     "family": ["gptLiveReleases", "ckTask", "jarvisBench"],
@@ -43,8 +57,9 @@
       "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
       "https://voicearena.com/jarvis-bench"
     ],
-    "finding": "Follow new API versions and check evaluated voice endpoints, delegated models and reasoning settings before accepting a comparison.",
-    "limits": "Treat composites over settings as a separate reported outcome. A shared voice model name does not establish a matched reasoning backend."
+    "finding": "The December 3 CK-Task release has 18 tested speech endpoints and one cascade reference. Its result cards include the endpoint, settings, voice and turn detector. Nine systems qualified for the joint CK-Task / CK-Red index. VoiceArena's Jarvis page was marked coming soon on December 7.",
+    "snapshot": {"checked":"2026-12-07","tables":{"cekura-ck-task":"2cc81a2972c2b96301bb2d5d2a9881df4aa18afebb6df071cbf05532fdb26981","cekura-sts-index":"c6706906a51aabf5a568e8e1ff95ca77b6f5bfb8ce2a259d92a8ee79a4cda436"},"hash":"SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"},
+    "limits": "The two GPT-Live CK-Task rows also appear in the matched-version view. The index reuses CK-Task pass rates and adds a separate defense rate. A shared endpoint name alone does not establish a shared reasoning backend or setting."
   },
   {
     "family": [

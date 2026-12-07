@@ -1,5 +1,19 @@
 [
   {
+    "family": ["sophon-fdb-v1", "sophon-fdb-v3"],
+    "name": "Sophon-Realtime · FDB v1.0 and v3 author evaluations",
+    "channels": [
+      "https://github.com/adventists-ai/sophon-realtime/commits/main/docs/assets/bench",
+      "https://github.com/adventists-ai/sophon-realtime/blob/main/bench/compare_4b/README.md",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-v1/commits/main/README.md",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-Tag/commits/main/README.md",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-Flash/commits/main/README.md",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-E2E/commits/main/README.md"
+    ],
+    "finding": "2026-12-07: chart commit 2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6 compares the four-task mean for 32B and three 4B configurations with independent Haru measurements and reused FDB results. The 32B model card f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff reports 48% Pass@1 and a 100% response rate on FDB v3.",
+    "limits": "The November 27 v1 scorer correction restricts speech to the official test window. Track earlier and corrected means separately. The v3 result selects the best of several runs and identifies the 32B family without a speech build."
+  },
+  {
     "family": [
       "f10",
       "f10Reported"

@@ -167,6 +167,10 @@
     </dl>
     <p><strong>Same hardware, measurable difference.</strong> In MultiPartyTurnBench, MiniCPM-o 4.5 and Realtime-Venus both ran locally on one H100 with 16 kHz input and one-second causal chunks. Their median time to finish the current utterance after an interruption was <strong>8.6 s and 3.0 s</strong>, respectively, over 74 measurable trials each. The authors report that both often finished speaking before going silent. The result includes that behavior. <a href="?a=mini&amp;b=vuns&amp;pair=multi-latency&amp;run=multi-latency&amp;metric=mptStopP50#compare">Compare the two systems</a> · <a href="https://arxiv.org/html/2610.20172v1#A7.SS2">Protocol and latency distributions</a></p>
   </section>
+  <section class="index-method">
+    <h2>An early start can look like a correct intervention</h2>
+    <p>On the same 400 help and safety cues, the original DuplexAct window credited Freeze-Omni with 62.5% immediate success. Starting the window 0.5 s before the cue and checking for early speech yielded 11.2%. The native model and recordings were identical. Atlas shows both protocols with their timing rules. Learned BRIDGE gates have their own rows in the author tables. <a href="?sourceTable=bridge-cue-audit#published">Scoring audit on identical recordings</a> · <a href="?sourceTable=bridge-listener#published">Native and gated results</a></p>
+  </section>
   <section id="gateway-method" class="index-method">
     <h2>After a spoken interruption, what actually stops?</h2>
     <p>Qwen Audio Agent 2.2.0 connects Qwen Audio 3.1 Live and GPT-Live 1 to the same task gateway. With either frontend, interrupting speech can leave a delegated task running. The service can acknowledge a result before any of it reaches the speaker. Atlas recommends recording three observations for each replay.</p>
@@ -192,6 +196,7 @@
       <output id="calibration-result" aria-live="polite" for="calibration-mode calibration-quality calibration-duration calibration-device calibration-stack"></output>
       <details><summary>Published real-time factor / memory (GB)</summary><table><thead><tr><th scope="col">Configuration</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
     </div>
+    <p>Compare Seed-TTS performance on one L20X across six concurrency phases. The source reports speech quality on the same hardware in a separate run. <a href="?sourceTable=minicpm-l20x-seedtts#published">Serving speed and first audio</a> · <a href="?sourceTable=minicpm-l20x-quality#published">Word error rate and speech quality</a></p>
     <div id="daily-omni" class="calibration-card">
       <h3 id="daily-omni-heading">Daily-Omni accuracy and latency on two H200 GPUs</h3>
       <p>Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 audiovisual multiple-choice questions with text and audio. Both runs used the same two H200 GPUs and a concurrency limit of 10. The report leaves the inference precision and quantization settings unspecified.</p>

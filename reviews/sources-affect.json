@@ -6,7 +6,7 @@
       "https://arxiv.org/abs/2604.27393",
       "https://huggingface.co/openbmb/MiniCPM-o-4_5/commits/main/README.md"
     ],
-    "finding": "Table 4 reports MELD for the instruct models. Table 5 reports ESD emotion control and Expresso expressive-style control with neutral reference audio. The model card names the Qwen3-Omni-30B-A3B-Instruct comparison.",
+    "finding": "2026-12-07: captured all three configurations in each of Tables 4 and 5 of arXiv:2604.27393v1. Kimi-Audio has a MELD score of 59.1. CosyVoice2 scores 17.9 on Expresso and 53.4 on ESD with neutral reference audio. The model card identifies the Qwen3-Omni-30B-A3B-Instruct comparison. The original N/A entries in the generation table mean unsupported.",
     "limits": "Keep each native score with its protocol. The report does not give the MELD averaging rule or the generation scorer."
   },
   {
@@ -16,7 +16,7 @@
       "https://aclanthology.org/2026.findings-aacl.97/",
       "https://github.com/xiutian/neuron-emotion-speech-control"
     ],
-    "finding": "Table 2 tests neutral-to-emotional conversion with the original models. It publishes four emotion match rates and their average for each of three automatic judges. Table 6 identifies the MiniCPM-o 4.5 checkpoint.",
+    "finding": "2026-12-07: captured all 51 numeric cells in Table 2 from the ACL Anthology paper, including WER, UTMOS and the three judges' four emotion rates and means for Qwen2.5-Omni-7B, MiniCPM-o 4.5 and Kimi-Audio. The code repository head was 1d3123978b9119132f2ea8298314300e1ce70512.",
     "limits": "Preserve the judge and task. Neuron-steered conditions and human preferences between interventions have separate interpretations."
   }
 ]

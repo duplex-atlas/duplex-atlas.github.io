@@ -168,6 +168,10 @@
     </dl>
     <p><strong>同硬件实例。</strong>MultiPartyTurnBench 在单张 H100 上本地运行 MiniCPM-o 4.5 和 Realtime-Venus，采用 16 kHz 音频与 1 秒因果分块。从注入打断语音到当前发言结束，两者的中位用时分别为 <strong>8.6 秒和 3.0 秒</strong>，各有 74 次可测。作者观察到，两者常在说完当前回答后才停声，这一行为也包含在耗时内。 <a href="?a=mini&amp;b=vuns&amp;pair=multi-latency&amp;run=multi-latency&amp;metric=mptStopP50#compare">查看两者逐项对照</a> · <a href="https://arxiv.org/html/2610.20172v1#A7.SS2">原始条件与延迟分布</a></p>
   </section>
+  <section class="index-method">
+    <h2>提前开口会怎样影响主动打断的判断？</h2>
+    <p>在相同的 400 次求助和危险提示中，按 DuplexAct 原窗口，Freeze-Omni 的即时成功率为 62.5%。把窗口起点移到线索前 0.5 秒并检查是否提前开口，同一模型在同一批录音上得到 11.2%。Atlas 分别展示两套计时规则，训练过的 BRIDGE 门控配置在作者原表中单列。 <a href="?sourceTable=bridge-cue-audit#published">同一批录音的评分审计</a> · <a href="?sourceTable=bridge-listener#published">原配置与门控配置的成绩</a></p>
+  </section>
   <section id="gateway-method" class="index-method">
     <h2>用户打断后，播报和后台任务各自怎样了？</h2>
     <p>Qwen Audio Agent 2.2.0 将 Qwen Audio 3.1 Live 和 GPT-Live 1 接到同一任务网关。两种接入方式下，用户打断播报后，已委派的任务都可能继续运行。服务端确认收到结果时，扬声器也可能尚未播出。Atlas 建议每次回放分别记录以下三项。</p>
@@ -193,6 +197,7 @@
       <output id="calibration-result" aria-live="polite" for="calibration-mode calibration-quality calibration-duration calibration-device calibration-stack"></output>
       <details><summary>查看实测实时因子／显存（GB）</summary><table><thead><tr><th scope="col">配置</th><th scope="col">RTX 4090</th><th scope="col">DGX Spark</th></tr></thead><tbody id="calibration-rows"></tbody></table></details>
     </div>
+    <p>单张 L20X 的英文 Seed-TTS 实验记录了六个并发阶段。作者另在同款硬件上运行语音质量评测。 <a href="?sourceTable=minicpm-l20x-seedtts#published">合成速度与首包耗时</a> · <a href="?sourceTable=minicpm-l20x-quality#published">词错率与语音质量</a></p>
     <div id="daily-omni" class="calibration-card">
       <h3 id="daily-omni-heading">同用两张 H200 的 Daily-Omni 正确率与延迟实测</h3>
       <p>两种 vLLM-Omni 部署运行 MiniCPM-o 4.5，以文本和语音回答相同的 1,197 道视听选择题。两次测试使用同样的两张 H200，并发上限均为 10。报告未披露本次推理使用的数值精度和量化设置。</p>

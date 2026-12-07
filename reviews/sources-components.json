@@ -1,5 +1,18 @@
 [
   {
+    "family": ["duplexjev-eot", "duplexjev-smart-turn", "duplexjev-listening", "duplexjev-stress"],
+    "name": "Adventists.ai · DuplexJev speech decision components",
+    "channels": [
+      "https://huggingface.co/adventists-ai/DuplexJev-27B",
+      "https://huggingface.co/adventists-ai/DuplexJev-27B/commits/main/README.md",
+      "https://github.com/adventists-ai/duplexjev",
+      "https://github.com/adventists-ai/duplexjev/commits/main/README.md",
+      "https://arxiv.org/abs/2610.02638"
+    ],
+    "finding": "The December 5 v2.0 model card publishes speech decisions for named checkpoints on LiveKit eot-bench, Smart Turn v3.2 and listening tasks. The hosted default changed on December 6.",
+    "limits": "Track the checkpoint and per-test training overlap. The LiveKit budgets constrain waiting and the decision uses preceding assistant context. The 32B full MMSU result is from v1.3. The checkpoint outputs decisions or text. Complete voice systems require separately attributed evidence."
+  },
+  {
     "family": ["turnbench-v2-eot", "turnbench-v2-int"],
     "name": "Sesame · TurnBench component evaluation",
     "channels": [

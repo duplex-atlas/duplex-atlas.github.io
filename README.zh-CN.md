@@ -4,6 +4,12 @@
 
 Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [七项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
+## 12 月 7 日更新
+
+主榜有 111 个已排名配置。Cekura 和 Speko 的实测保留了服务配置、任务范围与延迟的起止事件。Sophon 的 FDB v1 四任务均值为可确认的 4B 配置提供话轮和打断两项实测背书，每项最多 5/7 分；分项表现仍需各自的读数。Sophon-Realtime v2（29B）的 Big Bench Audio 成绩另列为作者报告。[榜单变动与来源核查](./reviews/2026.12.07.2.md) · [Cekura 配置](https://duplex-atlas.github.io/zh/?sourceTable=cekura-ck-task#published) · [Sophon v2](https://duplex-atlas.github.io/zh/?run=sophon-v2-bba&metric=sophonBbaReported#explore)
+
+DuplexAct 复测显示，使用同一批求助和危险提示，提前开口能否得分取决于评分窗口。另收录 RightNow 的首声与实际答案延迟，以及 MiniCPM-o 4.5 在单卡 L20X 上的服务和语音质量实测。[同一批录音的两套评分](https://duplex-atlas.github.io/zh/?sourceTable=bridge-cue-audit#published) · [RightNow 首声与答案](https://duplex-atlas.github.io/zh/?sourceTable=rightnow-bba#published) · [L20X 实测](https://duplex-atlas.github.io/zh/?sourceTable=minicpm-l20x-seedtts#published)
+
 ## Atlas 综合分涵盖什么
 
 七项能力共覆盖 22 种计分行为，其中三种属于「多模态与情感能力」。主榜另以秒显示交互延迟并注明测试条件。[行为清单与评分规则](https://duplex-atlas.github.io/zh/#atlas-method)
@@ -98,7 +104,7 @@ Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.07.1` 的 90 张场景评测表含 3,238 个来源已公开的数值。另有 56 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[上一版计分调整明细](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
+`2026.12.07.2` 的 101 张场景评测表含 3,487 个来源已公开的数值。另有 94 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[上一版计分调整明细](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

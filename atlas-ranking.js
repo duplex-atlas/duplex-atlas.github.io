@@ -11,10 +11,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
       "mtLiveAck", "mtLiveSide"],
     turn: ["timing", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "raonSessionTT", "raonSmoothTOR", "startBA", "stopBA", "start", "falseStart",
-      "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass", "spekoOvertalk", "spekoEarlyAnswer", "ckTaskTurn",
+      "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass", "spekoOvertalk", "spekoEarlyAnswer", "ckTaskTurn", "rnCleanTurn",
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early",
       "bayTurn3s", "d2PauseSuccess", "daWaitI", "daTakeI", "m3ChatTurn", "m3ChatPause", "m3QaTurn"],
-    latency: [ "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "toolS", "toolM", "annS", "annM",
+    latency: [ "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "rnAnswerTime", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90",
       "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
@@ -36,7 +36,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "f3EasyPass", "f3MediumPass", "f3HardPass",
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler",
       "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
-      "joiChangeWithdraw", "joiChangeAdd", "cellDirect", "cellEarlyHandoff", "cellLateHandoff", "ckTaskCompletion", "ckTaskHandling"],
+      "joiChangeWithdraw", "joiChangeAdd", "cellDirect", "cellEarlyHandoff", "cellLateHandoff", "ckTaskCompletion", "ckTaskHandling", "spekoConfirmedAction"],
     control: ["silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
       "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS",
       "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar", "cellAmbientSilent"]
@@ -148,22 +148,34 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   const boardModels = models.flatMap(model => {
     const registered = (data.boardConfigurations || []).filter(config => config.modelId === model.id);
     if (!registered.length) return [model];
-    return registered.map(config => {
+    const configurations = registered.map(config => {
       // A report attributed to two configurations cannot supply either score.
       const sourced = config.sourceIds?.length && config.sourceIds.every(id => data.sources[id]?.url);
       const allowed = new Set(sourced ? config.runIds.filter(id =>
         registered.filter(other => other.runIds.includes(id)).length === 1) : []);
       const boardConfig = {...config, runIds:[...allowed]};
-      const belongs = item => allowed.has(item.runId);
-      const evidence = Object.fromEntries(Object.entries(model.evidence).map(([axis, values]) =>
-        [axis, values.filter(belongs)]));
-      const panels = model.panels.filter(panel => [panel.overlapRunId, panel.toolRunId]
-        .filter(Boolean).every(id => allowed.has(id)));
-      return {...model, boardConfig, evidence, auxiliary:model.auxiliary.filter(belongs),
-        coverage:capabilities.filter(axis => evidence[axis].length).length,
-        panels, fdb:panels.includes(model.fdb) ? model.fdb : null};
+      return scopeBoardModel(model, allowed, boardConfig);
     });
+    if (registered.every(config => config.alongsideDefault)) {
+      // Keep source-specific deployments out of the original leaderboard row.
+      const separateRuns = new Set([...registered.flatMap(config => config.runIds),
+        ...(data.boardEvidenceOnlyRuns?.[model.id] || [])]);
+      const defaultRuns = new Set([...runs.keys()].filter(id => !separateRuns.has(id)));
+      configurations.unshift(scopeBoardModel(model, defaultRuns, null));
+    }
+    return configurations;
   });
+
+  function scopeBoardModel(model, allowedRuns, boardConfig) {
+    const belongs = item => allowedRuns.has(item.runId);
+    const evidence = Object.fromEntries(Object.entries(model.evidence).map(([axis, values]) =>
+      [axis, values.filter(belongs)]));
+    const panels = model.panels.filter(panel => [panel.overlapRunId, panel.toolRunId]
+      .filter(Boolean).every(id => allowedRuns.has(id)));
+    return {...model, boardConfig, allowedRuns, evidence, auxiliary:model.auxiliary.filter(belongs),
+      coverage:capabilities.filter(axis => evidence[axis].length).length,
+      panels, fdb:panels.includes(model.fdb) ? model.fdb : null};
+  }
 
   // Each column uses the same published endpoint for every model. Other
   // measurements in its topic are available in model.evidence.
@@ -309,7 +321,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
     continuation: {f15Raon:["bc","side","bg"], act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
       mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["raonSmoothTOR", "pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "d2PauseSuccess"],
+    turn: {rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["raonSmoothTOR", "pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
     dialogue: {f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
@@ -318,7 +330,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"], voicebenchOfficial:["vbAlpaca", "vbCommon", "vbWild"],
       duplexActions:["daWaitS", "daIgnoreS", "daTakeS"], m3duplex:["m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"]},
     tools: {f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
-      cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"]},
+      cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"],
+      spekoTasks:["spekoConfirmedAction"]},
     control: {f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
@@ -330,6 +343,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       for (const metricId of metricIds) endorsementAxes.set(family + "/" + metricId, axis);
     }
   }
+
+  // All four tasks were run for each named build. The single aggregate certifies
+  // both abilities and never enters either performance grid.
+  endorsementAxes.set("sophonFdbV1/sophonFdbFourTaskMean", ["turn", "interrupt"]);
 
   function isAttributedCopy(reading, modelId) {
     const row = runs.get(reading.runId).rows.find(row => row.model === modelId);
@@ -440,8 +457,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         const matching = includeEstimates ? (estimates?.byModel.get(model.id) || []).filter(row =>
           row.transfer?.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
           (family !== "visoff" || eligiblePerformanceRow(runs.get(row.transfer.target.runId), model.id)) &&
-          (!model.boardConfig || [row.transfer.target.runId, row.transfer.source.runId]
-            .every(id => model.boardConfig.runIds.includes(id)))) : [];
+          (!model.allowedRuns || [row.transfer.target.runId, row.transfer.source.runId]
+            .every(id => model.allowedRuns.has(id)))) : [];
         if (matching.length > 1) return null;
         if (!matching.length) continue;
         const estimate = matching[0];
@@ -536,7 +553,11 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
           (data.metrics[metricId].unit === "%" && raw > 100) || isAttributedCopy(reading, model.id)) continue;
       const config = setup(model.id, runId, metricId);
       const scored = selected.has(runId + "/" + metricId);
-      if (scored || !conflicting([...configs, config])) candidates.push({axis, runId, metricId, raw, config, scored});
+      if (scored || !conflicting([...configs, config])) {
+        for (const testedAxis of [].concat(axis)) {
+          candidates.push({axis:testedAxis, runId, metricId, raw, config, scored});
+        }
+      }
     }
     // When no scored source resolves a disagreement between additional
     // deployments, withhold those conflicting sources instead of choosing one.

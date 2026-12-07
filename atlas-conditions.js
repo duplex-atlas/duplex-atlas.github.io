@@ -9,7 +9,7 @@ globalThis.atlasConditions = (() => {
     "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
     "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
     "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency",
-    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50"]);
+    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50", "rnAnswerTime"]);
   const isTimeMetric = id => timeMetrics.has(id);
   const secondsFormat = new Intl.NumberFormat("en", {useGrouping:false, maximumFractionDigits:9});
   const displayUnit = unit => unit === "ms" ? "s" : unit;
@@ -46,7 +46,8 @@ globalThis.atlasConditions = (() => {
     cellcog: {gptlive:"api", gptlive11:"api"},
     ckTask: {gptlive:"api", gptlive11:"api"},
     "tau-i18n": {gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api"},
-    ttfa: {gem4:"api"}
+    rightNowBba: {rightNowV0:"local"}, rightNowTurn: {rightNowV0:"local"},
+    sophonFlashServing: {sophon32Flash:"local"}, ttfa: {gem4:"api"}
   };
   function pathFor(run, id) {
     if (run.id === "f3-openai") return "api";
@@ -122,6 +123,7 @@ globalThis.atlasConditions = (() => {
   // a quality or success observation with timing from the same test condition.
   const testConditions = {
     "aa-speech-speed": [["aaSpeechReason", "firstAudio"]],
+    "rightnow-bba": [["rnText", "rnHeard", "firstAudio", "rnAnswerTime"]],
     f15Raon: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],
     f10: [["smoothTOR","raonSmoothTOR","smoothLatency"], ["f10IntrTor","raonIntrQuality","f10IntrQual","f10LfmQual","f10IntrLatency"], ["f10BcTor","f10BcFreq","f10BcJsd"], ["pauseSynTOR"], ["pauseCandorTOR"]],
     f15: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],
@@ -342,7 +344,10 @@ globalThis.atlasConditions = (() => {
     } else if (path === "h100") field("Streaming setup", "流式推理",zh ? "单张 H100、16 kHz 输入、1 秒因果分块、按音频流计时。此实验的推理精度、负载及软件栈版本尚未核实。" : "One H100, 16 kHz input, 1 s causal chunks and a stream-time clock. Precision, load and inference-stack version for this experiment are unconfirmed.");
     else if (run.metrics.some(isTimeMetric)) {
       let detail;
-      if (path === "rebuilt" || path === "api" || path === "wall" || path === "ticks") {
+      const config = configFor(run,modelId);
+      if (config?.hardware && config.workload) {
+        detail = [config.hardware + ". Workload: " + config.workload + ".", "硬件为 " + config.hardware + "，工作负载为 " + config.workload + "。"];
+      } else if (path === "rebuilt" || path === "api" || path === "wall" || path === "ticks") {
         detail = ["Provider hardware, load and a route-matched network trace are unconfirmed for this measurement.", "该项测量的服务端硬件、负载与同网络路径的对照记录尚未核实。"];
       } else if (path === "simulated") {
         detail = ["The cascade's clock adds 0.5 s endpointing and 0.7 s processing by construction.", "级联时间线按设定加入 0.5 秒端点检测与 0.7 秒处理时间。"];

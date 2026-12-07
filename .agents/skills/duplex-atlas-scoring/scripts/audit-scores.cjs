@@ -81,7 +81,7 @@ function auditRow(row, basis, policy) {
       const run = runs.get(witness.runId);
       scoped(witness.runId);
       assert.ok(run && data.sources[run.citation]?.url, `${label} lacks public endorsement source`);
-      assert.equal(ranking.endorsementAxes.get(run.family + "/" + witness.metricId), id, label);
+      assert.ok([].concat(ranking.endorsementAxes.get(run.family + "/" + witness.metricId)).includes(id), label);
       const key = JSON.stringify([witness.runId, witness.metricId]);
       assert.ok(!evidenceKeys.has(key), `${label} repeats endorsement ${key}`);
       evidenceKeys.add(key);
@@ -583,10 +583,24 @@ function auditConfigurations() {
     assert.ok(config.runIds.length, config.id);
   }
   for (const modelId of new Set(configs.map(config => config.modelId))) {
-    const claimed = configs.filter(config => config.modelId === modelId).flatMap(config => config.runIds);
+    const modelConfigs = configs.filter(config => config.modelId === modelId);
+    const claimed = modelConfigs.flatMap(config => config.runIds);
     const reviewed = [...claimed, ...(data.boardEvidenceOnlyRuns?.[modelId] || [])];
     assert.equal(new Set(reviewed).size, reviewed.length, `${modelId} observation assigned twice`);
     for (const id of reviewed) assert.ok(runs.get(id)?.rows.some(row => row.model === modelId), `${modelId} missing in ${id}`);
+    if (modelConfigs.every(config => config.alongsideDefault)) {
+      for (const basis of ["measured", "mixed"]) for (const policy of ["latest", "mean"]) {
+        const original = ranking.atlasBoard(basis, policy).find(row => row.id === modelId);
+        assert.ok(original && !original.config, `${modelId} lost its original leaderboard entry`);
+        const inputs = Object.values(original.model.evidence).flat().concat(original.model.auxiliary, original.inputs);
+        assert.ok(inputs.every(input => !reviewed.includes(input.runId) && !reviewed.includes(input.sourceRunId)),
+          `${modelId} used a separately reported deployment`);
+        for (const axis of Object.values(original.abilities)) {
+          assert.ok(axis.measuredEvidence.every(item => !reviewed.includes(item.runId)), modelId);
+        }
+      }
+      continue;
+    }
     for (const run of runs.values()) {
       const row = run.rows.find(row => row.model === modelId);
       if (row && !reviewed.includes(run.id) && run.metrics.some((key, i) =>
@@ -711,6 +725,16 @@ function explain(row, basis, policy) {
       }
     }
   }
+}
+
+// A published cross-task mean confirms only the named, independently tested builds.
+const fdbCoverage = ranking.atlasBoard("measured");
+for (const row of fdbCoverage) {
+  const credited = ranking.boardScoreAxes.filter(axis =>
+    row.abilities[axis].measuredEvidence.some(witness => witness.runId === "sophon-fdb-v1-coverage"));
+  const tested = ["sophon4E2E", "sophon4Tag", "sophon4Flash", "haru4"].includes(row.id);
+  assert.deepEqual(credited, tested ? ["interrupt", "turn"] : [], row.id);
+  assert.ok(row.inputs.every(input => input.metricId !== "sophonFdbFourTaskMean"), row.id);
 }
 
 const args = process.argv.slice(2);

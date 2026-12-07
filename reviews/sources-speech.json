@@ -1,5 +1,52 @@
 [
   {
+    "family": ["sophonBba", "sophonV2Launch"],
+    "name": "Adventists AI · Sophon-Realtime v2 (29B)",
+    "channels": [
+      "https://huggingface.co/spaces/adventists-ai/Sophon-Realtime-v2/commits/main",
+      "https://huggingface.co/spaces/adventists-ai/Sophon-Realtime-v2/blob/main/README.md",
+      "https://huggingface.co/api/collections/adventists-ai/sophon-realtime-6afb357253a3a8905ad758b0",
+      "https://huggingface.co/api/models/adventists-ai/Sophon-Realtime-v2-29B",
+      "https://www.modelscope.cn/api/v1/models/AdventistsAI/Sophon-Realtime-v2-29B"
+    ],
+    "finding": "The December 7 demo release (fa0305b721936bf0f5ccb30b2c089470e6afc876, 10:42 UTC) reports 97.3 on Big Bench Audio for the 29B model. Its dedicated page uses the authors' v2 WebSocket service. The authors announced full precision, 4-bit and Apple silicon deployments.",
+    "limits": "The announcement gives neither trial-level results nor the tested precision and evaluator. On December 7 the listed Hugging Face weight repository returned HTTP 401 to anonymous requests and the ModelScope listing returned 404. Recheck for public weights, a detailed score table and a release identifier."
+  },
+  {
+    "family": ["rightNowTurn", "rightNowBba", "rightNowResults"],
+    "name": "RightNow AI · Duplex v0 end-to-end replays and controller diagnostics",
+    "channels": [
+      "https://huggingface.co/RightNowAI/duplex-v0/blob/main/RESULTS.md",
+      "https://huggingface.co/RightNowAI/duplex-v0/blob/main/README.md",
+      "https://huggingface.co/RightNowAI/duplex-v0/commits/main"
+    ],
+    "finding": "The November 30 release reports four turn-end policies and six Big Bench Audio configurations. The published startup command selects judge prompt v1 and a 300-token lead-in after 1.2 s of quiet.",
+    "limits": "The model judges turn ends on synthetic speech. The developer uses its own answer parser. Keep timing from end of the caller recording separate from time since the last speech or turn commit. Isolated frame scores and interruption detection counts do not measure audible playback stopping."
+  },
+  {
+    "family": [
+      "sophonVoiceIssue",
+      "sophon4SpeechBench",
+      "sophonFlashCard",
+      "sophon32FamilyCard",
+      "haruWeights",
+      "voiceSovAlias"
+    ],
+    "name": "Adventists AI · Sophon-Realtime submissions, benchmarks and model cards; VoiceBench entry corrections",
+    "channels": [
+      "https://github.com/MatthewCYM/VoiceBench/issues/39",
+      "https://github.com/MatthewCYM/VoiceBench/issues/38",
+      "https://github.com/adventists-ai/sophon-realtime/releases",
+      "https://github.com/adventists-ai/sophon-realtime/tree/main/bench/compare_4b",
+      "https://huggingface.co/datasets/adventists-ai/sophon-realtime-4b-compare",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-32B-Flash",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-v1",
+      "https://huggingface.co/higurashi-ai/Haru-4B"
+    ],
+    "finding": "VoiceBench #39 reports a developer evaluation on the 32B text output with the 636-item AlpacaEval set. The parallel 4B comparison names its checkpoints, subsets, output modalities and judges. Issue #38 identifies Salesforce SOV-Omni-1 as the renamed Launa V1 entry.",
+    "limits": "Check the current official board for acceptance or renaming. Deduplicate the same developer run when it appears there. Separate text grading, transcribed speech, nonverbal vocalization F1 and load-specific first audio. Keep the sampled VoiceBench and Big Bench Audio populations distinct."
+  },
+  {
     "family": [
       "humdialWindow",
       "humdialChallenge"

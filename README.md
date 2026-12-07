@@ -4,6 +4,12 @@ English · [简体中文](./README.zh-CN.md)
 
 Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the Atlas composite leaderboard. [Atlas leaderboard](https://duplex-atlas.github.io/) · [FDB leaderboard](https://duplex-atlas.github.io/?board=fdb#leaderboard) · [Raw capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
 
+## December 7 update
+
+The main board ranks 111 configurations. Cekura and Speko observations retain their deployment settings, workload and timing boundaries. For individually identified 4B builds in the Sophon FDB v1 report, the four-task mean documents direct tests of turn-taking and interruption. Each ability can earn 5/7 points from that evidence. Its performance slots still require their own measurements. A separate entry records the authors’ Big Bench Audio result for Sophon-Realtime v2 (29B). [Ranking changes and source audit](./reviews/2026.12.07.2.md) · [Cekura configurations](https://duplex-atlas.github.io/?sourceTable=cekura-ck-task#published) · [Sophon v2](https://duplex-atlas.github.io/?run=sophon-v2-bba&metric=sophonBbaReported#explore)
+
+A DuplexAct reproduction scores the same recordings under two intervention windows. The update also covers first sound versus the actual answer on RightNow Duplex and speech synthesis on one L20X for MiniCPM-o 4.5. [Timing-window audit](https://duplex-atlas.github.io/?sourceTable=bridge-cue-audit#published) · [RightNow first audio and answer](https://duplex-atlas.github.io/?sourceTable=rightnow-bba#published) · [L20X serving results](https://duplex-atlas.github.io/?sourceTable=minicpm-l20x-seedtts#published)
+
 ## What the Atlas score covers
 
 Seven abilities contribute to the score across 22 behaviors, including three in the multimodal and affect column. The leaderboard displays latency separately in seconds under the tested hardware, inference precision and clock. [Behavior map and scoring rules](https://duplex-atlas.github.io/#atlas-method)
@@ -98,7 +104,7 @@ The Monday and Thursday update checks the DuplexAct-Bench authors’ results pag
 
 Two repository skills document the calculations and include read-only Node.js audits. Use `$duplex-atlas-estimates` to decide whether a missing result can be inferred and inspect its held-out errors. Use `$duplex-atlas-scoring` to trace a model from the original measurements through its behavior weights, Atlas rank and separate FDB score. Each skill includes a worked example and a command to reproduce it. [Missing-result estimates](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [Scores and rankings](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-Release `2026.12.07.1` contains 3,238 source-reported numeric entries in 90 scenario tables. Another 56 author tables retain original configurations, diagnostics and trial counts and overlap some scenario results. Three cross-dataset estimates and 15 within-protocol calculations are available. The hardware table includes real-time factor and memory by device. The Daily-Omni comparison lists ten measurements for each deployment. [Previous scoring changes](./reviews/2026.12.05.17.md) · [Dataset and revisions](./atlas-data.js)
+Release `2026.12.07.2` contains 3,487 source-reported numeric entries in 101 scenario tables. Another 94 author tables retain original configurations, diagnostics and trial counts and overlap some scenario results. Three cross-dataset estimates and 15 within-protocol calculations are available. The hardware table includes real-time factor and memory by device. The Daily-Omni comparison lists ten measurements for each deployment. [Previous scoring changes](./reviews/2026.12.05.17.md) · [Dataset and revisions](./atlas-data.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

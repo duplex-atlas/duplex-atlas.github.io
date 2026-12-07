@@ -95,8 +95,10 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
 
   function forModel(model) {
     const evidence = Object.fromEntries(axes.map(axis => [axis, []]));
+    const allowedRuns = model.allowedRuns || (model.boardConfig && new Set(model.boardConfig.runIds));
     for (const item of items.get(model.id) || []) {
-      if (model.boardConfig && !model.boardConfig.runIds.includes(item.runId)) continue;
+      if (model.boardConfig && !item.runId) continue;
+      if (item.runId && allowedRuns && !allowedRuns.has(item.runId)) continue;
       evidence[item.axis].push(item);
     }
     return evidence;

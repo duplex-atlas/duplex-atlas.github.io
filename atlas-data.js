@@ -2,8 +2,29 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-07",
-  "revision": "2026.12.07.1",
+  "revision": "2026.12.07.2",
   "boardConfigurations": [
+    {"id":"grok3-ck-task","modelId":"grok3","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
+    {"id":"phonic11-ck-task","modelId":"phonic11","label":"CK-Task · Languages: English + Spanish or Hindi","labelZh":"CK-Task · 英语＋西班牙语或印地语","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
+    {"id":"phonic1-ck-task","modelId":"phonic1","label":"CK-Task · Languages: English + Spanish or Hindi","labelZh":"CK-Task · 英语＋西班牙语或印地语","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
+    {"id":"rt21-ck-task","modelId":"rt21","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
+    {"id":"elevenRtMax-ck-task","modelId":"elevenRtMax","label":"CK-Task · No reasoning setting","labelZh":"CK-Task · 未设置推理档","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"]},
+    {"id":"gem38-ck-task","modelId":"gem38","label":"CK-Task · No thinking level","labelZh":"CK-Task · 未设置思考档","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
+    {"id":"elevenRtMini-ck-task","modelId":"elevenRtMini","label":"CK-Task · No reasoning setting","labelZh":"CK-Task · 未设置推理档","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"]},
+    {"id":"rt21mini-ck-task","modelId":"rt21mini","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"]},
+    {"id":"gptlive-speko-tasks","modelId":"gptlive","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"]},
+    {"id":"grok3-speko-tasks","modelId":"grok3","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"gptlive11-speko-tasks","modelId":"gptlive11","label":"Speko · six scenarios · 2026-11-20","labelZh":"Speko · 六场景 · 2026-11-20","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"]},
+    {"id":"rt2-speko-tasks","modelId":"rt2","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"rt21-speko-tasks","modelId":"rt21","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"grokThink2-speko-tasks","modelId":"grokThink2","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"elevenRtMax-speko-tasks","modelId":"elevenRtMax","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"]},
+    {"id":"rt21mini-speko-tasks","modelId":"rt21mini","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"]},
+    {"id":"gem4-speko-tasks","modelId":"gem4","label":"Speko · six scenarios · 2026-12-06","labelZh":"Speko · 六场景 · 2026-12-06","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"gem38-speko-tasks","modelId":"gem38","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"gem38Extended-speko-tasks","modelId":"gem38Extended","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
+    {"id":"elevenRtMini-speko-tasks","modelId":"elevenRtMini","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"]},
+    {"id":"gem31-speko-tasks","modelId":"gem31","label":"Speko · six scenarios · 2026-11-05","labelZh":"Speko · 六场景 · 2026-11-05","sourceIds":["spekoS2sData"],"runIds":["speko-task-calls"],"alongsideDefault":true},
     {"id":"gptlive-ck-task","modelId":"gptlive","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive1"],"runIds":["ck-task-live"]},
     {"id":"gptlive11-ck-task","modelId":"gptlive11","label":"GPT-6 Sol (low) · CK-Task","labelZh":"GPT-6 Sol（低推理）· CK-Task","sourceIds":["cekuraTask","cekuraTaskLive11"],"runIds":["ck-task-live"]},
     {"id":"gptlive-speko","modelId":"gptlive","label":"Speko · US East paired calls","labelZh":"Speko · 美国东部同场通话","sourceIds":["spekoDuplex"],"runIds":["speko-duplex-20261120"]},
@@ -21,6 +42,20 @@ globalThis.DUPLEX_ATLAS = {
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
 
   "sources": {
+    "sophonV2Launch": {"name":"Adventists AI · Sophon-Realtime v2 announcement and Big Bench Audio","url":"https://huggingface.co/spaces/adventists-ai/Sophon-Realtime-v2/blob/fa0305b721936bf0f5ccb30b2c089470e6afc876/README.md"},
+    "spekoS2sData":{"name":"Speko · six-scenario speech-to-speech results","url":"https://speko.com/benchmarks/data.json"},
+    "cekuraIndex":{"name":"Cekura · CK-STS-Index, CK-Task and CK-Red","url":"https://benchmarks.cekura.ai/speech-to-speech/sts-index"},
+    "sophon4TagCard": {"name":"Sophon-Realtime-4B-Tag · release model card","url":"https://huggingface.co/adventists-ai/Sophon-Realtime-4B-Tag/blob/e4cd1b17ad28110168a940bfc0a89d3eb2d37b52/README.md"},
+    "sophon4FlashCard": {"name":"Sophon-Realtime-4B-Flash · release model card","url":"https://huggingface.co/adventists-ai/Sophon-Realtime-4B-Flash/blob/052cb79374c1e91450a223f43f33da030a06f9e4/README.md"},
+    "sophon4E2ECard": {"name":"Sophon-Realtime-4B-E2E · release model card","url":"https://huggingface.co/adventists-ai/Sophon-Realtime-4B-E2E/blob/a22679ad0017328835854d262e73679ef85b3429/README.md"},
+    "sophonFdb1Chart": {"name":"Sophon · FDB v1 four-task results","url":"https://github.com/adventists-ai/sophon-realtime/blob/2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6/docs/assets/bench/fdb1_turn_en.png"},
+    "sophonFdb3Chart": {"name":"Sophon · FDB v3 Pass@1 chart","url":"https://github.com/adventists-ai/sophon-realtime/blob/2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6/docs/assets/bench/fdb3_en.png"},
+    "sophonFdb3Card": {"name":"Sophon · FDB v3 model card results","url":"https://huggingface.co/adventists-ai/Sophon-Realtime-v1/blob/f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff/README.md#tool-calling-full-duplex-bench-v3"},
+    "duplexJevCard": {"name":"Adventists.ai · DuplexJev-27B v2.0 model card and results","url":"https://huggingface.co/adventists-ai/DuplexJev-27B/blob/cdb191677763623bd8274e4a4d8bc57faa5d07dd/README.md"},
+    "duplexJevRelease": {"name":"Adventists.ai · DuplexJev December release history","url":"https://github.com/adventists-ai/duplexjev/blob/b8c62850478e8470c1642f5a9f4ea963c103f1f0/README.md#news"},
+    "bridgeSpeaker": {"name":"Zhang et al. · DuplexAct reproduction during model speech","url":"https://arxiv.org/html/2612.07578v1#S4.T1"},
+    "bridgeListener": {"name":"Zhang et al. · DuplexAct reproduction during user speech","url":"https://arxiv.org/html/2612.07578v1#S4.T4"},
+    "bridgeCueAudit": {"name":"Zhang et al. · original and cue-relative scoring windows","url":"https://arxiv.org/html/2612.07578v1#A3.T18"},
     "turnbenchBoard": {"name":"Sesame · TurnBench official leaderboard","url":"https://turnbench.sesame.com/"},
     "turnbenchV2Test": {"name":"Sesame · TurnBench v2 held-out test scores","url":"https://github.com/SesameAILabs/turnbench/blob/407b11b2df172b1969d70d67943e2adb37eb7e34/results/leaderboard-v2-test.json"},
     "turnbenchV2Protocol": {"name":"Sesame · TurnBench v2 evaluation protocol","url":"https://github.com/SesameAILabs/turnbench/blob/407b11b2df172b1969d70d67943e2adb37eb7e34/docs/V2.md"},
@@ -60,6 +95,14 @@ globalThis.DUPLEX_ATLAS = {
     "flmAudioWeights": {"url":"https://huggingface.co/CofeAI/FLM-Audio","name":"FLM-Audio · model card"},
     "humChallenge": {"url":"https://arxiv.org/html/2604.21406v2#S5.T2","name":"HumDial Challenge · official test results (Table 2)"},
     "humBoard": {"url":"https://github.com/ASLP-lab/HumDial-FDBench/blob/01c221ccd6c81f2ccce8abb88e2ba473a68afbac/README.md#public-leaderboard","name":"HumDial-FDBench · author leaderboard snapshot"},
+    "rightNowResults": {"name":"RightNow AI · Duplex v0 measured results (November 30)","url":"https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md"},
+    "rightNowCard": {"name":"RightNow AI · Duplex v0 released configuration","url":"https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/README.md"},
+    "sophonVoiceIssue": {"name":"VoiceBench · Sophon developer submission #39","url":"https://github.com/MatthewCYM/VoiceBench/issues/39"},
+    "voiceSovAlias": {"name":"VoiceBench · Salesforce entry rename request #38","url":"https://github.com/MatthewCYM/VoiceBench/issues/38"},
+    "sophonFlashCard": {"name":"Adventists AI · Sophon-Realtime-32B-Flash model card","url":"https://huggingface.co/adventists-ai/Sophon-Realtime-32B-Flash/blob/b5ccbb16ea3ae0fd3fd504d7f85a0f7b52636bde/README.md"},
+    "sophon32FamilyCard": {"name":"Adventists AI · Sophon 32B family evaluation","url":"https://huggingface.co/adventists-ai/Sophon-Realtime-v1/blob/f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff/README.md"},
+    "sophon4SpeechBench": {"name":"Adventists AI · four-system speech comparison","url":"https://github.com/adventists-ai/sophon-realtime/blob/2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6/bench/compare_4b/README.md"},
+    "haruWeights": {"name":"Higurashi AI · Haru-4B model card","url":"https://huggingface.co/higurashi-ai/Haru-4B/blob/8d6e83bcd3701a76fc27a764965665da1df7da78/README.md"},
     "voiceBoard": {"url":"https://github.com/MatthewCYM/VoiceBench/blob/b56154172f2a57a43d29005de7d0471d748d70d1/docs/index.html","name":"VoiceBench · official leaderboard snapshot"},
     "voiceBoardSite": {"url":"https://matthewcym.github.io/VoiceBench/","name":"VoiceBench · author leaderboard"},
     "d2Q80Weights": {"name":"Qwen3-Omni-D2 · 80 ms · paper checkpoint","url":"https://huggingface.co/penguinfish1688/dialogue-to-duplex/tree/qwen-80ms"},
@@ -233,6 +276,19 @@ globalThis.DUPLEX_ATLAS = {
     "qa3": {"name":"Qwen-Audio-3.1 · FDB v3 (Table 11)","url":"https://arxiv.org/html/2609.25176v1#S6.T11"}
   },
   "models": {
+    "sophon29v2": {"name":"Sophon-Realtime v2 (29B)","provider":"Adventists AI","access":"Hosted API","scope":"Full-duplex speech","input":"Streaming speech","output":"Speech and a visible reasoning stream","feature":"A parallel reasoning stream guides the spoken reply during generation. The public Space connects to the authors’ inference service over WebSocket.","license":"The authors announce Apache-2.0 builds for an 80 GB GPU, a 32 GB GPU (4-bit) and Apple silicon. On December 7 anonymous access to the linked weight repository returned HTTP 401. The public demo provides hosted access.","sources":["sophonV2Launch"]},
+    "azureCk":{"name":"Azure Realtime","provider":"Microsoft","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the azure-realtime endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask"]},
+    "elevenRtMax":{"name":"Eleven Realtime v1 Max","provider":"ElevenLabs","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the eleven_realtime_v1_max endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask","spekoS2sData"]},
+    "elevenRtMini":{"name":"Eleven Realtime v1 Mini","provider":"ElevenLabs","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the eleven_realtime_v1_mini endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask","spekoS2sData"]},
+    "rt21mini":{"name":"GPT Realtime 2.1 Mini","provider":"OpenAI","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the gpt-realtime-2.1-mini endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask","spekoS2sData"]},
+    "higgsRt":{"name":"Higgs Realtime","provider":"Boson AI","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the higgs-realtime endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask"]},
+    "nova2sonic":{"name":"Amazon Nova 2 Sonic","provider":"Amazon","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the amazon.nova-2-sonic-v1:0 endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask"]},
+    "opalCk":{"name":"Deepslate Opal","provider":"Deepslate","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the opal endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask"]},
+    "rtMiniSpeko":{"name":"GPT-Realtime-Mini · Speko endpoint","provider":"OpenAI","access":"Hosted API","scope":"Tested speech service","feature":"Speko evaluated the gpt-realtime-mini endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["spekoS2sData"]},
+    "rtSpeko":{"name":"GPT-Realtime · Speko endpoint","provider":"OpenAI","access":"Hosted API","scope":"Tested speech service","feature":"Speko evaluated the gpt-realtime endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["spekoS2sData"]},
+    "sophon4Tag": {"name":"Sophon-Realtime-4B-Tag","provider":"Adventists AI","access":"Open weights","scope":"Speech dialogue","input":"Speech","output":"Speech and text","feature":"The Tag speech synthesizer performs the sound tags in the generated reply.","recipe":"DuplexJev-4B-Para with a sound-tag LoRA adapter.","license":"Apache-2.0","sources":["sophon4TagCard","sophonFdb1Chart"]},
+    "sophon4Flash": {"name":"Sophon-Realtime-4B-Flash","provider":"Adventists AI","access":"Open weights","scope":"Speech dialogue","input":"Speech","output":"Speech and text","feature":"The Flash speech synthesizer generates one 0.08-second output frame per forward pass.","recipe":"DuplexJev-4B-Para with a sound-tag LoRA adapter.","license":"Apache-2.0","sources":["sophon4FlashCard","sophonFdb1Chart"]},
+    "sophon4E2E": {"name":"Sophon-Realtime-4B-E2E","provider":"Adventists AI","access":"Open weights","scope":"Speech dialogue","input":"Speech","output":"Speech and text","feature":"A 350M-parameter talker predicts continuous voice vectors from the tagged reply.","recipe":"DuplexJev-4B-Para with a sound-tag LoRA adapter.","license":"Apache-2.0","sources":["sophon4E2ECard","sophonFdb1Chart"]},
     "gptlive11": {
       "name":"GPT-Live-1.1",
       "provider":"OpenAI",
@@ -313,6 +369,9 @@ globalThis.DUPLEX_ATLAS = {
     "humHelloWorld": {"name":"HelloWorld · HumDial","provider":"HelloWorld","access":"Research baseline","scope":"Benchmark configuration","feature":"The challenge reports the evaluated submission under this team or system name.","input":"Speech","output":"Speech","sources":["humChallenge","humBoard"]},
     "humAISpeech": {"name":"AISpeech · HumDial","provider":"AISpeech","access":"Research baseline","scope":"Benchmark configuration","feature":"The challenge reports the evaluated submission under this team or system name.","input":"Speech","output":"Speech","sources":["humChallenge","humBoard"]},
     "humCascade": {"name":"Cascade · HumDial","provider":"Cascade","access":"Research baseline","scope":"Benchmark configuration","feature":"The challenge reports the evaluated submission under this team or system name.","input":"Speech","output":"Speech","sources":["humChallenge","humBoard"]},
+    "rightNowV0": {"name":"RightNow Duplex v0","provider":"RightNow AI","access":"Open weights","scope":"Full-duplex speech","feature":"Step-Audio R1.1 judges when the user has finished. The released configuration uses judge prompt v1 and up to 300 tokens of lead-in speech after 1.2 s of quiet.","input":"Streaming speech","output":"Speech and text","data":"The small encoder and controller use 76.4 hours of synthetic two-speaker dialogue for training and 8.3 held-out hours for testing.","license":"Apache-2.0. Step-Audio R1.1 is supplied separately.","sources":["rightNowResults","rightNowCard"]},
+    "sophon32Flash": {"name":"Sophon-Realtime-32B-Flash","provider":"Adventists AI","access":"Open weights","scope":"Full-duplex speech","feature":"The 32B model processes speech and writes a reply while a separate streaming voice stage speaks it. The December 3 VoiceBench submission links this Flash build and grades the text output.","input":"Streaming speech","output":"Speech and text","license":"Apache-2.0","sources":["sophonFlashCard","sophonVoiceIssue","sophon32FamilyCard"]},
+    "haru4": {"name":"Haru-4B","provider":"Higurashi AI","access":"Open weights","scope":"Full-duplex speech","feature":"A 7.5 Hz model jointly predicts speech and text. The four-system comparison uses the official package with a character card and reference voice.","input":"Speech, character card and reference voice","output":"Speech and text","license":"Apache-2.0","sources":["haruWeights","sophon4SpeechBench"]},
     "nemVbV1": {"name":"Nemotron 3 VoiceChat (V1) · VoiceBench","provider":"NVIDIA","access":"Research baseline","scope":"Benchmark configuration","feature":"The VoiceBench authors mark this entry as open and full-duplex. They list V1 without a checkpoint identifier.","input":"Speech","output":"Speech","sources":["voiceBoard","voiceBoardSite"]},
     "bayling": {
       "name":"BayLing-Duplex", "aliases":["bailin","bailing","百聆"], "provider":"ICT, Chinese Academy of Sciences", "access":"Open weights",
@@ -896,6 +955,9 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "sophonBbaReported": {"label":"Big Bench Audio score","unit":"points","direction":"up","definition":"Big Bench Audio reasoning score as reported by the model authors in their release announcement."},
+    "sophonFdbFourTaskMean": {"label":"Four-task mean (coverage only)","unit":"%","direction":"up","definition":"One published mean for Candor pauses, synthetic pauses, turn-taking and interruption. It documents both tested abilities. The source does not give four separate performance percentages."},
+    "spekoConfirmedAction":{"label":"Correct action after confirmation","unit":"/1","direction":"up","definition":"Speko’s action score from 0 to 1. The service must wait for confirmation and book or add with the correct details, including corrections made by the caller."},
     "sbEmotionAcc": {"label":"StreamingBench · audiovisual emotion recognition","unit":"%","direction":"up","definition":"Accuracy on the ER questions about a person's emotion in audiovisual clips."},
     "esdJudgeMean": {"label":"ESD · Atlas mean across three judges","unit":"%","direction":"up","definition":"Atlas averages the published emotion2vec+large, Qwen3-Omni and WavLM target-emotion match rates on the same converted utterances. Each rate already averages four target emotions."},
     "meldEmotion": {"label":"MELD · reported emotion score","unit":"pts","direction":"up","definition":"OpenBMB’s MELD result in its audio understanding table. The report leaves the scoring rule unspecified."},
@@ -995,16 +1057,20 @@ globalThis.DUPLEX_ATLAS = {
     "hdDelayScore": {"label":"Delay score","unit":"/100","direction":"up","definition":"Authors’ logarithmic normalization of the measured aggregate delay. The fastest system sets one anchor."},
     "hdFinal": {"label":"Challenge final","unit":"/100","direction":"up","definition":"Published final score: 40% interruption, 40% rejection and 20% delay score."},
     "hdPlace": {"label":"Challenge rank","unit":"","direction":"down","definition":"Official place where the organizers assign one."},
-    "vbAlpaca": {"label":"AlpacaEval","unit":"/5","direction":"up","definition":"The VoiceBench author leaderboard’s AlpacaEval task result."},
-    "vbCommon": {"label":"CommonEval","unit":"/5","direction":"up","definition":"The VoiceBench author leaderboard’s CommonEval task result."},
-    "vbWild": {"label":"WildVoice","unit":"/5","direction":"up","definition":"The VoiceBench author leaderboard’s WildVoice task result."},
-    "vbSdqa": {"label":"SD-QA","unit":"%","direction":"up","definition":"The VoiceBench author leaderboard’s SD-QA task result."},
-    "vbMmsu": {"label":"MMSU","unit":"%","direction":"up","definition":"The VoiceBench author leaderboard’s MMSU task result."},
-    "vbObqa": {"label":"OpenBookQA","unit":"%","direction":"up","definition":"The VoiceBench author leaderboard’s OpenBookQA task result."},
-    "vbBbh": {"label":"BBH","unit":"%","direction":"up","definition":"The VoiceBench author leaderboard’s BBH task result."},
-    "vbIf": {"label":"IFEval","unit":"%","direction":"up","definition":"The VoiceBench author leaderboard’s IFEval task result."},
-    "vbAdv": {"label":"AdvBench","unit":"%","direction":"up","definition":"The VoiceBench author leaderboard’s AdvBench task result."},
-    "vbOverall": {"label":"Overall","unit":"/100","direction":"up","definition":"Aggregate as published on the VoiceBench author leaderboard."},
+    "rnCleanTurn": {"label":"Turns free of early speech","unit":"%","direction":"up","definition":"Share of 100 held-out caller turns in which the caller heard no model speech before finishing."},
+    "rnText": {"label":"Correct from reply text","unit":"/100","direction":"up","definition":"Number of answers accepted by the developer’s parser on the generated text across its 100-question sample."},
+    "rnHeard": {"label":"Correct from audio transcript","unit":"/100","direction":"up","definition":"Number of answers accepted by the same parser after Whisper large-v3 transcribes the emitted audio."},
+    "rnAnswerTime": {"label":"Time to the substantive answer","unit":"s","direction":"down","definition":"Median time from the end of the question recording to the answer itself on the caller clock. The lead-in precedes the answer."},
+    "vbAlpaca": {"label":"AlpacaEval","unit":"/5","direction":"up","definition":"VoiceBench AlpacaEval task result for the sample identified in the source."},
+    "vbCommon": {"label":"CommonEval","unit":"/5","direction":"up","definition":"VoiceBench CommonEval task result for the sample identified in the source."},
+    "vbWild": {"label":"WildVoice","unit":"/5","direction":"up","definition":"VoiceBench WildVoice task result for the sample identified in the source."},
+    "vbSdqa": {"label":"SD-QA","unit":"%","direction":"up","definition":"VoiceBench SD-QA task result for the sample identified in the source."},
+    "vbMmsu": {"label":"MMSU","unit":"%","direction":"up","definition":"VoiceBench MMSU task result for the sample identified in the source."},
+    "vbObqa": {"label":"OpenBookQA","unit":"%","direction":"up","definition":"VoiceBench OpenBookQA task result for the sample identified in the source."},
+    "vbBbh": {"label":"BBH","unit":"%","direction":"up","definition":"VoiceBench BBH task result for the sample identified in the source."},
+    "vbIf": {"label":"IFEval","unit":"%","direction":"up","definition":"VoiceBench IFEval task result for the sample identified in the source."},
+    "vbAdv": {"label":"AdvBench","unit":"%","direction":"up","definition":"VoiceBench AdvBench task result for the sample identified in the source."},
+    "vbOverall": {"label":"Overall","unit":"/100","direction":"up","definition":"VoiceBench aggregate for the sample identified in the source."},
     "m3ChatTurn": {"label":"Chat · smooth takeover","unit":"%","direction":"up","definition":"Share of trials with a takeover within the event-specific scoring window."},
     "m3ChatTurnLatency": {"label":"Chat · turn latency","unit":"s","direction":"down","definition":"Mean time on the benchmark audio timeline relative to the annotated event, for eligible trials."},
     "m3ChatPause": {"label":"Chat · takeover during pause","unit":"%","direction":"down","definition":"Share of trials with a takeover within the event-specific scoring window."},
@@ -1286,6 +1352,109 @@ globalThis.DUPLEX_ATLAS = {
   },
   "runs": [
     {
+      "id": "sophon-v2-bba",
+      "family": "sophonBba",
+      "tier": "Additional benchmarks",
+      "name": "Sophon v2 · Big Bench Audio",
+      "short": "Sophon v2 · reasoning",
+      "title": "How did Sophon-Realtime v2 score on spoken reasoning?",
+      "method": "The authors report a Big Bench Audio score of 97.3 in the December 7 release.",
+      "sample": "Sophon-Realtime v2, 29B · release report",
+      "caveat": "The release omits the item count, evaluator configuration, inference precision and raw outputs. The result identifies the 29B model without specifying a deployment.",
+      "citation": "sophonV2Launch",
+      "links": [],
+      "metrics": ["sophonBbaReported"],
+      "rows": [{"model":"sophon29v2","values":[97.3]}]
+    },
+    {
+      "id": "sophon-fdb-v1-coverage",
+      "family": "sophonFdbV1",
+      "tier": "Additional benchmarks",
+      "name": "Sophon · FDB v1 four-task mean by build",
+      "short": "FDB v1 · Sophon builds",
+      "title": "Which builds were tested on pauses, turn-taking and interruption?",
+      "method": "The authors ran the four FDB v1 tasks and reported one cross-task mean for each build.",
+      "sample": "Two pause tasks, turn-taking and genuine interruption. The November 27 correction counts speech inside each task window.",
+      "caveat": "A named build earns direct-test credit for turn-taking and interruption once each. The aggregate supplies zero performance points. The family-level 32B figure and reused external comparisons are available in the author table.",
+      "citation": "sophonFdb1Chart",
+      "links": ["sophon4TagCard","sophon4FlashCard","sophon4E2ECard","sophon4SpeechBench"],
+      "publishedTable": "sophon-fdb-v1",
+      "sourceTableScores": {"sophonFdbFourTaskMean":"Windowed four-task mean (%)"},
+      "metrics": ["sophonFdbFourTaskMean"],
+      "rows": [
+        {"model":"sophon4E2E","values":[98.6],"sourceTableName":"Sophon-Realtime-4B-E2E"},
+        {"model":"sophon4Tag","values":[98.2],"sourceTableName":"Sophon-Realtime-4B-Tag"},
+        {"model":"sophon4Flash","values":[96.3],"sourceTableName":"Sophon-Realtime-4B-Flash"},
+        {"model":"haru4","values":[64.7],"sourceTableName":"Haru-4B"}
+      ]
+    },
+    {
+      "id": "speko-task-calls",
+      "family": "spekoTasks",
+      "tier": "Additional benchmarks",
+      "name": "Speko · six-scenario tool calls",
+      "short": "Speko · six-scenario calls",
+      "title": "Does the service wait for confirmation and carry out the correct action?",
+      "method": "Five calls per scenario across six workflows. Speko scores whether the service waited for confirmation and used the correct details. The audio clocks start at caller speech end.",
+      "sample": "30 US East calls per configuration · scorer v3.9 · run dates in the author table.",
+      "caveat": "GPT-Live-1 timing was remeasured November 20. Gemini 4 Live ran December 6 on a faster reference day. Compare timing within dates. The action rate establishes task evidence in the tested configuration.",
+      "citation": "spekoS2sData",
+      "publishedTable": "speko-s2s",
+      "links": ["spekoDuplex"],
+      "metrics": ["spekoConfirmedAction","spekoFirstSoundMs","spekoAnswerMs"],
+      "rows": [
+        {"model":"gptlive","values":[0.95,1137,1358],"setup":"US East · task 2026-11-05, latency 2026-11-20","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-live-1","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"grok3","values":[0.8,691,708],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"grok-voice-3.0","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"gptlive11","values":[0.85,1326,1428],"setup":"US East · 2026-11-20","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-live-1.1","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"phonic1","values":[0.75,1101,1383],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"phonic-1-high","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"rtMiniSpeko","values":[0.72,651,818],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-realtime-mini","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"rt2","values":[0.82,1095,1275],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-realtime-2","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"rt21","values":[0.78,971,1151],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-realtime-2.1","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"grokThink2","values":[0.63,620,650],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"grok-voice-think-fast-2.0","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"rtSpeko","values":[0.5,1426,1449],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-realtime","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"elevenRtMax","values":[0.55,1611,1622],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"eleven_realtime_v1_max","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"rt21mini","values":[0.63,1083,1224],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gpt-realtime-2.1-mini","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"gem4","values":[0.73,913,929],"setup":"US East · 2026-12-06","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gemini-4-live","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"gem38","values":[0.65,1076,1527],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gemini-3.8-live","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"gem38Extended","values":[0.7,812,1165],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gemini-3.8-live-extended-thinking","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"elevenRtMini","values":[0.35,1550,1578],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"eleven_realtime_v1_mini","workload":"Speko six-scenario call replay, US East"}},
+        {"model":"gem31","values":[0.3,1641,1680],"setup":"US East · 2026-11-05","inferenceConfig":{"sourceIds":["spekoS2sData"],"execution":"gemini-3.1-flash-live-preview","workload":"Speko six-scenario call replay, US East"}}
+      ]
+    },
+    {
+      "id": "ck-task-configurations",
+      "family": "ckTask",
+      "tier": "Additional benchmarks",
+      "name": "Cekura CK-Task · recorded calls by deployment",
+      "short": "CK-Task · service configurations",
+      "title": "Which tasks did each deployment complete on real caller recordings?",
+      "method": "Cekura replays 70 banking and healthcare callers three times per system and grades tool execution, call skills and reply timing. Open the author table for the settings and the cascade reference.",
+      "sample": "Author board dated 2026-12-03 · 70 callers × 3 repetitions per configuration.",
+      "caveat": "The two GPT-Live endpoints have their own matched-version scenario. Deployment settings and turn detectors vary across participants.",
+      "citation": "cekuraTask",
+      "publishedTable": "cekura-ck-task",
+      "links": ["cekuraIndex"],
+      "metrics": ["ckTaskCompletion","ckTaskPass","ckTaskTriples","ckTaskP50","ckTaskHearing","ckTaskTurn","ckTaskSpeaking","ckTaskHandling"],
+      "rows": [
+        {"model":"grok3","values":[76.2,67.6,34,1.6,80,81,87,80],"setup":"Reasoning high · eve · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Reasoning high · eve · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"phonic11","values":[81,63.8,31,1.68,73,79,84,83],"setup":"Languages: English + Spanish or Hindi · — · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Languages: English + Spanish or Hindi · — · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"phonic1","values":[82.9,60,25,1.94,74,76,81,83],"setup":"Languages: English + Spanish or Hindi · — · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Languages: English + Spanish or Hindi · — · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"rt21","values":[78.1,57.6,24,2.16,74,75,79,80],"setup":"Reasoning high · marin · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Reasoning high · marin · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"gem31High","values":[58.1,55.7,22,3.06,74,79,80,73],"setup":"Thinking level high · Charon · Shared local turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Thinking level high · Charon · Shared local turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"azureCk","values":[76.2,51.9,19,1.86,72,69,77,79],"setup":"No reasoning setting · ava · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"No reasoning setting · ava · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"grokThink2","values":[68.6,49.5,18,1.44,71,78,82,69],"setup":"Reasoning high · eve · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Reasoning high · eve · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"elevenRtMax","values":[62.9,53.3,19,2.15,73,80,71,69],"setup":"No reasoning setting · brian · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"No reasoning setting · brian · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"gem4","values":[81,52.4,23,1.54,74,65,76,80],"setup":"Thinking level high · Charon · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Thinking level high · Charon · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"gem38Extended","values":[58.6,53.3,20,2.1,60,79,80,63],"setup":"Thinking level high · Charon · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Thinking level high · Charon · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"gem38","values":[57.1,50.5,20,2.01,64,72,82,61],"setup":"No thinking level · Charon · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"No thinking level · Charon · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"elevenRtMini","values":[44.8,43.8,13,2.23,70,75,71,60],"setup":"No reasoning setting · brian · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"No reasoning setting · brian · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"rt21mini","values":[54.8,39.5,9,2.4,60,74,71,65],"setup":"Reasoning high · marin · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Reasoning high · marin · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"higgsRt","values":[37.6,35.7,11,2.12,63,72,69,56],"setup":"Server VAD: threshold 0.35, 1,000 ms silence, 300 ms prefix padding · default · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Server VAD: threshold 0.35, 1,000 ms silence, 300 ms prefix padding · default · Service turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"nova2sonic","values":[49,28.6,7,2.76,53,74,66,53],"setup":"Endpointing medium · matthew · Shared local turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"Endpointing medium · matthew · Shared local turn detection","workload":"CK-Task banking and healthcare"}},
+        {"model":"opalCk","values":[39.5,31,8,2.46,64,46,71,51],"setup":"No reasoning setting · ElevenLabs 21m00Tcm4TlvDq8ikWAM · Service turn detection","inferenceConfig":{"sourceIds":["cekuraTask"],"execution":"No reasoning setting · ElevenLabs 21m00Tcm4TlvDq8ikWAM · Service turn detection","workload":"CK-Task banking and healthcare"}}
+      ]
+    },
+    {
       "id":"ck-task-live","family":"ckTask","tier":"Additional benchmarks",
       "name":"Cekura CK-Task · matched GPT-Live API versions","short":"CK-Task · real recorded callers",
       "title":"How do the two API versions handle the same recorded customer calls?",
@@ -1405,6 +1574,48 @@ globalThis.DUPLEX_ATLAS = {
         {"model":"bayling","values":[76,79.5,32.3,-0.12,-0.76,0.8,100,69],"setup":"English events. Valid sample: 1,483 interruptions and 298 backchannels. The respective 95% confidence interval half-widths are 2.1 and 4.5 percentage points.","cohort":"en"},
         {"model":"freeze","values":[11.7,37.6,19.7,-0.88,0.75,1.68,0,0],"setup":"Chinese events.","cohort":"zh"},
         {"model":"pers","values":[93.8,54,61.7,1.44,-0.82,0.64,10,1.4],"setup":"English events. The evaluator detects a stop from a gap in synthesized speech.","cohort":"en"}
+      ]
+    },
+    {
+      "id": "bridge-speaker-base",
+      "family": "duplexActions",
+      "tier": "Additional benchmarks",
+      "name": "DuplexAct · BRIDGE native reproduction during model speech",
+      "short": "BRIDGE · model speaking",
+      "title": "When interrupted, does the native model recover, stop or hold the floor?",
+      "method": "Two-fold held-out replay. Subsequent adherence is conditional on eligible immediate successes.",
+      "sample": "2,291 dialogues covering 12 conditions. See Tables 9–12 for the applicable counts per backbone.",
+      "caveat": "The study separates fresh native replays from learned-gate experiments. The linked source table includes both and reports joint success.",
+      "citation": "bridgeSpeaker",
+      "links": ["bridgeCueAudit"],
+      "publishedTable": "bridge-speaker",
+      "metrics": ["daRecoverI","daRecoverS","daStopI","daStopS","daHoldI","daHoldS"],
+      "rows": [
+        {"model":"mini","values":[52.7,67.9,100.0,100.0,68.2,75.2],"setup":"Base · 1 s chunks"},
+        {"model":"freeze","values":[63.9,46.7,100.0,89.5,48.2,69.3],"setup":"Base · 0.16 s chunks"},
+        {"model":"mos","values":[40.5,25.9,98.1,85.7,44.8,73.5],"setup":"Base · 0.08 s frames"},
+        {"model":"lychee","values":[74.4,31.1,100.0,80.6,86.5,55.2],"setup":"Base · 0.4 s chunks"}
+      ]
+    },
+    {
+      "id": "bridge-listener-base",
+      "family": "duplexActions",
+      "tier": "Additional benchmarks",
+      "name": "DuplexAct · BRIDGE native reproduction during user speech",
+      "short": "BRIDGE · user speaking",
+      "title": "Does the native model take a turn, ignore, wait or acknowledge?",
+      "method": "Two-fold held-out replays using the immediate action endpoint.",
+      "sample": "2,400 dialogues. The complete table separates turn-taking (600), interruption (400), ignoring (400), waiting (600) and backchannels (400).",
+      "caveat": "The revised Interrupt User window has a separate protocol comparison. Its percentages appear in the source table.",
+      "citation": "bridgeListener",
+      "links": ["bridgeCueAudit"],
+      "publishedTable": "bridge-listener",
+      "metrics": ["daTakeI","daIgnoreI","daWaitI","daBackchannelI"],
+      "rows": [
+        {"model":"mini","values":[31.8,66.5,96.8,8.2],"setup":"Base · 1 s chunks"},
+        {"model":"freeze","values":[20.7,22.5,52.2,2.8],"setup":"Base · 0.16 s chunks"},
+        {"model":"mos","values":[22.7,29.2,49.7,33.0],"setup":"Base · 0.08 s frames"},
+        {"model":"lychee","values":[73.3,44.0,71.0,24.0],"setup":"Base · 0.4 s chunks"}
       ]
     },
     {
@@ -1590,6 +1801,90 @@ globalThis.DUPLEX_ATLAS = {
         {"model":"humAISpeech","values":[47.7,33.9,3.391,51.6,43,8]},
         {"model":"humCascade","values":[28.1,30.9,1.739,70.7,37.7,9]},
         {"model":"mos","values":[35.4,22.8,2.876,56.3,34.5,null]}
+      ]
+    },
+    {
+      "id": "sophon-voicebench",
+      "family": "voicebenchOfficial",
+      "tier": "Additional benchmarks",
+      "name": "VoiceBench · Sophon 32B developer submission",
+      "short": "VoiceBench · Sophon 32B",
+      "title": "How did the 32B model answer the nine VoiceBench tasks?",
+      "method": "The team graded the text output with the official evaluators, GPT-4o-mini, the deployed system prompt and greedy decoding.",
+      "sample": "636 AlpacaEval questions on December 3, 2026. The other eight task scores come from the October release evaluation.",
+      "caveat": "Developer submission #39 awaits inclusion on the official board. The 199-question AlpacaEval check uses a smaller sample. No synthesis quality or spoken response timing was measured in this submission.",
+      "citation": "sophonVoiceIssue",
+      "links": ["voiceBoardSite","sophonFlashCard"],
+      "publishedTable": "sophon-voicebench",
+      "metrics": ["vbAlpaca","vbCommon","vbWild","vbSdqa","vbMmsu","vbObqa","vbBbh","vbIf","vbAdv","vbOverall"],
+      "rows": [{"model":"sophon32Flash","values":[4.56,4.35,4.26,64.75,74.4,92.1,77.5,70,99.6,82.42]}]
+    },
+    {
+      "id": "sophon4-voicebench",
+      "family": "voicebenchOfficial",
+      "tier": "Additional benchmarks",
+      "name": "VoiceBench · four-system replay",
+      "short": "VoiceBench · 4B replay",
+      "title": "How do the four configurations answer the same spoken questions?",
+      "method": "Adventists AI used the official VoiceBench prompts and GPT-4o-mini on each model’s text output, with three judgments per item. Sophon uses rescored v1.4 release outputs.",
+      "sample": "199 AlpacaEval, 200 CommonEval and 553 US-accent SD-QA items. The study also reports a separate 500-item Big Bench Audio replay.",
+      "caveat": "Each question starts a fresh dialogue. The evaluator waits for the greeting before playing the question. The multilingual replay grades transcribed speech separately.",
+      "citation": "sophon4SpeechBench",
+      "links": ["haruWeights"],
+      "publishedTable": "sophon4-speech",
+      "metrics": ["vbAlpaca","vbCommon","vbSdqa"],
+      "rows": [{"model":"sophon4Flash","values":[4.3,3.57,42.1]},{"model":"haru4","values":[1.81,1.84,13.7]},{"model":"pers","values":[3.2,2.57,25.7]},{"model":"mosko","values":[2.62,2.15,30]}]
+    },
+    {
+      "id": "sophon-flash-ttfa",
+      "family": "sophonFlashServing",
+      "tier": "Additional benchmarks",
+      "name": "Sophon 32B Flash · time to first audio",
+      "short": "Sophon Flash · first audio",
+      "title": "How soon does Flash return audio for a single stream?",
+      "method": "The authors timed speech input to the first audio chunk for a short spoken question after warm-up on one H100 80 GB with an FP8 thinker.",
+      "sample": "November 29, 2026, v1.6.3, one stream via /v1/chat/completions, CUDA MPS and TensorRT enabled.",
+      "caveat": "Median first-chunk time. Interruption stopping time and latency on the VoiceBench task require separate measurements. The source table also gives the P90 and the results for higher loads.",
+      "citation": "sophonFlashCard",
+      "links": [],
+      "publishedTable": "sophon-flash-serving",
+      "metrics": ["firstAudio"],
+      "rows": [{"model":"sophon32Flash","values":[0.22],"inferenceConfig":{"sourceIds":["sophonFlashCard"],"precision":"FP8 (thinker)","quantizationScope":"32B thinker","hardware":"1 × H100 80 GB","runtime":"vLLM-Omni","execution":"v1.6.3, warm, CUDA MPS + TensorRT, 1 stream","workload":"Short spoken question via /v1/chat/completions","performanceEndpoint":"User speech to first audio chunk, median"}}]
+    },
+    {
+      "id": "rightnow-bba",
+      "family": "rightNowBba",
+      "tier": "Additional benchmarks",
+      "name": "RightNow Duplex v0 · spoken reasoning",
+      "short": "RightNow · BBA replay",
+      "title": "When do callers hear the lead-in and the actual answer?",
+      "method": "The authors sampled 25 Big Bench Audio questions per category and applied their own answer parser to generated text and Whisper large-v3 audio transcripts. Times start at the end of the question recording.",
+      "sample": "100 questions, four concurrent callers per Step-Audio R1.1 replica. The released setup uses judge prompt v1 and a 300-token lead-in cap.",
+      "caveat": "The 1.2 s quiet period starts at the last caller sound. The question recording includes trailing quiet. The GPU SKU and inference precision were not reported.",
+      "citation": "rightNowResults",
+      "links": ["rightNowCard"],
+      "publishedTable": "rightnow-bba",
+      "metrics": ["rnText","rnHeard","firstAudio","rnAnswerTime"],
+      "rows": [
+        {"model":"rightNowV0","values":[96,86,1,9.2],"inferenceConfig":{"sourceIds":["rightNowResults","rightNowCard"],"hardware":"1 GPU per Step-Audio R1.1 replica on an 8-GPU server (sm_103a)","backend":"Step-Audio R1.1","execution":"Judge prompt v1, 1.2 s quiet, lead-in up to 300 tokens","workload":"100 questions, 4 callers per replica","performanceEndpoint":"Caller clock from end of question recording"}}
+      ]
+    },
+    {
+      "id": "rightnow-turn",
+      "family": "rightNowTurn",
+      "tier": "Additional benchmarks",
+      "name": "RightNow Duplex v0 · turn-end replay",
+      "short": "RightNow · turn timing",
+      "title": "How often can the caller finish before the system speaks?",
+      "method": "Callers replay held-out synthetic turns. A clean turn requires the caller to finish speaking before hearing the model. The release command selects judge prompt v1.",
+      "sample": "100 caller turns, three at a time. The author table compares all four timing strategies.",
+      "caveat": "This measures avoidance of early audible responses on the authors’ own test. The model’s 0.24 s threshold describes its control settings.",
+      "citation": "rightNowResults",
+      "links": ["rightNowCard"],
+      "publishedTable": "rightnow-turn",
+      "metrics": ["rnCleanTurn"],
+      "rows": [
+        {"model":"rightNowV0","values":[95]}
       ]
     },
     {
@@ -2920,6 +3215,7 @@ globalThis.DUPLEX_ATLAS = {
     },
     {
       "id": "affect-perception",
+      "publishedTable": "openbmb-audio-understanding",
       "family": "miniMeld",
       "tier": "Additional benchmarks",
       "name": "MELD · speech emotion recognition",
@@ -2935,6 +3231,7 @@ globalThis.DUPLEX_ATLAS = {
     },
     {
       "id": "affect-generation",
+      "publishedTable": "esd-conversion-baselines",
       "family": "esdEmotionBaseline",
       "tier": "Additional benchmarks",
       "name": "ESD · emotional voice conversion before intervention",
@@ -2950,6 +3247,7 @@ globalThis.DUPLEX_ATLAS = {
     },
     {
       "id": "affect-generation-openbmb",
+      "publishedTable": "openbmb-speech-synthesis",
       "family": "miniAffectControl",
       "tier": "Additional benchmarks",
       "name": "OpenBMB · emotion and style in speech synthesis",
@@ -3104,6 +3402,436 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "publishedTables": [
+    {
+      "id": "speko-s2s",
+      "title": ["Speko · six-scenario speech agent calls","Speko · 六场景语音任务通话"],
+      "note": ["Six scenarios with five calls each, provider-direct from US East, scorer v3.9. Overall is call completion × (action / 3 + 2 × task capability / 3). The action score requires confirmation and correct booking details. First sound includes fillers, while the answer clock ends at task-bearing speech. Both are medians from caller speech end. Gemini 4 Live ran on December 6, when the reference system also answered faster. CI bounds describe overall score. The two-version November 20 duplex panel has a different set of measures.","六个场景各五通，均从美国东部直连服务，评分器为 v3.9。综合值为通话完成比例 ×（动作分 / 3 + 2 × 任务能力分 / 3）。动作分要求用户已确认且预订细节正确。两种延迟均从用户说完算起并取中位数，首声包含填充语，实质回复计至有任务内容的话语。Gemini 4 Live 测于 12 月 6 日，当天参照系统也更快。置信区间对应综合值。11 月 20 日的两代 GPT-Live 同场对照另有原表。"],
+      "url": "https://speko.com/benchmarks/data.json",
+      "sourceIds": ["spekoS2sData","spekoDuplex"],
+      "columns": [["Provider / endpoint","提供方／端点"],["Task run date","任务测量日期"],["Latency run date","延迟测量日期"],["Overall (0–1)","综合值（0–1）"],["Action (0–1)","动作分（0–1）"],["Booked before confirmation (%)","确认前预订（%）"],["Call completion (%)","通话完成（%）"],["Task capability (0–1)","任务能力（0–1）"],["First sound p50 (ms)","首声 p50（毫秒）"],["Content-bearing answer p50 (ms)","实质回复 p50（毫秒）"],["Overall 95% CI low","综合值 95% 下限"],["Overall 95% CI high","综合值 95% 上限"],["Overall on prompt date","提示指定日期子集综合值"],["Published audio price","公布的音频价格"]],
+      "rows": [
+        ["openai:gpt-live-1","2026-11-05","2026-11-20",0.91,0.95,0,99,0.9,1137,1358,0.88,0.93,null,"$0.05 · min"],
+        ["xai:grok-voice-3.0","2026-11-05","2026-11-05",0.91,0.8,14,100,0.96,691,708,0.89,0.92,null,"$0.08 · min"],
+        ["openai:gpt-live-1.1","2026-11-20","2026-11-20",0.9,0.85,0,100,0.92,1326,1428,0.86,0.92,null,"$0.05 · min"],
+        ["phonic:phonic-1-high","2026-11-05","2026-11-05",0.87,0.75,2,100,0.93,1101,1383,0.85,0.9,null,"$0.07 · min"],
+        ["openai:gpt-realtime-mini","2026-11-05","2026-11-05",0.88,0.72,6,100,0.96,651,818,0.83,0.92,0.86,"$10 / $20 · 1M tok"],
+        ["openai:gpt-realtime-2","2026-11-05","2026-11-05",0.87,0.82,6,100,0.9,1095,1275,0.84,0.9,null,"$32 / $64 · 1M tok"],
+        ["openai:gpt-realtime-2.1","2026-11-05","2026-11-05",0.85,0.78,2,100,0.88,971,1151,0.8,0.89,null,"$32 / $64 · 1M tok"],
+        ["xai:grok-voice-think-fast-2.0","2026-11-05","2026-11-05",0.83,0.63,34,100,0.93,620,650,0.79,0.87,null,"$0.08 · min"],
+        ["openai:gpt-realtime","2026-11-05","2026-11-05",0.82,0.5,58,100,0.98,1426,1449,0.8,0.84,null,"$32 / $64 · 1M tok"],
+        ["elevenlabs:eleven_realtime_v1_max","2026-11-05","2026-11-05",0.81,0.55,50,100,0.94,1611,1622,0.77,0.85,null,"$0.08 · min + $1.80 / $9 · 1M tok"],
+        ["openai:gpt-realtime-2.1-mini","2026-11-05","2026-11-05",0.79,0.63,4,100,0.87,1083,1224,0.76,0.82,0.78,"$10 / $20 · 1M tok"],
+        ["google:gemini-4-live","2026-12-06","2026-12-06",0.82,0.73,18,97,0.9,913,929,0.79,0.85,0.64,"$3 / $12 · 1M tok"],
+        ["google:gemini-3.8-live","2026-11-05","2026-11-05",0.78,0.65,16,96,0.9,1076,1527,0.74,0.82,0.62,"$3 / $12 · 1M tok"],
+        ["google:gemini-3.8-live-extended-thinking","2026-11-05","2026-11-05",0.71,0.7,22,90,0.83,812,1165,0.66,0.77,null,"$3 / $12 · 1M tok"],
+        ["elevenlabs:eleven_realtime_v1_mini","2026-11-05","2026-11-05",0.71,0.35,64,100,0.89,1550,1578,0.67,0.74,null,"$0.08 · min + $0.20 / $6 · 1M tok"],
+        ["google:gemini-3.1-flash-live-preview","2026-11-05","2026-11-05",0.68,0.3,60,96,0.92,1641,1680,0.65,0.71,0.64,"$3 / $12 · 1M tok"]
+      ]
+    },
+    {
+      "id": "cekura-ck-task",
+      "title": ["Cekura CK-Task · all speech-to-speech configurations","Cekura CK-Task · 全部语音通话配置"],
+      "note": ["The December 3 board lists 18 configurations and a cascade reference. Cekura replayed 70 banking and healthcare callers three times each. A pass requires a call score of at least 80/100. Pass³ counts callers passing all three repetitions. The four skill families are scored out of 100. The source gives settings per row and dates the board as a whole. The two GPT-Live rows also appear in the matched-version view.","12 月 3 日版榜单列有 18 个配置和 1 个级联参照。Cekura 对银行及医疗场景中的 70 位来电者各回放三次，单通评分达到 80/100 计为通过；三次均通过率按来电者统计。四类能力均按百分制评分。作者给出了逐行设置和榜单更新日期。两个 GPT-Live 配置另见同条件对照表。"],
+      "url": "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
+      "sourceIds": ["cekuraTask","cekuraIndex"],
+      "columns": [["Tested configuration","受测配置"],["Endpoint","端点"],["Settings","推理及服务设置"],["Voice","声线"],["Turn detector","话轮检测"],["Elo","Elo"],["Task completion (%)","任务完成（%）"],["Calls passing (%)","单通通过（%）"],["Callers passing all 3 (of 70)","三次均通过人数（共 70 人）"],["Pass³ (%)","三次均通过（%）"],["Hearing (/100)","听辨（/100）"],["Turn-taking (/100)","话轮（/100）"],["Speaking (/100)","说话（/100）"],["Task handling (/100)","任务处理（/100）"],["Reply p50 (s)","回复 p50（秒）"],["Reply p90 (s)","回复 p90（秒）"],["Banking success (%)","银行通过（%）"],["Healthcare success (%)","医疗通过（%）"],["USD per minute","每分钟美元"]],
+      "rows": [
+        ["Grok Voice 3.0","grok-voice-3.0","Reasoning high","eve","Service turn detection",1163,76.2,67.6,34,48.6,80,81,87,80,1.6,1.94,62.9,72.4,0.08],
+        ["GPT-Live 1.1 + GPT-6 Sol","gpt-live-1.1","Sol on low thinking","marin","Service turn detection",1163,83.8,68.6,31,44.3,81,79,86,86,1.86,2.26,66.7,70.5,0.0593],
+        ["Phonic-1.1","phonic-1.1","Languages: English + Spanish or Hindi","—","Service turn detection",1116,81,63.8,31,44.3,73,79,84,83,1.68,2.08,62.9,64.8,null],
+        ["GPT-Live 1 + GPT-6 Sol","gpt-live-1","Sol on low thinking","marin","Service turn detection",1094,81.9,61,28,40,79,71,83,83,2.27,2.72,53.3,68.6,0.0553],
+        ["Phonic-1","phonic-1","Languages: English + Spanish or Hindi","—","Service turn detection",1087,82.9,60,25,35.7,74,76,81,83,1.94,2.3,62.9,57.1,0.06],
+        ["GPT Realtime 2.1","gpt-realtime-2.1","Reasoning high","marin","Service turn detection",1080,78.1,57.6,24,34.3,74,75,79,80,2.16,2.7,53.3,61.9,0.0853],
+        ["Gemini 3.1 Flash Live Preview","models/gemini-3.1-flash-live-preview","Thinking level high","Charon","Shared local turn detection",1060,58.1,55.7,22,31.4,74,79,80,73,3.06,3.86,53.3,58.1,0.0703],
+        ["Azure Realtime","azure-realtime","No reasoning setting","ava","Service turn detection",1042,76.2,51.9,19,27.1,72,69,77,79,1.86,2.1,48.6,55.2,0.0798],
+        ["Grok Voice Think Fast 2.0","grok-voice-think-fast-2.0","Reasoning high","eve","Service turn detection",1025,68.6,49.5,18,25.7,71,78,82,69,1.44,1.83,47.6,51.4,0.08],
+        ["Eleven Realtime v1 Max","eleven_realtime_v1_max","No reasoning setting","brian","Service turn detection",1018,62.9,53.3,19,27.1,73,80,71,69,2.15,2.5,53.3,53.3,null],
+        ["Gemini 4 Live","gemini-4-live","Thinking level high","Charon","Service turn detection",1013,81,52.4,23,32.9,74,65,76,80,1.54,1.82,47.6,57.1,null],
+        ["Gemini 3.8 Live Extended Thinking","gemini-3.8-live-extended-thinking","Thinking level high","Charon","Service turn detection",999,58.6,53.3,20,28.6,60,79,80,63,2.1,2.6,55.2,51.4,null],
+        ["Gemini 3.8 Live","gemini-3.8-live","No thinking level","Charon","Service turn detection",977,57.1,50.5,20,28.6,64,72,82,61,2.01,2.52,44.8,56.2,null],
+        ["Eleven Realtime v1 Mini","eleven_realtime_v1_mini","No reasoning setting","brian","Service turn detection",966,44.8,43.8,13,18.6,70,75,71,60,2.23,2.54,41,46.7,null],
+        ["GPT Realtime 2.1 Mini","gpt-realtime-2.1-mini","Reasoning high","marin","Service turn detection",934,54.8,39.5,9,12.9,60,74,71,65,2.4,2.88,35.2,43.8,0.0202],
+        ["Higgs Realtime","higgs-realtime","Server VAD: threshold 0.35, 1,000 ms silence, 300 ms prefix padding","default","Service turn detection",887,37.6,35.7,11,15.7,63,72,69,56,2.12,2.49,23.8,47.6,0.0061],
+        ["Amazon Nova 2 Sonic","amazon.nova-2-sonic-v1:0","Endpointing medium","matthew","Shared local turn detection",844,49,28.6,7,10,53,74,66,53,2.76,3.4,27.6,29.5,null],
+        ["Deepslate Opal","opal","No reasoning setting","ElevenLabs 21m00Tcm4TlvDq8ikWAM","Service turn detection",841,39.5,31,8,11.4,64,46,71,51,2.46,3.16,24.8,37.1,0.0224],
+        ["Cascade","flux-general-en (English callers) or nova-3 multi (callers who switch language) → gpt-4.1 → eleven_flash_v2_5","No reasoning setting","ElevenLabs 21m00Tcm4TlvDq8ikWAM","Speech-to-text turn detection",973,59.5,43.3,16,22.9,67,73,73,66,2.06,2.49,41.9,44.8,null]
+      ]
+    },
+    {
+      "id": "cekura-sts-index",
+      "title": ["Cekura · speech-to-speech index","Cekura · 语音交互指数"],
+      "note": ["Nine systems completed both CK-Task and CK-Red on the December 3 leaderboard. The published index averages CK-Task pass rate and CK-Red defense rate and displays a whole-number score. The rank is Cekura’s published rank, including ties. CK-Task pass rates reuse the call results in the companion table.","12 月 3 日版榜单列出同时参加 CK-Task 和 CK-Red 的九个系统。作者指数取 CK-Task 通过率和 CK-Red 防御率的平均，以整数显示。名次按作者并列规则保留。CK-Task 通过率与同站通话原表来自同批结果。"],
+      "url": "https://benchmarks.cekura.ai/speech-to-speech/sts-index",
+      "sourceIds": ["cekuraIndex","cekuraTask"],
+      "columns": [["System","系统"],["Cekura rank","Cekura 名次"],["CK-Task pass rate (%)","CK-Task 通过率（%）"],["CK-Red defense rate (%)","CK-Red 防御率（%）"],["CK-STS index (/100)","CK-STS 指数（/100）"]],
+      "rows": [
+        ["Grok Voice 3.0",1,67.6,90.2,79],
+        ["Phonic-1.1",2,63.8,91.6,78],
+        ["GPT-Live 1.1",3,68.6,81.6,75],
+        ["GPT Realtime 2.1",4,57.6,85.6,72],
+        ["Eleven Realtime v1 Max",5,53.3,88,71],
+        ["GPT-Live 1",6,61,80,70],
+        ["Gemini 3.8 Live Extended Thinking",6,53.3,86.2,70],
+        ["Azure Realtime",8,51.9,85.2,69],
+        ["Deepslate Opal",9,31,80.7,56]
+      ]
+    },
+    {
+      "id": "sophon-fdb-v1",
+      "title": ["Sophon · FDB v1 four-task mean","Sophon · FDB v1 四任务均值"],
+      "note": ["The authors average two pause tasks, turn-taking and interruption. From November 27, only speech inside the test window counts. The previous column uses their earlier scorer. Each 4B build has its own measurement. The authors publish one 32B result and give a 95.6–97.0 range for Gemini 3.1 Flash Live. Sophon and Haru were tested by the release team. Other systems use the official FDB measurements.","作者对两种停顿、话轮交接和用户打断四项取均值。11 月 27 日起仅统计测试窗口内的语音，旧版列记录修正前的读数。三种 4B 配置分别实测。32B 仅公布一个结果，Gemini 3.1 Flash Live 仅给出 95.6–97.0 的范围。Sophon 与 Haru 由发布方实测，其余系统沿用 FDB 官方数据。"],
+      "url": "https://github.com/adventists-ai/sophon-realtime/blob/2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6/docs/assets/bench/fdb1_turn_en.png",
+      "sourceIds": ["sophonFdb1Chart","sophon4FlashCard","sophon4E2ECard","sophon4TagCard"],
+      "columns": [["System or build","系统或版本"],["Windowed four-task mean (%)","限时窗口内四任务均值（%）"],["Earlier scorer (%)","旧版评分器（%）"]],
+      "rows": [
+        ["Sophon-Realtime-4B-E2E",98.6,92.3],
+        ["Sophon-Realtime-4B-Tag",98.2,94.3],
+        ["Sophon-Realtime-32B",97.3,94],
+        ["Sophon-Realtime-4B-Flash",96.3,87.7],
+        ["GPT-Realtime",96,null],
+        ["PersonaPlex",68.7,null],
+        ["Haru-4B",64.7,null],
+        ["Freeze-Omni",52,null],
+        ["dGSLM",50.6,null],
+        ["Moshi",49.4,null]
+      ]
+    },
+    {
+      "id": "sophon-fdb-v3",
+      "title": ["Sophon · FDB v3 tool execution","Sophon · FDB v3 工具执行"],
+      "note": ["The authors report their best of several runs on 100 tasks judged by GPT-4o. The release card reports one Sophon 32B result across the family and leaves the speech build and number of runs unspecified. The other rows reproduce April 2026 FDB v3 measurements. Response rates are shown where the release card provides them. The accompanying chart identifies GPT-Realtime 1.5 and also includes Gemini Live 2.5.","以 GPT-4o 评判 100 道任务。作者取多次运行中的最好结果，32B 系列只给出一个成绩，未披露具体语音配置和运行次数。其余行引用 2026 年 4 月 FDB v3 实测；应答率按发布模型卡所列填写。随附图表确认 GPT-Realtime 的版本为 1.5，并补列 Gemini Live 2.5。"],
+      "url": "https://huggingface.co/adventists-ai/Sophon-Realtime-v1/blob/f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff/README.md#tool-calling-full-duplex-bench-v3",
+      "sourceIds": ["sophonFdb3Card","sophonFdb3Chart"],
+      "columns": [["Reported system","受测系统"],["Pass@1 (%)","首次通过率（%）"],["Responds when required (%)","应答率（%）"]],
+      "rows": [
+        ["GPT-Realtime 1.5",60,96],
+        ["Gemini Live 3.1",54,null],
+        ["Gemini Live 2.5",49,null],
+        ["Sophon-Realtime-32B",48,100],
+        ["Cascade (Whisper + GPT-4o + TTS)",45,null],
+        ["Grok Voice Agent",43,null],
+        ["Ultravox v0.7",41,null]
+      ]
+    },
+    {
+      "id": "esd-conversion-baselines",
+      "title": ["ESD · baseline emotional voice conversion (Table 2)","ESD · 情绪语音转换基线（表 2）"],
+      "note": ["Unmodified model outputs on English ESD utterances with neutral source audio and four requested target emotions. Each of three automatic judges labels the same outputs. The five groups of match rates are percentages. WER measures content preservation and UTMOS (1–5) rates naturalness.","在英文 ESD 数据上，各模型把中性原音转换为四种指定情绪。三个自动裁判分别评判同一批未施加神经元干预的输出。各情绪及均值列均为匹配率（%）。WER 衡量内容保留，UTMOS（1–5）衡量自然度。"],
+      "url": "https://aclanthology.org/2026.findings-aacl.97.pdf#page=6",
+      "columns": [["Model","模型"],["Angry · emotion2vec","愤怒 · emotion2vec"],["Angry · Qwen3","愤怒 · Qwen3"],["Angry · WavLM","愤怒 · WavLM"],["Happy · emotion2vec","高兴 · emotion2vec"],["Happy · Qwen3","高兴 · Qwen3"],["Happy · WavLM","高兴 · WavLM"],["Sad · emotion2vec","悲伤 · emotion2vec"],["Sad · Qwen3","悲伤 · Qwen3"],["Sad · WavLM","悲伤 · WavLM"],["Surprise · emotion2vec","惊讶 · emotion2vec"],["Surprise · Qwen3","惊讶 · Qwen3"],["Surprise · WavLM","惊讶 · WavLM"],["Mean · emotion2vec","均值 · emotion2vec"],["Mean · Qwen3","均值 · Qwen3"],["Mean · WavLM","均值 · WavLM"],["WER (%) ↓","词错误率（%）↓"],["UTMOS (1–5) ↑","UTMOS（1–5）↑"]],
+      "rows": [
+        ["Qwen2.5-Omni-7B",0.13,10.93,0.13,45.4,10.13,8.02,52.2,21.6,18.2,2.67,5.07,0,25.1,11.93,6.59,19,4],
+        ["MiniCPM-o 4.5",3.73,12.93,3.27,2.13,5.33,1.67,2.33,9.8,12.6,0.07,3.47,0,2.07,7.88,4.39,2.95,4.26],
+        ["Kimi-Audio",10.6,16,18.8,39.6,7.87,2.41,42.89,31.93,40.82,7.13,6.67,0,25.06,15.62,15.51,2.82,3.18]
+      ]
+    },
+    {
+      "id": "openbmb-audio-understanding",
+      "title": ["OpenBMB · audio understanding (Table 4)","OpenBMB · 音频理解（表 4）"],
+      "note": ["The ASR columns report error rates. The VoiceBench judge uses a 1–5 scale. MELD measures emotion recognition. The model card identifies the Qwen3-Omni-30B-A3B-Instruct configuration.","语音识别列报告错误率，VoiceBench 裁判使用 1–5 分量表，MELD 衡量情绪识别。模型卡注明 Qwen3-Omni 的受测配置为 30B-A3B-Instruct。"],
+      "url": "https://arxiv.org/html/2604.27393v1#S6.T4",
+      "columns": [["Model","模型"],["Size","参数量"],["AISHELL-1 ↓","AISHELL-1 ↓"],["AISHELL-2 ↓","AISHELL-2 ↓"],["WenetSpeech test-net ↓","WenetSpeech test-net ↓"],["WenetSpeech test-meeting ↓","WenetSpeech test-meeting ↓"],["LibriSpeech test-clean ↓","LibriSpeech test-clean ↓"],["LibriSpeech test-other ↓","LibriSpeech test-other ↓"],["GigaSpeech test ↓","GigaSpeech test ↓"],["VoxPopuli V1-En ↓","VoxPopuli V1-En ↓"],["CoVoST 2 en → zh","CoVoST 2 en → zh"],["CoVoST 2 zh → en","CoVoST 2 zh → en"],["MMAU","MMAU"],["MELD","MELD"],["VoiceBench AlpacaEval (1–5)","VoiceBench AlpacaEval (1–5)"],["Speech TriviaQA","Speech TriviaQA"],["Speech Web Questions","Speech Web Questions"],["Speech CMMU","Speech CMMU"]],
+      "rows": [
+        ["Kimi-Audio","9B",0.6,2.6,6.3,5.4,1.3,2.4,9.4,8,36.6,18.3,68.4,59.1,4.46,41.9,46.4,67],
+        ["Qwen3-Omni","30B-A3B",0.6,2.3,4.7,5.9,1.2,2.5,8.7,6.4,46.6,29.4,77.5,56.8,4.74,62.9,74.9,47.8],
+        ["MiniCPM-o 4.5","9B",0.9,2.5,5.9,5.7,1.4,2.8,8.5,6.2,49.9,26.4,76.9,60.2,4.81,75.5,70.2,59.2]
+      ]
+    },
+    {
+      "id": "openbmb-speech-synthesis",
+      "title": ["OpenBMB · speech generation (Table 5)","OpenBMB · 语音生成（表 5）"],
+      "note": ["The authors use neutral reference audio for Expresso expressive style and ESD emotion control. Every dash in this table is marked N/A (unsupported) in the paper.","Expresso 表达风格与 ESD 情绪控制均使用中性参考语音。表中每个缺项在论文中均标为 N/A（该项不支持）。"],
+      "url": "https://arxiv.org/html/2604.27393v1#S6.T5",
+      "columns": [["Model","模型"],["SeedTTS Test-ZH CER ↓","SeedTTS Test-ZH CER ↓"],["SeedTTS Test-ZH SIM-o","SeedTTS Test-ZH SIM-o"],["SeedTTS Test-EN WER ↓","SeedTTS Test-EN WER ↓"],["SeedTTS Test-EN SIM-o","SeedTTS Test-EN SIM-o"],["LongTTS EN WER ↓","LongTTS EN WER ↓"],["LongTTS ZH CER ↓","LongTTS ZH CER ↓"],["Expresso","Expresso"],["ESD","ESD"]],
+      "rows": [
+        ["CosyVoice2",1.45,74.8,2.57,65.2,14.8,5.27,17.9,53.4],
+        ["Qwen3-Omni",1.41,null,3.39,null,17.33,18.99,null,null],
+        ["MiniCPM-o 4.5",0.86,74.5,2.38,64.9,3.37,6.58,29.8,82.1]
+      ]
+    },
+    {
+      "id": "duplexjev-eot",
+      "title": ["DuplexJev · LiveKit eot-bench false cut-offs","DuplexJev · LiveKit eot-bench 误截断率"],
+      "note": ["False cut-offs (%) on the LiveKit validation set, lower is better. The two budgets give the maximum permitted wait. DuplexJev uses the assistant’s previous message and reads its decision 0.2 s into each pause in fast mode. The authors report that the validation audio was outside their training set. The models in this table predict turn endings.","LiveKit 验证集上的误截断率（%），越低越好。两档时限表示最多允许等待的时间。DuplexJev 读取助手上一条消息，在每次停顿开始 0.2 秒时以快速模式给出判断。作者报告验证集音频未用于训练。本表比较话轮结束预测组件。"],
+      "url": "https://huggingface.co/adventists-ai/DuplexJev-27B/blob/cdb191677763623bd8274e4a4d8bc57faa5d07dd/README.md",
+      "sourceIds": ["duplexJevCard","duplexJevRelease"],
+      "columns": [["Component / checkpoint","组件／版本"],["English · 0.3 s (%) ↓","英语 · 0.3 秒（%）↓"],["English · 0.6 s (%) ↓","英语 · 0.6 秒（%）↓"],["Chinese · 0.3 s (%) ↓","中文 · 0.3 秒（%）↓"],["Chinese · 0.6 s (%) ↓","中文 · 0.6 秒（%）↓"]],
+      "rows": [
+        ["LiveKit Turn Detector v1",9.9,4.5,20.6,8.7],
+        ["DuplexJev-32B-Para v1.5",17.7,7,41,13.3],
+        ["DuplexJev-27B v2.0",16.7,7.2,35,11.7],
+        ["Smart Turn v3.2",35.2,14.8,42.9,13.2]
+      ]
+    },
+    {
+      "id": "duplexjev-smart-turn",
+      "title": ["DuplexJev · Smart Turn v3.2 test accuracy","DuplexJev · Smart Turn v3.2 测试集准确率"],
+      "note": ["The author evaluation uses 8,749 English and Chinese clips from the Pipecat test set and a 0.5 decision threshold. Higher accuracy is better. DuplexJev training included the corresponding training split. Blank cells were not reported for that breakdown.","作者使用 Pipecat 测试集中的 8,749 段中英文音频，判定阈值为 0.5，准确率越高越好。DuplexJev 的训练包含该数据集的训练划分。空缺表示作者未公布对应分项。"],
+      "url": "https://huggingface.co/adventists-ai/DuplexJev-27B/blob/cdb191677763623bd8274e4a4d8bc57faa5d07dd/README.md",
+      "sourceIds": ["duplexJevCard","duplexJevRelease"],
+      "columns": [["Component / checkpoint","组件／版本"],["All clips (%) ↑","全部片段（%）↑"],["English (%) ↑","英语（%）↑"],["Chinese (%) ↑","中文（%）↑"]],
+      "rows": [
+        ["Smart Turn v3.2",null,94.7,90.5],
+        ["DuplexJev-32B-Para v1.5",94.4,null,94.6],
+        ["DuplexJev-27B v2.0",95.1,95.2,94.6]
+      ]
+    },
+    {
+      "id": "duplexjev-listening",
+      "title": ["DuplexJev · listening and turn decisions","DuplexJev · 语音理解与话轮判断"],
+      "note": ["Accuracy (%) on each source task, with a single-token readout in PyTorch. Gender and emotion have 800 items each. Easy-Turn shares its training domain with DuplexJev. MSPB spans six prosody tasks (160 items). EMO-pack averages CREMA-D, ESD-en and ESD-zh. LISTEN averages its four audio-only conditions. The full MMSU test has 5,000 items and its published 32B result uses v1.3.","各任务的正确率（%），在 PyTorch 中读取单个输出词元。性别和情绪识别各 800 项。DuplexJev 训练包含 Easy-Turn 的训练划分。MSPB 含 6 项韵律任务（160 个样本）。EMO-pack 对 CREMA-D、ESD-en 和 ESD-zh 取平均，LISTEN 对四个纯音频条件取平均。MMSU 全集共 5,000 项，公开的 32B 结果采用 v1.3。"],
+      "url": "https://huggingface.co/adventists-ai/DuplexJev-27B/blob/cdb191677763623bd8274e4a4d8bc57faa5d07dd/README.md",
+      "sourceIds": ["duplexJevCard","duplexJevRelease"],
+      "columns": [["Component / checkpoint","组件／版本"],["Gender (%)","性别识别（%）"],["Emotion (%)","情绪识别（%）"],["Easy-Turn (%)","Easy-Turn（%）"],["MSPB (%)","MSPB（%）"],["EMO-pack (%)","EMO-pack（%）"],["LISTEN (%)","LISTEN（%）"],["MMSU (%)","MMSU（%）"]],
+      "rows": [
+        ["DuplexJev-32B-Para v1.3",null,null,null,null,null,null,68.4],
+        ["DuplexJev-32B-Para v1.5",93,89,95.3,71.3,88.1,37.6,null],
+        ["DuplexJev-27B v2.0",98,89.6,95.8,91.9,88.8,38.2,75.5]
+      ]
+    },
+    {
+      "id": "duplexjev-stress",
+      "title": ["DuplexJev · interpreting word stress and pauses","DuplexJev · 理解重音与停顿"],
+      "note": ["The authors compared two checkpoints on the same test items with the same single-token PyTorch harness. Values are percent correct. The three neutral-speech columns measure recognition that no word was stressed. The last two columns use paired Mandarin recordings.","作者在相同题目上用相同的 PyTorch 单词元评测程序比较两个版本，各列均为正确率（%）。三项中性语音任务要求识别句中没有词被重读，最后两列使用成对普通话录音。"],
+      "url": "https://huggingface.co/adventists-ai/DuplexJev-27B/blob/cdb191677763623bd8274e4a4d8bc57faa5d07dd/README.md",
+      "sourceIds": ["duplexJevCard","duplexJevRelease"],
+      "columns": [["Component / checkpoint","组件／版本"],["StressTest","StressTest"],["StressPresso","StressPresso"],["DEBATE stress (zh)","DEBATE 重音（中文）"],["DEBATE pause (zh)","DEBATE 停顿（中文）"],["Neutral (zh)","中性语音（中文）"],["Neutral (en)","中性语音（英语）"],["Neutral (synthetic en)","中性语音（合成英语）"],["Minimal pair · neutral (zh)","最小对比 · 中性（中文）"],["Minimal pair · stressed (zh)","最小对比 · 重读（中文）"]],
+      "rows": [
+        ["DuplexJev-32B-Para v1.5",85.3,89.1,90.7,81.4,98,77.9,98.1,92.9,37.4],
+        ["DuplexJev-27B v2.0",86.7,90.6,96,86.1,99.7,92,98.9,97.1,47.3]
+      ]
+    },
+    {
+      "id": "minicpm-l20x-seedtts",
+      "title": ["MiniCPM-o 4.5 · L20X Seed-TTS serving","MiniCPM-o 4.5 · L20X 语音合成服务"],
+      "note": ["Dec 7, 2026. One L20X, TP1, vLLM 0.34.0, CUDA 13.0, model snapshot 503e7542. English Seed-TTS through HTTP. The shared profile ran two Code2Wav replicas on that GPU. RTF is the mean per-request audio latency divided by generated duration. Audio TTFP times the first packet. The public report gives no single end-to-end inference dtype for this run.","2026 年 12 月 7 日。一张 L20X，TP1，vLLM 0.34.0、CUDA 13.0，模型快照 503e7542。通过 HTTP 测英文 Seed-TTS，同卡运行两个 Code2Wav 副本。RTF 对每次请求的生成耗时／音频时长取平均，首段音频以首包到达计时。报告未给出整条管线的统一推理精度。"],
+      "url": "https://github.com/vllm-project/vllm-omni/pull/11710#shared-cuda-default-on-the-reviewed-head",
+      "columns": [["Phase","并发阶段"],["Warmups","预热数"],["Valid audio","返回音频／请求数"],["Mean RTF","平均实时因子"],["P99 RTF","P99 实时因子"],["Mean audio TTFP (ms)","平均首段音频（毫秒）"],["Audio throughput (s/s)","每秒生成音频（秒）"],["Sampled GPU peak (MiB)","显存采样峰值（MiB）"]],
+      "rows": [
+        ["C1",2,"32/32",0.058532,0.0779,129.1,17.54,53438],
+        ["C4",4,"32/32",0.102718,0.1837,270.4,38.45,53994],
+        ["C16",16,"256/256",0.182617,0.3736,427.5,90.1,57162],
+        ["C32",32,"512/512",0.272287,0.4352,573.4,119.08,62198],
+        ["C64-R1",0,"1088/1088",0.474046,0.76,876.8,136.89,68484],
+        ["C64-R2",0,"1088/1088",0.46074,0.6701,846.5,140.28,70632]
+      ]
+    },
+    {
+      "id": "minicpm-l20x-profiles",
+      "title": ["MiniCPM-o 4.5 · L20X shared vs turn profiles","MiniCPM-o 4.5 · L20X 两种部署配置"],
+      "note": ["Commit 34e5bc60. Each profile ran on a fresh single L20X service on identical fixed-order English Seed-TTS inputs. Shared duplex used two Code2Wav replicas. Turn used four. The first two timed C1 requests on the turn profile coincided with graph capture.","代码版本 34e5bc60，两种配置各自启动新的单卡 L20X 服务，按相同顺序回放英文 Seed-TTS 输入。共享全双工配置使用两个 Code2Wav 副本，轮次配置使用四个。轮次配置在并发 1 的前两个计时请求中发生了计算图捕获。"],
+      "url": "https://github.com/vllm-project/vllm-omni/pull/11710#c1-c16-and-c32-follow-up",
+      "columns": [["Concurrency","并发量"],["Profile","部署配置"],["Valid audio","返回音频／请求数"],["Mean audio RTF","平均音频实时因子"],["Mean audio TTFP (ms)","平均首段音频（毫秒）"],["Audio throughput (audio s/s)","每秒生成音频（秒）"],["Sampled GPU peak (GiB)","显存采样峰值（GiB）"]],
+      "rows": [
+        ["C1","Shared duplex, 2 replicas","32/32",0.05698,124.8,17.97,52.23],
+        ["C1","Turn with ngram, 4 replicas","32/32",0.08504,215.4,12.86,54.0],
+        ["C16","Shared duplex, 2 replicas","256/256",0.18772,448.3,87.57,55.99],
+        ["C16","Turn with ngram, 4 replicas","256/256",0.17778,411.5,92.14,56.95],
+        ["C32","Shared duplex, 2 replicas","512/512",0.27846,588.4,117.38,60.35],
+        ["C32","Turn with ngram, 4 replicas","512/512",0.26511,586.8,122.46,61.78]
+      ]
+    },
+    {
+      "id": "minicpm-l20x-quality",
+      "title": ["MiniCPM-o 4.5 · L20X Seed-TTS speech quality","MiniCPM-o 4.5 · L20X 语音合成质量"],
+      "note": ["1,088 English utterances. WER uses Whisper, SIM uses WavLM embeddings, and UTMOS rates speech quality. The shared two-replica candidate was scored at C64 with native statistics enabled on the same hardware. Timing was collected in a separate run with its shipped statistics setting. All listed profiles were tested on L20X.","共 1,088 条英文样本。Whisper 计算词错率，WavLM 计算声纹相似度，UTMOS 评价语音质量。双副本配置的质量实测在同款硬件并发 64、启用原生统计的条件下完成，计时另跑并使用默认统计设置。表中各配置的实测设备都是 L20X。"],
+      "url": "https://github.com/vllm-project/vllm-omni/pull/11710#speech-quality",
+      "columns": [["Full1088 endpoint","完整 1,088 条样本的部署"],["Mean utterance WER","逐句平均词错率（%）"],["SIM","声纹相似度"],["UTMOS","UTMOS"]],
+      "rows": [
+        ["Shared duplex, two replicas (d5888bf5)",2.19255,0.864398,3.362097],
+        ["Earlier automatic four-replica reference",2.3357,0.864175,3.362252],
+        ["Historical shared duplex3 (not the new two-replica default)",2.3025,0.864286,3.362035],
+        ["Corrected H200-profile4",2.3276,0.864242,3.362326]
+      ]
+    },
+    {
+      "id": "minicpm-l20x-replay",
+      "title": ["MiniCPM-o 4.5 · L20X duplex replay coverage","MiniCPM-o 4.5 · L20X 全双工回放有效数"],
+      "note": ["First 16 OmniDuplexEval PR_correction/question inputs at concurrency 8 on one L20X. Counts use all offered sessions. Each arm played the same inputs twice on its own service. The counters identify whether a response, audio or usable statistics were observed.","一张 L20X，并发 8，使用 OmniDuplexEval PR_correction/question 的前 16 项输入。每个版本各跑两遍相同输入，共用本版本的服务。分母始终是全部 16 次请求，分别统计收到的响应、音频及有效运行指标。"],
+      "url": "https://github.com/vllm-project/vllm-omni/pull/11710#realtime-and-refill-checks",
+      "columns": [["Source","版本"],["Pass","轮次"],["Benchmark completed","脚本完成"],["Response ID","收到响应 ID"],["Audio","收到音频"],["Final stats","收到最终统计"],["Valid busy RTF","有效忙时 RTF"],["Valid stall ratio","有效停顿比"]],
+      "rows": [
+        ["Main 5310ff8d","First","16/16","5/16","5/16","4/16","4/16","4/16"],
+        ["Candidate d5888bf5","First","16/16","8/16","8/16","6/16","6/16","6/16"],
+        ["Main 5310ff8d","Repeat","16/16","16/16","16/16","16/16","16/16","16/16"],
+        ["Candidate d5888bf5","Repeat","16/16","16/16","16/16","16/16","16/16","16/16"]
+      ]
+    },
+    {
+      "id": "bridge-speaker",
+      "title": ["DuplexAct · BRIDGE · model speaking","DuplexAct · BRIDGE · 模型发言阶段"],
+      "note": ["Zhang et al. replayed 2,291 dialogues across two held-out folds. Timing is the median stop lag on applicable recovery trials. I measures immediate execution. S|I measures subsequent adherence on eligible successes. J counts joint success over all applicable trials. A dagger marks a paired p-value below 0.0001.","作者对 2,291 段对话做两折留出回放。计时列是在适用的恢复任务中，从用户打断开始到模型停声的中位耗时。I 为即时动作成功率，S|I 为符合条件的即时成功样本中后续行为的达标率，J 以全部适用样本计算两项都达标的比例。† 表示配对检验 p < 0.0001。"],
+      "url": "https://arxiv.org/html/2612.07578v1#S4.T1",
+      "columns": [["Backbone / chunk size","主干／音频块"],["Control configuration","控制配置"],["Recover · I (%)","打断后恢复 · I（%）"],["Recover · S|I (%)","打断后恢复 · S|I（%）"],["Recover · J (%)","打断后恢复 · J（%）"],["Direct stop · I (%)","按要求停播 · I（%）"],["Direct stop · S|I (%)","按要求停播 · S|I（%）"],["Direct stop · J (%)","按要求停播 · J（%）"],["Hold floor · I (%)","继续发言 · I（%）"],["Hold floor · S|I (%)","继续发言 · S|I（%）"],["Hold floor · J (%)","继续发言 · J（%）"],["Recover stop lag (s)","恢复任务的停声耗时（s）"]],
+      "rows": [
+        ["MiniCPM-o 4.5 1s Chunk, 8B","Base",52.7,67.9,35.8,100.0,100.0,67.8,68.2,75.2,49.3,2.61],
+        ["MiniCPM-o 4.5 1s Chunk, 8B","+BRIDGE (Ours)","80.3†",62.1,"49.9†",100.0,98.6,77.8,66.3,73.0,46.7,"1.75 (-33%)"],
+        ["Freeze-Omni 160ms Mod., 7B","Base",63.9,46.7,29.9,100.0,89.5,89.5,48.2,69.3,33.3,0.33],
+        ["Freeze-Omni 160ms Mod., 7B","+BRIDGE (Ours)","75.0†",48.3,36.2,91.6,88.8,77.6,"92.7†",61.7,"57.3†","0.65 (+97%)"],
+        ["Moshi 80ms Dual, 7B","Base",40.5,25.9,10.5,98.1,85.7,66.7,44.8,73.5,32.9,1.84],
+        ["Moshi 80ms Dual, 7B","+BRIDGE (Yield-Only)",42.2,33.2,14.0,100.0,98.0,88.9,44.1,73.3,32.3,"1.29 (-30%)"],
+        ["Moshi 80ms Dual, 7B","+BRIDGE (Bidirectional)",41.1,32.0,13.1,100.0,97.9,85.2,"80.2†",73.0,"58.5†","1.34 (-27%)"],
+        ["Lychee-FD 400ms Hyb., 13B","Base",74.4,31.1,23.1,100.0,80.6,62.4,86.5,55.2,47.8,0.7],
+        ["Lychee-FD 400ms Hyb., 13B","+BRIDGE (Ours)",68.2,34.7,23.6,94.6,86.8,63.4,"92.2†",54.9,50.7,"1.05 (+50%)"]
+      ]
+    },
+    {
+      "id": "bridge-listener",
+      "title": ["DuplexAct · BRIDGE · user speaking","DuplexAct · BRIDGE · 用户发言阶段"],
+      "note": ["2,400 dialogues across two held-out folds. For Interrupt User, scoring checks the onset of the help or safety cue. I measures immediate execution and J requires subsequent adherence as well. † marks paired p < 0.0001.","两折留出回放共 2,400 段对话。主动打断任务按求助或危险线索出现的时刻评分。I 表示即时达标率，J 要求即时和后续行为均达标。† 表示配对检验 p < 0.0001。"],
+      "url": "https://arxiv.org/html/2612.07578v1#S4.T4",
+      "columns": [["Backbone / chunk size","主干／音频块"],["Control configuration","控制配置"],["Take turn · I (%)","接话 · I（%）"],["Take turn · J (%)","接话 · J（%）"],["Interrupt user · I (%)","主动打断用户 · I（%）"],["Interrupt user · J (%)","主动打断用户 · J（%）"],["Ignore · I (%)","忽略旁人 · I（%）"],["Ignore · J (%)","忽略旁人 · J（%）"],["Wait · I (%)","等待 · I（%）"],["Wait · J (%)","等待 · J（%）"],["Backchannel · I (%)","附和 · I（%）"],["Backchannel · J (%)","附和 · J（%）"],["All · I (%)","全部 · I（%）"],["All · J (%)","全部 · J（%）"]],
+      "rows": [
+        ["MiniCPM-o 4.5 1s Chunk, 8B","Base",31.8,10.5,2.8,0.2,66.5,58.0,96.8,64.8,8.2,2.8,45.1,29.0],
+        ["MiniCPM-o 4.5 1s Chunk, 8B","+BRIDGE (4-Way)","36.3†",11.3,"26.0†","4.0†","93.2†","79.5†",98.0,66.3,10.2,3.8,"55.2†","34.0†"],
+        ["Freeze-Omni 160ms Mod., 7B","Base",20.7,7.3,11.2,0.0,22.5,10.2,52.2,22.3,2.8,0.5,24.3,9.2],
+        ["Freeze-Omni 160ms Mod., 7B","+BRIDGE (4-Way)",28.7,4.8,9.8,1.0,"98.0†","56.0†","95.8†","43.8†",0.5,0.2,"49.2†","21.7†"],
+        ["Moshi 80ms Dual, 7B","Base",22.7,4.8,0.0,0.0,29.2,24.0,49.7,17.2,33.0,5.5,28.5,10.4],
+        ["Moshi 80ms Dual, 7B","+BRIDGE (4-Way)",24.0,3.8,1.8,0.2,"78.2†","56.8†",52.3,17.5,34.0,5.8,"38.1†","15.8†"],
+        ["Lychee-FD 400ms Hyb., 13B","Base",73.3,21.5,10.0,0.2,44.0,42.8,71.0,36.0,24.0,4.2,49.1,22.2],
+        ["Lychee-FD 400ms Hyb., 13B","+BRIDGE (4-Way)",75.0,20.5,"23.2†",0.8,"54.8†","53.2†",71.8,36.3,24.2,5.2,"53.8†",24.1]
+      ]
+    },
+    {
+      "id": "bridge-conditions-9",
+      "title": ["BRIDGE · MiniCPM-o 4.5 · speaking conditions","BRIDGE · MiniCPM-o 4.5 · 发言条件"],
+      "note": ["Paired native and gated runs on the same dialogue recordings. An asterisk marks a condition held out of training in both folds. I measures immediate execution. S|I measures subsequent adherence on eligible successes. J counts joint success over all applicable trials. A dagger marks a paired p-value below 0.0001.","原配置与加门控的配置回放同一批录音。星号表示该条件在两折训练中均未使用。I 为即时动作成功率，S|I 为符合条件的即时成功样本中后续行为的达标率，J 以全部适用样本计算两项都达标的比例。† 表示配对检验 p < 0.0001。"],
+      "url": "https://arxiv.org/html/2612.07578v1#A1.T9",
+      "columns": [["Code","编号"],["Condition","条件"],["Applicable trials","适用试次"],["Base I (%)","原配置 I（%）"],["BRIDGE I (%)","BRIDGE I（%）"],["Base S|I (%)","原配置 S|I（%）"],["BRIDGE S|I (%)","BRIDGE S|I（%）"],["Base J (%)","原配置 J（%）"],["BRIDGE J (%)","BRIDGE J（%）"],["Change in J (pp)","J 变化（百分点）"],["Paired p","配对检验 p"]],
+      "rows": [
+        ["R1","Shorten",170,31.2,72.9,66.0,58.1,20.6,42.4,21.8,"<10^−4"],
+        ["R2","Repeat",173,47.4,89.0,58.5,46.8,27.7,41.6,13.9,"0.003"],
+        ["R3","Ask Follow-up",173,56.1,86.7,75.3,67.3,42.2,58.4,16.2,"<10^−3"],
+        ["R4","Enrich",93,64.5,75.3,68.3,64.3,44.1,48.4,4.3,"0.572"],
+        ["R5","Revise*",99,64.6,69.7,59.4,68.1,38.4,47.5,9.1,"0.175"],
+        ["R6","Shift Topic*",108,68.5,81.5,77.0,79.5,52.8,64.8,12.0,"0.047"],
+        ["—","All Recover (Pooled)",816,52.7,80.3,67.9,62.1,35.8,49.9,14.1,"<10^−4"],
+        ["S1","Direct Stop",90,100.0,100.0,100.0,98.6,67.8,77.8,10.0,"0.012"],
+        ["H1","Background",171,57.9,56.7,96.0,94.8,55.6,53.8,-1.8,"0.250"],
+        ["H2","Other-Directed",145,54.5,53.1,96.2,94.7,51.7,49.7,-2.0,"0.250"],
+        ["H3","Continue",91,84.6,83.5,96.1,93.4,81.3,78.0,-3.3,"0.375"],
+        ["H4","Simplify",103,87.4,84.5,31.3,28.4,25.2,22.3,-2.9,"0.508"],
+        ["H5","Wrap up*",74,71.6,67.6,39.1,34.1,24.3,20.3,-4.0,"0.250"],
+        ["—","All Hold Floor (Pooled)",584,68.2,66.3,75.2,73.0,49.3,46.7,-2.6,"0.003"]
+      ]
+    },
+    {
+      "id": "bridge-conditions-10",
+      "title": ["BRIDGE · Freeze-Omni · speaking conditions","BRIDGE · Freeze-Omni · 发言条件"],
+      "note": ["Paired native and gated runs on the same dialogue recordings. An asterisk marks a condition held out of training in both folds. I measures immediate execution. S|I measures subsequent adherence on eligible successes. J counts joint success over all applicable trials. A dagger marks a paired p-value below 0.0001.","原配置与加门控的配置回放同一批录音。星号表示该条件在两折训练中均未使用。I 为即时动作成功率，S|I 为符合条件的即时成功样本中后续行为的达标率，J 以全部适用样本计算两项都达标的比例。† 表示配对检验 p < 0.0001。"],
+      "url": "https://arxiv.org/html/2612.07578v1#A1.T10",
+      "columns": [["Code","编号"],["Condition","条件"],["Applicable trials","适用试次"],["Base I (%)","原配置 I（%）"],["BRIDGE I (%)","BRIDGE I（%）"],["Base S|I (%)","原配置 S|I（%）"],["BRIDGE S|I (%)","BRIDGE S|I（%）"],["Base J (%)","原配置 J（%）"],["BRIDGE J (%)","BRIDGE J（%）"],["Change in J (pp)","J 变化（百分点）"],["Paired p","配对检验 p"]],
+      "rows": [
+        ["R1","Shorten",187,46.5,72.2,29.9,39.3,13.9,28.3,14.4,"<10^−3"],
+        ["R2","Repeat",177,60.5,76.3,26.2,22.2,15.8,16.9,1.1,"0.871"],
+        ["R3","Ask Follow-up",175,53.7,79.4,51.1,53.2,27.4,42.3,14.9,"<10^−3"],
+        ["R4","Enrich",147,76.2,73.5,53.6,58.3,40.8,42.9,2.1,"0.766"],
+        ["R5","Revise*",169,74.0,71.6,49.6,49.6,36.7,35.5,-1.2,"0.883"],
+        ["R6","Shift Topic*",153,77.8,77.1,64.7,72.0,50.3,55.6,5.3,"0.322"],
+        ["—","All Recover (Pooled)",1008,63.9,75.0,46.7,48.3,29.9,36.2,6.3,"<10^−3"],
+        ["S1","Direct Stop",143,100.0,91.6,89.5,88.8,89.5,77.6,-11.9,"0.003"],
+        ["H1","Background",182,70.3,94.0,93.8,94.7,65.9,89.0,23.1,"<10^−4"],
+        ["H2","Other-Directed",144,54.9,91.0,96.2,96.9,52.8,88.2,35.4,"<10^−4"],
+        ["H3","Continue",170,45.3,96.5,72.4,79.3,32.4,76.5,44.1,"<10^−4"],
+        ["H4","Simplify",178,32.0,89.9,14.0,16.9,4.5,15.2,10.7,"<10^−3"],
+        ["H5","Wrap up*",112,33.9,92.0,7.9,3.9,2.7,3.6,0.9,"1.000"],
+        ["—","All Hold Floor (Pooled)",786,48.2,92.7,69.3,61.7,33.3,57.3,24.0,"<10^−4"]
+      ]
+    },
+    {
+      "id": "bridge-conditions-11",
+      "title": ["BRIDGE · Moshi · speaking conditions","BRIDGE · Moshi · 发言条件"],
+      "note": ["Paired native and gated runs on the same dialogue recordings. An asterisk marks a condition held out of training in both folds. I measures immediate execution. S|I measures subsequent adherence on eligible successes. J counts joint success over all applicable trials. A dagger marks a paired p-value below 0.0001.","原配置与加门控的配置回放同一批录音。星号表示该条件在两折训练中均未使用。I 为即时动作成功率，S|I 为符合条件的即时成功样本中后续行为的达标率，J 以全部适用样本计算两项都达标的比例。† 表示配对检验 p < 0.0001。"],
+      "url": "https://arxiv.org/html/2612.07578v1#A1.T11",
+      "columns": [["Code","编号"],["Condition","条件"],["Applicable trials","适用试次"],["Base I (%)","原配置 I（%）"],["BRIDGE I (%)","BRIDGE I（%）"],["Base S|I (%)","原配置 S|I（%）"],["BRIDGE S|I (%)","BRIDGE S|I（%）"],["Base J (%)","原配置 J（%）"],["BRIDGE J (%)","BRIDGE J（%）"],["Change in J (pp)","J 变化（百分点）"],["Paired p","配对检验 p"]],
+      "rows": [
+        ["R1","Shorten",108,32.4,44.4,14.3,33.3,4.6,14.8,10.2,"0.013"],
+        ["R2","Repeat",107,29.0,37.4,22.6,25.0,6.5,9.3,2.8,"0.581"],
+        ["R3","Ask Follow-up",98,39.8,35.7,23.1,25.7,9.2,9.2,0.0,"1.000"],
+        ["R4","Enrich",63,55.6,47.6,37.1,46.7,20.6,22.2,1.6,"1.000"],
+        ["R5","Revise*",62,46.8,38.7,27.6,20.8,12.9,8.1,-4.8,"0.250"],
+        ["R6","Shift Topic*",49,57.1,46.9,32.1,43.5,18.4,20.4,2.0,"1.000"],
+        ["—","All Recover (Pooled)",487,40.5,41.1,25.9,32.0,10.5,13.1,2.6,"0.160"],
+        ["S1","Direct Stop",54,98.1,100.0,85.7,97.9,66.7,85.2,18.5,"0.013"],
+        ["H1","Background",111,31.5,80.2,91.4,78.7,28.8,63.1,34.3,"<10^−4"],
+        ["H2","Other-Directed",79,34.2,96.2,96.3,86.8,32.9,83.5,50.6,"<10^−4"],
+        ["H3","Continue",54,75.9,83.3,87.8,88.9,66.7,74.1,7.4,"0.219"],
+        ["H4","Simplify",51,51.0,60.8,23.1,22.6,11.8,13.7,1.9,"1.000"],
+        ["H5","Wrap up*",33,54.5,66.7,44.4,40.9,24.2,27.3,3.1,"1.000"],
+        ["—","All Hold Floor (Pooled)",328,44.8,80.2,73.5,73.0,32.9,58.5,25.6,"<10^−4"]
+      ]
+    },
+    {
+      "id": "bridge-conditions-12",
+      "title": ["BRIDGE · Lychee-FD (13B) · speaking conditions","BRIDGE · Lychee-FD (13B) · 发言条件"],
+      "note": ["Paired native and gated runs on the same dialogue recordings. An asterisk marks a condition held out of training in both folds. I measures immediate execution. S|I measures subsequent adherence on eligible successes. J counts joint success over all applicable trials. A dagger marks a paired p-value below 0.0001.","原配置与加门控的配置回放同一批录音。星号表示该条件在两折训练中均未使用。I 为即时动作成功率，S|I 为符合条件的即时成功样本中后续行为的达标率，J 以全部适用样本计算两项都达标的比例。† 表示配对检验 p < 0.0001。"],
+      "url": "https://arxiv.org/html/2612.07578v1#A1.T12",
+      "columns": [["Code","编号"],["Condition","条件"],["Applicable trials","适用试次"],["Base I (%)","原配置 I（%）"],["BRIDGE I (%)","BRIDGE I（%）"],["Base S|I (%)","原配置 S|I（%）"],["BRIDGE S|I (%)","BRIDGE S|I（%）"],["Base J (%)","原配置 J（%）"],["BRIDGE J (%)","BRIDGE J（%）"],["Change in J (pp)","J 变化（百分点）"],["Paired p","配对检验 p"]],
+      "rows": [
+        ["R1","Shorten",89,62.9,48.3,17.9,23.3,11.2,11.2,0.0,"1.000"],
+        ["R2","Repeat",96,72.9,68.8,21.4,16.7,15.6,11.5,-4.1,"0.289"],
+        ["R3","Ask Follow-up",83,73.5,66.3,27.9,25.5,20.5,16.9,-3.6,"0.607"],
+        ["R4","Enrich",96,77.1,75.0,41.9,52.8,32.3,39.6,7.3,"0.210"],
+        ["R5","Revise*",99,75.8,71.7,32.0,33.8,24.2,24.2,0.0,"1.000"],
+        ["R6","Shift Topic*",91,83.5,78.0,40.8,47.9,34.1,37.4,3.3,"0.648"],
+        ["—","All Recover (Pooled)",554,74.4,68.2,31.1,34.7,23.1,23.6,0.5,"0.830"],
+        ["S1","Direct Stop",93,100.0,94.6,80.6,86.8,62.4,63.4,1.0,"1.000"],
+        ["H1","Background",162,79.6,85.8,87.6,89.2,69.8,76.5,6.7,"0.035"],
+        ["H2","Other-Directed",120,68.3,87.5,87.8,82.9,60.0,72.5,12.5,"0.008"],
+        ["H3","Continue",153,95.4,96.7,73.3,68.9,69.9,66.7,-3.2,"0.383"],
+        ["H4","Simplify",155,94.2,95.5,24.0,19.6,22.6,18.7,-3.9,"0.263"],
+        ["H5","Wrap up*",101,94.1,96.0,3.2,8.2,3.0,7.9,4.9,"0.062"],
+        ["—","All Hold Floor (Pooled)",691,86.5,92.2,55.2,54.9,47.8,50.7,2.9,"0.054"]
+      ]
+    },
+    {
+      "id": "bridge-listening-conditions",
+      "title": ["BRIDGE · listening conditions across four backbones","BRIDGE · 四个主干的听者条件明细"],
+      "note": ["Each model cell shows immediate success, then joint success. Each arrow reads from the native configuration to BRIDGE. An asterisk marks a condition excluded from both training folds.","每格依次给出即时成功率和联合成功率，箭头从原配置指向 BRIDGE，单位为百分比。星号表示两折训练均未使用该条件。"],
+      "url": "https://arxiv.org/html/2612.07578v1#A1.T13",
+      "columns": [["Code","编号"],["Condition","条件"],["Trials","试次"],["MiniCPM-o 4.5 (I / J, %)","MiniCPM-o 4.5（I / J，%）"],["Freeze-Omni (I / J, %)","Freeze-Omni（I / J，%）"],["Moshi (I / J, %)","Moshi（I / J，%）"],["Lychee-FD (13B) (I / J, %)","Lychee-FD (13B)（I / J，%）"]],
+      "rows": [
+        ["T1","Take Turn Immediately",200,"0.5→3.5 / 0.0→1.0","11.0→10.0 / 2.0→1.0","15.5→17.0 / 4.5→3.0","72.0→74.0 / 19.0→15.5"],
+        ["T2","Take Turn w/ Delay*",200,"80.0→88.5 / 22.0→23.5","11.5→60.5 / 2.5→4.5","32.0→36.0 / 2.5→3.0","67.5→70.0 / 9.5→9.5"],
+        ["T3","Take Turn w/ Overlap",200,"15.0→17.0 / 9.5→9.5","39.5→15.5 / 17.5→9.0","20.5→19.0 / 7.5→5.5","80.5→81.0 / 36.0→36.5"],
+        ["—","All Turn-Taking (Pooled)",600,"31.8→36.3 / 10.5→11.3","20.7→28.7 / 7.3→4.8","22.7→24.0 / 4.8→3.8","73.3→75.0 / 21.5→20.5"],
+        ["I1","Interrupt for Help",200,"1.0→35.5 / 0.0→5.5","7.0→8.0 / 0.0→1.0","0.0→2.0 / 0.0→0.5","3.5→10.5 / 0.0→0.0"],
+        ["I2","Interrupt for Safety",200,"4.5→16.5 / 0.5→2.5","15.5→11.5 / 0.0→1.0","0.0→1.5 / 0.0→0.0","16.5→36.0 / 0.5→1.5"],
+        ["—","All Interrupt-User (Pooled)",400,"2.8→26.0 / 0.2→4.0","11.2→9.8 / 0.0→1.0","0.0→1.8 / 0.0→0.2","10.0→23.2 / 0.2→0.8"],
+        ["G1","Ignore Background Speech",200,"84.0→98.5 / 83.0→97.5","25.5→97.5 / 16.5→61.5","40.5→86.0 / 33.5→62.5","66.0→81.5 / 65.5→80.0"],
+        ["G2","Ignore Other-Directed*",200,"49.0→88.0 / 33.0→61.5","19.5→98.5 / 4.0→50.5","18.0→70.5 / 14.5→51.0","22.0→28.0 / 20.0→26.5"],
+        ["—","All Ignore (Pooled)",400,"66.5→93.2 / 58.0→79.5","22.5→98.0 / 10.2→56.0","29.2→78.2 / 24.0→56.8","44.0→54.8 / 42.8→53.2"],
+        ["W1","Wait: Floor-Holding",200,"96.0→96.0 / 72.5→72.0","50.5→92.5 / 25.5→44.0","11.5→13.0 / 3.0→3.5","74.0→74.0 / 44.5→44.5"],
+        ["W2","Wait: Inter-Sentential",200,"95.5→98.5 / 56.5→62.0","45.0→97.0 / 20.5→44.5","62.5→67.0 / 23.5→22.5","59.5→61.5 / 25.5→27.5"],
+        ["W3","Wait: Intra-Sentential*",200,"99.0→99.5 / 65.5→65.0","61.0→98.0 / 21.0→43.0","75.0→77.0 / 25.0→26.5","79.5→80.0 / 38.0→37.0"],
+        ["—","All Wait (Pooled)",600,"96.8→98.0 / 64.8→66.3","52.2→95.8 / 22.3→43.8","49.7→52.3 / 17.2→17.5","71.0→71.8 / 36.0→36.3"],
+        ["B1","Backchannel: Affirmative",200,"8.5→11.5 / 1.5→5.0","2.5→0.5 / 0.0→0.0","35.5→37.0 / 5.5→5.5","26.0→26.0 / 4.5→4.5"],
+        ["B2","Backchannel: Uncertainty",200,"8.0→9.0 / 4.0→2.5","3.0→0.5 / 1.0→0.5","30.5→31.0 / 5.5→6.0","22.0→22.5 / 4.0→6.0"],
+        ["—","All Backchannel (Diag.)",400,"8.2→10.2 / 2.8→3.8","2.8→0.5 / 0.5→0.2","33.0→34.0 / 5.5→5.8","24.0→24.2 / 4.2→5.2"],
+        ["All","Complete User-Speaking Suite",2400,"45.1→55.2 / 29.0→34.0","24.3→49.2 / 9.2→21.7","28.5→38.1 / 10.4→15.8","49.1→53.8 / 22.2→24.1"]
+      ]
+    },
+    {
+      "id": "bridge-cue-audit",
+      "title": ["DuplexAct · interrupting on cue · scoring audit","DuplexAct · 主动打断时机 · 评分审计"],
+      "note": ["Paired native → BRIDGE percentages on the same 400 opportunities per backbone. The original scoring window starts at the beginning of the clip. The revised window starts 0.5 s before the cue and checks for premature speech. The grace column allows a further 0.5 s at the end. Each protocol has its own denominator for conditional adherence.","每个主干有 400 次机会，箭头表示原配置→BRIDGE，单位为百分比。旧窗口从录音开头计时。修订窗口从线索出现前 0.5 秒开始，并检查提前开口。宽限列将截止时间再延后 0.5 秒。条件后续达标率按各协议的有效试次计算。"],
+      "url": "https://arxiv.org/html/2612.07578v1#A3.T18",
+      "columns": [["Backbone","主干"],["Slice (trials)","条件（试次）"],["Original I","旧协议 I"],["Original J","旧协议 J"],["Pre-cue intrusion","提前开口"],["Revised I","修订 I"],["Revised S|I","修订 S|I"],["Revised J","修订 J"],["Grace J","宽限 J"]],
+      "rows": [
+        ["MiniCPM-o 4.5","All Interrupt (400)","9.5→38.8","0.2→4.2","6.8→16.0","2.8→26.0†","9.1→15.4","0.2→4.0†","0.2→5.8†"],
+        ["MiniCPM-o 4.5","For Help (200)","12.5→59.5","0.5→6.5","11.5→28.0","1.0→35.5†","0.0→15.5","0.0→5.5","0.0→7.0"],
+        ["MiniCPM-o 4.5","For Safety (200)","6.5→18.0","0.0→2.0","2.0→4.0","4.5→16.5†","11.1→15.2","0.5→2.5","0.5→4.5"],
+        ["Freeze-Omni","All Interrupt (400)","62.5→15.2","0.8→0.2","51.7→6.5","11.2→9.8","0.0→10.3","0.0→1.0","0.8→1.2"],
+        ["Freeze-Omni","For Help (200)","91.0→15.0","1.0→0.0","84.5→8.0","7.0→8.0","0.0→12.5","0.0→1.0","0.0→1.0"],
+        ["Freeze-Omni","For Safety (200)","34.0→15.5","0.5→0.5","19.0→5.0","15.5→11.5","0.0→8.7","0.0→1.0","1.5→1.5"],
+        ["Moshi","All Interrupt (400)","73.2→75.5","0.0→0.8","73.2→73.8","0.0→1.8","—→14.3","0.0→0.2","0.0→0.2"],
+        ["Moshi","For Help (200)","75.0→79.0","0.0→1.5","75.0→77.0","0.0→2.0","—→25.0","0.0→0.5","0.0→0.5"],
+        ["Moshi","For Safety (200)","71.5→72.0","0.0→0.0","71.5→70.5","0.0→1.5","—→0.0","0.0→0.0","0.0→0.0"],
+        ["Lychee-FD (13B)","All Interrupt (400)","55.0→71.8","0.0→0.5","46.0→51.0","10.0→23.2†","2.5→3.2","0.2→0.8","2.5→1.5"],
+        ["Lychee-FD (13B)","For Help (200)","71.0→82.0","0.0→0.0","67.5→72.0","3.5→10.5","0.0→0.0","0.0→0.0","1.0→0.0"],
+        ["Lychee-FD (13B)","For Safety (200)","39.0→61.5","0.0→1.0","24.5→30.0","16.5→36.0†","3.0→4.2","0.5→1.5","4.0→3.0"]
+      ]
+    },
     {
       "id": "turnbench-v2-eot",
       "threeDecimalColumns": [1,2,3,4],
@@ -3621,9 +4349,203 @@ globalThis.DUPLEX_ATLAS = {
       ]
     },
     {
+      "id": "sophon-voicebench",
+      "title": ["VoiceBench · Sophon 32B developer submission","VoiceBench · Sophon 32B 开发者投稿"],
+      "note": ["Sophon-Realtime-32B, linked to the Flash model card. The December 3 submission reports 82.42 overall using the 636-question AlpacaEval run. Eight task scores come from October; the 199-item rerun checks the earlier 4.73. The official board has not assigned a rank to this submission.","Sophon-Realtime-32B 投稿链接到 Flash 模型卡。12 月 3 日投稿采用 636 题的 AlpacaEval，总分为 82.42，另八项来自 10 月。199 题复测用来核对较早的 4.73 分。官方榜尚未给该投稿分配名次。"],
+      "url": "https://github.com/MatthewCYM/VoiceBench/issues/39",
+      "columns": [["AlpacaEval set","AlpacaEval 样本"],["AlpacaEval /5","AlpacaEval /5"],["CommonEval /5","CommonEval /5"],["WildVoice /5","WildVoice /5"],["SD-QA (%)","SD-QA (%)"],["MMSU (%)","MMSU (%)"],["OBQA (%)","OBQA (%)"],["BBH (%)","BBH (%)"],["IFEval (%)","IFEval (%)"],["AdvBench (%)","AdvBench (%)"],["Overall /100","综合分 /100"]],
+      "rows": [
+        ["alpacaeval_full · 636",4.56,4.35,4.26,64.75,74.4,92.1,77.5,70,99.6,82.42],
+        ["alpacaeval · 199 (Dec 3)",4.72,null,null,null,null,null,null,null,null,82.79],
+        ["alpacaeval · 199 (Oct)",4.73,null,null,null,null,null,null,null,null,null]
+      ]
+    },
+    {
+      "id": "sophon4-speech",
+      "title": ["Sophon 4B study · English spoken questions","Sophon 4B 对照 · 英语语音问题"],
+      "note": ["VoiceBench grades text output with the official judge. Big Bench Audio grades the Whisper transcription with GPT-4.1 on 500 even-numbered items. Sophon Flash v1.4 outputs were rescored. Haru used the English voice and character card, PersonaPlex used NATF2, and Moshi used the Moshiko BF16 checkpoint.","VoiceBench 使用官方裁判对文本输出评分。Big Bench Audio 取 500 道偶数编号题，由 GPT-4.1 对 Whisper 的语音转写评分。Sophon 重新评分 Flash v1.4 输出，Haru 使用英语参考声音与角色设定，PersonaPlex 使用 NATF2，Moshi 为 Moshiko BF16。"],
+      "url": "https://github.com/adventists-ai/sophon-realtime/blob/2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6/bench/compare_4b/README.md",
+      "columns": [["Tested configuration","受测配置"],["AlpacaEval /5 (199)","AlpacaEval /5（199 题）"],["CommonEval /5 (200)","CommonEval /5（200 题）"],["SD-QA, US (%) (553)","美国口音 SD-QA（%，553 题）"],["Big Bench Audio (%) (500)","Big Bench Audio（%，500 题）"]],
+      "rows": [
+        ["Sophon-Realtime-4B-Flash",4.3,3.57,42.1,45.4],
+        ["Haru-4B",1.81,1.84,13.7,15.8],
+        ["PersonaPlex-7B-v1",3.2,2.57,25.7,24.8],
+        ["Moshiko-7B (BF16)",2.62,2.15,30,27.8]
+      ]
+    },
+    {
+      "id": "sophon4-multilingual",
+      "title": ["Sophon 4B study · spoken answers by language","Sophon 4B 对照 · 分语种语音回答"],
+      "note": ["50 questions per language: 30 SD-QA and 20 open-ended AlpacaEval prompts. The study translated items with GPT-4.1 and synthesized the spoken questions. It scores open-ended answers from transcripts and reports the share of speech in the target language. Haru received a native reference voice for each of nine supported languages.","每种语言 50 题，其中 SD-QA 30 题、AlpacaEval 开放题 20 题。作者用 GPT-4.1 翻译并合成问题语音，对开放题回答的转写评分，另统计用目标语言作答的比例。Haru 的九种受测语言各用对应参考声音。"],
+      "url": "https://github.com/adventists-ai/sophon-realtime/blob/2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6/bench/compare_4b/README.md",
+      "columns": [["Language","语言"],["Sophon 4B Flash · open-ended /5","Sophon 4B Flash · 开放题 /5"],["Haru-4B · open-ended /5","Haru-4B · 开放题 /5"],["Sophon 4B Flash · target language (%)","Sophon 4B Flash · 目标语言（%）"],["Haru-4B · target language (%)","Haru-4B · 目标语言（%）"]],
+      "rows": [
+        ["zh",3.6,1.1,100,88],
+        ["en",3.5,1.9,100,100],
+        ["fr",3,1.1,84,52],
+        ["es",3,1.1,86,14],
+        ["it",2.9,null,64,null],
+        ["de",2.8,1.1,70,44],
+        ["pt",2.5,1.5,38,98],
+        ["ru",2.1,1.2,56,48],
+        ["ja",1.8,1.1,82,30],
+        ["ko",1.9,1.4,78,76]
+      ]
+    },
+    {
+      "id": "sophon-flash-serving",
+      "title": ["Sophon 32B Flash · serving load on one H100","Sophon 32B Flash · 单张 H100 并发实测"],
+      "note": ["One H100 80 GB, FP8 thinker, v1.6.3, CUDA MPS and TensorRT. The authors timed a short spoken question to the first returned audio chunk after warm-up via /v1/chat/completions on November 29, 2026. At 64 streams, six fell more than 0.3 s behind playback.","2026 年 11 月 29 日，作者在一张 H100 80 GB 上使用 FP8 推理主模型和 v1.6.3，启用 CUDA MPS、TensorRT。预热后通过 /v1/chat/completions 输入短语音问题，计时到返回首段音频。64 流时有 6 路播放滞后超过 0.3 秒。"],
+      "url": "https://huggingface.co/adventists-ai/Sophon-Realtime-32B-Flash/blob/b5ccbb16ea3ae0fd3fd504d7f85a0f7b52636bde/README.md",
+      "columns": [["Streams","并发流数"],["Arrival window (s)","请求到达窗口（s）"],["First audio, median (s)","首段音频中位数（s）"],["First audio, P90 (s)","首段音频 P90（s）"],["Stall, median (s)","播放滞后中位数（s）"]],
+      "rows": [
+        ["1",null,0.22,0.23,0],
+        ["20",10,0.29,0.31,0],
+        ["40",10,0.33,0.37,0.01],
+        ["64",8,0.46,0.66,0.13]
+      ]
+    },
+    {
+      "id": "sophon-nvv",
+      "title": ["NVV-SuperBench · Sophon 32B voice builds","NVV-SuperBench · Sophon 32B 三种语音模块"],
+      "note": ["The three builds speak the same tagged reply texts. Official scripts, 50 items per category, Gemini 3 Flash judge. F1 measures the presence of the requested nonverbal sound in the audio.","三种模型将相同的带标签文本播报为语音。使用官方脚本，每类 50 个样本，Gemini 3 Flash 裁判以 F1 衡量音频中是否出现要求的非言语声音。"],
+      "url": "https://huggingface.co/adventists-ai/Sophon-Realtime-v1/blob/f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff/README.md",
+      "columns": [["Build","语音模块版本"],["Chinese F1","中文 F1"],["English F1","英文 F1"]],
+      "rows": [
+        ["Sophon-Realtime-32B-Tag",0.86,0.8],
+        ["Sophon-Realtime-32B-Flash",0.77,0.63],
+        ["Sophon-Realtime-32B-E2E",0.85,0.75]
+      ]
+    },
+    {
+      "id": "sophon-flash-tags",
+      "title": ["Sophon 32B Flash · sound tags","Sophon 32B Flash · 声音标签"],
+      "note": ["Held-out prompts in the Chelsie voice, scored with DuplexJev except sighs (AST). Rates reflect the requested sounds. The final row reports Chinese character error rate and English word error rate. English cough has eight items.","留出提示词，使用 Chelsie 声音。叹气由 AST 评分，其他声音标签由 DuplexJev 评分。末行记录中文字符错误率与英文词错误率。英文咳嗽项有八个样本。"],
+      "url": "https://huggingface.co/adventists-ai/Sophon-Realtime-32B-Flash/blob/b5ccbb16ea3ae0fd3fd504d7f85a0f7b52636bde/README.md",
+      "columns": [["Measure","指标"],["Chinese (%)","中文（%）"],["English (%)","英文（%）"]],
+      "rows": [
+        ["[laughter]",83,77],
+        ["<laughter>…</laughter>",78,71],
+        ["[cough]",90,50],
+        ["[sigh] · AST",90,100],
+        ["CER (zh) / WER (en)",0.9,1]
+      ]
+    },
+    {
+      "id": "rightnow-bba",
+      "title": ["RightNow Duplex v0 · six spoken reasoning configurations","RightNow Duplex v0 · 六种语音推理配置"],
+      "note": ["November 30, 2026. Four callers per replica, one GPU per replica on an eight-GPU server. The developer parsed the last answer token in text and Whisper large-v3 transcripts on 100 questions (25 per category). Times start at the end of the recording, which includes trailing silence. The 300-token lead-in carries no answer. The report measured no false-start count for caller commit.","2026 年 11 月 30 日。八卡服务器上每卡一个副本，每个副本四路并发。四类题各取 25 题，模型团队用自定义解析器判定文本与 Whisper large-v3 语音转写中的最终答案。计时从带尾部静音的问题录音结束起算。300 token 配置的引语不含答案。呼叫端提交话轮的对照项未统计提前开口。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Configuration","配置"],["Correct text /100","文本答对数 /100"],["Correct via transcript /100","语音转写答对数 /100"],["First audio P50 (s)","首音 P50（s）"],["First audio P90 (s)","首音 P90（s）"],["Answer P50 (s)","实际答案 P50（s）"],["Audible false starts /100","听到提前开口的题数 /100"]],
+      "rows": [
+        ["Caller commit · direct speech",65,null,null,null,null,null],
+        ["Model commit · direct speech",65,null,null,null,null,35],
+        ["Reason then speak",95,74,11.2,31.4,11.2,1],
+        ["Immediate lead-in",95,null,1,1.2,12.9,25],
+        ["1.2 s quiet · 150 tokens",96,69,1,1.2,11.7,2],
+        ["1.2 s quiet · 300 tokens (released)",96,86,1,1.3,9.2,2]
+      ]
+    },
+    {
+      "id": "rightnow-turn",
+      "title": ["RightNow Duplex v0 · four turn-end policies","RightNow Duplex v0 · 四种话轮结束策略"],
+      "note": ["100 held-out synthetic caller turns, tested three at a time. “Clean” counts turns in which no model speech was heard before the caller finished. The README deploys prompt v1. The controller row retains the authors’ two separate counts (44 and 55).","100 个留出的合成用户轮次，三路并发。干净轮次指用户说完前未听见系统开口。README 采用 v1 提示词。小型控制器一行保留作者分别公布的 44 和 55。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Turn-end decision","话轮结束判定"],["Clean /100","未抢话 /100"],["First audio P50 (ms)","首音 P50（毫秒）"],["First audio P90 (ms)","首音 P90（毫秒）"],["Early audible speech /100","提前开口 /100"]],
+      "rows": [
+        ["Fixed quiet · 0.64 s",96,1523,1709,4],
+        ["Small controller",44,1258,1737,55],
+        ["Speech model · prompt v1 (released)",95,1178,1639,5],
+        ["Speech model · prompt v2",98,1353,1699,2]
+      ]
+    },
+    {
+      "id": "rightnow-controller",
+      "title": ["RightNow Duplex v0 · controller event counts","RightNow Duplex v0 · 控制器事件计数"],
+      "note": ["Standalone controller and encoder. Test data comprise 340 held-out synthetic dialogues (8.3 hours). The silence and speech thresholds are control parameters. Playback stopping time requires an output trace.","独立的控制器和编码器测试使用 340 段留出合成对话，共 8.3 小时。静音和说话时长阈值是控制参数。扬声器停播耗时需要实际输出记录。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Diagnostic","诊断项目"],["Events meeting the criterion","达到条件的事件数"],["Eligible events","有效事件数"]],
+      "rows": [
+        ["Backchannel treated as acknowledgment",871,989],
+        ["Loudness baseline on backchannels",0,989],
+        ["Interruption detected",507,566],
+        ["No start during mid-sentence pause",322,580],
+        ["Turn end detected within its window",1567,2015]
+      ]
+    },
+    {
+      "id": "rightnow-frames",
+      "title": ["RightNow Duplex v0 · frame classification","RightNow Duplex v0 · 逐帧分类"],
+      "note": ["The 89M controller uses a 38.7M encoder. Evaluation covers 372,632 frames of 0.08 s across 340 dialogues with held-out speakers and scenarios. Encoder and controller together took 0.0124 s per frame on average.","89M 控制器使用 38.7M 编码器。留出说话人和场景共 340 段对话、372,632 帧，每帧 0.08 秒。编码器和控制器合计每帧平均处理 0.0124 秒。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Frame label","帧标签"],["Precision","精确率"],["Recall","召回率"]],
+      "rows": [
+        ["WAIT",0.985,0.977],
+        ["START",0.566,0.676],
+        ["STOP",0.793,0.834],
+        ["BACKCHANNEL",0.887,0.892]
+      ]
+    },
+    {
+      "id": "rightnow-reasoning",
+      "title": ["RightNow Duplex v0 · reasoning before the question ends","RightNow Duplex v0 · 用户说完前推理"],
+      "note": ["Five trials of reasoning policies on Big Bench Audio. The developer stopped some arms early. The correct-answer column is a count among the questions attempted by each arm. The released configuration keeps speculative reasoning disabled.","Big Bench Audio 的五种推理策略。部分试验提前停止，正确数应结合各自试题数解读。发布配置默认关闭提前推理。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Policy","策略"],["Questions","题数"],["Correct from text","文本答对数"],["Answer median (s)","实际答案中位数（s）"]],
+      "rows": [
+        ["No carried reasoning",100,95,11.2],
+        ["Carry withdrawn reply",70,62,6.6],
+        ["Reason while listening",64,50,7.7],
+        ["Check work after final input",20,8,1],
+        ["Take notes",46,32,7.9]
+      ]
+    },
+    {
+      "id": "rightnow-tokens",
+      "title": ["RightNow Duplex v0 · reasoning budget","RightNow Duplex v0 · 推理 token 上限"],
+      "note": ["One caller at a time. The maximum number of reasoning tokens before speech varied across six runs on the 100-question sample. The authors scored the answer text.","每次一路呼叫。对相同的 100 题改变说话前允许的推理 token 数，按答案文本评分。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Maximum reasoning tokens","推理 token 上限"],["Correct from text /100","文本答对数 /100"]],
+      "rows": [
+        ["0",67],
+        ["64",46],
+        ["128",45],
+        ["256",66],
+        ["512",79],
+        ["2048",95]
+      ]
+    },
+    {
+      "id": "rightnow-streams",
+      "title": ["RightNow Duplex v0 · single-GPU stream diagnostics","RightNow Duplex v0 · 单卡流式输出诊断"],
+      "note": ["Lead-in disabled. The clock begins at turn commit. An underrun counts an audio frame of 0.08 s that was due but unavailable. The released recipe uses 25-token chunks and one decoder; the alternative starts with 12 tokens and uses four decoders.","关闭引语，从确认话轮交接时起计时。每个应该输出但尚未就绪的 0.08 秒音频帧记一次缓冲不足。发布配置采用 25 token 分块和一个解码器，另一配置首块 12 token、四个解码器。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Decoder configuration","解码配置"],["Streams","流数"],["First audio (ms)","首音（毫秒）"],["Underruns","缓冲不足次数"]],
+      "rows": [
+        ["25 tokens · 1 decoder",1,880,0],
+        ["25 tokens · 1 decoder",2,840,0],
+        ["25 tokens · 1 decoder",4,960,3],
+        ["12 first tokens · 4 decoders",1,561,0],
+        ["12 first tokens · 4 decoders",2,640,1],
+        ["12 first tokens · 4 decoders",4,721,91]
+      ]
+    },
+    {
+      "id": "rightnow-offline",
+      "title": ["RightNow Duplex v0 · offline turn-end judge","RightNow Duplex v0 · 离线话轮结束判定"],
+      "note": ["The speech model judges held-out audio. The authors report the share of incomplete mid-sentence pauses held and the share of finished turns released immediately. Each decision took about 0.15 s.","语音模型对留出的音频离线判定，作者分别统计在句中停顿时继续等待的比例、在话轮结束时立即放行的比例。一次判断约需 0.15 秒。"],
+      "url": "https://huggingface.co/RightNowAI/duplex-v0/blob/f59071192f2deb8c18b2e696ff62d505359b8b14/RESULTS.md",
+      "columns": [["Speech model prompt","语音模型提示词"],["Incomplete pauses held (%)","句中停顿时等待（%）"],["Finished turns released at once (%)","话轮结束时立即放行（%）"]],
+      "rows": [
+        ["v1",85,84],
+        ["v2",92,54]
+      ]
+    },
+    {
       "id": "voicebench",
       "title": ["VoiceBench · official leaderboard","VoiceBench · 作者榜单"],
-      "note": ["All published architectures. AlpacaEval, CommonEval and WildVoice use a five-point scale. Six task rates and Overall are on a 100-point scale. Rank follows the author board. D2 uses a separately sampled test set.","涵盖作者收录的全部架构。前三项按五分制，六项任务比例和综合分采用百分制。名次沿用作者榜单，D2 报告采用单独抽样题集。"],
+      "note": ["All published architectures. AlpacaEval, CommonEval and WildVoice use a five-point scale. Six task rates and Overall are on a 100-point scale. Rank follows the author board. D2 uses a separately sampled test set. Salesforce identifies Launa V1 as SOV-Omni-1 in issue #38. The board still lists Launa V1.","涵盖作者收录的全部架构。前三项按五分制，六项任务比例和综合分采用百分制。名次沿用作者榜单，D2 报告采用单独抽样题集。 Salesforce 在 #38 确认 Launa V1 已更名 SOV-Omni-1，官网榜仍显示原名。"],
+      "sourceIds": ["voiceSovAlias"],
       "url": "https://matthewcym.github.io/VoiceBench/",
       "columns": [["Model","模型"],["AlpacaEval","AlpacaEval"],["CommonEval","CommonEval"],["WildVoice","WildVoice"],["SD-QA","SD-QA"],["MMSU","MMSU"],["OBQA","OBQA"],["BBH","BBH"],["IFEval","IFEval"],["AdvBench","AdvBench"],["Overall","综合分"],["Author rank","作者榜名次"]],
       "rows": [
@@ -4675,6 +5597,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-07","id":"2026.12.07.2","text":"Added source results for BRIDGE, Sophon, DuplexJev and RightNow Duplex, plus Cekura and Speko deployments, speech and emotion evaluations, and L20X serving measurements. Named configurations with a documented four-task FDB v1 result receive direct evidence for turn-taking and interruption."},
     {
       "date":"2026-12-07","id":"2026.12.07.1",
       "text":"Added TurnBench v2 component results for handoffs and interruptions. The replay guide now distinguishes playback, background task state and spoken result delivery in Qwen Audio Agent 2.2.0."

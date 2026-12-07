@@ -68,7 +68,8 @@
       "https://arxiv.org/abs/2604.27393",
       "https://huggingface.co/openbmb/MiniCPM-o-4_5",
       "https://github.com/vllm-project/vllm-omni/commits/main/recipes/OpenBMB/MiniCPM-o-4_5.md",
-      "https://github.com/vllm-project/vllm-omni/pull/5228"
+      "https://github.com/vllm-project/vllm-omni/pull/5228",
+      "https://github.com/vllm-project/vllm-omni/pull/11710"
     ],
     "finding": "Table 12 covers eight runtime/device cells. Seven memory figures and the OOM status now accompany the real-time factors. The vLLM Daily-Omni recipe has ten distinct measures per deployment after splitting Stage 0 TPOT and ITL.",
     "limits": "The two-GPU serving workload and the 4090/Spark calibration use different deployment conditions."
