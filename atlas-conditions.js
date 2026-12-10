@@ -9,7 +9,7 @@ globalThis.atlasConditions = (() => {
     "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
     "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
     "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency",
-    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50", "rnAnswerTime"]);
+    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50", "rnAnswerTime", "amphTurnWordLatency"]);
   const isTimeMetric = id => timeMetrics.has(id);
   const secondsFormat = new Intl.NumberFormat("en", {useGrouping:false, maximumFractionDigits:9});
   const displayUnit = unit => unit === "ms" ? "s" : unit;
@@ -50,6 +50,8 @@ globalThis.atlasConditions = (() => {
     sophonFlashServing: {sophon32Flash:"local"}, ttfa: {gem4:"api"}
   };
   function pathFor(run, id) {
+    const reported = findRow(run,id)?.deploymentPath;
+    if (reported && Object.hasOwn(pathNames,reported)) return reported;
     if (run.id === "f3-openai") return "api";
     if (run.family === "f3" && !["f3-orig","f3-latencies","f3-difficulty"].includes(run.id)) return "unspecified";
     return (paths[run.id] || paths[run.family])?.[id] || "unspecified";
@@ -122,6 +124,8 @@ globalThis.atlasConditions = (() => {
   // One results table can contain several distinct experiments. Only pair
   // a quality or success observation with timing from the same test condition.
   const testConditions = {
+    amphionFdb1: [["amphTimelyTake","amphNoResponse","amphEarlyCut","amphTurnWordLatency"],["amphCandorPause"],["amphSyntheticPause"]],
+    amphionFdb15: [["interrupt","f15IntrResume","stop","reply"],["bc","f15BcRespond"],["side","f15SideRespond"],["bg","f15BgRespond"]],
     "aa-speech-speed": [["aaSpeechReason", "firstAudio"]],
     "rightnow-bba": [["rnText", "rnHeard", "firstAudio", "rnAnswerTime"]],
     f15Raon: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],

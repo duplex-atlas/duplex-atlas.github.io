@@ -1,5 +1,19 @@
 [
   {
+    "family": ["amphionLive"],
+    "name": "AmphionLive · duplex behavior, spoken QA and voice agent evaluations",
+    "channels": [
+      "https://arxiv.org/abs/2612.13684",
+      "https://github.com/AmphionTeam/AmphionLive/commits/main",
+      "https://huggingface.co/AmphionLive",
+      "https://amphionlive.github.io/",
+      "https://live.fourhz.ai/app/info-report.js",
+      "https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/commits/main/README.md"
+    ],
+    "finding": "The December 8 report measures four checkpoint sizes across FDB, spoken QA and voice-agent tasks. The project charts provide additional comparisons. The Talker model card reports single-session deployment memory.",
+    "limits": "Match checkpoint, evaluator, task set and backend before admitting a score. The paper and project charts differ on delegated τ-Voice 2.0 results. Keep both dated sources. Keep the decision interval, reply onset, interruption stop time and deployment memory distinct."
+  },
+  {
     "family": ["sophonBba", "sophonV2Launch"],
     "name": "Adventists AI · Sophon-Realtime v2 (29B)",
     "channels": [

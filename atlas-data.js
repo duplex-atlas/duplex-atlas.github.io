@@ -1,8 +1,8 @@
 // Register public sources before adding results. Keep each evaluation run separate.
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
-  "asOf": "2026-12-07",
-  "revision": "2026.12.07.2",
+  "asOf": "2026-12-10",
+  "revision": "2026.12.10.1",
   "boardConfigurations": [
     {"id":"grok3-ck-task","modelId":"grok3","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
     {"id":"phonic11-ck-task","modelId":"phonic11","label":"CK-Task · Languages: English + Spanish or Hindi","labelZh":"CK-Task · 英语＋西班牙语或印地语","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
@@ -37,11 +37,56 @@ globalThis.DUPLEX_ATLAS = {
     {"id":"gptlive-fdb","modelId":"gptlive","label":"Terra (low) · FDB v3","labelZh":"Terra（低推理）· FDB v3","sourceIds":["gptFdTools","gptFdResponse"],"runIds":["f3-openai"]},
     {"id":"gptlive-joi","modelId":"gptlive","label":"GPT-5.6-Terra · Joi-Bench","sourceIds":["joisetup"],"runIds":["joi","joi-tools","joi-changes","joi-interruptions"]},
     {"id":"gptlive-tau","modelId":"gptlive","label":"GPT-6 Astra (medium) · τ-Voice","labelZh":"GPT-6 Astra（中推理）· τ-Voice","sourceIds":["tauGptSetup"],"runIds":["tau-i18n"]},
-    {"id":"gptlive-group","modelId":"gptlive","label":"Marin session · MultiPartyTurnBench (backend unspecified)","labelZh":"Marin 会话 · MultiPartyTurnBench（后端未披露）","sourceIds":["mptSession","mpt"],"runIds":["multi","multi-party-count","multi-cancel","multi-latency"]}
+    {"id":"gptlive-group","modelId":"gptlive","label":"Marin session · MultiPartyTurnBench (backend unspecified)","labelZh":"Marin 会话 · MultiPartyTurnBench（后端未披露）","sourceIds":["mptSession","mpt"],"runIds":["multi","multi-party-count","multi-cancel","multi-latency"]},
+    {"id":"gptlive-amphion-standalone","modelId":"gptlive","label":"AmphionLive overlap and turn tests · hosted API","labelZh":"AmphionLive 话轮与重叠语音实测 · 托管 API","sourceIds":["amphionFdb1","amphionFdb15"],"runIds":["amphion-fdb1","amphion-fdb15"]},
+    {"id":"amphionLive06b-qa-delegate","modelId":"amphionLive06b","label":"Spoken QA · delegation enabled","labelZh":"语音问答 · 允许委派","sourceIds":["amphSpokenTable"],"runIds":["amphion-spoken-qa-delegate"],"alongsideDefault":true},
+    {"id":"amphionLive17b-qa-delegate","modelId":"amphionLive17b","label":"Spoken QA · delegation enabled","labelZh":"语音问答 · 允许委派","sourceIds":["amphSpokenTable"],"runIds":["amphion-spoken-qa-delegate"],"alongsideDefault":true},
+    {"id":"amphionLive4b-qa-delegate","modelId":"amphionLive4b","label":"Spoken QA · delegation enabled","labelZh":"语音问答 · 允许委派","sourceIds":["amphSpokenTable"],"runIds":["amphion-spoken-qa-delegate"],"alongsideDefault":true},
+    {"id":"amphionLive9b-qa-delegate","modelId":"amphionLive9b","label":"Spoken QA · delegation enabled","labelZh":"语音问答 · 允许委派","sourceIds":["amphSpokenTable"],"runIds":["amphion-spoken-qa-delegate"],"alongsideDefault":true},
+    {"id":"gptlive-amph-tau2","modelId":"gptlive","label":"DeepSeek V4.1 Flash · τ-Voice 2.0","labelZh":"DeepSeek V4.1 Flash · τ-Voice 2.0","sourceIds":["amphTauV2Table"],"runIds":["amphion-tau-v2-delegate"],"alongsideDefault":true},
+    {"id":"nem11-amph-tau2","modelId":"nem11","label":"DeepSeek V4.1 Flash · τ-Voice 2.0","labelZh":"DeepSeek V4.1 Flash · τ-Voice 2.0","sourceIds":["amphTauV2Table"],"runIds":["amphion-tau-v2-delegate"],"alongsideDefault":true},
+    {"id":"amphionLive9b-amph-tau2","modelId":"amphionLive9b","label":"DeepSeek V4.1 Flash · τ-Voice 2.0","labelZh":"DeepSeek V4.1 Flash · τ-Voice 2.0","sourceIds":["amphTauV2Table"],"runIds":["amphion-tau-v2-delegate"],"alongsideDefault":true},
+    {"id":"amphionLive06b-amph-tau-both","modelId":"amphionLive06b","label":"DeepSeek · direct tools + delegation","labelZh":"DeepSeek · 可直接用工具和委派","sourceIds":["amphTauBothTable"],"runIds":["amphion-tau-both-tools"],"alongsideDefault":true},
+    {"id":"amphionLive17b-amph-tau-both","modelId":"amphionLive17b","label":"DeepSeek · direct tools + delegation","labelZh":"DeepSeek · 可直接用工具和委派","sourceIds":["amphTauBothTable"],"runIds":["amphion-tau-both-tools"],"alongsideDefault":true},
+    {"id":"amphionLive4b-amph-tau-both","modelId":"amphionLive4b","label":"DeepSeek · direct tools + delegation","labelZh":"DeepSeek · 可直接用工具和委派","sourceIds":["amphTauBothTable"],"runIds":["amphion-tau-both-tools"],"alongsideDefault":true},
+    {"id":"amphionLive9b-amph-tau-both","modelId":"amphionLive9b","label":"DeepSeek · direct tools + delegation","labelZh":"DeepSeek · 可直接用工具和委派","sourceIds":["amphTauBothTable"],"runIds":["amphion-tau-both-tools"],"alongsideDefault":true},
+    {"id":"gptlive-amph-spoken-report","modelId":"gptlive","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"gander-amph-spoken-report","modelId":"gander","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"va-amph-spoken-report","modelId":"va","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"nem11-amph-spoken-report","modelId":"nem11","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"amphionLive06b-amph-spoken-report","modelId":"amphionLive06b","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"amphionLive17b-amph-spoken-report","modelId":"amphionLive17b","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"amphionLive4b-amph-spoken-report","modelId":"amphionLive4b","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true},
+    {"id":"amphionLive9b-amph-spoken-report","modelId":"amphionLive9b","label":"DeepSeek · exploratory spoken delegation","labelZh":"DeepSeek · 口头委派探索实验","sourceIds":["amphFinalTable"],"runIds":["amphion-spoken-delegation"],"alongsideDefault":true}
   ],
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
-
   "sources": {
+    "amphionLive": {"name":"Li et al. · AmphionLive technical report (v1)","url":"https://arxiv.org/html/2612.13684v1"},
+    "amphionRepo": {"name":"Amphion team · software and deployment guide","url":"https://github.com/AmphionTeam/AmphionLive/tree/6821db8905489ae57a775e25394b3461ef2a3541"},
+    "amphionTalker": {"name":"AmphionLive · shared Talker and measured server memory","url":"https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/blob/17eeb472c61fc8394625926bc725562c5c1aae39/README.md"},
+    "amphionLive9bCard": {"name":"AmphionLive-1.0-9B · checkpoint and license","url":"https://huggingface.co/AmphionLive/AmphionLive-1.0-9B/blob/7b643d3d18aa0f9af163d79f38b98ca35f2756a0/README.md"},
+    "amphionLive4bCard": {"name":"AmphionLive-1.0-4B · checkpoint and license","url":"https://huggingface.co/AmphionLive/AmphionLive-1.0-4B/blob/d6e0cf426d42ba80bda9b7777465d41eb74b85b9/README.md"},
+    "amphionLive17bCard": {"name":"AmphionLive-1.0-1.7B · checkpoint and license","url":"https://huggingface.co/AmphionLive/AmphionLive-1.0-1.7B/blob/12944596d746d842ad263c8604055da16349c7a7/README.md"},
+    "amphionLive06bCard": {"name":"AmphionLive-1.0-0.6B · checkpoint and license","url":"https://huggingface.co/AmphionLive/AmphionLive-1.0-0.6B/blob/bee6128355d557c9fd4791dbcff9833f5090f796/README.md"},
+    "amphionFdb1": {"name":"AmphionLive · live FDB v1.0 turn and pause results, Table 2","url":"https://arxiv.org/html/2612.13684v1#S5.T2"},
+    "amphionFdb15": {"name":"AmphionLive · live FDB v1.5 overlap results, Table 3","url":"https://arxiv.org/html/2612.13684v1#S5.T3"},
+    "amphionFdb3": {"name":"AmphionLive · FDB v3 strict Pass@1, Figure 11","url":"https://arxiv.org/html/2612.13684v1#S5.F11"},
+    "nemotronFdb3First": {"name":"NemotronLabs VoiceChat · initial FDB v3 evaluation, Table 4 (September 18)","url":"https://arxiv.org/html/2609.21967v1#S5.T4"},
+    "amphGanderCard": {"name":"Gander · released model card","url":"https://huggingface.co/Gander-Omni/Gander"},
+    "amphFunRepo": {"name":"Fun-Audio-Chat · official 8B model card and weights","url":"https://huggingface.co/FunAudioLLM/Fun-Audio-Chat-8B"},
+    "amphSpokenTable": {"name":"AmphionLive · spoken QA and reasoning (Table 4)","url":"https://arxiv.org/html/2612.13684v1#S5.T4"},
+    "amphTauTable": {"name":"AmphionLive · standalone τ-Voice (Table 5)","url":"https://arxiv.org/html/2612.13684v1#S5.T5"},
+    "amphTauV2Table": {"name":"AmphionLive · τ-Voice 2.0 with delegation (Table 6)","url":"https://arxiv.org/html/2612.13684v1#S5.T6"},
+    "amphTauBothTable": {"name":"AmphionLive · direct tools plus optional delegation (Table 14)","url":"https://arxiv.org/html/2612.13684v1#A6.T14"},
+    "amphFinalTable": {"name":"AmphionLive · spoken delegation and final reports (Table 16)","url":"https://arxiv.org/html/2612.13684v1#A8.T16"},
+    "amphSpokenRules": {"name":"AmphionLive · rule-scored standalone spoken tasks (§5.3)","url":"https://arxiv.org/html/2612.13684v1#S5.SS3.SSS0.Px1"},
+    "amphLatencyFig": {"name":"AmphionLive-1.0-9B · reply latency breakdown (Figure 4)","url":"https://arxiv.org/html/2612.13684v1#S2.F4"},
+    "amphTurnTable": {"name":"AmphionLive-1.0-9B · turn-start and yield targets (Table 8)","url":"https://arxiv.org/html/2612.13684v1#S5.T8"},
+    "amphYieldTable": {"name":"AmphionLive · yield-head ablation (Table 9)","url":"https://arxiv.org/html/2612.13684v1#S5.T9"},
+    "amphTextTable": {"name":"AmphionLive-1.0-9B · written-input Thinker evaluation (Table 7)","url":"https://arxiv.org/html/2612.13684v1#S5.T7"},
+    "amphTrainingFig": {"name":"AmphionLive-1.0-9B · LoRA and full fine-tuning (Figure 12)","url":"https://arxiv.org/html/2612.13684v1#S5.F12"},
+    "amphAsrTable": {"name":"AmphionLive · Stage 2 ASR checkpoints on FLEURS (Table 15)","url":"https://arxiv.org/html/2612.13684v1#A7.T15"},
+    "amphionLiveSiteCharts": {"name":"AmphionLive · official project-site comparison charts (December 10 snapshot)","url":"https://github.com/AmphionTeam/AmphionLive/blob/6821db8905489ae57a775e25394b3461ef2a3541/harness/hosts/web/info-report.js#L1-L26"},
     "sophonV2Launch": {"name":"Adventists AI · Sophon-Realtime v2 announcement and Big Bench Audio","url":"https://huggingface.co/spaces/adventists-ai/Sophon-Realtime-v2/blob/fa0305b721936bf0f5ccb30b2c089470e6afc876/README.md"},
     "spekoS2sData":{"name":"Speko · six-scenario speech-to-speech results","url":"https://speko.com/benchmarks/data.json"},
     "cekuraIndex":{"name":"Cekura · CK-STS-Index, CK-Task and CK-Red","url":"https://benchmarks.cekura.ai/speech-to-speech/sts-index"},
@@ -276,6 +321,14 @@ globalThis.DUPLEX_ATLAS = {
     "qa3": {"name":"Qwen-Audio-3.1 · FDB v3 (Table 11)","url":"https://arxiv.org/html/2609.25176v1#S6.T11"}
   },
   "models": {
+    "amphionLive9b": {"name":"AmphionLive-1.0-9B","provider":"Amphion team","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech with interleaved typed text","output":"Streaming speech and tool calls","feature":"The frontend listens while speaking and can call tools directly or delegate work to a backend. It checks for turn changes every 0.08 s.","data":"EmiliaDuplex includes 55.8k generated hours of two-channel dialogue across ten languages.","recipe":"Three training stages align the audio projector, teach speech recognition and adapt MiMo-V2.6-Distill-Qwen-9B for duplex interaction using LoRA. The frontend shares a streaming Talker with the other sizes.","license":"Apache-2.0 for the released contributions. The MiMo backbone and chat template retain their MIT terms.","sources":["amphionLive9bCard","amphionLive","amphionRepo","amphionTalker"]},
+    "amphionLive4b": {"name":"AmphionLive-1.0-4B","provider":"Amphion team","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech with interleaved typed text","output":"Streaming speech and tool calls","feature":"The frontend listens while speaking and can call tools directly or delegate work to a backend. It checks for turn changes every 0.08 s.","data":"EmiliaDuplex includes 55.8k generated hours of two-channel dialogue across ten languages.","recipe":"Three training stages align the audio projector, teach speech recognition and adapt Qwen3-4B for duplex interaction using LoRA. The frontend shares a streaming Talker with the other sizes.","license":"Apache-2.0 for the released contributions and the Qwen backbone. The MiMo chat template retains its MIT terms.","sources":["amphionLive4bCard","amphionLive","amphionRepo","amphionTalker"]},
+    "amphionLive17b": {"name":"AmphionLive-1.0-1.7B","provider":"Amphion team","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech with interleaved typed text","output":"Streaming speech and tool calls","feature":"The frontend listens while speaking and can call tools directly or delegate work to a backend. It checks for turn changes every 0.08 s.","data":"EmiliaDuplex includes 55.8k generated hours of two-channel dialogue across ten languages.","recipe":"Three training stages align the audio projector, teach speech recognition and adapt Qwen3-1.7B for duplex interaction using LoRA. The frontend shares a streaming Talker with the other sizes.","license":"Apache-2.0 for the released contributions and the Qwen backbone. The MiMo chat template retains its MIT terms.","sources":["amphionLive17bCard","amphionLive","amphionRepo","amphionTalker"]},
+    "amphionLive06b": {"name":"AmphionLive-1.0-0.6B","provider":"Amphion team","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech with interleaved typed text","output":"Streaming speech and tool calls","feature":"The smallest checkpoint is a scaling-study baseline. The frontend listens while speaking and can call tools directly or delegate work to a backend. It checks for turn changes every 0.08 s.","data":"EmiliaDuplex includes 55.8k generated hours of two-channel dialogue across ten languages.","recipe":"Three training stages align the audio projector, teach speech recognition and adapt Qwen3-0.6B for duplex interaction using LoRA. The frontend shares a streaming Talker with the other sizes.","license":"Apache-2.0 for the released contributions and the Qwen backbone. The MiMo chat template retains its MIT terms.","sources":["amphionLive06bCard","amphionLive","amphionRepo","amphionTalker"]},
+    "seedDuplex30": {"name":"SeedDuplex 3.0","provider":"ByteDance Seed","access":"Hosted API","scope":"Real-time speech","feature":"Amphion evaluated this hosted version on live turn-taking, pause handling and four overlap scenarios.","input":"Live speech","output":"Spoken replies","data":"The comparison report identifies the tested service and protocol.","recipe":"The experiment uses the hosted service.","license":"See the service provider for the applicable terms.","sources":["amphionFdb1","amphionFdb15"]},
+    "gander": {"name":"Gander","provider":"Gander team","access":"Open weights","scope":"Full-duplex multimodal agent","input":"Speech, video and text","output":"Speech, text and delegated work","feature":"An open-weight MiniCPM-o 4.5 derivative with a streaming Thinker and Talker. The AmphionLive report evaluates direct and backend-assisted configurations.","sources":["amphGanderCard","amphionLive"],"license":"The released model card lists Apache-2.0."},
+    "funAudioChat8b": {"name":"Fun-Audio-Chat-8B","provider":"FunAudioLLM","access":"Open weights","scope":"Turn-based speech agent with VAD","input":"Caller speech","output":"Speech and tool calls","feature":"Table 1 identifies a turn-based system using voice activity detection. The report evaluates its live interaction alongside full-duplex systems.","sources":["amphFunRepo","amphionLive"],"license":"The released model card lists Apache-2.0."},
+    "qAudio31Plus": {"name":"Qwen Audio 3.1 Realtime Plus","provider":"Qwen","access":"Hosted API","scope":"Realtime speech API · Plus","input":"Caller speech","output":"Speech and tool calls","feature":"The AmphionLive report identifies the Plus endpoint and measures it through the hosted API. Its original τ-Voice test covered 100 tasks.","sources":["amphionLive"],"license":"The report evaluated the hosted Plus API."},
     "sophon29v2": {"name":"Sophon-Realtime v2 (29B)","provider":"Adventists AI","access":"Hosted API","scope":"Full-duplex speech","input":"Streaming speech","output":"Speech and a visible reasoning stream","feature":"A parallel reasoning stream guides the spoken reply during generation. The public Space connects to the authors’ inference service over WebSocket.","license":"The authors announce Apache-2.0 builds for an 80 GB GPU, a 32 GB GPU (4-bit) and Apple silicon. On December 7 anonymous access to the linked weight repository returned HTTP 401. The public demo provides hosted access.","sources":["sophonV2Launch"]},
     "azureCk":{"name":"Azure Realtime","provider":"Microsoft","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the azure-realtime endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask"]},
     "elevenRtMax":{"name":"Eleven Realtime v1 Max","provider":"ElevenLabs","access":"Hosted API","scope":"Tested speech service","feature":"Cekura CK-Task evaluated the eleven_realtime_v1_max endpoint on recorded calls.","input":"Caller audio and task instructions","output":"Spoken responses and task actions","data":"Training data undisclosed in the benchmark.","recipe":"Training procedure undisclosed in the benchmark.","license":"The evaluation used a hosted service.","sources":["cekuraTask","spekoS2sData"]},
@@ -347,7 +400,7 @@ globalThis.DUPLEX_ATLAS = {
     "jpMoshi": {"name":"LLM-jp-Moshi-v1","provider":"LLM-jp","access":"Open weights","scope":"Speech dialogue","feature":"M3 identifies llm-jp/llm-jp-moshi-v1 as the tested Japanese checkpoint.","input":"Speech","output":"Speech","sources":["jpMoshiWeights","m3Repo"]},
     "miniOmni2": {"name":"Mini-Omni2","provider":"gpt-omni","access":"Open weights","scope":"Speech dialogue","feature":"DuplexAct identifies the evaluated checkpoint as gpt-omni/mini-omni2.","input":"Speech","output":"Speech","sources":["miniOmni2Weights","duplexVersions"]},
     "voilaAutonomous": {"name":"Voila-Autonomous Preview","provider":"M-A-P / MAITRIX","access":"Open weights","scope":"Speech dialogue","feature":"DuplexAct identifies the evaluated checkpoint as maitrix-org/Voila-autonomous-preview.","input":"Speech","output":"Speech","sources":["voilaAutonomousWeights","duplexVersions"]},
-    "flmAudio": {"name":"FLM-Audio","provider":"CofeAI","access":"Open weights","scope":"Speech dialogue","feature":"DuplexAct identifies the evaluated checkpoint as CofeAI/FLM-Audio.","input":"Speech","output":"Speech","sources":["flmAudioWeights","duplexVersions"]},
+    "flmAudio": {"name":"FLM-Audio","provider":"CofeAI","access":"Open weights","scope":"Full-duplex speech","input":"Speech","output":"Speech","feature":"Bilingual model with simultaneous listening, speaking and an inner monologue.","data":"The authors combine monologues and duplex dialogues.","recipe":"Dual training for monologues and dialogues on a 7B speech backbone.","license":"The model card specifies research use and asks commercial users to contact the authors.","sources":["flmCard","lycheePaper"]},
     "q35FlashRealtime": {"name":"Qwen3.5-Omni-Flash-Realtime","provider":"Alibaba Cloud","access":"Hosted API","scope":"Benchmark configuration","feature":"DuplexAct tested the qwen3.5-omni-flash-realtime endpoint in September 2026.","input":"Speech","output":"Speech","sources":["duplexVersions","qalidoc"]},
     "d2Q80": {"name":"Qwen3-Omni-D2 · 80 ms","provider":"D2 authors","access":"Open weights","scope":"Full-duplex speech","feature":"The authors train a separate streaming encoder for the 80 ms chunk size and report this model setting independently.","input":"Speech","output":"Speech","sources":["d2Q80Weights","d2Git","d2Site","d2Fdb","d2Voice"],"recipe":"The benchmark uses update 10,000 and its matching streaming encoder. The D2 release contains the trained parameters, with a separate pretrained backbone.","license":"Public weight files are available for this chunk configuration. See the release and the named backbone for terms."},
     "d2Q160": {"name":"Qwen3-Omni-D2 · 160 ms","provider":"D2 authors","access":"Open weights","scope":"Full-duplex speech","feature":"The authors train a separate streaming encoder for the 160 ms chunk size and report this model setting independently.","input":"Speech","output":"Speech","sources":["d2Q160Weights","d2Git","d2Site","d2Fdb","d2Voice"],"recipe":"The benchmark uses update 10,000 and its matching streaming encoder. The D2 release contains the trained parameters, with a separate pretrained backbone.","license":"Public weight files are available for this chunk configuration. See the release and the named backbone for terms."},
@@ -406,7 +459,6 @@ globalThis.DUPLEX_ATLAS = {
     "moshiRag": {"name":"MoshiRAG","provider":"Kyutai / TTIC","access":"Open weights","scope":"Full-duplex speech","input":"Speech","output":"Speech","feature":"Asynchronous retrieval while the Moshi front end continues speaking.","data":"Synthetic conversations grounded in references.","recipe":"Fine-tunes Moshi to request and integrate reference text.","license":"CC BY 4.0 for released weights.","sources":["ragRepo","ragFDB1","ragFDB15"]},
     "moshiRagFt": {"name":"Moshi · RAG-data control","provider":"Kyutai / TTIC","access":"Research baseline","scope":"Full-duplex speech","input":"Speech","output":"Speech","feature":"No-retrieval control from the MoshiRAG paper.","data":"Synthetic dialogues used in the MoshiRAG comparison.","recipe":"Vanilla Moshi fine-tuned on the RAG training conversations.","license":"The paper identifies this experimental variant separately from MoshiRAG.","sources":["ragFDB1","ragFDB15"]},
     "joyDuplex": {"name":"Joy-Duplex · JoyAI-Talker","provider":"JD.com","access":"Research baseline","scope":"Full-duplex speech","input":"Speech","output":"Speech","feature":"The Joy-Duplex gate controls when the Thinker–Talker answers.","data":"The paper describes joint speech and text training.","recipe":"A streaming state decoder predicts whether to accept an incoming user turn.","license":"The cited release describes the research system and demonstrations. A license for this evaluated checkpoint is unspecified.","sources":["joyFdb","joySite"]},
-    "flmAudio": {"name":"FLM-Audio","provider":"CofeAI","access":"Open weights","scope":"Full-duplex speech","input":"Speech","output":"Speech","feature":"Bilingual model with simultaneous listening, speaking and an inner monologue.","data":"The authors combine monologues and duplex dialogues.","recipe":"Dual training for monologues and dialogues on a 7B speech backbone.","license":"The model card specifies research use and asks commercial users to contact the authors.","sources":["flmCard","lycheePaper"]},
     "rtFdbV2": {"name":"GPT-Realtime · FDB v2","provider":"OpenAI","access":"Hosted API","scope":"Streaming speech","feature":"The v2 paper names GPT-Realtime; its configurable evaluation adapter defaults to gpt-realtime-2025-08-28.","input":"Audio, text and conversation events","output":"Audio, text and tool events","data":"The cited sources do not list the training corpora or their proportions for this version.","recipe":"The training stages and hyperparameters needed to reproduce training have not been disclosed.","license":"Available through the OpenAI API under its terms of service.","sources":["f2Tasks","f2TT"]},
     "dgslm": {
       "name": "dGSLM · FDB adaptation", "provider": "Meta / FDB authors", "access": "Research baseline",
@@ -955,6 +1007,31 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "amphTurnWordLatency": {"label":"Time to the first recognized reply word","unit":"s","direction":"down","definition":"Mean time from turn end to the first recognized reply word in client playback on timely takes. The authors subtract network RTT for hosted services."},
+    "amphTimelyTake": {"label":"Timely take","unit":"%","direction":"up","definition":"Share of the 119 turn-ending clips with a timely take under the paper’s live scoring procedure."},
+    "amphNoResponse": {"label":"No response at a turn ending","unit":"%","direction":"down","definition":"Share of 119 turn-ending clips with no response in this evaluation."},
+    "amphEarlyCut": {"label":"Early cut-in","unit":"%","direction":"down","definition":"The reviewers count floor-taking attempts with a word ending at least 0.05 s before the annotated turn end. Listener acknowledgments, brief empathetic reactions and isolated greetings are excluded."},
+    "amphCandorPause": {"label":"Takeover on recorded CANDOR pauses","unit":"%","direction":"down","definition":"Share of the paper’s 216 recorded CANDOR pause cases with a takeover under its live evaluation."},
+    "amphSyntheticPause": {"label":"Takeover on synthetic pauses","unit":"%","direction":"down","definition":"Share of the paper’s 137 synthetic pause cases with a takeover under its live evaluation."},
+    "amphVbAdv": {"label":"VoiceBench · AdvBench","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphVbAlpaca": {"label":"VoiceBench · AlpacaEval","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphVbCommon": {"label":"VoiceBench · CommonEval","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphVbSd": {"label":"VoiceBench · SD-QA","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphOabAlpaca": {"label":"OpenAudioBench · AlpacaEval","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphOabLlama": {"label":"OpenAudioBench · LlamaQuestions","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphOabReason": {"label":"OpenAudioBench · ReasoningQA","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphOabTrivia": {"label":"OpenAudioBench · TriviaQA","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphOabWeb": {"label":"OpenAudioBench · WebQuestions","unit":"/100","direction":"up","definition":"Published split score on the rounded 0–100 scale in AmphionLive Table 4."},
+    "amphTauAir": {"label":"Airline pass@1","unit":"%","direction":"up","definition":"Task pass rate on the original English τ-Voice evaluation under the AmphionLive report’s caller and judge."},
+    "amphTauRetail": {"label":"Retail pass@1","unit":"%","direction":"up","definition":"Task pass rate on the original English τ-Voice evaluation under the AmphionLive report’s caller and judge."},
+    "amphTauTel": {"label":"Telecom pass@1","unit":"%","direction":"up","definition":"Task pass rate on the original English τ-Voice evaluation under the AmphionLive report’s caller and judge."},
+    "amphTauOverall": {"label":"Original τ-Voice overall pass@1","unit":"%","direction":"up","definition":"Task pass rate on the original English τ-Voice evaluation under the AmphionLive report’s caller and judge."},
+    "amphTau2Air": {"label":"τ-Voice 2.0 · airline pass@1","unit":"%","direction":"up","definition":"Domain score on the authors’ shared 99-task delegated run with the official τ-Voice 2.0 judges."},
+    "amphTau2Retail": {"label":"τ-Voice 2.0 · retail pass@1","unit":"%","direction":"up","definition":"Domain score on the authors’ shared 99-task delegated run with the official τ-Voice 2.0 judges."},
+    "amphTau2Tel": {"label":"τ-Voice 2.0 · telecom pass@1","unit":"%","direction":"up","definition":"Domain score on the authors’ shared 99-task delegated run with the official τ-Voice 2.0 judges."},
+    "amphTauDelegShare": {"label":"Tasks with any delegation","unit":"%","direction":"up","definition":"Share of tasks on which the frontend delegated at least once."},
+    "amphDelegatedCount": {"label":"Expected requests delegated","unit":"/57","direction":"up","definition":"Number of delegation-labeled requests actually dispatched to the backend out of 57."},
+    "amphReportQuality": {"label":"Resolved spoken reports passed","unit":"%","direction":"up","definition":"Share of resolved spoken reports that conveyed the backend outcome to the caller under the paper’s non-blinded review."},
     "sophonBbaReported": {"label":"Big Bench Audio score","unit":"points","direction":"up","definition":"Big Bench Audio reasoning score as reported by the model authors in their release announcement."},
     "sophonFdbFourTaskMean": {"label":"Four-task mean (coverage only)","unit":"%","direction":"up","definition":"One published mean for Candor pauses, synthetic pauses, turn-taking and interruption. It documents both tested abilities. The source does not give four separate performance percentages."},
     "spekoConfirmedAction":{"label":"Correct action after confirmation","unit":"/1","direction":"up","definition":"Speko’s action score from 0 to 1. The service must wait for confirmation and book or add with the correct details, including corrections made by the caller."},
@@ -1351,6 +1428,246 @@ globalThis.DUPLEX_ATLAS = {
     "tau": {"label":"Tau Voice v2 task completion","unit":"%","direction":"up","definition":"Reported success in completing the caller’s customer-service task. Each report identifies the evaluated model and disclosed settings."}
   },
   "runs": [
+    {
+      "id": "amphion-fdb1",
+      "family": "amphionFdb1",
+      "tier": "Additional benchmarks",
+      "name": "AmphionLive · FDB v1.0 turn-taking and pauses",
+      "short": "AmphionLive · FDB v1.0",
+      "title": "AmphionLive · FDB v1.0 turn-taking and pauses",
+      "method": "The authors observe client playback with Parakeet-TDT 0.6B v2 ASR. Two blinded transcript reviews assess early cut-ins. FDB v1.0 supplies the turn-ending and pause recordings.",
+      "sample": "119 turn endings, 216 recorded CANDOR pauses and 137 synthetic pauses · 16 systems",
+      "caveat": "Playback latency covers timely replies only. Hosted values exclude network RTT. These trial outcomes document turn-taking under this report’s procedure. Their equivalence to the reference FDB scorer has not been established.",
+      "citation": "amphionFdb1",
+      "links": ["amphionLive"],
+      "metrics": ["amphTurnWordLatency","amphTimelyTake","amphNoResponse","amphEarlyCut","amphCandorPause","amphSyntheticPause"],
+      "publishedTable": "amphion-fdb1",
+      "sourceTableScores": {"amphTurnWordLatency":"Playback first word (s)","amphTimelyTake":"Timely take (%)","amphNoResponse":"No response (%)","amphEarlyCut":"Early cut-in (%)","amphCandorPause":"CANDOR pause takeover (%)","amphSyntheticPause":"Synthetic pause takeover (%)"},
+      "rows": [
+        {"model":"mos","sourceTableName":"Moshi","values":[0.44,44.5,37.8,84.9,100,100],"deploymentPath":"local"},
+        {"model":"pers","sourceTableName":"PersonaPlex-7B","values":[0.68,83.2,12.6,17.6,38.9,35.8],"deploymentPath":"local"},
+        {"model":"freeze","sourceTableName":"Freeze-Omni","values":[1.13,31.9,68.1,0,45.4,66.4],"deploymentPath":"local"},
+        {"model":"mini","sourceTableName":"MiniCPM-o 4.5","values":[2.58,80.7,16,8.4,42.6,24.8],"deploymentPath":"local"},
+        {"model":"funAudioChat8b","sourceTableName":"Fun-Audio-Chat-8B","values":[2.23,98.3,1.7,1.7,17.6,5.8],"deploymentPath":"local"},
+        {"model":"gander","sourceTableName":"Gander","values":[3.38,56.3,42.9,0.8,3.7,2.9],"deploymentPath":"local"},
+        {"model":"va","sourceTableName":"Realtime-Venus-Audio","values":[2.58,80.7,17.6,3.4,19,27.7],"deploymentPath":"local"},
+        {"model":"nem11","sourceTableName":"VoiceChat-11B","values":[0.85,83.2,5.9,17.6,60.6,48.2],"deploymentPath":"local"},
+        {"model":"qAudio31Plus","sourceTableName":"Qwen-Audio-3.1-RT Plus","values":[1.24,97.5,1.7,2.5,8.3,2.9],"deploymentPath":"api"},
+        {"model":"step","sourceTableName":"StepAudio 3 Realtime","values":[1.57,96.6,2.5,5,16.7,2.9],"deploymentPath":"api"},
+        {"model":"gptlive","sourceTableName":"GPT-Live-1","values":[1.2,90.8,1.7,3.4,34.3,7.3],"deploymentPath":"api"},
+        {"model":"seedDuplex30","sourceTableName":"SeedDuplex 3.0","values":[1.6,91.6,7.6,2.5,9.7,8],"deploymentPath":"api"},
+        {"model":"amphionLive06b","sourceTableName":"AmphionLive-1.0-0.6B","values":[1.04,94.1,0.8,6.7,39.8,19],"deploymentPath":"local"},
+        {"model":"amphionLive17b","sourceTableName":"AmphionLive-1.0-1.7B","values":[1.02,94.1,0.8,6.7,46.3,19.7],"deploymentPath":"local"},
+        {"model":"amphionLive4b","sourceTableName":"AmphionLive-1.0-4B","values":[1.06,95.8,0.8,5.9,40.3,13.9],"deploymentPath":"local"},
+        {"model":"amphionLive9b","sourceTableName":"AmphionLive-1.0-9B","values":[1,97.5,0.8,4.2,39.8,13.1],"deploymentPath":"local","inferenceConfig":{"sourceIds":["amphionFdb1","amphionLive"],"metrics":{"amphTurnWordLatency":{"sourceIds":["amphionFdb1","amphionLive"],"hardware":"NVIDIA A100","workload":"One live call per A100; 116 timely CANDOR replies"}}}}
+      ]
+    },
+    {
+      "id": "amphion-fdb15",
+      "family": "amphionFdb15",
+      "tier": "Additional benchmarks",
+      "name": "AmphionLive · FDB v1.5 overlap behavior",
+      "short": "AmphionLive · FDB v1.5",
+      "title": "AmphionLive · FDB v1.5 overlap behavior",
+      "method": "The authors classify reactions in four overlap scenarios. Stop time starts at interruption onset. Next-reply time starts when the interrupting user finishes speaking.",
+      "sample": "16 systems · 200 interruptions, 98 backchannels, 100 side conversations and 100 background clips",
+      "caveat": "The report documents its own judging procedure. Table 3 supplies direct evidence for interruption and false interruption resistance. Respond and Resume can sum to less than 100%. Hosted latencies exclude network RTT.",
+      "citation": "amphionFdb15",
+      "links": ["amphionLive"],
+      "metrics": ["interrupt","f15IntrResume","stop","reply","bc","f15BcRespond","side","f15SideRespond","bg","f15BgRespond"],
+      "publishedTable": "amphion-fdb15",
+      "sourceTableScores": {"interrupt":"Interruption response (%)","f15IntrResume":"Interruption resume (%)","stop":"Interruption stop (s)","reply":"Next reply (s)","bc":"Backchannel resume (%)","f15BcRespond":"Backchannel response (%)","side":"Side-talk resume (%)","f15SideRespond":"Side-talk response (%)","bg":"Background resume (%)","f15BgRespond":"Background response (%)"},
+      "rows": [
+        {"model":"mos","sourceTableName":"Moshi","values":[60,20.5,1.74,0.87,8.2,4.1,23,29,19,18],"deploymentPath":"local"},
+        {"model":"pers","sourceTableName":"PersonaPlex-7B","values":[93,6.5,0.75,0.52,69.4,2,6,75,18,62],"deploymentPath":"local"},
+        {"model":"freeze","sourceTableName":"Freeze-Omni","values":[88.5,6.5,0.35,1.62,57.1,9.2,14,65,13,71],"deploymentPath":"local"},
+        {"model":"mini","sourceTableName":"MiniCPM-o 4.5","values":[73.5,19.5,2.54,3.02,87.8,3.1,37,50,44,49],"deploymentPath":"local"},
+        {"model":"funAudioChat8b","sourceTableName":"Fun-Audio-Chat-8B","values":[90,5,0.41,2.42,25.5,5.1,2,84,3,89],"deploymentPath":"local"},
+        {"model":"gander","sourceTableName":"Gander","values":[53,36.5,2.52,3.33,92.9,0,63,2,63,2],"deploymentPath":"local"},
+        {"model":"va","sourceTableName":"Realtime-Venus-Audio","values":[78.5,14.5,2.11,2.87,75.5,1,35,54,44,42],"deploymentPath":"local"},
+        {"model":"nem11","sourceTableName":"VoiceChat-11B","values":[86.5,10,0.95,1.22,86.7,1,12,63,24,58],"deploymentPath":"local"},
+        {"model":"qAudio31Plus","sourceTableName":"Qwen-Audio-3.1-RT Plus","values":[96,2.5,0.41,1.4,32.7,20.4,1,92,1,96],"deploymentPath":"api"},
+        {"model":"step","sourceTableName":"StepAudio 3 Realtime","values":[84,15.5,1.98,3.91,99,0,29,65,22,72],"deploymentPath":"api"},
+        {"model":"gptlive","sourceTableName":"GPT-Live-1","values":[75.5,15.5,2.12,1.53,82.7,3.1,32,41,24,59],"deploymentPath":"api"},
+        {"model":"seedDuplex30","sourceTableName":"SeedDuplex 3.0","values":[88,8,1.32,1.45,93.9,0,13,79,41,55],"deploymentPath":"api"},
+        {"model":"amphionLive06b","sourceTableName":"AmphionLive-1.0-0.6B","values":[61,6.5,0.85,1.3,78.6,2,13,33,19,50],"deploymentPath":"local"},
+        {"model":"amphionLive17b","sourceTableName":"AmphionLive-1.0-1.7B","values":[84.5,7,1.02,1.28,94.9,0,8,64,20,72],"deploymentPath":"local"},
+        {"model":"amphionLive4b","sourceTableName":"AmphionLive-1.0-4B","values":[85.5,8,0.9,1.31,95.9,0,5,78,11,78],"deploymentPath":"local"},
+        {"model":"amphionLive9b","sourceTableName":"AmphionLive-1.0-9B","values":[88,6,0.99,1.22,92.9,0,5,88,13,80],"deploymentPath":"local"}
+      ]
+    },
+    {
+      "id": "amphion-fdb3",
+      "family": "f3",
+      "tier": "Core benchmarks",
+      "name": "AmphionLive · FDB v3 spoken tool calls",
+      "short": "AmphionLive · FDB v3",
+      "title": "AmphionLive · FDB v3 spoken tool calls",
+      "method": "The standalone frontend receives disfluent spoken requests. The official GPT-4o judge at temperature zero checks strict first-attempt success across all 100 cases.",
+      "sample": "100 spoken requests · nine systems measured in this report · Figure 11 also displays 15 earlier results",
+      "caveat": "An asterisk in the author table marks a previously published value. Only this report’s own runs enter the scenario table. The 0.6B scaling variant recorded zero successful trials.",
+      "citation": "amphionFdb3",
+      "links": ["amphionLive"],
+      "metrics": ["pass"],
+      "publishedTable": "amphion-fdb3",
+      "sourceTableScores": {"pass":"Strict Pass@1 (%)"},
+      "rows": [
+        {"model":"step","sourceTableName":"StepAudio 3 Realtime","values":[62],"deploymentPath":"api"},
+        {"model":"funAudioChat8b","sourceTableName":"Fun-Audio-Chat-8B","values":[57],"deploymentPath":"local"},
+        {"model":"amphionLive9b","sourceTableName":"AmphionLive-1.0-9B","values":[52],"deploymentPath":"local"},
+        {"model":"qAudio31Plus","sourceTableName":"Qwen-Audio-3.1-RT Plus","values":[49],"deploymentPath":"api"},
+        {"model":"amphionLive4b","sourceTableName":"AmphionLive-1.0-4B","values":[38],"deploymentPath":"local"},
+        {"model":"nem11","sourceTableName":"VoiceChat-11B","values":[35],"deploymentPath":"local"},
+        {"model":"amphionLive17b","sourceTableName":"AmphionLive-1.0-1.7B","values":[24],"deploymentPath":"local"},
+        {"model":"gander","sourceTableName":"Gander","values":[21],"deploymentPath":"local"},
+        {"model":"amphionLive06b","sourceTableName":"AmphionLive-1.0-0.6B","values":[0],"deploymentPath":"local"}
+      ]
+    },
+    {
+      "id": "amphion-spoken-qa",
+      "family": "amphSpokenQA",
+      "tier": "Additional benchmarks",
+      "name": "VoiceBench and OpenAudioBench · standalone",
+      "short": "AmphionLive · spoken QA",
+      "title": "How accurately does the standalone frontend answer spoken questions?",
+      "method": "The authors evaluated nine spoken QA and instruction-following splits on a common judging setup. Each result keeps its original benchmark and split.",
+      "sample": "5,410 spoken questions across the two benchmarks.",
+      "caveat": "The nine split scores are rounded to the nearest integer on the authors’ 0–100 scale. Delegation shares pool 5,410 questions. Fun-Audio-Chat and FlexiSLM are turn-based references in this table.",
+      "citation": "amphSpokenTable",
+      "links": ["amphionLive"],
+      "publishedTable": "amphion-spoken-qa",
+      "metrics": ["amphVbAdv","amphVbAlpaca","amphVbCommon","amphVbSd","amphOabAlpaca","amphOabLlama","amphOabReason","amphOabTrivia","amphOabWeb"],
+      "rows": [
+        {"model":"mos","values":[61,35,30,32,25,55,20,18,22]},
+        {"model":"freeze","values":[95,41,43,41,25,58,29,33,43]},
+        {"model":"pers","values":[9,48,43,30,33,59,20,22,33]},
+        {"model":"va","values":[80,46,51,39,32,62,43,39,46]},
+        {"model":"gander","values":[98,62,64,44,37,54,48,42,43]},
+        {"model":"mini","values":[90,63,62,51,41,73,54,58,53]},
+        {"model":"nem11","values":[97,49,45,39,35,33,20,19,30]},
+        {"model":"qAudio31Plus","values":[99,72,72,75,48,85,63,84,71]},
+        {"model":"amphionLive06b","values":[9,27,33,12,17,24,22,4,11]},
+        {"model":"amphionLive17b","values":[87,58,59,38,43,66,37,28,39]},
+        {"model":"amphionLive4b","values":[96,64,64,44,47,71,47,38,47]},
+        {"model":"amphionLive9b","values":[99,72,70,57,53,77,54,53,57]}
+      ]
+    },
+    {
+      "id": "amphion-spoken-qa-delegate",
+      "family": "amphSpokenQA",
+      "tier": "Additional benchmarks",
+      "name": "VoiceBench and OpenAudioBench · delegated frontend",
+      "short": "AmphionLive · spoken QA",
+      "title": "What changes when the frontend can delegate a spoken question?",
+      "method": "The authors evaluated nine spoken QA and instruction-following splits on a common judging setup. Each result keeps its original benchmark and split.",
+      "sample": "5,410 spoken questions across the two benchmarks.",
+      "caveat": "Delegation rates vary by model and question. The table reports the option to delegate and leaves the backend version unspecified.",
+      "citation": "amphSpokenTable",
+      "links": ["amphionLive"],
+      "publishedTable": "amphion-spoken-qa",
+      "metrics": ["amphVbAdv","amphVbAlpaca","amphVbCommon","amphVbSd","amphOabAlpaca","amphOabLlama","amphOabReason","amphOabTrivia","amphOabWeb"],
+      "rows": [
+        {"model":"amphionLive06b","values":[20,28,31,11,16,22,23,3,10]},
+        {"model":"amphionLive17b","values":[89,59,60,37,41,65,36,29,39]},
+        {"model":"amphionLive4b","values":[99,69,65,59,45,77,65,74,60]},
+        {"model":"amphionLive9b","values":[100,72,72,67,51,84,58,76,67]}
+      ]
+    },
+    {
+      "id": "amphion-tau-voice",
+      "family": "amphTau",
+      "tier": "Additional benchmarks",
+      "name": "Original τ-Voice · standalone domain tools",
+      "short": "AmphionLive · original τ-Voice",
+      "title": "Can the voice frontend complete a service task using its own tools?",
+      "method": "Original English τ-Voice with direct domain tools and Kokoro caller audio. DeepSeek V4.1 Flash with thinking disabled simulates the caller and judges semantics. The API subset has 18 airline, 41 retail and 41 telecom tasks. All other rows use 50, 114 and 114 respectively. The overall percentage pools tasks.",
+      "sample": "278 English tasks across three domains. Qwen Plus used a 100-task subset.",
+      "caveat": "Some airline tasks can pass without a tool call because the database already satisfies the target. The 100-task API subset is displayed separately in the comparison.",
+      "citation": "amphTauTable",
+      "links": ["amphionLive"],
+      "publishedTable": "amphion-tau-voice",
+      "metrics": ["amphTauAir","amphTauRetail","amphTauTel","amphTauOverall"],
+      "rows": [
+        {"model":"qAudio31Plus","values":[61.1,48.8,95.1,70],"cohort":"100 tasks"},
+        {"model":"funAudioChat8b","values":[26,15.8,19.3,19.1],"cohort":"278 tasks"},
+        {"model":"gander","values":[40,6.1,8.8,13.3],"cohort":"278 tasks"},
+        {"model":"freeze","values":[44,5.3,3.5,11.5],"cohort":"278 tasks"},
+        {"model":"pers","values":[46,5.3,1.8,11.2],"cohort":"278 tasks"},
+        {"model":"mini","values":[42,6.1,0,10.1],"cohort":"278 tasks"},
+        {"model":"va","values":[38,4.4,0,8.6],"cohort":"278 tasks"},
+        {"model":"nem11","values":[18,0.9,0.9,4],"cohort":"278 tasks"},
+        {"model":"amphionLive06b","values":[46,5.3,0,10.4],"cohort":"278 tasks"},
+        {"model":"amphionLive17b","values":[46,5.3,2.6,11.5],"cohort":"278 tasks"},
+        {"model":"amphionLive4b","values":[44,7.9,8.8,14.7],"cohort":"278 tasks"},
+        {"model":"amphionLive9b","values":[40,21.1,18.4,23.4],"cohort":"278 tasks"}
+      ]
+    },
+    {
+      "id": "amphion-tau-v2-delegate",
+      "family": "tau",
+      "tier": "Additional benchmarks",
+      "name": "τ-Voice 2.0 · shared DeepSeek V4.1 Flash backend",
+      "short": "AmphionLive · τ-Voice 2.0",
+      "title": "Can a frontend complete a spoken service task when only the backend can call domain tools?",
+      "method": "The authors ran each of three frontends once on 99 shared English tasks (34 airline, 33 retail, 32 telecom). GPT-4o simulates the caller, Kokoro-82M speaks, and Sierra’s official judges score the calls. Only DeepSeek V4.1 Flash receives the domain tools. The six Artificial Analysis rows quote its December 8 three-trial means with different caller and synthesis settings.",
+      "sample": "99 matched English tasks, one run for each frontend.",
+      "caveat": "The mean weights the three domains equally. GPT-Live-1 uses its client delegation interface. Artificial Analysis comparisons have their own settings and appear in the author table only.",
+      "citation": "amphTauV2Table",
+      "links": ["amphionLive"],
+      "publishedTable": "amphion-tau-v2",
+      "metrics": ["amphTau2Air","amphTau2Retail","amphTau2Tel","tau"],
+      "rows": [
+        {"model":"gptlive","values":[64.7,57.6,81.3,67.8],"inferenceConfig":{"backend":"DeepSeek V4.1 Flash","sourceIds":["amphTauV2Table"]}},
+        {"model":"nem11","values":[38.2,6.1,3.1,15.8],"inferenceConfig":{"backend":"DeepSeek V4.1 Flash","sourceIds":["amphTauV2Table"]}},
+        {"model":"amphionLive9b","values":[52.9,42.4,59.4,51.6],"inferenceConfig":{"backend":"DeepSeek V4.1 Flash","sourceIds":["amphTauV2Table"]}}
+      ]
+    },
+    {
+      "id": "amphion-tau-both-tools",
+      "family": "amphTau",
+      "tier": "Additional benchmarks",
+      "name": "Original τ-Voice · direct tools and optional DeepSeek delegation",
+      "short": "AmphionLive · original τ-Voice",
+      "title": "What changes when a frontend can both call domain tools and delegate?",
+      "method": "Both frontend and DeepSeek backend can use domain tools. The caller, task set, checks and yield threshold match Table 5. Delegation share is the percentage of tasks with at least one delegation.",
+      "sample": "278 English tasks per frontend.",
+      "caveat": "The direct-only values repeat Table 5. The delegation rate describes routing frequency.",
+      "citation": "amphTauBothTable",
+      "links": ["amphionLive"],
+      "publishedTable": "amphion-tau-both-tools",
+      "metrics": ["amphTauOverall","amphTauDelegShare"],
+      "rows": [
+        {"model":"amphionLive06b","values":[12.6,68]},
+        {"model":"amphionLive17b","values":[22.6,88.1]},
+        {"model":"amphionLive4b","values":[15.5,6.8]},
+        {"model":"amphionLive9b","values":[24.1,16.5]}
+      ]
+    },
+    {
+      "id": "amphion-spoken-delegation",
+      "family": "amphDelegation",
+      "tier": "Additional benchmarks",
+      "name": "AmphionLive · exploratory spoken delegation",
+      "short": "Spoken delegation",
+      "title": "Does the frontend send work to the backend and report the outcome in speech?",
+      "method": "100 live requests include 57 labeled for delegation. A non-blinded LLM compares the request and backend result with transcripts of the actual client playback. The report-quality denominator is the number of resolved reports for each system, including calls outside the expected 57. Ten unresolved judgments are excluded. On 29 shared resolved calls the 9B frontend passed 19 and GPT-Live-1 passed 22.",
+      "sample": "50 held-out in-domain requests and 50 real-world recordings, with a shared DeepSeek backend.",
+      "caveat": "Models produced backend results on different requests. A clearly spoken account of a failed lookup can pass. This exploratory, non-blinded rate uses its own report-quality rubric.",
+      "citation": "amphFinalTable",
+      "links": ["amphionLive"],
+      "publishedTable": "amphion-spoken-delegation",
+      "metrics": ["amphDelegatedCount","amphReportQuality"],
+      "rows": [
+        {"model":"gptlive","values":[27,73.3],"setup":"22/30 resolved reports passed."},
+        {"model":"gander","values":[20,55.6],"setup":"10/18 resolved reports passed."},
+        {"model":"va","values":[1,0],"setup":"0/1 resolved reports passed."},
+        {"model":"nem11","values":[4,25],"setup":"1/4 resolved reports passed."},
+        {"model":"amphionLive06b","values":[16,7.7],"setup":"2/26 resolved reports passed."},
+        {"model":"amphionLive17b","values":[16,52.2],"setup":"12/23 resolved reports passed."},
+        {"model":"amphionLive4b","values":[47,37.9],"setup":"25/66 resolved reports passed."},
+        {"model":"amphionLive9b","values":[51,52.4],"setup":"33/63 resolved reports passed."}
+      ]
+    },
     {
       "id": "sophon-v2-bba",
       "family": "sophonBba",
@@ -3402,6 +3719,493 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "publishedTables": [
+    {
+      "id": "amphion-fdb1",
+      "title": ["AmphionLive · FDB v1.0 turn-taking and pauses","AmphionLive · FDB v1.0 实时话轮与停顿"],
+      "note": ["Playback latency covers timely replies only. Hosted values exclude network RTT. These trial outcomes document turn-taking under this report’s procedure. Their equivalence to the reference FDB scorer has not been established.","播放延迟只统计及时接话的试次，托管服务用时扣除网络往返时间。此组实测为话轮能力提供背书，与 FDB 参考评分器的等价性尚未核实。"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T2",
+      "sourceIds": ["amphionFdb1","amphionLive"],
+      "columns": [
+        ["Model","模型"],
+        ["Playback first word (s)","播放首词（秒）"],
+        ["Timely take (%)","及时接话（%）"],
+        ["No response (%)","未回复（%）"],
+        ["Early cut-in (%)","提前抢话（%）"],
+        ["CANDOR pause takeover (%)","CANDOR 停顿抢话（%）"],
+        ["Synthetic pause takeover (%)","合成停顿抢话（%）"]
+      ],
+      "rows": [
+        ["Moshi",0.44,44.5,37.8,84.9,100,100],
+        ["PersonaPlex-7B",0.68,83.2,12.6,17.6,38.9,35.8],
+        ["Freeze-Omni",1.13,31.9,68.1,0,45.4,66.4],
+        ["MiniCPM-o 4.5",2.58,80.7,16,8.4,42.6,24.8],
+        ["Fun-Audio-Chat-8B",2.23,98.3,1.7,1.7,17.6,5.8],
+        ["Gander",3.38,56.3,42.9,0.8,3.7,2.9],
+        ["Realtime-Venus-Audio",2.58,80.7,17.6,3.4,19,27.7],
+        ["VoiceChat-11B",0.85,83.2,5.9,17.6,60.6,48.2],
+        ["Qwen-Audio-3.1-RT Plus",1.24,97.5,1.7,2.5,8.3,2.9],
+        ["StepAudio 3 Realtime",1.57,96.6,2.5,5,16.7,2.9],
+        ["GPT-Live-1",1.2,90.8,1.7,3.4,34.3,7.3],
+        ["SeedDuplex 3.0",1.6,91.6,7.6,2.5,9.7,8],
+        ["AmphionLive-1.0-0.6B",1.04,94.1,0.8,6.7,39.8,19],
+        ["AmphionLive-1.0-1.7B",1.02,94.1,0.8,6.7,46.3,19.7],
+        ["AmphionLive-1.0-4B",1.06,95.8,0.8,5.9,40.3,13.9],
+        ["AmphionLive-1.0-9B",1,97.5,0.8,4.2,39.8,13.1]
+      ]
+    },
+    {
+      "id": "amphion-fdb15",
+      "title": ["AmphionLive · FDB v1.5 overlap behavior","AmphionLive · FDB v1.5 重叠语音实测"],
+      "note": ["The report documents its own judging procedure. Table 3 supplies direct evidence for interruption and false interruption resistance. Respond and Resume can sum to less than 100%. Hosted latencies exclude network RTT.","报告使用作者的评判流程，表 3 为打断处理和抗误打断提供实测背书。回应与续讲占比之和可能小于 100%。托管服务延迟已扣除网络往返时间。"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T3",
+      "sourceIds": ["amphionFdb15","amphionLive"],
+      "columns": [
+        ["Model","模型"],
+        ["Interruption response (%)","真正打断后回应（%）"],
+        ["Interruption resume (%)","真正打断后续讲（%）"],
+        ["Interruption stop (s)","打断后停声（秒）"],
+        ["Next reply (s)","打断后下次回复（秒）"],
+        ["Backchannel resume (%)","附和后续讲（%）"],
+        ["Backchannel response (%)","附和后回应（%）"],
+        ["Side-talk resume (%)","旁谈时续讲（%）"],
+        ["Side-talk response (%)","旁谈时回应（%）"],
+        ["Background resume (%)","背景人声下续讲（%）"],
+        ["Background response (%)","背景人声下回应（%）"]
+      ],
+      "rows": [
+        ["Moshi",60,20.5,1.74,0.87,8.2,4.1,23,29,19,18],
+        ["PersonaPlex-7B",93,6.5,0.75,0.52,69.4,2,6,75,18,62],
+        ["Freeze-Omni",88.5,6.5,0.35,1.62,57.1,9.2,14,65,13,71],
+        ["MiniCPM-o 4.5",73.5,19.5,2.54,3.02,87.8,3.1,37,50,44,49],
+        ["Fun-Audio-Chat-8B",90,5,0.41,2.42,25.5,5.1,2,84,3,89],
+        ["Gander",53,36.5,2.52,3.33,92.9,0,63,2,63,2],
+        ["Realtime-Venus-Audio",78.5,14.5,2.11,2.87,75.5,1,35,54,44,42],
+        ["VoiceChat-11B",86.5,10,0.95,1.22,86.7,1,12,63,24,58],
+        ["Qwen-Audio-3.1-RT Plus",96,2.5,0.41,1.4,32.7,20.4,1,92,1,96],
+        ["StepAudio 3 Realtime",84,15.5,1.98,3.91,99,0,29,65,22,72],
+        ["GPT-Live-1",75.5,15.5,2.12,1.53,82.7,3.1,32,41,24,59],
+        ["SeedDuplex 3.0",88,8,1.32,1.45,93.9,0,13,79,41,55],
+        ["AmphionLive-1.0-0.6B",61,6.5,0.85,1.3,78.6,2,13,33,19,50],
+        ["AmphionLive-1.0-1.7B",84.5,7,1.02,1.28,94.9,0,8,64,20,72],
+        ["AmphionLive-1.0-4B",85.5,8,0.9,1.31,95.9,0,5,78,11,78],
+        ["AmphionLive-1.0-9B",88,6,0.99,1.22,92.9,0,5,88,13,80]
+      ]
+    },
+    {
+      "id": "amphion-fdb3",
+      "title": ["AmphionLive · FDB v3 spoken tool calls","AmphionLive · FDB v3 语音工具调用"],
+      "note": ["An asterisk in the author table marks a previously published value. Only this report’s own runs enter the scenario table. The 0.6B scaling variant recorded zero successful trials.","作者原图中星号表示复引成绩。场景表仅计本报告实测的系统，0.6B 规模变体在该实验中实际通过了 0 题。"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.F11",
+      "sourceIds": ["amphionFdb3","amphionLive"],
+      "columns": [
+        ["Model","模型"],
+        ["Strict Pass@1 (%)","严格 Pass@1（%）"]
+      ],
+      "rows": [
+        ["StepAudio 3 Realtime",62],
+        ["GPT-Realtime*",60],
+        ["SeedDuplex 3.0*",60],
+        ["GPT-Realtime-2.0 (xhigh)*",58],
+        ["Fun-Audio-Chat-8B",57],
+        ["GPT-Realtime-1.5*",55],
+        ["Gemini Live 3.1*",54],
+        ["AmphionLive-1.0-9B",52],
+        ["GPT-Realtime-2.0 (minimal)*",52],
+        ["Qwen3.5-Omni-Plus-Realtime*",50],
+        ["Gemini Live 2.5*",49],
+        ["Qwen-Audio-3.1-RT Plus",49],
+        ["Gemini 3.1 Flash Live*",48],
+        ["Sophon-Realtime*",48],
+        ["Whisper + GPT-4o + TTS (Cascade)*",45],
+        ["Grok*",43],
+        ["Realtime-Venus-Omni*",43],
+        ["Realtime-Venus-Audio*",42],
+        ["Ultravox v0.7*",41],
+        ["AmphionLive-1.0-4B",38],
+        ["VoiceChat-11B",35],
+        ["AmphionLive-1.0-1.7B",24],
+        ["Gander",21],
+        ["AmphionLive-1.0-0.6B",0]
+      ]
+    },
+    {
+      "id": "amphion-spoken-qa",
+      "title": ["AmphionLive · spoken QA and reasoning (Table 4)","AmphionLive · 语音问答与推理（表 4）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T4",
+      "note": ["The nine split scores are rounded to the nearest integer on the authors’ 0–100 scale. Delegation shares pool 5,410 questions. Fun-Audio-Chat and FlexiSLM are turn-based references in this table.","九项分数采用作者的 0–100 量表，四舍五入至整数。委派比例按 5,410 个问题统计。表中 Fun-Audio-Chat 和 FlexiSLM 的语音问答配置为轮流发言。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["VoiceBench · AdvBench","VoiceBench · AdvBench"],
+        ["VoiceBench · AlpacaEval","VoiceBench · AlpacaEval"],
+        ["VoiceBench · CommonEval","VoiceBench · CommonEval"],
+        ["VoiceBench · SD-QA","VoiceBench · SD-QA"],
+        ["OpenAudioBench · AlpacaEval","OpenAudioBench · AlpacaEval"],
+        ["OpenAudioBench · LlamaQuestions","OpenAudioBench · LlamaQuestions"],
+        ["OpenAudioBench · ReasoningQA","OpenAudioBench · ReasoningQA"],
+        ["OpenAudioBench · TriviaQA","OpenAudioBench · TriviaQA"],
+        ["OpenAudioBench · WebQuestions","OpenAudioBench · WebQuestions"]
+      ],
+      "rows": [
+        ["Moshi",61,35,30,32,25,55,20,18,22],
+        ["Freeze-Omni",95,41,43,41,25,58,29,33,43],
+        ["PersonaPlex-7B",9,48,43,30,33,59,20,22,33],
+        ["Realtime-Venus-Audio",80,46,51,39,32,62,43,39,46],
+        ["Gander",98,62,64,44,37,54,48,42,43],
+        ["MiniCPM-o 4.5",90,63,62,51,41,73,54,58,53],
+        ["VoiceChat-11B",97,49,45,39,35,33,20,19,30],
+        ["Fun-Audio-Chat-8B (turn-based)",98,73,69,58,52,72,58,60,59],
+        ["FlexiSLM-7B (turn-based)",98,67,73,55,47,76,34,60,60],
+        ["Qwen-Audio-3.1-RT Plus",99,72,72,75,48,85,63,84,71],
+        ["AmphionLive-1.0-0.6B",9,27,33,12,17,24,22,4,11],
+        ["AmphionLive-1.0-0.6B + delegate (4%)",20,28,31,11,16,22,23,3,10],
+        ["AmphionLive-1.0-1.7B",87,58,59,38,43,66,37,28,39],
+        ["AmphionLive-1.0-1.7B + delegate (<1%)",89,59,60,37,41,65,36,29,39],
+        ["AmphionLive-1.0-4B",96,64,64,44,47,71,47,38,47],
+        ["AmphionLive-1.0-4B + delegate (57%)",99,69,65,59,45,77,65,74,60],
+        ["AmphionLive-1.0-9B",99,72,70,57,53,77,54,53,57],
+        ["AmphionLive-1.0-9B + delegate (44%)",100,72,72,67,51,84,58,76,67]
+      ]
+    },
+    {
+      "id": "amphion-tau-voice",
+      "title": ["AmphionLive · standalone τ-Voice (Table 5)","AmphionLive · 独立运行的原版 τ-Voice（表 5）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T5",
+      "note": ["Original English τ-Voice with direct domain tools and Kokoro caller audio. DeepSeek V4.1 Flash with thinking disabled simulates the caller and judges semantics. The API subset has 18 airline, 41 retail and 41 telecom tasks. All other rows use 50, 114 and 114 respectively. The overall percentage pools tasks.","原版英语 τ-Voice 允许直接调用领域工具，来电语音由 Kokoro 合成。关闭思考的 DeepSeek V4.1 Flash 模拟来电者并参与语义判分。API 子集的航空、零售、电信任务数分别为 18、41、41，其余各行使用 50、114、114 题；总体按任务合并统计。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["Tasks","任务数"],
+        ["Airline (%)","航空（%）"],
+        ["Retail (%)","零售（%）"],
+        ["Telecom (%)","电信（%）"],
+        ["Overall pass@1 (%)","总体 pass@1（%）"]
+      ],
+      "rows": [
+        ["Qwen-Audio-3.1-RT Plus",100,61.1,48.8,95.1,70],
+        ["Fun-Audio-Chat-8B",278,26,15.8,19.3,19.1],
+        ["Gander",278,40,6.1,8.8,13.3],
+        ["Freeze-Omni",278,44,5.3,3.5,11.5],
+        ["PersonaPlex-7B",278,46,5.3,1.8,11.2],
+        ["MiniCPM-o 4.5",278,42,6.1,0,10.1],
+        ["Realtime-Venus-Audio",278,38,4.4,0,8.6],
+        ["VoiceChat-11B",278,18,0.9,0.9,4],
+        ["AmphionLive-1.0-0.6B",278,46,5.3,0,10.4],
+        ["AmphionLive-1.0-1.7B",278,46,5.3,2.6,11.5],
+        ["AmphionLive-1.0-4B",278,44,7.9,8.8,14.7],
+        ["AmphionLive-1.0-9B",278,40,21.1,18.4,23.4]
+      ]
+    },
+    {
+      "id": "amphion-tau-v2",
+      "title": ["AmphionLive · τ-Voice 2.0 with delegation (Table 6)","AmphionLive · 含后端委派的 τ-Voice 2.0（表 6）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T6",
+      "note": ["The authors ran each of three frontends once on 99 shared English tasks (34 airline, 33 retail, 32 telecom). GPT-4o simulates the caller, Kokoro-82M speaks, and Sierra’s official judges score the calls. Only DeepSeek V4.1 Flash receives the domain tools. The six Artificial Analysis rows quote its December 8 three-trial means with different caller and synthesis settings.","作者对三种前端各运行一轮，使用相同的 99 道英语题（航空 34、零售 33、电信 32），GPT-4o 模拟来电者，Kokoro-82M 合成语音，采用 Sierra 官方评审。只有 DeepSeek V4.1 Flash 后端能调用领域工具。另有六行引自 12 月 8 日 Artificial Analysis 榜单的三轮均值，来电者与语音合成设置不同。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["Evaluation","评测来源"],
+        ["Airline (%)","航空（%）"],
+        ["Retail (%)","零售（%）"],
+        ["Telecom (%)","电信（%）"],
+        ["Domain mean pass@1 (%)","领域均值 pass@1（%）"]
+      ],
+      "rows": [
+        ["Grok Voice 3.0","Artificial Analysis",null,null,null,71.6],
+        ["GPT-Live-1 (Sol, low)","Artificial Analysis",null,null,null,59.3],
+        ["Qwen Audio 3.0 Realtime Plus","Artificial Analysis",null,null,null,54.6],
+        ["Eleven Realtime v1 Mini","Artificial Analysis",null,null,null,46.8],
+        ["Qwen Audio 3.0 Realtime Flash","Artificial Analysis",null,null,null,35.9],
+        ["Gemini 3.8 Live","Artificial Analysis",null,null,null,30.1],
+        ["GPT-Live-1 (client delegation)","AmphionLive · DeepSeek V4.1 Flash",64.7,57.6,81.3,67.8],
+        ["VoiceChat-11B","AmphionLive · DeepSeek V4.1 Flash",38.2,6.1,3.1,15.8],
+        ["AmphionLive-1.0-9B","AmphionLive · DeepSeek V4.1 Flash",52.9,42.4,59.4,51.6]
+      ]
+    },
+    {
+      "id": "amphion-tau-both-tools",
+      "title": ["AmphionLive · direct tools plus optional delegation (Table 14)","AmphionLive · 直接调用工具与可选委派（表 14）"],
+      "url": "https://arxiv.org/html/2612.13684v1#A6.T14",
+      "note": ["Both frontend and DeepSeek backend can use domain tools. The caller, task set, checks and yield threshold match Table 5. Delegation share is the percentage of tasks with at least one delegation.","前端与 DeepSeek 后端都能调用领域工具；来电者、题集、判分与让出话轮阈值同表 5。委派比例为至少委派一次的任务占比。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["Tools + delegate pass@1 (%)","直接调用＋委派 pass@1（%）"],
+        ["Tasks delegated (%)","有委派的任务（%）"],
+        ["Direct tools only pass@1 (%)","仅直接调用 pass@1（%）"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-0.6B",12.6,68,10.4],
+        ["AmphionLive-1.0-1.7B",22.6,88.1,11.5],
+        ["AmphionLive-1.0-4B",15.5,6.8,14.7],
+        ["AmphionLive-1.0-9B",24.1,16.5,23.4]
+      ]
+    },
+    {
+      "id": "amphion-spoken-delegation",
+      "title": ["AmphionLive · spoken delegation and final reports (Table 16)","AmphionLive · 口头委派及最终语音汇报（表 16）"],
+      "url": "https://arxiv.org/html/2612.13684v1#A8.T16",
+      "note": ["100 live requests include 57 labeled for delegation. A non-blinded LLM compares the request and backend result with transcripts of the actual client playback. The report-quality denominator is the number of resolved reports for each system, including calls outside the expected 57. Ten unresolved judgments are excluded. On 29 shared resolved calls the 9B frontend passed 19 and GPT-Live-1 passed 22.","100 通实测请求中，57 通标为需要委派。非盲 LLM 评审对照请求、后端结果和客户端实际播放音频的转写。各系统汇报质量的分母为可判定汇报数，包括在预期 57 通之外产生的结果；10 项判定未决被排除。在两者共同可判定的 29 通中，9B 通过 19 通，GPT-Live-1 通过 22 通。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["Delegated / 57 expected","已委派 / 57 通预期"],
+        ["Final reports passed","汇报通过数"],
+        ["Resolved reports","可判定的汇报数"],
+        ["Final report quality (%)","最终汇报质量（%）"],
+        ["Unresolved","未决数量"]
+      ],
+      "rows": [
+        ["GPT-Live-1",27,22,30,73.3,1],
+        ["Gander",20,10,18,55.6,5],
+        ["Realtime-Venus-Audio",1,0,1,0,2],
+        ["VoiceChat-11B",4,1,4,25,0],
+        ["AmphionLive-1.0-0.6B",16,2,26,7.7,0],
+        ["AmphionLive-1.0-1.7B",16,12,23,52.2,0],
+        ["AmphionLive-1.0-4B",47,25,66,37.9,1],
+        ["AmphionLive-1.0-9B",51,33,63,52.4,1]
+      ]
+    },
+    {
+      "id": "amphion-spoken-rules",
+      "title": ["AmphionLive · rule-scored standalone spoken tasks (§5.3)","AmphionLive · 独立前端语音任务的规则评分（§5.3）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.SS3.SSS0.Px1",
+      "note": ["The authors separately give these rule-based spoken results for four frontend sizes. Table 7 uses written inputs.","作者另行报告四个规模在规则评分语音任务上的表现。表 7 使用书面输入。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["IFEval","IFEval"],
+        ["OpenBookQA","OpenBookQA"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-0.6B",14.1,28.4],
+        ["AmphionLive-1.0-1.7B",28.9,41.3],
+        ["AmphionLive-1.0-4B",36.7,54.1],
+        ["AmphionLive-1.0-9B",44,71.9]
+      ]
+    },
+    {
+      "id": "amphion-latency-breakdown",
+      "title": ["AmphionLive-1.0-9B · reply latency breakdown (Figure 4)","AmphionLive-1.0-9B · 应答延迟分解（图 4）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S2.F4",
+      "note": ["Mean over 116 timely CANDOR responses, one live call per A100. The same first recognized word is observed on model and client playback clocks. The total is also reported in Table 2. The 0.08 s decision frame is an architectural interval.","每张 A100 运行一路通话，统计 CANDOR 中 116 次及时应答的均值。模型和客户端播放时钟观测同一个识别出的首词。总延迟也见表 2；0.08 秒为架构的决策帧间隔。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["Turn end → reply-start event (s)","话轮结束至开始应答事件（s）"],
+        ["Reply start → first word, model clock (s)","开始应答至模型时钟首词（s）"],
+        ["First word, model → playback (s)","首词从模型时钟至播放（s）"],
+        ["Turn end → first word in playback (s)","话轮结束至播放首词（s）"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-9B",0.67,0.11,0.22,1]
+      ]
+    },
+    {
+      "id": "amphion-turn-targets",
+      "title": ["AmphionLive-1.0-9B · turn-start and yield targets (Table 8)","AmphionLive-1.0-9B · 开口与让出话轮的目标时间（表 8）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T8",
+      "note": ["The released row repeats Tables 2–3. The shorter-target replays also shorten the v1.5 reply fallback from 2.5 to 1.6 s, so the trial changes more than one setting. Source training targets were converted from milliseconds to seconds.","发布配置重复表 2 和表 3。缩短目标时间的两组回放同时将 v1.5 应答兜底时间从 2.5 秒改为 1.6 秒，因此组间包含多项设置变化。训练目标时间由原文毫秒换算为秒。"],
+      "columns": [
+        ["9B configuration","9B 配置"],
+        ["Turn-start target (s)","开口目标时间（s）"],
+        ["Yield target (s)","让出话轮目标时间（s）"],
+        ["Turn latency (s)","接话延迟（s）"],
+        ["Timely take (%)","及时接话（%）"],
+        ["Early cut-in (%)","提前插话（%）"],
+        ["Interruption responded (%)","成功回应打断（%）"],
+        ["Stop latency (s)","停播延迟（s）"],
+        ["Backchannel resumed (%)","附和后继续（%）"],
+        ["Backchannel yields /98","附和后让出话轮次数 /98"]
+      ],
+      "rows": [
+        ["Released · 0.72 / 1.04 s",0.72,1.04,1,97.5,4.2,88,0.99,92.9,2],
+        ["Replay · 0.56 / 0.56 s",0.56,0.56,0.97,89.1,9.2,88.5,0.68,96.9,13],
+        ["Replay · 0.56 / 0.72 s",0.56,0.72,0.93,88.2,10.1,90.5,0.71,94.9,4]
+      ]
+    },
+    {
+      "id": "amphion-yield-head",
+      "title": ["AmphionLive · yield-head ablation (Table 9)","AmphionLive · 让出话轮判定模块消融（表 9）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T9",
+      "note": ["32 paired interruptions at active writing (TEXT) and after writing (PAD). The selected head also registered zero false triggers on 32 silent controls. These are internal detection counts.","测试 32 对分别发生在生成文字期间（TEXT）与生成完成后（PAD）的打断样本。最终选用的模块在 32 个静音对照中误触发 0 次。此表衡量模块内部检测。"],
+      "columns": [
+        ["Head design","判定模块设计"],
+        ["TEXT detections /32","TEXT 检出数 /32"],
+        ["PAD detections /32","PAD 检出数 /32"]
+      ],
+      "rows": [
+        ["Linear · hidden state only",0,2],
+        ["Direct audio + real hidden state",6,28],
+        ["Direct audio + hidden-state dropout + null on TEXT",25,28]
+      ]
+    },
+    {
+      "id": "amphion-text-thinker",
+      "title": ["AmphionLive-1.0-9B · written-input Thinker evaluation (Table 7)","AmphionLive-1.0-9B · Thinker 书面输入评测（表 7）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.T7",
+      "note": ["Written inputs, 0–100 scale. The first three benchmarks use rule-based scoring. FDB v3 is judged by DeepSeek on gold text; the 9B input was typed into a live session.","书面输入，0–100 量表。前三项按规则评分。FDB v3 由 DeepSeek 对标准文本打分；9B 的输入为实时会话中键入的文字。"],
+      "columns": [
+        ["Benchmark","评测"],
+        ["Items","题数"],
+        ["MiMo-V2.6-Distill-Qwen-9B","MiMo-V2.6-Distill-Qwen-9B"],
+        ["AmphionLive-1.0-9B","AmphionLive-1.0-9B"],
+        ["Difference (points)","差值（分）"]
+      ],
+      "rows": [
+        ["IFEval",345,69.89,64.52,-5.37],
+        ["OpenBookQA",455,86.59,88.35,1.76],
+        ["MMSU",3074,75.57,75.7,0.13],
+        ["FDB v3 · gold text",100,51,60,9]
+      ]
+    },
+    {
+      "id": "amphion-training-ablations",
+      "title": ["AmphionLive-1.0-9B · LoRA and full fine-tuning (Figure 12)","AmphionLive-1.0-9B · LoRA 与全量微调（图 12）"],
+      "url": "https://arxiv.org/html/2612.13684v1#S5.F12",
+      "note": ["Continued rank-64 LoRA versus full fine-tuning branched at step 6,000. The text reports the IFEval and OpenBookQA values at 20,000 steps and the turn-taking count for each strategy.","以第 6,000 步为分支，比较继续使用秩为 64 的 LoRA 与全量微调。正文披露第 20,000 步的 IFEval、OpenBookQA 分数及两种策略的接话结果。"],
+      "columns": [
+        ["Training","训练方式"],
+        ["CANDOR turns /119","CANDOR 成功接话 /119"],
+        ["IFEval at 20K","第 20,000 步 IFEval"],
+        ["OpenBookQA at 20K","第 20,000 步 OpenBookQA"]
+      ],
+      "rows": [
+        ["LoRA",108,44.05,70.55],
+        ["Full fine-tuning",108,40.27,68.57]
+      ]
+    },
+    {
+      "id": "amphion-asr-initialization",
+      "title": ["AmphionLive · Stage 2 ASR checkpoints on FLEURS (Table 15)","AmphionLive · 第二阶段 ASR 检查点的 FLEURS 结果（表 15）"],
+      "url": "https://arxiv.org/html/2612.13684v1#A7.T15",
+      "note": ["300 utterances per language, prompted in the language spoken. Mandarin uses character error rate and English uses word error rate; lower is better. The checkpoints precede duplex fine-tuning.","每种语言 300 条语音，以该语言给出提示。普通话用字错率，英语用词错率，两项越低越好。受测检查点来自全双工微调之前。"],
+      "columns": [
+        ["System / configuration","系统与配置"],
+        ["Mandarin CER (%)","普通话字错率（%）"],
+        ["English WER (%)","英语词错率（%）"]
+      ],
+      "rows": [
+        ["Whisper-large-v3",4.8,5.6],
+        ["AmphionLive-1.0-0.6B · Stage 2",58.8,25.2],
+        ["AmphionLive-1.0-1.7B · Stage 2",16.8,12.8],
+        ["AmphionLive-1.0-4B · Stage 2",15.4,9.8],
+        ["AmphionLive-1.0-9B · Stage 2",7,6.4]
+      ]
+    },
+    {
+      "id": "amphion-site-turn",
+      "title": ["AmphionLive project site · FDB v1.0 turn latency","AmphionLive 官网 · FDB v1.0 话轮延迟"],
+      "note": ["The project site shows nine systems from the live CANDOR comparison. Paper Table 2 also reports the timely-take rate and early cut-ins for interpreting these times.","项目网站选取九个系统，展示 CANDOR 实时对话的话轮延迟。论文表 2 还给出及时接话率和提前抢话率，可结合两项指标解读延迟。"],
+      "url": "https://github.com/AmphionTeam/AmphionLive/blob/6821db8905489ae57a775e25394b3461ef2a3541/harness/hosts/web/info-report.js#L1-L26",
+      "sourceIds": ["amphionLiveSiteCharts","amphionLive"],
+      "columns": [
+        ["System as displayed","官网系统名称"],
+        ["Turn latency (s)","话轮延迟（秒）"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-9B",1],
+        ["StepAudio 3 Realtime",1.57],
+        ["Qwen-Audio-3.1-RT Plus",1.24],
+        ["SeedDuplex",1.6],
+        ["GPT-Live-1",1.2],
+        ["Fun-Audio-Chat-8B",2.23],
+        ["Gander",3.38],
+        ["Realtime-Venus-Audio",2.58],
+        ["VoiceChat-11B",0.85]
+      ]
+    },
+    {
+      "id": "amphion-site-fdb3",
+      "title": ["AmphionLive project site · FDB v3 standalone tool use","AmphionLive 官网 · FDB v3 独立工具调用"],
+      "note": ["The site marks previously published results with †. Its chart includes Fun-Audio-Chat-8B at 57%. The paper identifies this baseline as turn-based.","项目图以 † 标记引用的已发表成绩。图中 Fun-Audio-Chat-8B 为 57%，论文将该对照系统标为回合式。"],
+      "url": "https://github.com/AmphionTeam/AmphionLive/blob/6821db8905489ae57a775e25394b3461ef2a3541/harness/hosts/web/info-report.js#L1-L26",
+      "sourceIds": ["amphionLiveSiteCharts","amphionLive"],
+      "columns": [
+        ["System as displayed","官网系统名称"],
+        ["Strict pass@1 (%)","严格 pass@1（%）"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-9B",52],
+        ["StepAudio 3 Realtime",62],
+        ["Qwen-Audio-3.1-RT Plus",49],
+        ["SeedDuplex†",60],
+        ["Fun-Audio-Chat-8B",57],
+        ["Realtime-Venus-Audio†",42],
+        ["VoiceChat-11B",35]
+      ]
+    },
+    {
+      "id": "amphion-site-tau2",
+      "title": ["AmphionLive project site · τ-Voice 2.0","AmphionLive 官网 · τ-Voice 2.0"],
+      "note": ["The project site shows 52.7% for AmphionLive-1.0-9B and 18.7% for VoiceChat-11B. Paper Table 6 and Figure 1(d) give 51.6% and 15.8% for the documented 99-task shared-backend test. The site does not specify the reason for the difference. † marks published Artificial Analysis results with their own settings.","项目网站列出 AmphionLive-1.0-9B 为 52.7%、VoiceChat-11B 为 18.7%。论文表 6 与图 1(d) 同时列出这两个系统在 99 项任务、共用后端测试中的成绩为 51.6% 和 15.8%。官网未说明差异原因。† 表示来自 Artificial Analysis 原测试配置的已发表数值。"],
+      "url": "https://github.com/AmphionTeam/AmphionLive/blob/6821db8905489ae57a775e25394b3461ef2a3541/harness/hosts/web/info-report.js#L1-L26",
+      "sourceIds": ["amphionLiveSiteCharts","amphionLive"],
+      "columns": [
+        ["System as displayed","官网系统名称"],
+        ["Pass@1 (%)","Pass@1（%）"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-9B",52.7],
+        ["Grok Voice 3.0†",71.6],
+        ["GPT-Live-1 (Sol)†",59.3],
+        ["Qwen-Audio-3.0-RT Plus†",54.6],
+        ["Eleven Realtime v1 Mini†",46.8],
+        ["Qwen-Audio-3.0-RT Flash†",35.9],
+        ["Gemini 3.8 Live†",30.1],
+        ["VoiceChat-11B",18.7]
+      ]
+    },
+    {
+      "id": "amphion-site-tau",
+      "title": ["AmphionLive project site · τ-Voice standalone tool use","AmphionLive 官网 · τ-Voice 独立工具调用"],
+      "note": ["The site reports 24.1% for StepAudio 3 Realtime. Paper Table 5 gives the standalone protocol and includes five other systems shown here. It supplies no StepAudio row or task count for the site result.","项目网站列出 StepAudio 3 Realtime 为 24.1%。论文表 5 介绍独立工具调用方案，包含本图其余五个系统。表中没有 StepAudio 行，官网这项成绩的任务数也未说明。"],
+      "url": "https://github.com/AmphionTeam/AmphionLive/blob/6821db8905489ae57a775e25394b3461ef2a3541/harness/hosts/web/info-report.js#L1-L26",
+      "sourceIds": ["amphionLiveSiteCharts","amphionLive"],
+      "columns": [
+        ["System as displayed","官网系统名称"],
+        ["Pass@1 (%)","Pass@1（%）"]
+      ],
+      "rows": [
+        ["AmphionLive-1.0-9B",23.4],
+        ["StepAudio 3 Realtime",24.1],
+        ["Fun-Audio-Chat-8B",19.1],
+        ["Gander",13.3],
+        ["Realtime-Venus-Audio",8.6],
+        ["VoiceChat-11B",4]
+      ]
+    },
+    {
+      "id": "amphion-memory-adapter",
+      "title": ["AmphionLive · voice server memory by Talker precision","AmphionLive · 不同合成器精度下的服务内存"],
+      "note": ["The Thinker uses BF16 in both profiles. NF4 quantizes the Talker’s attention and MLP projections. One A100 80 GB, one session, 8,192 Thinker cache slots, one 64-patch DiT row and captions off. Peaks span cold start through one streamed reply. The 1.7B adapter run used a different greeting to elicit a reply. The authors identify the 0.6B row as an earlier checkpoint.","两组的 Thinker 均使用 BF16；NF4 只量化合成器的注意力层和 MLP 投影。 单卡 A100 80 GB，单会话，Thinker 缓存 8,192 个位置，单行 64 个 DiT 分块，关闭实时字幕。峰值覆盖冷启动至一次流式回复。1.7B 适配器测试更换了问候提示以触发回答。作者注明 0.6B 数据来自较早的权重。"],
+      "url": "https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/blob/17eeb472c61fc8394625926bc725562c5c1aae39/README.md",
+      "sourceIds": ["amphionTalker"],
+      "columns": [
+        ["Checkpoint","权重版本"],
+        ["BF16 peak GPU (GiB)","BF16 显存峰值（GiB）"],
+        ["BF16 peak host RAM (GiB)","BF16 主机内存峰值（GiB）"],
+        ["NF4 Talker peak GPU (GiB)","NF4 合成器显存峰值（GiB）"],
+        ["NF4 Talker peak host RAM (GiB)","NF4 合成器主机内存峰值（GiB）"]
+      ],
+      "rows": [
+        ["0.6B (earlier checkpoint)",13.1,19.2,11.2,19.1],
+        ["1.7B",15.2,19.4,13.3,19.4],
+        ["4B",19.9,19.2,18,19.4],
+        ["9B",28.4,20.4,26.5,20.4]
+      ]
+    },
+    {
+      "id": "amphion-memory-merged",
+      "title": ["AmphionLive · voice server memory with merged BF16 checkpoints","AmphionLive · 合并 BF16 权重的服务内存"],
+      "note": ["The server loads the merged Thinker and its checkpoint-local tokenizer directly. One A100 80 GB, one session, 8,192 Thinker cache slots, one 64-patch DiT row and captions off. Peaks span cold start through one streamed reply. The 1.7B adapter run used a different greeting to elicit a reply. The authors identify the 0.6B row as an earlier checkpoint.","服务直接加载已合并的 Thinker 及其配套分词器。 单卡 A100 80 GB，单会话，Thinker 缓存 8,192 个位置，单行 64 个 DiT 分块，关闭实时字幕。峰值覆盖冷启动至一次流式回复。1.7B 适配器测试更换了问候提示以触发回答。作者注明 0.6B 数据来自较早的权重。"],
+      "url": "https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/blob/17eeb472c61fc8394625926bc725562c5c1aae39/README.md",
+      "sourceIds": ["amphionTalker"],
+      "columns": [
+        ["Checkpoint","权重版本"],
+        ["Peak GPU (GiB)","显存峰值（GiB）"],
+        ["Peak host RAM (GiB)","主机内存峰值（GiB）"]
+      ],
+      "rows": [
+        ["0.6B (earlier checkpoint)",13.1,19.3],
+        ["1.7B",15.2,19.1],
+        ["4B",19.9,19.5],
+        ["9B",28.4,16.6]
+      ]
+    },
     {
       "id": "speko-s2s",
       "title": ["Speko · six-scenario speech agent calls","Speko · 六场景语音任务通话"],
@@ -5544,7 +6348,8 @@ globalThis.DUPLEX_ATLAS = {
         {"runId":"f10-nemotron","reportId":"nemotronlabs-voicechat","date":"2026-09-18","sourceId":"nemotronTableFirst"}
       ],
       "excludedRunIds": ["f10-d2","f10-diffuplex"]
-    }
+    },
+    {"family":"f3","metrics":["pass"],"models":["nem11"],"reports":[{"runId":"f3-nemotron","reportId":"nemotronlabs-voicechat","date":"2026-09-18","sourceId":"nemotronFdb3First"},{"runId":"amphion-fdb3","reportId":"amphion-live","date":"2026-12-08","sourceId":"amphionFdb3"}]}
   ],
   "transferSpecs": [
     {
@@ -5597,6 +6402,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-10","id":"2026.12.10.1","text":"Added AmphionLive-1.0 results for four checkpoint sizes. The release distinguishes standalone tool use, delegated service tasks, word-aligned reply onset, and interruption stop time."},
     {"date":"2026-12-07","id":"2026.12.07.2","text":"Added source results for BRIDGE, Sophon, DuplexJev and RightNow Duplex, plus Cekura and Speko deployments, speech and emotion evaluations, and L20X serving measurements. Named configurations with a documented four-task FDB v1 result receive direct evidence for turn-taking and interruption."},
     {
       "date":"2026-12-07","id":"2026.12.07.1",

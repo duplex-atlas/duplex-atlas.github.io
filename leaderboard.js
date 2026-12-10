@@ -75,7 +75,7 @@
   // Pick a published endpoint independently of its measured value. Retain the
   // exact run so the cell link and latency sort refer to the same observation.
   const preferredTimings = ["stop", "bayStopSec", "ibOnsetMs", "firstAudio", "d2TurnLatency", "mptStopP50",
-    "smoothLatency", "mtLiveOnset", "hwLatency", "m3ChatTurnLatency", "daYieldLatency", "jint", "reply", "f3FirstWord"];
+    "smoothLatency", "amphTurnWordLatency", "mtLiveOnset", "hwLatency", "m3ChatTurnLatency", "daYieldLatency", "jint", "reply", "f3FirstWord"];
   function timingPriority(reading) {
     if (reading.runId === "aa-speech-speed" && reading.metricId === "firstAudio") return -1;
     const index = preferredTimings.indexOf(reading.metricId);
