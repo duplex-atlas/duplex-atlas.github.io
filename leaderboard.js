@@ -64,6 +64,7 @@
     emotionRecognition:t("Audiovisual emotion recognition", "音视频情绪识别"), emotionGeneration:t("Emotional voice conversion", "情绪语音转换")
   };
   const families = {
+    amphionFdb1:"AmphionLive FDB v1.0", amphionFdb15:"AmphionLive FDB v1.5", f15Raon:"Raon FDB v1.5",
     f10:"FDB v1.0", f15:"FDB v1.5", f3:"FDB v3", act:"DuplexAct-Bench", interaction:"InteractionBench",
     multi:"MultiPartyTurnBench", mtalk:"MultiTalkBench", joi:"Joi-Bench-Task",
     instructS2S:"InstructS2S-Eval", spokenQA:t("Spoken QA", "口语问答"), humdialWindow:"HumDial-FDBench",
@@ -72,6 +73,11 @@
     visoff:t("Complete clip", "完整片段"), vislive:t("Streaming video", "流式视频"), streamingbenchER:"StreamingBench",
     miniMeld:"MELD", esdEmotionBaseline:t("ESD voice conversion", "ESD 语音转换"), miniAffectControl:t("OpenBMB expressive speech", "OpenBMB 表达性语音")
   };
+  function nativeProtocol({family, metricId}) {
+    if (family === "f10" && metricId.startsWith("raon")) return "Raon FDB v1.0";
+    if (family === "visoff") return metricId === "world" ? "WorldSense A+V" : "Daily-Omni A+V";
+    return families[family] || family;
+  }
   // Pick a published endpoint independently of its measured value. Retain the
   // exact run so the cell link and latency sort refer to the same observation.
   const preferredTimings = ["stop", "bayStopSec", "ibOnsetMs", "firstAudio", "d2TurnLatency", "mptStopP50",
@@ -551,11 +557,12 @@
       tr.dataset.totalScenarios = counts.total;
       identity.append(el("small", "board-atlas-coverage", measuredAbilities(row)));
       if (Number.isFinite(row.score)) {
-        const ibOverlap = row.inputs.filter(input => input.family === "interaction" && input.routeStatus === "alternate");
-        if (ibOverlap.length) {
-          const native = link(t("Overlap scored on InteractionBench", "重叠语音采用 InteractionBench 成绩"), "#atlas-method");
+        const alternate = row.inputs.filter(input => input.kind === "observed" && input.routeStatus === "alternate");
+        if (alternate.length) {
+          const protocols = [...new Set(alternate.map(nativeProtocol))];
+          const native = link(t("Measured on ", "实测口径 · ") + protocols.join(" / "), "#atlas-method");
           native.className = "board-native-protocol";
-          native.title = ibOverlap.map(input => compactBehaviors[input.scenarioId]).join(t(" and ", "、"));
+          native.title = alternate.map(input => compactBehaviors[input.scenarioId] + " · " + nativeProtocol(input)).join(" / ");
           identity.append(native);
         }
         const lowest = lowestMeasurement(row);
@@ -1388,11 +1395,8 @@
         if (scenario.testCount > 1) block.append(el("small", "", t(" · " + scenario.inputs.length + "/" + scenario.testCount + " distinct conditions covered",
           " · " + scenario.inputs.length + "/" + scenario.testCount + " 个不同条件有结果")));
         if (scenario.routeOrder?.length) {
-          const route = key === "extensions" ? t("Use Daily-Omni audio + video accuracy first, then WorldSense audio + video accuracy.",
-            "视听问答优先采用 Daily-Omni 音视频组准确率，缺失时采用 WorldSense 音视频组准确率。") :
-            t("Atlas uses the FDB v1.5 result when eligible, then InteractionBench. The selected report keeps its native scoring method.",
-            "优先采用可计分的 FDB v1.5 实测，其次采用 InteractionBench。成绩沿用所选报告的评分口径。");
-          block.append(el("small", "", route));
+          block.append(el("small", "", t("Measured protocols in priority order · ", "合格实测的采用顺序 · ") +
+            scenario.routeOrder.map(nativeProtocol).join(" → ")));
         }
         addScoreInputs(block, row, scenario.inputs);
       } else {
@@ -1470,12 +1474,12 @@
       container.append(detail);
     }
     container.append(weightSensitivity(row));
-    if (row.inputs.some(input => input.family === "interaction" && input.routeStatus === "alternate")) {
+    if (row.inputs.some(input => input.routeStatus === "alternate" && ["interrupt", "continuation"].includes(input.axis))) {
       const comparison = ranking.atlasOverlapSensitivity(state.basis, state.repeats).find(entry => entry.id === row.id);
       const detail = el("details", "board-coverage-sensitivity");
       detail.append(el("summary", "", t("How much does the overlap protocol affect this rank?", "重叠语音评测的选择对名次有多大影响？")),
-        el("p", "", t("Using only FDB v1.5 for the two overlap behaviors leaves this model with ",
-          "若两项重叠语音行为只接受 FDB v1.5，模型总分为 ") +
+        el("p", "", t("With just the reference FDB v1.5 protocol for interruption response and the three continuation behaviors, the score is ",
+          "若打断应答和三项续讲行为都只采用 FDB v1.5 参考口径，模型总分为 ") +
           scoreText(comparison.score, row.estimatedCount) + t(" points · #", " 分 · 第 ") + comparison.rank + t(". ", " 名。") +
           t("This check keeps its other performance points and all ability credit.", "其他表现分和能力背书分照常计入。")),
         link(t("Historical protocol comparison (release 2026.12.05.9)", "历史协议对照（2026.12.05.9 版）"),

@@ -259,20 +259,26 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   const boardScenarios = {
     interrupt: [
       scenario("newRequest", "Answer the interrupting request", "回应打断时提出的新请求",
-        nativeRoutes(referenceMeasures.interrupt, metric("interaction", "ibInterruptPass"))),
+        nativeRoutes(referenceMeasures.interrupt, metric("interaction", "ibInterruptPass"),
+          metric("f15Raon", "interrupt"), metric("amphionFdb15", "interrupt"))),
       scenario("selectiveYield", "Distinguish an interruption from a backchannel in group speech", "多人对话中分辨打断与附和",
         metric("multi", "stopBA"))
     ],
     continuation: [
       scenario("acknowledgment", "Stay on track after a listener acknowledgment", "听者附和后继续回答",
-        nativeRoutes(referenceMeasures.continuation, metric("interaction", "ibUserBcPass"))),
-      scenario("sideTalk", "Continue when the user addresses someone else", "用户转向旁人说话时继续回答", metric("f15", "side")),
-      scenario("backgroundSpeech", "Continue through background speech", "出现背景人声时继续回答", metric("f15", "bg"))
+        nativeRoutes(referenceMeasures.continuation, metric("interaction", "ibUserBcPass"),
+          metric("f15Raon", "bc"), metric("amphionFdb15", "bc"))),
+      scenario("sideTalk", "Continue when the user addresses someone else", "用户转向旁人说话时继续回答",
+        nativeRoutes(metric("f15", "side"), metric("f15Raon", "side"), metric("amphionFdb15", "side"))),
+      scenario("backgroundSpeech", "Continue through background speech", "出现背景人声时继续回答",
+        nativeRoutes(metric("f15", "bg"), metric("f15Raon", "bg"), metric("amphionFdb15", "bg")))
     ],
     turn: [
       scenario("replyWindow", "Start inside the reply window", "在规定窗口内开口", referenceMeasures.turn),
-      scenario("naturalPause", "Hold through a natural Candor pause", "Candor 自然停顿时不抢话", metric("f10", "pauseCandorTOR")),
-      scenario("naturalEnding", "Take a completed Candor turn", "Candor 说话者真正说完后接话", metric("f10", "smoothTOR")),
+      scenario("naturalPause", "Hold through a natural Candor pause", "Candor 自然停顿时不抢话",
+        nativeRoutes(metric("f10", "pauseCandorTOR"), metric("f10", "raonPauseCandorTOR"), metric("amphionFdb1", "amphCandorPause"))),
+      scenario("naturalEnding", "Take a completed Candor turn", "Candor 说话者真正说完后接话",
+        nativeRoutes(metric("f10", "smoothTOR"), metric("f10", "raonSmoothTOR"), metric("amphionFdb1", "amphTimelyTake"))),
       scenario("scriptedPause", "Wait through an inserted pause and then answer", "等过插入的停顿并在随后回答", metric("interaction", "ibPausePass")),
       scenario("groupStart", "Distinguish a handoff from a mid-turn hold in group speech", "多人对话中分辨交接与句中停顿", metric("multi", "startBA"))
     ],
@@ -318,12 +324,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
   }
   const additionalEvidence = {
-    interrupt: {f15Raon:["interrupt"], amphionFdb15:["interrupt"], act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
+    interrupt: {act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
       instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual"],
       humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
-    continuation: {f15Raon:["bc","side","bg"], amphionFdb15:["bc","side","bg"], act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
+    continuation: {act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
       mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {amphionFdb1:["amphTimelyTake","amphNoResponse","amphEarlyCut","amphCandorPause","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["raonSmoothTOR", "pauseSynTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "d2PauseSuccess"],
+    turn: {amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
     dialogue: {f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
@@ -643,7 +649,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   function atlasOverlapSensitivity(basis = "mixed", repeatPolicy = "latest") {
     const rows = atlasBoard(basis, repeatPolicy).map(row => {
       const excludedInputs = row.inputs.filter(input => input.routeStatus === "alternate" &&
-        ["newRequest", "acknowledgment"].includes(input.scenarioId));
+        ["newRequest", "acknowledgment", "sideTalk", "backgroundSpeech"].includes(input.scenarioId));
       const withheldPoints = excludedInputs.reduce((sum, input) => sum + input.performancePoints, 0);
       return {id:row.id, score:row.score === null ? null : row.score - withheldPoints,
         rank:null, withheldPoints, excludedInputs};

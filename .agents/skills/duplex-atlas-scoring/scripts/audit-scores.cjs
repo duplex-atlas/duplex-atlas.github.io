@@ -337,6 +337,47 @@ function auditNativeRoutes() {
   close(preAndIn.measuredPerformance, performanceBudget / 21, "both distinct silence conditions fill the behavior");
 }
 
+function auditAmphionNativeRoutes() {
+  const model = "amphionLive9b";
+  const overlap = isolatedRow(model, "amphion-fdb15", {
+    interrupt:88, bc:92.9, side:5, bg:13, f15SideRespond:88, f15BgRespond:80, stop:0.99, reply:1.22
+  });
+  assert.deepEqual(overlap.inputs.map(i => [i.scenarioId, i.score, i.kind, i.family]), [
+    ["newRequest",88,"observed","amphionFdb15"], ["acknowledgment",92.9,"observed","amphionFdb15"],
+    ["sideTalk",5,"observed","amphionFdb15"], ["backgroundSpeech",13,"observed","amphionFdb15"]
+  ]);
+  close(overlap.measuredPerformance, performanceFraction * (88/14 + (92.9 + 5 + 13)/21),
+    "one full slot for each classified outcome, including both low continuation rates");
+  close(overlap.coverageCredit, 2 * directCreditBudget / axes, "two directly tested overlap abilities");
+  const turn = isolatedRow(model, "amphion-fdb1", {
+    amphCandorPause:39.8, amphSyntheticPause:13.1, amphTimelyTake:97.5, amphEarlyCut:4.2, amphNoResponse:0.8
+  });
+  assert.deepEqual(turn.inputs.map(i => i.scenarioId), ["naturalPause","naturalEnding"]);
+  close(turn.inputs[0].score, 60.2, "complement only the measured premature takeovers on recorded pauses");
+  close(turn.inputs[1].score, 97.5, "timely takes apply only to the completed CANDOR turns");
+  close(turn.measuredPerformance, performanceFraction * (60.2 + 97.5)/35, "two distinct turn behaviors");
+
+  const copy = structuredClone(data);
+  copy.runs = copy.runs.filter(run => ["f10-original","f10-raon","amphion-fdb1","f15-raon","amphion-fdb15"].includes(run.id));
+  const transfer = {id:"audit-only", value:31, transfer:{
+    target:{runId:"f10-original", metricId:"pauseCandorTOR"},
+    source:{runId:"amphion-fdb1", metricId:"amphCandorPause"}
+  }};
+  const fixture = {rows:[transfer], byModel:new Map([[model,[transfer]]])};
+  for (const policy of ["latest", "mean"]) {
+    const board = globalThis.buildAtlasRanking(copy, fixture).atlasBoard("mixed",policy);
+    const selected = board.find(r => r.id === model).inputs.find(i => i.scenarioId === "naturalPause");
+    assert.equal(selected.family, "amphionFdb1", "native secondary takes priority over a predicted primary");
+    assert.equal(selected.kind, "observed");
+    const primary = board.find(r => r.id === "freeze").inputs.find(i => i.scenarioId === "naturalPause");
+    assert.equal(primary.runId, "f10-original", "an eligible reference observation retains priority");
+    assert.ok(primary.alternateRoutes.some(i => i.runId === "amphion-fdb1"), "secondary native reading remains visible");
+    const alternate = board.find(r => r.id === "freeze").inputs.find(i => i.scenarioId === "sideTalk");
+    assert.equal(alternate.runId, "f15-raon", "Raon precedes Amphion for every eligible model");
+    assert.ok(alternate.alternateRoutes.some(i => i.runId === "amphion-fdb15"));
+  }
+}
+
 function auditExtensionSources() {
   const sourceColumn = (id, sourceName, column, condition) => {
     const table = data.publishedTables.find(table => table.id === id);
@@ -767,6 +808,7 @@ for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean
 auditEndorsements();
 console.log("Verified first direct zero, same-ability repeats, weak measurements, off-grid evidence and identical credit on both boards.");
 auditNativeRoutes();
+auditAmphionNativeRoutes();
 auditExtensionSources();
 auditExtensionRepeatedPanels();
 auditUnscoredExtensionEvidence();

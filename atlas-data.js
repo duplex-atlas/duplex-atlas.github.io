@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-10",
-  "revision": "2026.12.10.1",
+  "revision": "2026.12.10.2",
   "boardConfigurations": [
     {"id":"grok3-ck-task","modelId":"grok3","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
     {"id":"phonic11-ck-task","modelId":"phonic11","label":"CK-Task · Languages: English + Spanish or Hindi","labelZh":"CK-Task · 英语＋西班牙语或印地语","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
@@ -6402,6 +6402,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-10","id":"2026.12.10.2","text":"Reviewed six direct overlap and CANDOR behaviors. Matched AmphionLive and Raon measurements can fill the existing behavior slots, with one source per slot. The calibration audit compares predictions on held-out models with their published results."},
     {"date":"2026-12-10","id":"2026.12.10.1","text":"Added AmphionLive-1.0 results for four checkpoint sizes. The release distinguishes standalone tool use, delegated service tasks, word-aligned reply onset, and interruption stop time."},
     {"date":"2026-12-07","id":"2026.12.07.2","text":"Added source results for BRIDGE, Sophon, DuplexJev and RightNow Duplex, plus Cekura and Speko deployments, speech and emotion evaluations, and L20X serving measurements. Named configurations with a documented four-task FDB v1 result receive direct evidence for turn-taking and interruption."},
     {
