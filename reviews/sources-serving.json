@@ -40,7 +40,7 @@
       "https://deepmind.google/models/evals-methodology/gemini-4-live/",
       "https://deepmind.google/models/model-cards/gemini-4-audio/"
     ],
-    "finding": "The evaluator’s model table published 49 configurations. Its Big Bench Audio row explicitly labels Gemini 4 Live (High) and records 0.39 seconds and 98.3% reasoning accuracy. The source view includes all rows, native metrics and reported prices.",
+    "finding": "The 49-system index and 31-system standalone Arena are separate public tables. At the December 10 snapshot the index changes only Deepslate Opal's benchmark input cost. The current Arena omits Dialt Fast and Dialt Smart; the December 7 rows are retained as history.",
     "limits": "A configuration may lack a latency. Time to first audio is a workload-specific serving observation. The arena is a separate preference evaluation."
   },
   {
@@ -53,9 +53,10 @@
       "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/public/submissions",
       "https://github.com/sierra-research/tau2-bench/commits/main/web/leaderboard/public/submissions/manifest.json",
       "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/src/data",
-      "https://sierra.ai/blog/tau-i18n"
+      "https://sierra.ai/blog/tau-i18n",
+      "https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/manifest.json"
     ],
-    "finding": "The official manifest has six core voice-v2 submissions, six standalone domain packages and 33 original voice submissions. The old Atlas task-completion experiment contained one of the six core submissions. The current source tables preserve these tracks and configurations.",
+    "finding": "At d92229001ad574251e4696545abcae1e74c3edaf the legacy Voice track contains 34 submissions. Atoms Electron 2.0 was added. The voice-v2 core and domain submissions were unchanged. Compare each listed submission, benchmark metadata, quality file and domain pass record at the same commit.",
     "limits": "The core score equally weights language–domain cells. Interaction and generation have their own eligible calls. Intake uses crossed pass³. Legacy pass^k, costs and banking have distinct definitions."
   },
   {
@@ -69,9 +70,11 @@
       "https://huggingface.co/openbmb/MiniCPM-o-4_5",
       "https://github.com/vllm-project/vllm-omni/commits/main/recipes/OpenBMB/MiniCPM-o-4_5.md",
       "https://github.com/vllm-project/vllm-omni/pull/5228",
-      "https://github.com/vllm-project/vllm-omni/pull/11710"
+      "https://github.com/vllm-project/vllm-omni/pull/11710",
+      "https://github.com/vllm-project/vllm-omni/pull/11863",
+      "https://raw.githubusercontent.com/vllm-project/vllm-omni/main/recipes/OpenBMB/MiniCPM-o-4_5.md"
     ],
-    "finding": "Table 12 covers eight runtime/device cells. Seven memory figures and the OOM status now accompany the real-time factors. The vLLM Daily-Omni recipe has ten distinct measures per deployment after splitting Stage 0 TPOT and ITL.",
+    "finding": "Recipe 69483edf1a0ec107f6b560881346dbb9e6dbdef2 records MRv2 Turn first-streamed-text timing with a fresh baseline. Keep two-device Ascend A3 C1–64 results and paired C1 Seed-TTS quality apart from the L20X CUDA duplex runs.",
     "limits": "The two-GPU serving workload and the 4090/Spark calibration use different deployment conditions."
   },
   {
@@ -82,9 +85,13 @@
     "channels": [
       "https://alitaxky.icu/DuplexAct-Bench/#results",
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/index.html",
-      "https://arxiv.org/abs/2609.39446"
+      "https://arxiv.org/abs/2609.39446",
+      "https://github.com/Alita-xky/DuplexAct-Bench/commits/gh-pages/index.html",
+      "https://github.com/Alita-xky/DuplexAct-Bench/commits/main",
+      "https://huggingface.co/datasets/KeyueXing/DuplexAct-Bench",
+      "https://huggingface.co/datasets/KeyueXing/DuplexAct-Bench/commits/main"
     ],
-    "finding": "The two author tables cover 12 systems and 300 cells: 286 reported values and 14 omissions. The existing audit checks source headers, language cohorts, model coverage and every cell.",
-    "limits": "The four English-only systems are a distinct cohort. Dong et al.’s DuplexAct uses a different protocol."
+    "finding": "The two author tables cover 12 systems and 300 cells: 286 reported values and 14 omissions. The existing audit checks source headers, language cohorts, model coverage and every cell. December 10: the published page's index still points to its 2131702cdde686cf38d0e32ad6653224a3cc066f content revision, now on gh-pages (branch head cc15290b7b267e00149eed0a52e2e0c74eedd668); original arXiv v1. The main branch now distributes the December 9 pipeline (head d9bbd0d53f20833569fc1600f01c3bb56b93f59c). Dataset ee042e381cd7c1613ae8381479b4cbfefbb65dd9 contains 1,240 of the 1,290 original trials.",
+    "limits": "The four English-only systems are a distinct cohort. Dong et al.’s DuplexAct uses a different protocol. All 50 Chinese pre-session agent-backchannel trials are withheld. The new pipeline defaults a missing no-clear-pause interruption semantic verdict to failure. Released model adapter names do not establish scored results."
   }
 ]

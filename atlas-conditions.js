@@ -9,7 +9,8 @@ globalThis.atlasConditions = (() => {
     "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
     "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
     "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency",
-    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50", "rnAnswerTime", "amphTurnWordLatency"]);
+    "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50", "rnAnswerTime", "amphTurnWordLatency",
+    "ckTurnReplySec", "ckTurnStopSec", "dwMedian", "avLatency", "mossToolLatency"]);
   const isTimeMetric = id => timeMetrics.has(id);
   const secondsFormat = new Intl.NumberFormat("en", {useGrouping:false, maximumFractionDigits:9});
   const displayUnit = unit => unit === "ms" ? "s" : unit;
@@ -85,7 +86,7 @@ globalThis.atlasConditions = (() => {
     "f10-qwen":["Table 10 separates synthetic and Candor pauses from completed Candor turns. Reply latency is conditional on the system taking the turn.", "表 10 区分合成语音停顿、Candor 停顿和 Candor 完整话轮结束。仅对接话的样本计算回复延迟。"],
     f3:["Original FDB v3: 100 recordings, 12 speakers, common input through LiveKit and deterministic local mock tools. Strict Pass@1 requires exactly the expected calls and correct arguments. Argument correctness uses a semantic judge.", "FDB v3 原论文用 12 名说话者的 100 条录音，通过 LiveKit 输入各系统，本地模拟工具给出确定性响应。严格 Pass@1 要求调用集合完全正确、参数全对，参数正确性由语义裁判判定。"],
     "f3-qwen":["Upper panel of Table 11 uses public FDB v3. The lower panel uses Qwen's own dataset. Exact grader version, prompts and effective counts for a cross-report match are unconfirmed.", "表 11 上半部分为公开 FDB v3，下半部分为 Qwen 自建数据。做跨报告比较所需的裁判版本、提示词及实际分母尚未核实。"],
-    "f3-venus":["Table 7 evaluates two Venus front ends on FDB v3. Exact grader version, prompts and effective counts for a cross-report match are unconfirmed.", "表 7 在 FDB v3 上评估两个 Venus 前端。做跨报告比较所需的裁判版本、提示词及实际分母尚未核实。"],
+    "f3-venus":["The Venus authors evaluated the tool subset offline with tool definitions and argument schemas in the prompt.", "Venus 作者离线评测工具子集，提示词包含工具定义与参数结构。"],
     interaction:["Client-side grading with VAD and word timestamps. The reply window runs from 50 ms before the last word ends to 2.5 s after. Groundedness uses a Gemini 2.5 Flash majority vote across three judgments. Excluded probes and graded timing items vary by system.", "客户端按 VAD 和词时间戳评分。接话窗口为末词结束前 50 毫秒至结束后 2.5 秒。对话事实通过率采用 Gemini 2.5 Flash 三次多数判定。不同系统剔除的核查题与获评的时机试题可能不同。"],
     joi:["140 English cases per service, 80 tools and common reporting instructions. Single- and multi-tool loads, answer scheduling and simulated tool durations affect the event being timed.", "每个服务 140 个英语用例、80 种工具，使用共同的播报要求。单工具或多工具负载、回答调度与模拟工具执行时间都会影响所计时的事件。"],
     act:["Behavioral correctness is reported by action and by instruction condition (pre-session, in-session or no explicit instruction). The user interruption measure includes only trials where the model is speaking when interrupted. Active silence is judged by silence throughout the required interval.", "行为正确率按动作与指令条件（会前、会中、无显式指令）分别报告。用户打断只计用户介入时模型正在说话的试次。主动静默按模型是否在规定区间内全程静默判定。"],
@@ -106,7 +107,7 @@ globalThis.atlasConditions = (() => {
     "f3-openai":["gptFdResponse","f3"],
     "f15-nemotron":["f15","nemCard"], "f3-nemotron":["f3","nemCard"],
     "f15-qwen":["f15"], "f15-venus":["f15"], "f10-qwen":["f10method"],
-    "f3-qwen":["f3"], "f3-venus":["f3"], "f3-latencies":["f3"],
+    "f3-qwen":["f3"], "f3-latencies":["f3"],
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
     multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"],
     "tau-i18n":["tauManifest","tauBoard"],

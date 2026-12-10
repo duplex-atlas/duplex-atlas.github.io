@@ -193,10 +193,11 @@
   // experiment or pair in the query string, without an anchor.
   const routes = {
     leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    "amphion-method": "methodology", "amphion-audit": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["compare", "updates", "atlas-method", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
   function showPage(scroll) {
     const hash = location.hash.slice(1);
@@ -223,6 +224,7 @@
     }
     byId("back-to-top").href = "#" + page;
     document.querySelector(".skip").href = "#" + (target === "top" ? "leaderboard" : target);
+    if (target === "amphion-audit") byId(target).open = true;
     syncLanguageLink();
     if (scroll) {
       if (innerAnchors.includes(target)) byId(target).scrollIntoView({behavior:"instant"});

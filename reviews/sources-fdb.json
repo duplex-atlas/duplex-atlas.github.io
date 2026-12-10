@@ -1,6 +1,11 @@
 [
   {
-    "family": ["sophon-fdb-v1", "sophon-fdb-v3"],
+    "family": [
+      "sophon-fdb-v1",
+      "sophon-fdb-v3",
+      "sophon-29b-fdb1",
+      "sophon-29b-fdb3-official"
+    ],
     "name": "Sophon-Realtime · FDB v1.0 and v3 author evaluations",
     "channels": [
       "https://github.com/adventists-ai/sophon-realtime/commits/main/docs/assets/bench",
@@ -8,10 +13,12 @@
       "https://huggingface.co/adventists-ai/Sophon-Realtime-v1/commits/main/README.md",
       "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-Tag/commits/main/README.md",
       "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-Flash/commits/main/README.md",
-      "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-E2E/commits/main/README.md"
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-4B-E2E/commits/main/README.md",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B/commits/main/README.md",
+      "https://github.com/adventists-ai/sophon-realtime/commits/main/CHANGELOG.md"
     ],
-    "finding": "2026-12-07: chart commit 2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6 compares the four-task mean for 32B and three 4B configurations with independent Haru measurements and reused FDB results. The 32B model card f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff reports 48% Pass@1 and a 100% response rate on FDB v3.",
-    "limits": "The November 27 v1 scorer correction restricts speech to the official test window. Track earlier and corrected means separately. The v3 result selects the best of several runs and identifies the 32B family without a speech build."
+    "finding": "2026-12-07: chart commit 2eddefbdee84fe32e4b27b8c1b67b5e3af0e68b6 compares the four-task mean for 32B and three 4B configurations with independent Haru measurements and reused FDB results. The 32B model card f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff reports 48% Pass@1 and a 100% response rate on FDB v3. The December 10 check verified the 29B card at 6c41cc54238f8db2c4e7a5f6155fc185493c6f2e and changelog at e1a856397d6b5624f8938493c464b082fabfd327. The earlier v2 build scores 49% with the official FDB v3 scorer; under a separate rule-only scorer the old and updated gateways score 38% and 42%.",
+    "limits": "The November 27 v1 scorer correction restricts speech to the official test window. Track earlier and corrected means separately. The v3 result selects the best of several runs and identifies the 32B family without a speech build. The changelog and card give 93.8 and 98.2 respectively for the v2 four-task FDB v1 aggregate. The v1 comparator in the v2 card names no speech build."
   },
   {
     "family": [
@@ -91,5 +98,18 @@
     ],
     "finding": "2026-12-05: added all five disfluency and four task-domain Pass@1 columns (54 values). The paper and project site agree on 47 of 48 main results. The cascade spoken-response quality is 0.600 in the paper and 0.655 on the site. Both report 0.617 for Grok, correcting an Atlas transcription of 0.542. Run python scripts/audit-fdb.py to compare the current v1 and v3 author tables with Atlas.",
     "limits": "Individual example sessions (Tables 7–8) have instance-specific results. Table 6 republishes the substantive-answer latency already indexed from Table 2. Neither is an additional suite-wide benchmark."
+  },
+  {
+    "name": "Shen et al. · DuplexAgent-RSI tool evaluation",
+    "family": [
+      "shen-tool-systems"
+    ],
+    "channels": [
+      "https://arxiv.org/abs/2610.11299",
+      "https://amphionteam.github.io/DuplexAgent-RSI-Demo/",
+      "https://github.com/inclusionAI/Realtime-Venus/issues/4"
+    ],
+    "finding": "Compare Tables 4 and 5 with the Venus authors’ disclosure of offline tool schemas.",
+    "limits": "Character-level argument checking and offline prompts have different measurement conditions."
   }
 ]

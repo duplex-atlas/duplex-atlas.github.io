@@ -18,5 +18,16 @@
     ],
     "finding": "2026-12-07: captured all 51 numeric cells in Table 2 from the ACL Anthology paper, including WER, UTMOS and the three judges' four emotion rates and means for Qwen2.5-Omni-7B, MiniCPM-o 4.5 and Kimi-Audio. The code repository head was 1d3123978b9119132f2ea8298314300e1ce70512.",
     "limits": "Preserve the judge and task. Neuron-steered conditions and human preferences between interventions have separate interpretations."
+  },
+  {
+    "name": "Cekura · CK-EQ",
+    "family": [
+      "cekura-eq-tone"
+    ],
+    "channels": [
+      "https://benchmarks.cekura.ai/speech-to-speech/eq"
+    ],
+    "finding": "Read the current page and its deployed source bundle. Seven evaluated systems include one cascade; the 52 tone-only trials are distributed across models and require the per-configuration denominator.",
+    "limits": "Separate words naming an emotion, tone alone, fit and expressiveness."
   }
 ]

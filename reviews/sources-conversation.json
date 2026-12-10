@@ -41,14 +41,26 @@
     "name": "Speko · speech-to-speech calls",
     "channels": [
       "https://speko.com/benchmarks/s2s",
-      "https://speko.com/benchmarks/data.json"
+      "https://speko.com/benchmarks/data.json",
+      "https://speko.com/benchmarks/s2s/fish-audio-live3",
+      "https://fish.audio/blog/introducing-live-3/"
     ],
-    "finding": "The November 20 Full-duplex models panel compares two GPT-Live versions. The s2s object in data.json lists 16 endpoints on six task scenarios, including Gemini 4 Live first measured December 6. Check the result date on each row and any later latency dates on individual cells.",
-    "snapshot": {"checked":"2026-12-07","tables":{"speko-s2s":"b4107178673560b0abb1a9960bf15fcb3e59c313fb5f153da0430fef167c939b"},"hash":"SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"},
+    "finding": "Use per-cell measured dates. Grok Voice 3.0 retested the action endpoint December 4, while its November 5 timing stayed fixed. Fish Audio Live 3 has a December 4 US East run.",
+    "snapshot": {
+      "checked": "2026-12-07",
+      "tables": {
+        "speko-s2s": "b4107178673560b0abb1a9960bf15fcb3e59c313fb5f153da0430fef167c939b"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    },
     "limits": "The six-scenario task and paired duplex panels have different outcomes. GPT-Live-1 latency in the task table was measured November 20 with GPT-Live-1.1. Keep both timing dates and use each source observation once. The December 6 reference system also answered faster."
   },
   {
-    "family": ["gptLiveReleases", "ckTask", "jarvisBench"],
+    "family": [
+      "gptLiveReleases",
+      "ckTask",
+      "jarvisBench"
+    ],
     "name": "GPT-Live release and candidate leaderboard monitoring",
     "channels": [
       "https://developers.openai.com/api/docs/changelog",
@@ -57,9 +69,17 @@
       "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
       "https://voicearena.com/jarvis-bench"
     ],
-    "finding": "The December 3 CK-Task release has 18 tested speech endpoints and one cascade reference. Its result cards include the endpoint, settings, voice and turn detector. Nine systems qualified for the joint CK-Task / CK-Red index. VoiceArena's Jarvis page was marked coming soon on December 7.",
-    "snapshot": {"checked":"2026-12-07","tables":{"cekura-ck-task":"2cc81a2972c2b96301bb2d5d2a9881df4aa18afebb6df071cbf05532fdb26981","cekura-sts-index":"c6706906a51aabf5a568e8e1ff95ca77b6f5bfb8ce2a259d92a8ee79a4cda436"},"hash":"SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"},
-    "limits": "The two GPT-Live CK-Task rows also appear in the matched-version view. The index reuses CK-Task pass rates and adds a separate defense rate. A shared endpoint name alone does not establish a shared reasoning backend or setting."
+    "finding": "CK-Task publishes separate speech endpoint and managed-stack views. Read the deployed result bundle and per-configuration cell counts. The listening plot omits managed ElevenLabs Agents as of December 10; the published aggregate still contains its 210 calls, and the Cascade reference is a separate test. The December 10 active Jarvis Bench result route gives 21 configuration/domain rows, 598 calls and 2,442 comparisons. Its naturalness and task-effectiveness Elo fits have caller-bootstrap intervals. The airline action check uses server logs. Inspect the active route even if an unused Coming Soon module remains in the client.",
+    "snapshot": {
+      "checked": "2026-12-10",
+      "tables": {
+        "cekura-ck-task": "2cc81a2972c2b96301bb2d5d2a9881df4aa18afebb6df071cbf05532fdb26981",
+        "cekura-sts-index": "c6706906a51aabf5a568e8e1ff95ca77b6f5bfb8ce2a259d92a8ee79a4cda436",
+        "jarvis-bench": "b60080a52b4c7e9748e403d1f4db7b2a8f86736ad07a7968d5693ed735add6d5"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    },
+    "limits": "The two GPT-Live CK-Task rows also appear in the matched-version view. The index reuses CK-Task pass rates and adds a separate defense rate. A shared endpoint name alone does not establish a shared reasoning backend or setting. Jarvis listener naturalness, perceived task effectiveness and verified airline success have separate scales. The overall airline rate repeats the airline subset. Run scripts/audit-jarvis.py against the active route; tracked frontend asset URLs change between deployments."
   },
   {
     "family": [
@@ -114,5 +134,81 @@
     ],
     "finding": "The author harness lists the same five model adapters as the paper, alongside the paper's human reference. All 21 score rows of Table 2 are indexed. Section 3.2 contributes eight direct interaction measurements and four evaluation-slice scores (108 added cells in total).",
     "limits": "The repository generates local cross-model reports and does not distribute run outputs. Table 3 compares judges. Training-data ablations and cross-architecture transfer figures are not counted as evaluations of the released model versions."
+  },
+  {
+    "name": "Wu et al. · X-Live / AsyncVoiceBench",
+    "family": [
+      "xlive-fdb3",
+      "asyncvoice-results",
+      "xlive-branches"
+    ],
+    "channels": [
+      "https://arxiv.org/abs/2612.14829",
+      "https://hengtaowu.github.io/xlive/",
+      "https://github.com/HengtaoWu/xlive/commits/main/",
+      "https://huggingface.co/HengtaoWu/X-Live-Base",
+      "https://huggingface.co/HengtaoWu/X-Live-Dual"
+    ],
+    "finding": "v1; streaming FDB v3 and 100 asynchronous voice episodes. Runtime repository b897b333484ca85cd668610b298920ce3662da96.",
+    "limits": "Check shared backend, user-heard speech and latency boundaries. FDB comparator rows reprint earlier reports."
+  },
+  {
+    "name": "DuplexWorld-Omni · live audiovisual environments",
+    "family": [
+      "dw-omni-stages",
+      "dw-omni-cues",
+      "dw-omni-worlds",
+      "dw-omni-skills"
+    ],
+    "channels": [
+      "https://arxiv.org/abs/2612.14354",
+      "https://duplexworld.github.io/omni/",
+      "https://github.com/duplexworld/duplexworld-benchmark/commits/main/omni",
+      "https://huggingface.co/datasets/CentificAIResearch/duplex-world-omni"
+    ],
+    "finding": "v1; nine systems, 360 tasks in five worlds, main and ablation tables. Code ad9c42ddd08561bcf0f343925ad95e9ab93a42aa.",
+    "limits": "Track misses and correct rejections separately. Keep backend, modalities and 65-task subset distinct."
+  },
+  {
+    "name": "Cekura · CK-Turn",
+    "family": [
+      "cekura-turn-primary-clean"
+    ],
+    "channels": [
+      "https://benchmarks.cekura.ai/speech-to-speech/turn-bench"
+    ],
+    "finding": "Read end-of-turn, interruptions and aggregate results in the currently linked source bundle for both call sets. December 9 build includes 14 evaluated endpoints in six primary conditions, references and lower-coverage cut-in flags.",
+    "limits": "Follow result chunks linked from the HTML after each deployment. Compare primary and secondary conditions separately."
+  },
+  {
+    "family": [
+      "duplexMpe"
+    ],
+    "name": "Ma et al. · Duplex-MPE",
+    "channels": [
+      "https://arxiv.org/abs/2609.31948",
+      "https://step-out.github.io/Duplex-MPE-Page/#results",
+      "https://raw.githubusercontent.com/step-out/Duplex-MPE-Page/main/data.js",
+      "https://github.com/step-out/Duplex-MPE-Page/commits/main/data.js",
+      "https://github.com/step-out/Duplex-MPE/commits/main",
+      "https://huggingface.co/datasets/ChengqianMa/Duplex-MPE",
+      "https://huggingface.co/datasets/ChengqianMa/Duplex-MPE-sglang-omni-eval",
+      "https://huggingface.co/datasets/ChengqianMa/Duplex-MPE-sglang-omni-eval/commits/main",
+      "https://github.com/vllm-project/vllm-omni/commits/main/benchmarks/duplex_mpe"
+    ],
+    "finding": "December 10: v2 Table 3 and leaderboard source bfdba200670c055bc847cfc2e453fdcd59508e17 agree in all 96 percentage cells, eight systems × two addressing conditions × six outcomes. Tables 9, 10, 12–18 add counts, paired addressing, request time, addressee and transcript controls. SGLang-Omni mini archive c780466848271140af0c27e536e5b76f6c039d93 contains 26 completed score files on the 40-scenario subset, including 10 native-system runs/alternate judges and 16 turn-based probes/alternate judges.",
+    "limits": "N4 stopping uses a model-dependent eligibility denominator. Separate the 2,000-pair speech experiment, its transcript-only control and the live runtime mini subset. A second semantic judge on the same recording is a re-score. Unscored turn-based probes retain diagnostic metrics only."
+  },
+  {
+    "family": [
+      "qwenAudioLive"
+    ],
+    "name": "Alibaba Cloud · Qwen-Audio-Live foreground model and full-duplex API",
+    "channels": [
+      "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-live",
+      "https://www.alibabacloud.com/help/zh/model-studio/qwen-audio-live"
+    ],
+    "finding": "December 10: both official manuals document qwen-audio-4.0-realtime-preview as a hosted full-duplex speech frontend selected by session.model, with duplex turn detection.",
+    "limits": "The 3.1 Live gateway identifier in the connection URL is distinct from the frontend snapshot. The DuplexAct-Bench runner ships an adapter without adding this frontend to the author scores."
   }
 ]

@@ -4,7 +4,11 @@
 
 Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [七项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
-## 12 月 10 日 · AmphionLive
+## 12 月 10 日公开评测更新
+
+独立 AmphionLive 9B 当前为 **20.6 分，第 16 名**。下方列出七项实测对总分的贡献，以及相同模型跨数据集推算的误差。新增 AsyncVoiceBench、DuplexWorld-Omni、AV-DuplexBench、MOSS-Live 和 Sophon 29B 的公开结果。Venus 作者确认旧工具子集使用离线提示词，本站将其与流式测评分别展示。[本次核查与原始来源](./reviews/2026.12.10.3.md) · [9B 的逐项分数与交叉推算](https://duplex-atlas.github.io/zh/#amphion-audit)
+
+## AmphionLive 首次计分修订（2026.12.10.2）
 
 AmphionLive-1.0 的四个规模都有实测。0.6B、1.7B、4B 和 9B 在 FDB v3 严格工具调用测试中的通过率依次为 **0%、24%、38%、52%**。在作者的实时测试中，9B 在成功及时接话的样本上平均 1.00 秒播出首词，遇到真实打断平均 0.99 秒停声。模型每 0.08 秒判断一次是否该换人说话。[Atlas 排名](https://duplex-atlas.github.io/zh/?q=AmphionLive#leaderboard) · [FDB 工具调用原表](https://duplex-atlas.github.io/zh/?sourceTable=amphion-fdb3#published) · [技术报告](https://arxiv.org/html/2612.13684v1)
 
@@ -55,7 +59,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 总分带 **≈** 表示至少使用了一项估计。每行列出实测和推算项数，点开总分可看每项的权重、来源与公式。目标指标实测优先，用来推算它的来源成绩只作为一次依据。切换「仅实测」后，沿用全套固定权重重新计算分数和名次。[估计方法与回测](https://duplex-atlas.github.io/zh/#transfer-method)
 
-- **Lychee-FD 在 Candor 真实对话中的停顿抢话率。** 公开的合成语音抢话率为 10%。六个共同模型中，来源成绩最接近的三个换到 Candor 后，抢话率分别上升 7.2、9.7、10.2 个百分点。加上中位差得到 **19.7%**，越低越好。六次留一回测平均误差为 **6.63 个百分点**，最大为 21.6。直接沿用来源分数的平均误差为 8.20 个百分点。此估计假设 Lychee 使用 FDB 推荐的停顿评分器。[查看估计明细](https://duplex-atlas.github.io/zh/?axis=turn&measure=transferCandorFromSynthetic#leaderboard)
+- **Lychee-FD 在 Candor 真实对话中的停顿抢话率。** 公开的合成语音抢话率为 10%。七个共同模型中，来源成绩最接近的三个换到 Candor 后，抢话率分别上升 7.2、9.7、10.2 个百分点。加上中位差得到 **19.7%**，越低越好。七次留一回测平均误差为 **6.61 个百分点**，最大为 21.6。直接沿用来源分数的平均误差为 7.49 个百分点。此估计假设 Lychee 使用 FDB 推荐的停顿评分器。[查看估计明细](https://duplex-atlas.github.io/zh/?axis=turn&measure=transferCandorFromSynthetic#leaderboard)
 - **Grok Voice 3.0 和 Gemini 3.8 Live 在 FDB v3 单步题上的通过率。** 两者的 Joi 单工具题均为 96.67%。共同模型 GPT-Realtime-1.5 在 Joi 上为 100%，在 FDB 单步题上为 75%，所以两者都估为 **约 72%**。目前只有一个参照，预测误差未知。[查看两项探索性估计](https://duplex-atlas.github.io/zh/?axis=tools&measure=transferFdbEasyFromJoiSingle#leaderboard)
 
 维护时在 `transferSpecs` 登记两套数据、具体指标、原表、模型版本和适用条件。网站根据原始观测生成估计，目标实测收录后会自动优先展示实测。[跨数据集计算代码](./atlas-transfer.js)
@@ -82,7 +86,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-模型库含 69 个版本（38 个开放权重，31 个托管 API）和 23 个研究或人类基线。Atlas 主榜按受测设置列出 80 个模型或配置条目，其中 78 个有名次。6 个模型版本具备完整的 FDB 三项综合分。
+模型库收录 106 个模型版本（59 个开放权重、47 个托管 API）及 26 个研究或人类基线。主榜列出 202 个模型或配置，其中 199 个有名次。4 个模型版本具备完整的 FDB 三项综合分。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -112,7 +116,7 @@ Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.10.2` 的 110 张场景评测表含 3,980 个来源已公开的数值。另有 115 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[上一版计分调整明细](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
+`2026.12.10.3` 的 137 张场景评测表含 4,562 个来源已公开的数值。另有 189 张作者原表保留受测配置、诊断指标和有效试次数，部分与场景表记录同一次实验。三项跨数据集估计和 15 项协议内推算可在榜单查看。硬件表列出两种设备的实时因子和显存，Daily-Omni 列出两种部署各 10 项指标。[上一版计分调整明细](./reviews/2026.12.05.17.md) · [数据与修订记录](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

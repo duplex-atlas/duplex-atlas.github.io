@@ -13,7 +13,10 @@
     "limits": "Track the checkpoint and per-test training overlap. The LiveKit budgets constrain waiting and the decision uses preceding assistant context. The 32B full MMSU result is from v1.3. The checkpoint outputs decisions or text. Complete voice systems require separately attributed evidence."
   },
   {
-    "family": ["turnbench-v2-eot", "turnbench-v2-int"],
+    "family": [
+      "turnbench-v2-eot",
+      "turnbench-v2-int"
+    ],
     "name": "Sesame · TurnBench component evaluation",
     "channels": [
       "https://turnbench.sesame.com/",
@@ -23,9 +26,13 @@
       "https://arxiv.org/abs/2608.25218",
       "https://arxiv.org/abs/2612.05869",
       "https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev",
-      "https://huggingface.co/datasets/mundo-ai/turn-benchmark-test"
+      "https://huggingface.co/datasets/mundo-ai/turn-benchmark-test",
+      "https://github.com/SesameAILabs/turnbench/commits/main/results/leaderboard-v2-test.json",
+      "https://spero.audio/blog/kuroko-2",
+      "https://ampixa.com/blog/beating-turnbench-v2-with-strictly-causal-wavlm-and-whisper/",
+      "https://github.com/Xsysrith/VesperASR/blob/main/TURNBENCH.md"
     ],
-    "finding": "The authors maintain separate end-of-turn and interruption component leaderboards. The v2 test tables rank per-frame probabilities by ROC AUC at a hidden decision point 0.200 s after an offset or onset. End-of-turn compares a shift with a hold during mutual silence. Interruption compares a takeover with a backchannel or non-content during overlap. The authors also publish AUC at 0 and 0.500 s and balanced accuracy at 0.200 s using a threshold chosen on dev.",
+    "finding": "Read both website tracks and their current JS submission data, plus the repository JSON. On December 10 the website lists thirteen components per track, including three independent submissions absent from the ten-row JSON. VesperASR documents a benchmark-specific interruption readout.",
     "limits": "The readout offset specifies when the evaluator samples a detector prediction. End-to-end playback, task execution and model latency require separate observations. The archived v1 track used event recall. Check the evaluator, protocol and test results together on each refresh."
   },
   {

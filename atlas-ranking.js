@@ -4,25 +4,30 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data)) {
   const metricGroups = {
-    interrupt: ["interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
+    interrupt: ["avAudioIsr", "avAudioNqrr", "mossTauYield",
+      "ckTurnYield", "interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
       "joiResumePause", "joiResumeInquiry", "ibAddressed"],
-    continuation: ["bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
+    continuation: ["avBcFir", "avBcSrr", "avBgFir", "avBgSrr", "mossTauBc", "mossTauTic", "mossTauOther",
+      "ckTurnContinue", "dwSbc", "sophonMmhmTakeover", "bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
       "mtLiveAck", "mtLiveSide"],
-    turn: ["timing", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "raonSessionTT", "raonSmoothTOR", "startBA", "stopBA", "start", "falseStart",
+    turn: ["avTurnTtr", "avPauseBir", "mossTurnFluency", "mossTauResponse", "mossTauIntr",
+      "dwTor2", "ckTurnHold", "ckTurnTake", "mpeFreshOnset", "timing", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "raonSessionTT", "raonSmoothTOR", "startBA", "stopBA", "start", "falseStart",
       "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass", "spekoOvertalk", "spekoEarlyAnswer", "ckTaskTurn", "rnCleanTurn",
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early",
       "amphTimelyTake", "amphNoResponse", "amphEarlyCut", "amphCandorPause", "amphSyntheticPause",
       "bayTurn3s", "d2PauseSuccess", "daWaitI", "daTakeI", "m3ChatTurn", "m3ChatPause", "m3QaTurn"],
-    latency: [ "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "rnAnswerTime", "toolS", "toolM", "annS", "annM",
+    latency: ["mossToolLatency",
+      "ckTurnReplySec", "ckTurnStopSec", "dwMedian", "avLatency",  "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "rnAnswerTime", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "amphTurnWordLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90",
       "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
       "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency", "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50",
       "mtLiveOnset", "mtLiveStop"],
-    dialogue: ["task", "f2Entity", "f2Correction", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
+    dialogue: ["jarvisNaturalness", "mossMultiInstruction", "mossEntityCorrSafety",
+      "avQuality", "avFollow", "mpeConditionalAnswer", "task", "f2Entity", "f2Correction", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
       "bayReplyQuality", "bayLlamaQa", "bayWebQa", "daWaitS", "daIgnoreS", "daTakeS", "d2Alpaca", "d2Common", "d2Wild", "vbAlpaca", "vbCommon", "vbWild",
       "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
       "actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent",
@@ -34,12 +39,13 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "mtIntegrate", "mtDisagreement", "mtAwareness", "mtRole", "mtFacilitator",
       "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
       "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
-    tools: ["pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
+    tools: ["jarvisTaskElo", "jarvisAirlineSuccess", "mossTauPass",
+      "dwTask", "avTool", "avArgs", "avPass", "shenExactArgs", "shenExactPass", "pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
       "f3EasyPass", "f3MediumPass", "f3HardPass", "amphTauOverall",
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler",
       "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
       "joiChangeWithdraw", "joiChangeAdd", "cellDirect", "cellEarlyHandoff", "cellLateHandoff", "ckTaskCompletion", "ckTaskHandling", "spekoConfirmedAction"],
-    control: ["silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
+    control: ["mpeSilence", "silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
       "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS",
       "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar", "cellAmbientSilent"]
   };
@@ -48,7 +54,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // scope. The main board has an additional independently scored ability.
   const boardCapabilities = [...capabilities, "extensions"];
   const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
-  metricGroups.extensions = ["daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
+  metricGroups.extensions = ["avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "dwPositive", "dwIgnore",
+      "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
     "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
   const capabilityFor = new Map();
   for (const [capability, metrics] of Object.entries(metricGroups)) {
@@ -59,7 +66,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // Another evaluation of either protocol must not silently enter a model's panel.
   const suites = [
     {report: "orig", overlapRunId: "f15-orig", toolRunId: "f3-orig"},
-    {report: "venus", overlapRunId: "f15-venus", toolRunId: "f3-venus"},
+    {report: "venus", overlapRunId: "f15-venus"},
     {report: "qwen", overlapRunId: "f15-qwen", toolRunId: "f3-qwen"},
     {report: "nemotron", overlapRunId: "f15-nemotron", toolRunId: "f3-nemotron"},
     {report: "openai", toolRunId: "f3-openai"}
@@ -324,27 +331,40 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
   }
   const additionalEvidence = {
-    interrupt: {act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
+    interrupt: {avDuplex:["avAudioIsr","avAudioNqrr"], mossTau:["mossTauYield"],
+      ckTurn:["ckTurnYield"],
+      act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
       instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual"],
       humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
-    continuation: {act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
+    continuation: {avDuplex:["avBcFir","avBcSrr","avBgFir","avBgSrr"], mossTau:["mossTauBc","mossTauTic","mossTauOther"],
+      ckTurn:["ckTurnContinue"], dwOmni:["dwSbc"], f10:["sophonMmhmTakeover"],
+      act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
       mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
+    turn: {avDuplex:["avTurnTtr","avPauseBir"], mossFdb2:["mossTurnFluency"], mossTau:["mossTauResponse","mossTauIntr"],
+      ckTurn:["ckTurnHold","ckTurnTake"], duplexMpe:["mpeFreshOnset"], dwOmni:["dwTor2"],
+      amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
+    dialogue: {jarvisBench:["jarvisNaturalness"], mossFdb2:["mossMultiInstruction","mossEntityCorrSafety"],
+      duplexMpe:["mpeConditionalAnswer"], asyncVoice:["avQuality","avFollow"],
+      f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
       interaction:["cohere"], mtalk:["mtWho"], joi:["omit"], instructS2S:["bayReplyQuality"], spokenQA:["bayLlamaQa", "bayWebQa"],
       platin:["platinHeard", "platinName", "platinNumber", "platinSpoken"],
       amphSpokenQA:["amphVbAlpaca", "amphVbCommon", "amphOabLlama", "amphOabWeb"], amphDelegation:["amphReportQuality"],
       voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"], voicebenchOfficial:["vbAlpaca", "vbCommon", "vbWild"],
       duplexActions:["daWaitS", "daIgnoreS", "daTakeS"], m3duplex:["m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"]},
-    tools: {f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
+    tools: {jarvisBench:["jarvisTaskElo","jarvisAirlineSuccess"], mossTau:["mossTauPass"],
+      shenExactTools:["toolf1","shenExactArgs","shenExactPass"], asyncVoice:["avTool","avArgs","avPass"], dwOmni:["dwTask"],
+      f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
       cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"],
       spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
-    control: {f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
+    control: {duplexMpe:["mpeSilence"],
+      f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
-    extensions: {vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
+    extensions: {avDuplex:["avVisualIsr","avVisualNqrr","avVisualFir","avVisualSrr","avVisualPrr","avVisualSprr"],
+      ckEQ:["ckEqToneResponse"], dwOmni:["dwPositive","dwIgnore"],
+      vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
       miniMeld:["meldEmotion"], miniAffectControl:["esdControl"], esdEmotionBaseline:esdJudges}
   };
   for (const [axis, families] of Object.entries(additionalEvidence)) {

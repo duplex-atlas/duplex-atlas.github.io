@@ -1,6 +1,9 @@
 [
   {
-    "family": ["amphionLive"],
+    "family": [
+      "amphionLive",
+      "amphionT4"
+    ],
     "name": "AmphionLive · duplex behavior, spoken QA and voice agent evaluations",
     "channels": [
       "https://arxiv.org/abs/2612.13684",
@@ -8,23 +11,36 @@
       "https://huggingface.co/AmphionLive",
       "https://amphionlive.github.io/",
       "https://live.fourhz.ai/app/info-report.js",
-      "https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/commits/main/README.md"
+      "https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/commits/main/README.md",
+      "https://ttsnavi.com/blog/amphionlive-full-duplex-voice-agent-80ms-emiliaduplex-colab-run/"
     ],
-    "finding": "The December 8 report measures four checkpoint sizes across FDB, spoken QA and voice-agent tasks. The project charts provide additional comparisons. The Talker model card reports single-session deployment memory.",
+    "finding": "The December 8 report measures four checkpoint sizes across FDB, spoken QA and voice-agent tasks. The project charts provide additional comparisons. The Talker model card reports single-session deployment memory. The December 10 TTS Navi run measures FP16 1.7B on a Colab T4 across two prompts, with first audio bytes at 1.41 s and 1.34 s from input end.",
     "limits": "Match checkpoint, evaluator, task set and backend before admitting a score. The paper and project charts differ on delegated τ-Voice 2.0 results. Keep both dated sources. Keep the decision interval, reply onset, interruption stop time and deployment memory distinct."
   },
   {
-    "family": ["sophonBba", "sophonV2Launch"],
+    "family": [
+      "sophonBba",
+      "sophonV2Launch",
+      "sophon29Paper",
+      "sophon29Card",
+      "sophon29VoiceIssue"
+    ],
     "name": "Adventists AI · Sophon-Realtime v2 (29B)",
     "channels": [
       "https://huggingface.co/spaces/adventists-ai/Sophon-Realtime-v2/commits/main",
       "https://huggingface.co/spaces/adventists-ai/Sophon-Realtime-v2/blob/main/README.md",
       "https://huggingface.co/api/collections/adventists-ai/sophon-realtime-6afb357253a3a8905ad758b0",
       "https://huggingface.co/api/models/adventists-ai/Sophon-Realtime-v2-29B",
-      "https://www.modelscope.cn/api/v1/models/AdventistsAI/Sophon-Realtime-v2-29B"
+      "https://www.modelscope.cn/api/v1/models/AdventistsAI/Sophon-Realtime-v2-29B",
+      "https://arxiv.org/abs/2612.12517",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B/commits/main",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B/raw/main/README.md",
+      "https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B/raw/main/eval/README.md",
+      "https://github.com/adventists-ai/sophon-realtime/commits/main/CHANGELOG.md",
+      "https://api.github.com/repos/MatthewCYM/VoiceBench/issues/39/comments"
     ],
-    "finding": "The December 7 demo release (fa0305b721936bf0f5ccb30b2c089470e6afc876, 10:42 UTC) reports 97.3 on Big Bench Audio for the 29B model. Its dedicated page uses the authors' v2 WebSocket service. The authors announced full precision, 4-bit and Apple silicon deployments.",
-    "limits": "The announcement gives neither trial-level results nor the tested precision and evaluator. On December 7 the listed Hugging Face weight repository returned HTTP 401 to anonymous requests and the ModelScope listing returned 404. Recheck for public weights, a detailed score table and a release identifier."
+    "finding": "The December 8 v1 report and public Apache-2.0 weights replace the launch-only listing. The Dec 10 model-card revision is 6c41cc54238f8db2c4e7a5f6155fc185493c6f2e. BBA spoken accuracy is 97.1% on the release, 97.6% at a fixed 0.2 s gate. The earlier announcement said 97.3%. Nine VoiceBench text-response measures are in Table 1.",
+    "limits": "Separate the 29B release, fixed gate, clause streaming and 32B v1. The December 8 VoiceBench submission repeats three paper results. The public weight, model-card and launch channels identify different artifacts. Emotion-tag frequency and the DuplexJev component’s paralinguistic result have separate scopes."
   },
   {
     "family": ["rightNowTurn", "rightNowBba", "rightNowResults"],
@@ -55,9 +71,10 @@
       "https://huggingface.co/datasets/adventists-ai/sophon-realtime-4b-compare",
       "https://huggingface.co/adventists-ai/Sophon-Realtime-32B-Flash",
       "https://huggingface.co/adventists-ai/Sophon-Realtime-v1",
-      "https://huggingface.co/higurashi-ai/Haru-4B"
+      "https://huggingface.co/higurashi-ai/Haru-4B",
+      "https://api.github.com/repos/MatthewCYM/VoiceBench/issues/39/comments"
     ],
-    "finding": "VoiceBench #39 reports a developer evaluation on the 32B text output with the 636-item AlpacaEval set. The parallel 4B comparison names its checkpoints, subsets, output modalities and judges. Issue #38 identifies Salesforce SOV-Omni-1 as the renamed Launa V1 entry.",
+    "finding": "VoiceBench #39 reports a developer evaluation on the 32B text output with the 636-item AlpacaEval set. The parallel 4B comparison names its checkpoints, subsets, output modalities and judges. Issue #38 identifies Salesforce SOV-Omni-1 as the renamed Launa V1 entry. The December 8 issue comment reports BBH 88.5, MMSU 82.3 and OpenBookQA 93.6 for v2; the official board had 47 unchanged rows.",
     "limits": "Check the current official board for acceptance or renaming. Deduplicate the same developer run when it appears there. Separate text grading, transcribed speech, nonverbal vocalization F1 and load-specific first audio. Keep the sampled VoiceBench and Big Bench Audio populations distinct."
   },
   {
@@ -137,5 +154,65 @@
     ],
     "finding": "Confirmed the VoiceBench authors' 47-system, nine-task public board with aggregate and ranks. D2 Tables 1–2 provide nine released streaming checkpoint variants on top of the six indexed comparisons, with three half-duplex controls in Table 2. D2 also publishes BF16 inference-time, encoder, control-signal and speech-quality diagnostics. NVIDIA's Table 3 supplies a separate six-system VoiceBench comparison.",
     "limits": "The official board includes text-output, cascaded and turn-based systems. D2 samples up to 200 items per task. The official VoiceChat V1 row does not identify a specific checkpoint. Separate denominator, configuration, and evaluator metadata are retained."
+  },
+  {
+    "family": [
+      "soniqoMeasured"
+    ],
+    "name": "Soniqo · TurnBench dev replays, SLURP routing and InstructTTSEval voice style",
+    "channels": [
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/commits/main",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/README.md",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/unified-ratings.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/results/turn-taking",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/results/tool-calling",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/results/voice-style",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/tool-calling-rejection.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-breakdown.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-common150.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-english-pilot5.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-runtime.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-judge-check.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/protocol"
+    ],
+    "finding": "At e0a72fb71592a28c6c3e6ec400ad7a1c4e5f2c1c the 50 per-run files include 16 turn configurations, 21 routing configurations and 13 speech-style configurations. The unified display catalogue omits the Alkove and SpeakRail turn replays. Keep the raw files on the watchlist.",
+    "limits": "The event-window scorer predates TurnBench’s December revision. Preserve splits, components, hosted deployments, gold transcript versus audio input, and language, sample sizes, missing judgements and provisional labels. Speech generation runtime uses Apple M5 Pro."
+  },
+  {
+    "family": [
+      "mossRelease",
+      "mossLaunch",
+      "mossFdb2",
+      "mossBba",
+      "mossTau"
+    ],
+    "name": "OpenMOSS · MOSS-Live six-benchmark release",
+    "channels": [
+      "https://github.com/OpenMOSS/MOSS-Live/commits/main",
+      "https://github.com/OpenMOSS/MOSS-Live/commits/main/README.md",
+      "https://raw.githubusercontent.com/OpenMOSS/MOSS-Live/main/README.md",
+      "https://raw.githubusercontent.com/OpenMOSS/MOSS-Live/main/README.zh-CN.md",
+      "https://raw.githubusercontent.com/OpenMOSS/MOSS-Live/main/docs/benchmarks.md",
+      "https://huggingface.co/blog/OpenMOSS-Team/moss-live",
+      "https://www.moss.cn/en/models/moss-live",
+      "https://platform.moss.cn/en/docs/scenarios/moss-live/"
+    ],
+    "finding": "The November 7 release at de618ada5845bb3b2018d4c74ce47d3445cda4b7 reports 36 native measures on six systems. Both language editions match at every numeric cell.",
+    "limits": "The comparison uses product names without dated baseline snapshots. FDB v3 tool success at 51% and semantic success at 66% have separate labels. The release gives no strict Pass@1 predicate, round logs or tool timing boundary."
+  },
+  {
+    "family": [
+      "avDuplex",
+      "avDuplexPaper"
+    ],
+    "name": "AV-DuplexBench · live audio and visual interaction",
+    "channels": [
+      "https://arxiv.org/abs/2612.11004",
+      "https://arxiv.org/html/2612.11004v1",
+      "https://github.com/SeerRay-Lab/AV-DuplexBench",
+      "https://api.github.com/repos/SeerRay-Lab/AV-DuplexBench/commits"
+    ],
+    "finding": "December 7 v1 reports 14 task-level measures and five aggregate scores for 13 configurations across nine tasks and 845 clips. The project URL in the paper returned 404 to unauthenticated requests on December 10.",
+    "limits": "Speaking-state rates use only the cases where each model answered Q1. Parakeet-v2 words and GPT-5 semantic spans determine the event outcome. Preserve the source of audio versus visual cues, the VAD-assisted configurations and archive availability. Task frequencies do not measure seconds-to-stop."
   }
 ]
