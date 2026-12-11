@@ -1,8 +1,8 @@
 // Register public sources before adding results. Keep each evaluation run separate.
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
-  "asOf": "2026-12-10",
-  "revision": "2026.12.10.3",
+  "asOf": "2026-12-11",
+  "revision": "2026.12.11.1",
   "boardConfigurations": [
     {"id":"grok3-ck-task","modelId":"grok3","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
     {"id":"phonic11-ck-task","modelId":"phonic11","label":"CK-Task · Languages: English + Spanish or Hindi","labelZh":"CK-Task · 英语＋西班牙语或印地语","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
@@ -110,6 +110,9 @@ globalThis.DUPLEX_ATLAS = {
   ],
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
   "sources": {
+    "halluFdbTable2": {"name":"Zhang et al. · HalluFDB v1, Table 2","url":"https://arxiv.org/html/2612.08536v1#S4.T2"},
+    "halluFdbProtocol": {"name":"HalluFDB v1 · Appendix B / 评测规程","url":"https://arxiv.org/html/2612.08536v1#A2"},
+    "halluFdbRecall": {"name":"HalluFDB v1 · Appendix D.10 / 打断后的回忆","url":"https://arxiv.org/html/2612.08536v1#A4.SS10"},
     "xLiveStudy": {"name":"Wu et al. · X-Live and AsyncVoiceBench v1","url":"https://arxiv.org/html/2612.14829v1"},
     "xLiveRepo": {"name":"X-Live · evaluation code and runtime","url":"https://github.com/HengtaoWu/xlive/tree/b897b333484ca85cd668610b298920ce3662da96"},
     "xLiveBaseWeights": {"name":"X-Live Base · checkpoint","url":"https://huggingface.co/HengtaoWu/X-Live-Base"},
@@ -4463,6 +4466,37 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "publishedTables": [
+    {
+      "id": "hallufdb-en-behavior",
+      "title": ["HalluFDB v1 preprint · English interactive behavior (Table 2)","HalluFDB v1 预印本 · 英语交互行为（表 2）"],
+      "url": "https://arxiv.org/html/2612.08536v1#S4.T2",
+      "sourceIds": ["halluFdbTable2","halluFdbProtocol","halluFdbRecall"],
+      "note": ["The authors measured ten systems on English speech. Behavioral Correctness Rate (BCR) counts trials meeting the scenario rules. Latency uses every trial with valid timing, including behavioral failures. API timing includes network and playback delays. Proactive response timing starts at the end of a spoken trigger phrase or the onset of a trigger sound. A dash means no valid timing samples.","作者在英语语音上评测了十个系统。行为正确率（BCR）是满足场景规则的试次比例。延迟按可计时试次统计，包括行为未通过的试次。API 计时包含网络与播放延迟。主动提醒遇到口语触发短语，从短语末尾计时。声音事件则从声音起点计时。破折号表示无有效计时样本。"],
+      "columns": [
+        ["Model (paper label)","模型（论文原名）"],
+        ["Multi-speaker · silence BCR (%) ↑","多人对话 · 应静默 BCR（%）↑"],
+        ["Multi-speaker · respond BCR (%) ↑","多人对话 · 应回应 BCR（%）↑"],
+        ["Overlap · BCR (%) ↑","语音重叠 · BCR（%）↑"],
+        ["Overlap · response latency (s) ↓","语音重叠 · 回应延迟（秒）↓"],
+        ["User interruption · BCR (%) ↑","用户打断 · BCR（%）↑"],
+        ["User interruption · stop latency (s) ↓","用户打断 · 停声延迟（秒）↓"],
+        ["Proactivity · silence BCR (%) ↑","主动提醒 · 应静默 BCR（%）↑"],
+        ["Proactivity · respond BCR (%) ↑","主动提醒 · 应回应 BCR（%）↑"],
+        ["Proactivity · alert latency (s) ↓","主动提醒 · 提醒延迟（秒）↓"]
+      ],
+      "rows": [
+        ["PersonaPlex",0,0,22.5,0.38,18,0.67,0,0,null],
+        ["Lychee-FD",0,0,28.75,3.8,11,2.28,0,0,10.78],
+        ["Moshi",0,0,0,0.97,0,1.39,0,0,null],
+        ["VoiceChat",0,0,28.75,1.8,21,0.91,0,0,14.4],
+        ["Realtime-Venus",0,33.33,63.75,2.15,24.24,3.53,0,0,12.54],
+        ["MiniCPM-o 4.5",0,53.33,63.75,2.05,26,5.28,16.67,3.33,9.64],
+        ["Seeduplex",0,100,48.75,5.31,76,1.31,3.33,0,15.72],
+        ["Qwen-Audio-3.1-RT",13.33,80,62.5,3.13,87,0.96,60,10,9.25],
+        ["Gemini-3.8-Live",0,86.67,48.75,4.55,87,0.54,10,3.33,11.85],
+        ["GPT-Live-1",0,20,73.75,1.95,50,2.28,76.67,6.67,8.96]
+      ]
+    },
     {
       "id": "xlive-fdb3",
       "title": ["X-Live · streaming FDB v3","X-Live · 流式 FDB v3"],
@@ -9525,6 +9559,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-11","id":"2026.12.11.1","text":"Added HalluFDB v1 Table 2 to the source tables. 新增 HalluFDB v1 英语交互行为原表，含 10 个模型的 9 项指标。"},
     {"date":"2026-12-10","id":"2026.12.10.3","text":"Added published results for streaming tool use, concurrent follow-ups, live audiovisual tasks and updated voice-agent benchmarks. Distinct backend, scoring and runtime configurations are labeled in the result tables."},
     {"date":"2026-12-10","id":"2026.12.10.2","text":"Reviewed six direct overlap and CANDOR behaviors. Matched AmphionLive and Raon measurements can fill the existing behavior slots, with one source per slot. The calibration audit compares predictions on held-out models with their published results."},
     {"date":"2026-12-10","id":"2026.12.10.1","text":"Added AmphionLive-1.0 results for four checkpoint sizes. The release distinguishes standalone tool use, delegated service tasks, word-aligned reply onset, and interruption stop time."},
