@@ -4,7 +4,7 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(__dirname, "../../../..");
-for (const file of ["atlas-data.js", "atlas-conditions.js", "atlas-transfer.js", "atlas-estimates.js", "atlas-extensions.js", "atlas-ranking.js"]) {
+for (const file of ["atlas-data.js", "atlas-conditions.js", "atlas-transfer.js", "atlas-estimates.js", "atlas-extensions.js", "atlas-ranking.js", "atlas-families.js"]) {
   require(path.join(root, file));
 }
 const data = globalThis.DUPLEX_ATLAS;
@@ -533,6 +533,30 @@ function auditExtensionRepeatedPanels() {
   }
 }
 
+function auditCollapsedBoard(rows) {
+  const groups = globalThis.groupAtlasVariants(rows, rows);
+  const rankedIds = rows.filter(row => row.rank !== null).map(row => row.id).sort();
+  assert.deepEqual(groups.flatMap(group => group.members.map(row => row.id)).sort(), rankedIds);
+  for (const group of groups) {
+    assert.equal(group.representative.score, Math.max(...group.members.map(row => row.score)));
+    assert.equal(group.rank, group.representative.rank);
+    if (group.members.length > 1) assert.ok(group.kinds.length, group.id);
+  }
+  const reversed = globalThis.groupAtlasVariants(rows, rows.slice().reverse());
+  assert.deepEqual(reversed.map(g => g.representative.id), groups.map(g => g.representative.id).reverse(),
+    "a column sort reorders the summaries by their displayed configurations");
+
+  const subset = rows.filter(row => ["amphionLive06b", "amphionLive4b"].includes(row.id));
+  const narrowed = globalThis.groupAtlasVariants(rows, subset);
+  assert.equal(narrowed.length, 1);
+  assert.deepEqual(narrowed[0].members.map(row => row.id), subset.map(row => row.id));
+  assert.equal(narrowed[0].representative.score, Math.max(...subset.map(row => row.score)));
+  for (const id of ["qao30", "qaudio"]) {
+    const entry = groups.find(group => group.members.some(row => row.id === id));
+    assert.ok(entry && entry.members.every(row => row.model.id === id), "different Qwen releases stay separate");
+  }
+}
+
 function auditRanks(rows) {
   const expected = [...rows].sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   let rank;
@@ -802,6 +826,7 @@ if (args.length > 1 || (args.length && ![...boardIds, ...ranking.models.map(m =>
 }
 for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean"]) {
   const rows = ranking.atlasBoard(basis, policy);
+  auditCollapsedBoard(rows);
   assert.deepEqual(new Set(rows.map(row => row.id)), new Set(boardIds));
   assert.equal(rows.length, boardIds.length);
   for (const row of rows) auditRow(row, basis, policy);

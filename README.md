@@ -4,6 +4,12 @@ English · [简体中文](./README.zh-CN.md)
 
 Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the Atlas composite leaderboard. [Atlas leaderboard](https://duplex-atlas.github.io/) · [FDB leaderboard](https://duplex-atlas.github.io/?board=fdb#leaderboard) · [Raw capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
 
+## Comparing sizes and reasoning settings
+
+When a release has multiple ranked sizes or reasoning settings, the main table shows the configuration with the highest composite under the current filters and scoring mode. Expand the row to compare each configuration’s global rank, score and sources. All ability scores and latency on the summary row belong to its displayed configuration. Distinct versions, backends and dedicated deployments keep separate entries.
+
+For example, standalone AmphionLive-1.0 expands to 0.6B, 1.7B, 4B and 9B. Gemini 3.1 Flash Live Preview expands to the general Atlas entry, whose thinking level is unspecified, and the two explicitly labeled settings. [Browse AmphionLive](https://duplex-atlas.github.io/?q=AmphionLive#leaderboard) · [Browse Gemini 3.1](https://duplex-atlas.github.io/?q=Gemini+3.1#leaderboard)
+
 ## December 11 leaderboard audit
 
 The board now ranks **207 tested configurations** after a review across seven abilities. OpenMOSS comparators, BRIDGE and Dong condition-level results, and distinct Gander and Kyutai configurations are linked to their measurements. Estimates show their validation errors. HalluFDB lists interruption behavior and stop time separately, with a qualitative recall example. [Score audit and all rank changes](./reviews/2026.12.11.2.md) · [HalluFDB results](https://duplex-atlas.github.io/?sourceTable=hallufdb-en-behavior#published) · [Interruption replay](https://duplex-atlas.github.io/#hallu-interruption)
@@ -90,7 +96,7 @@ Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 Daily-Omni qu
 
 **FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
-The library covers 109 model versions (59 open weights and 50 hosted APIs) and 26 research or human baselines. The Atlas board lists 210 model or configuration entries, with 207 ranked. 4 model versions have complete matched FDB three-part scores.
+The library covers 109 model versions (59 open weights and 50 hosted APIs) and 26 research or human baselines. Of 210 model or configuration entries, 207 have a comparable score and appear in 190 rows on the default collapsed board. 4 model versions have complete matched FDB three-part scores.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 

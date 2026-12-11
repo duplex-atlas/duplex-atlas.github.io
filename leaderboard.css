@@ -192,6 +192,32 @@ th[aria-sort] .board-sort-arrow { color: #fff }
   color:var(--muted); font-size:13px; text-decoration:underline dotted; text-underline-offset:3px
 }
 .board-atlas-table th, .board-atlas-table td { padding-inline: 10px }
+.board-variant-toggle {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 2px 6px;
+  width: 100%; min-height: 44px; align-content: center; padding: 2px 0;
+  border: 0; background: transparent; text-align: start; cursor: pointer;
+  color: #16233c; font: 670 17px/1.25 var(--sans);
+}
+.board-variant-toggle::before {
+  content: ""; grid-column: 1; grid-row: 1; align-self: start; justify-self: center;
+  width: 7px; height: 7px; margin-top: .32em;
+  border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor;
+  transform: rotate(-45deg); color: #4744a0;
+}
+.board-variant-toggle[aria-expanded="true"]::before { transform: rotate(45deg) }
+.board-variant-name, .board-variant-count { grid-column: 2; overflow-wrap: anywhere }
+.board-variant-count { color: #4b4a88; font: 600 12px/1.4 var(--sans) }
+.board-variant-toggle:hover .board-variant-name { color: var(--teal); text-decoration: underline; text-underline-offset: 3px }
+.board-variant-toggle:focus-visible { outline: 2px solid #5751a9; outline-offset: 2px; border-radius: 3px }
+.board-model .board-representative {
+  display: block; margin-block: 3px; text-align: start;
+  color: #47536a; font: 550 13px/1.35 var(--sans); overflow-wrap: anywhere;
+}
+.board-variant-setting { display: block; color: #47536a; font: 550 13px/1.35 var(--sans) }
+.board-atlas-table tbody tr[data-variant-member] > .board-model {
+  border-inline-start: 3px solid #b0a8d9; padding-inline-start: 16px; background: #f5f4fa;
+}
+.board-atlas-table tbody tr[data-variant-member][hidden] { display: none }
 .board-atlas-table td[data-col="overall"] { background: #eaf6f2 }
 .board-atlas-table td [data-inspect="atlas-score"] { color: var(--board-measured); font-size: 25px; font-weight: 700; line-height: 1.15; letter-spacing: -.025em }
 .board-scroll tr[data-rank] td[data-col="rank"] { color: #485570; font-family: var(--mono); font-size: 15px; text-align: center }

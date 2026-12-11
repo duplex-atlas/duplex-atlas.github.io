@@ -7,6 +7,7 @@
   const ranking = globalThis.buildAtlasRanking(data, estimates);
   const extensions = globalThis.buildAtlasExtensions(data);
   const boardCache = new Map();
+  const expandedVariants = new Set();
   const zh = document.documentElement.lang === "zh-CN";
   const t = (en, cn) => zh ? cn : en;
   const rawFormat = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 8});
@@ -532,13 +533,47 @@
       "在计表现分的直接实测中，按统一得分方向选出最低项") + (lowerIsBetter ? t(" · raw value, lower is better", " · 原始值，越低越好") : "");
     return line;
   }
+  function addVariantDisclosure(parent, variants, children) {
+    const identity = parent.querySelector(".board-model");
+    const name = zh ? variants.nameZh || variants.name : variants.name;
+    const count = children.length;
+    const kinds = variants.kinds;
+    const label = kinds.length !== 1 ? t(count + " configurations", count + " 个配置") :
+      kinds[0] === "thinking" ? t(count + " reasoning settings", count + " 个思考档位") :
+        t(count + " sizes", count + " 个尺寸");
+    const toggle = action("", "board-variant-toggle");
+    toggle.append(el("span", "board-variant-name", name), el("span", "board-variant-count", label));
+    toggle.dataset.variantToggle = variants.id;
+    toggle.setAttribute("aria-controls", children.map(child => child.id).join(" "));
+    identity.prepend(toggle);
+    const representative = identity.querySelector('[data-inspect="model"]');
+    const model = variants.representative.model;
+    const setting = globalThis.atlasVariantFor(model);
+    const shown = [setting?.size, zh ? setting?.thinkingZh || setting?.thinking : setting?.thinking].filter(Boolean).join(" · ");
+    representative.classList.add("board-representative");
+    representative.textContent = t("Shown · ", "本行 · ") + (shown || displayName(model));
+    representative.setAttribute("aria-label", displayName(model) + " · " + representative.textContent);
+    parent.dataset.variantGroup = variants.id;
+    parent.dataset.groupRank = variants.rank;
+    // A version can appear in multiple separate timing panels. Keep each
+    // disclosure attached to the set of configurations currently shown there.
+    const key = children.map(child => child.dataset.model).sort().join("/");
+    function show(open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      for (const child of children) child.hidden = !open;
+      if (open) expandedVariants.add(key);
+      else expandedVariants.delete(key);
+    }
+    show(expandedVariants.has(key));
+    toggle.addEventListener("click", () => show(toggle.getAttribute("aria-expanded") !== "true"));
+  }
   function atlasTable(title, note, entries) {
     const group = section(title, note);
     group.dataset.tier = entries[0].tier;
     const columns = [["rank", t("Rank", "名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
       ["overall", indexName], ...tableAxes.map(key => [key, dimensions[key]])];
     const {scroller, body} = makeTable(title, columns, "atlas", "overall");
-    for (const row of entries) {
+    function appendRow(row) {
       const {model} = row;
       const tr = body.insertRow();
       Object.assign(tr.dataset, {model:row.id, sourceModel:model.id, tier:row.tier, coverage:row.axisCount, measuredAbilities:row.measuredAxisCount,
@@ -647,6 +682,23 @@
         }
         if (state.basis === "mixed") appendEstimateButtons(cell, model, key);
       }
+      return tr;
+    }
+    for (const variants of globalThis.groupAtlasVariants([...atlasRows().values()], entries)) {
+      const parent = appendRow(variants.representative);
+      if (variants.members.length < 2) continue;
+      const children = variants.members.map(member => {
+        const child = appendRow(member);
+        child.id = "board-variant-" + member.id;
+        child.dataset.variantMember = variants.id;
+        const setting = globalThis.atlasVariantFor(member.model);
+        const thinking = zh ? setting?.thinkingZh || setting?.thinking : setting?.thinking;
+        if (thinking && !displayName(member.model).toLowerCase().includes(thinking.toLowerCase())) {
+          child.querySelector('[data-inspect="model"]').after(el("small", "board-variant-setting", thinking));
+        }
+        return child;
+      });
+      addVariantDisclosure(parent, variants, children);
     }
     group.append(scroller);
     return group;
@@ -658,6 +710,8 @@
     const board = atlasRows();
     const rows = list.map(model => board.get(boardId(model)));
     if (state.column === "latency") return latencyTables(rows);
+    const note = t("Expand a model to compare tested sizes or reasoning settings. The summary shows the highest Atlas score among the matching configurations and that configuration’s global rank.",
+      "展开模型可比较已收录的尺寸或思考档位。汇总行展示当前匹配配置中综合分最高的一项，名次为该配置的全榜名次。");
     if (state.column) {
       const key = state.column;
       const direction = tableDirection() === "asc" ? 1 : -1;
@@ -669,24 +723,12 @@
         return (Number.isFinite(v) ? direction * (v - w) : 0) ||
           (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a.model,b.model);
       });
-      return [atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
-        t("Rank is the global position for the selected score basis. Click a heading again to reverse the order.",
-          "名次为所选计分方式下的全局名次。再次点击同一表头可反向排序。"), rows)];
+      return [atlasTable(t("Atlas composite ranking", "Atlas 综合排名"), note, rows)];
     }
-    const sorted = rows.filter(row => row.rank).sort((a,b) => a.rank - b.rank || b.score - a.score || a.id.localeCompare(b.id));
-    const other = rows.filter(row => !row.rank).sort((a,b) => byName(a.model, b.model));
-    const groups = [];
-    if (sorted.length) {
-      const group = atlasTable(t("Atlas composite ranking", "Atlas 综合排名"),
-        t(`Seven abilities share ${performanceBudget} performance points equally. Open a score for its behaviors, direct evidence and sources.`,
-          `七项能力均分 ${performanceBudget} 分表现预算。点开分数，可查看各个行为的得分、实测背书及来源。`), sorted);
-      group.querySelector(".board-section-head").append(link(t("Qwen and Gemini scoring examples", "Qwen 与 Gemini 计分算例"), "#atlas-method"));
-      groups.push(group);
-    }
-    if (other.length) groups.push(atlasTable(t("Without a comparable score", "暂无可比总分"),
-      t("Open the available measurements to inspect missing inputs or differences in the tested configuration.",
-        "点开已有实测，可核对缺失指标和受测配置差异。"), other));
-    return groups;
+    rows.sort((a,b) => a.rank - b.rank || b.score - a.score || a.id.localeCompare(b.id));
+    const group = atlasTable(t("Atlas composite ranking", "Atlas 综合排名"), note, rows);
+    group.querySelector(".board-section-head").append(link(t("Qwen and Gemini scoring examples", "Qwen 与 Gemini 计分算例"), "#atlas-method"));
+    return [group];
   }
   function latencyTables(rows) {
     const panels = new Map(), missing = [];
@@ -948,9 +990,13 @@
     }
     find("board-search").value = state.q;
     const words = state.q.trim().normalize("NFKC").toLowerCase().split(/\s+/);
-    const candidates = atlas && !withinExperiment ? [...boardModels.values()] : ranking.models;
+    const mainBoard = atlas && !withinExperiment ? atlasRows() : null;
+    const candidates = mainBoard ? [...boardModels.values()] : ranking.models;
     const list = candidates.filter(model => {
-      const name = [model.name, model.boardConfig?.label, model.boardConfig?.labelZh, model.profile.provider, ...(model.profile.aliases || [])].join(" ").normalize("NFKC").toLowerCase();
+      if (mainBoard && !mainBoard.get(boardId(model))?.rank) return false;
+      const variant = mainBoard ? globalThis.atlasVariantFor(model) : null;
+      const name = [model.name, model.boardConfig?.label, model.boardConfig?.labelZh, model.profile.provider, ...(model.profile.aliases || []),
+        variant?.name, variant?.nameZh, variant?.size, variant?.thinking, variant?.thinkingZh].join(" ").normalize("NFKC").toLowerCase();
       return (state.access === "all" || model.access === state.access) && words.every(word => name.includes(word));
     });
     const shortcuts = find("board-calculated-links");
@@ -971,16 +1017,17 @@
     }
     calculations.hidden = !shortcuts.childElementCount;
     if (atlas && !withinExperiment) {
-      const board = atlasRows();
-      const shown = list.map(model => board.get(boardId(model)));
-      const ranked = shown.filter(row => row.rank).length;
+      const shown = list.map(model => mainBoard.get(boardId(model)));
+      const grouped = globalThis.groupAtlasVariants([...mainBoard.values()], shown);
       const count = find("board-count");
-      count.textContent = t(ranked + " ranked · " + list.length + " model versions and configurations", ranked + " 个有排名 · 共 " + list.length + " 个模型版本及配置");
+      const configurationCount = t(list.length + (list.length === 1 ? " ranked configuration" : " ranked configurations"),
+        list.length + " 个有排名的配置");
+      count.textContent = state.column === "latency" ? configurationCount :
+        t(grouped.length + (grouped.length === 1 ? " row" : " rows"), grouped.length + " 行") + " · " + configurationCount;
       const filters = [state.q.trim(), state.access === "all" ? "" : accessNames[state.access]].filter(Boolean);
       if (filters.length) {
         const summary = filters.join(" · ");
-        count.textContent = t("Showing " + list.length + " matching “" + summary + "” · ranks are global",
-          "「" + summary + "」匹配 " + list.length + " 项 · 显示全榜名次");
+        count.append(t(" matching “" + summary + "”", "匹配「" + summary + "」"));
         const fullBoard = new URL(location.href);
         fullBoard.search = "";
         if (state.basis !== defaults.basis) fullBoard.searchParams.set("basis", state.basis);

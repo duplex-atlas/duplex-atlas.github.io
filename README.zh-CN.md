@@ -4,6 +4,12 @@
 
 Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [七项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
+## 主榜如何展示尺寸和思考档位
+
+同一发布版本有多个已计分尺寸或思考档位时，主表先显示当前筛选和计分方式下综合分最高的配置。展开行可对照各配置的原始全榜名次、分数和实测来源。折叠行的能力分与延迟都来自所示配置。不同版本分别占行，明确使用不同后端或专属部署的结果也分别展示。
+
+例如 AmphionLive-1.0 独立前端可展开 0.6B、1.7B、4B、9B。Gemini 3.1 Flash Live Preview 的原榜汇总行和两条明确档位的记录可一起展开。汇总行标明档位未披露。[查看 AmphionLive](https://duplex-atlas.github.io/zh/?q=AmphionLive#leaderboard) · [查看 Gemini 3.1](https://duplex-atlas.github.io/zh/?q=Gemini+3.1#leaderboard)
+
 ## 12 月 11 日主榜复核
 
 复核七项能力后，主榜现有 **207 个受测配置**。补录 OpenMOSS 对照、BRIDGE 与 Dong 的分行为实测，以及 Gander 和 Kyutai 的独立配置。每项推算标明来源与验证误差。HalluFDB 分开列打断行为与停声延迟，只有单一案例的已播内容回忆保留定性说明。[分数及完整名次变动](./reviews/2026.12.11.2.md) · [HalluFDB 原表](https://duplex-atlas.github.io/zh/?sourceTable=hallufdb-en-behavior#published) · [打断回放口径](https://duplex-atlas.github.io/zh/#hallu-interruption)
@@ -90,7 +96,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-模型库收录 109 个模型版本（59 个开放权重、50 个托管 API）及 26 个研究或人类基线。主榜列出 210 个模型或配置，其中 207 个有名次。4 个模型版本具备完整的 FDB 三项综合分。
+模型库收录 109 个模型版本（59 个开放权重、50 个托管 API）及 26 个研究或人类基线。210 个模型或配置中有 207 个具备可比总分，默认主榜折叠为 190 行。4 个模型版本具备完整的 FDB 三项综合分。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
