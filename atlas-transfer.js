@@ -65,6 +65,38 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
       maxAbsError:folds.length ? Math.max(...folds.map(item => item.absError)) : null};
   }
 
+  function neighborErrors(folds, neighbors) {
+    const ids = new Set(neighbors.map(a=>a.modelId));
+    const sample = folds.filter(fold=>ids.has(fold.modelId));
+    if (sample.length !== ids.size) return null;
+    return {count:sample.length,mae:mean(sample.map(f=>f.absError)),
+      copy:mean(sample.map(f=>f.identityAbsError)),targetMean:mean(sample.map(f=>f.baselineAbsError))};
+  }
+
+  function beatsBoth(error) {
+    return error && error.mae < error.copy && error.mae < error.targetMean;
+  }
+
+  function externalRange(spec) {
+    if (!spec.externalChecks) return null;
+    const sourceValues = [];
+    for (const [id,models] of Object.entries(spec.externalChecks.runs)) {
+      const run = runs.get(id);
+      if (!run) continue;
+      for (const model of models) {
+        const source = observed(run,model,spec.source.metricId), target = observed(run,model,spec.target.metricId);
+        if (source !== null && target !== null) sourceValues.push(source);
+      }
+    }
+    const t = spec.externalChecks.table;
+    const table = data.publishedTables.find(item=>item.id===t.id);
+    for (const row of table?.rows || []) {
+      if (t.models.includes(row[0]) && Number.isFinite(row[t.sourceColumn]) && Number.isFinite(row[t.targetColumn]))
+        sourceValues.push(row[t.sourceColumn]*t.scale);
+    }
+    return sourceValues.length ? {count:sourceValues.length,min:Math.min(...sourceValues),max:Math.max(...sourceValues)} : null;
+  }
+
   function sameConfiguration(sourceRun, targetRun, modelId, spec) {
     const registry = globalThis.atlasConditions;
     if (!registry?.configFor) return false;
@@ -108,6 +140,11 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     const diagnostic = {id:spec.id, published:[], withheld:[], excludedAnchors:[]};
     diagnostics.push(diagnostic);
     const sourceTables = resolveEndpoint(spec.source), targetTables = resolveEndpoint(spec.target);
+    // Some papers publish the exact complement of the source endpoint. Keep
+    // their original cell, use it only for named candidates, and preserve the
+    // source link and arithmetic without creating a duplicate measured row.
+    const complements = Object.entries(spec.candidateComplements || {}).map(([id,metricId]) =>
+      ({run:runs.get(id),metricId}));
     const sourceId = spec.source.metricId, targetId = spec.target.metricId;
     const differentDatasets = spec.source.datasetId && spec.target.datasetId && spec.source.datasetId !== spec.target.datasetId;
     if (!differentDatasets || !sourceTables || !targetTables ||
@@ -117,11 +154,14 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     }
     const sourceMetric = data.metrics[sourceId], targetMetric = data.metrics[targetId];
     if (sourceMetric?.unit !== "%" || targetMetric?.unit !== "%" ||
-        sourceMetric.direction !== targetMetric.direction) {
+        sourceMetric.direction !== targetMetric.direction || complements.some(({run,metricId}) =>
+          !run?.metrics.includes(metricId) || data.metrics[metricId]?.unit !== "%" ||
+          !["down", "up"].includes(data.metrics[metricId].direction) ||
+          data.metrics[metricId].direction === sourceMetric.direction)) {
       diagnostic.reason = "scale";
       continue;
     }
-    const sourceIds = [...new Set([...sourceTables,...targetTables].map(run => run.citation)
+    const sourceIds = [...new Set([...sourceTables,...targetTables,...complements.map(item => item.run)].map(run => run.citation)
       .concat(spec.sourceIds || []))];
     if (!sourceIds.every(id => data.sources[id]?.url)) {
       diagnostic.reason = "sources";
@@ -170,14 +210,23 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     }
     const min = Math.min(...anchors.map(anchor => anchor.source));
     const max = Math.max(...anchors.map(anchor => anchor.source));
+    const independentRange = externalRange(spec);
     const targetFamilies = new Set(targetTables.map(table => table.family));
     const targetRuns = data.runs.filter(run => targetFamilies.has(run.family) && run.metrics.includes(targetId));
-    for (const modelId of models) {
+    const candidates = new Set([...models, ...complements.flatMap(({run}) => run.rows.map(row => row.model))]);
+    for (const modelId of candidates) {
       if (!isModel(modelId) || (spec.eligibleIds && !spec.eligibleIds.includes(modelId))) continue;
       if (targetRuns.some(run => observed(run, modelId, targetId) !== null)) continue;
-      const sourceResults = measurements(sourceTables,modelId,sourceId,spec.candidateRuns?.[modelId]);
+      const chosenRun = spec.candidateRuns?.[modelId];
+      const sourceResults = measurements(sourceTables,modelId,sourceId,chosenRun);
+      for (const {run,metricId} of complements) {
+        if (run.id !== chosenRun) continue;
+        const rawValue = observed(run,modelId,metricId);
+        if (rawValue !== null) sourceResults.push({run,value:Number((100-rawValue).toFixed(10)),
+          sourceObservation:{runId:run.id,metricId,value:rawValue}});
+      }
       if (sourceResults.length !== 1) continue;
-      const {run:sourceRun,value} = sourceResults[0];
+      const {run:sourceRun,value,sourceObservation} = sourceResults[0];
       const {offset,anchors:neighbors} = fit(anchors, value, estimator);
       const distance = Math.min(...anchors.map(anchor => Math.abs(value-anchor.source)));
       const maxDistance = spec.maxDistance ?? (single ? 0 : Infinity);
@@ -186,13 +235,21 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
         diagnostic.withheld.push(modelId);
         continue;
       }
+      const localValidation = estimator === "local-median" ? {
+        model:neighborErrors(validation.folds,neighbors),provider:neighborErrors(validation.familyFolds,neighbors)
+      } : null;
+      const rankEligible = !single && validation.mae < validation.identityMae &&
+        validation.familyMae < validation.familyIdentityMae &&
+        (!localValidation || (beatsBoth(localValidation.model) && beatsBoth(localValidation.provider)));
       const transfer = {source:{...spec.source,runId:sourceRun.id}, target:{...spec.target,runId:targetTables[0].id}, sourceValue:value, offset,
+        ...(sourceObservation ? {sourceObservation} : {}),rankEligible,localValidation,independentRange,
         mode:single ? "single-anchor" : "multi-anchor", estimator, anchors:neighbors,
         calibrationAnchors:anchors, anchorCount:anchors.length, validation};
       const parts = neighbors.map(anchor => "(" + fmt(anchor.target) + " − " + fmt(anchor.source) + ")");
       const shift = estimator === "local-median" ? "median(" + parts.join(", ") + ")" :
         single ? parts[0] : "[" + parts.join(" + ") + "] / " + parts.length;
-      const formula = fmt(value) + " + " + shift + " ≈ " + fmt(prediction) + "%";
+      const input = sourceObservation ? "(100 − " + fmt(sourceObservation.value) + ")" : fmt(value);
+      const formula = input + " + " + shift + " ≈ " + fmt(prediction) + "%";
       rows.push({id:spec.id, metricId:spec.id, modelId, ability:spec.ability,
         label:spec.label, shortLabel:spec.shortLabel, note:spec.note,
         kind:"transfer", status:"cross-dataset", unit:"%", value:prediction, runId:sourceRun.id,
@@ -201,7 +258,7 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
           "按来源分数选最接近的三个共同模型，第三位并列的全部计入。取这些模型的目标分减来源分的中位数，加到本模型的来源实测百分比上。"] : [
           "Add the mean target-minus-source difference among common model versions to this model’s observed source percentage.",
           "取共同模型各自在目标与来源数据集上的百分比差，求平均后，加到本模型的来源实测百分比上。"],
-        components:[{metricId:sourceId,runId:sourceRun.id,value}], sourceIds, formula, transfer});
+        components:[sourceObservation || {metricId:sourceId,runId:sourceRun.id,value}], sourceIds, formula, transfer});
       diagnostic.published.push(modelId);
     }
   }

@@ -210,5 +210,17 @@
     ],
     "finding": "December 10: both official manuals document qwen-audio-4.0-realtime-preview as a hosted full-duplex speech frontend selected by session.model, with duplex turn detection.",
     "limits": "The 3.1 Live gateway identifier in the connection URL is distinct from the frontend snapshot. The DuplexAct-Bench runner ships an adapter without adding this frontend to the author scores."
+  },
+  {
+    "family": [
+      "halluFdb"
+    ],
+    "name": "HalluFDB preprint · revisions, interaction behavior and recall examples",
+    "channels": [
+      "https://arxiv.org/abs/2612.08536",
+      "https://arxiv.org/html/2612.08536v1#S4.T2"
+    ],
+    "finding": "The English Table 2 gives behavior-rule success and three time boundaries for ten systems. Appendix D.10 illustrates one interrupted-list recall error.",
+    "limits": "INT-04 combines pause and interruption rules. Recall has no reported aggregate denominator. Preserve exact deployment and valid timing sample scope."
   }
 ]

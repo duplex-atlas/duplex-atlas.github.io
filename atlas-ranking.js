@@ -4,21 +4,21 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data)) {
   const metricGroups = {
-    interrupt: ["avAudioIsr", "avAudioNqrr", "mossTauYield",
+    interrupt: ["hallInterrupt", "avAudioIsr", "avAudioNqrr", "mossTauYield",
       "ckTurnYield", "interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
-      "joiResumePause", "joiResumeInquiry", "ibAddressed"],
+      "joiResumePause", "joiResumeInquiry", "ibAddressed", "bridgeShiftJoint", "daShiftJoint"],
     continuation: ["avBcFir", "avBcSrr", "avBgFir", "avBgSrr", "mossTauBc", "mossTauTic", "mossTauOther",
       "ckTurnContinue", "dwSbc", "sophonMmhmTakeover", "bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
-      "mtLiveAck", "mtLiveSide"],
-    turn: ["avTurnTtr", "avPauseBir", "mossTurnFluency", "mossTauResponse", "mossTauIntr",
+      "mtLiveAck", "mtLiveSide", "bridgeAckJoint", "bridgeSideJoint", "bridgeBackgroundJoint"],
+    turn: ["hallOverlap", "hallMultiRespond", "avTurnTtr", "avPauseBir", "mossTurnFluency", "mossTauResponse", "mossTauIntr",
       "dwTor2", "ckTurnHold", "ckTurnTake", "mpeFreshOnset", "timing", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "raonSessionTT", "raonSmoothTOR", "startBA", "stopBA", "start", "falseStart",
       "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass", "spekoOvertalk", "spekoEarlyAnswer", "ckTaskTurn", "rnCleanTurn",
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early",
       "amphTimelyTake", "amphNoResponse", "amphEarlyCut", "amphCandorPause", "amphSyntheticPause",
       "bayTurn3s", "d2PauseSuccess", "daWaitI", "daTakeI", "m3ChatTurn", "m3ChatPause", "m3QaTurn"],
-    latency: ["mossToolLatency",
+    latency: ["hallOverlapSeconds", "hallStopSeconds", "hallAlertSeconds", "mossToolLatency",
       "ckTurnReplySec", "ckTurnStopSec", "dwMedian", "avLatency",  "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "rnAnswerTime", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "amphTurnWordLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90",
@@ -45,8 +45,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler",
       "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
       "joiChangeWithdraw", "joiChangeAdd", "cellDirect", "cellEarlyHandoff", "cellLateHandoff", "ckTaskCompletion", "ckTaskHandling", "spekoConfirmedAction"],
-    control: ["mpeSilence", "silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
-      "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS",
+    control: ["hallMultiSilence", "hallWatchSilence", "hallWatchAlert", "mpeSilence", "silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
+      "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daAffirmativeI", "bridgeAffirmativeJoint", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS",
       "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar", "cellAmbientSilent"]
   };
   const capabilities = Object.keys(metricGroups);
@@ -267,18 +267,22 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     interrupt: [
       scenario("newRequest", "Answer the interrupting request", "回应打断时提出的新请求",
         nativeRoutes(referenceMeasures.interrupt, metric("interaction", "ibInterruptPass"),
-          metric("f15Raon", "interrupt"), metric("amphionFdb15", "interrupt"))),
+          metric("f15Raon", "interrupt"), metric("amphionFdb15", "interrupt"),
+          metric("act", "userN"), metric("duplexActions", "bridgeShiftJoint"),
+          metric("duplexActions", "daShiftJoint"))),
       scenario("selectiveYield", "Distinguish an interruption from a backchannel in group speech", "多人对话中分辨打断与附和",
         metric("multi", "stopBA"))
     ],
     continuation: [
       scenario("acknowledgment", "Stay on track after a listener acknowledgment", "听者附和后继续回答",
         nativeRoutes(referenceMeasures.continuation, metric("interaction", "ibUserBcPass"),
-          metric("f15Raon", "bc"), metric("amphionFdb15", "bc"))),
+          metric("f15Raon", "bc"), metric("amphionFdb15", "bc"), metric("duplexActions", "bridgeAckJoint"))),
       scenario("sideTalk", "Continue when the user addresses someone else", "用户转向旁人说话时继续回答",
-        nativeRoutes(metric("f15", "side"), metric("f15Raon", "side"), metric("amphionFdb15", "side"))),
+        nativeRoutes(metric("f15", "side"), metric("f15Raon", "side"), metric("amphionFdb15", "side"),
+          metric("duplexActions", "bridgeSideJoint"))),
       scenario("backgroundSpeech", "Continue through background speech", "出现背景人声时继续回答",
-        nativeRoutes(metric("f15", "bg"), metric("f15Raon", "bg"), metric("amphionFdb15", "bg")))
+        nativeRoutes(metric("f15", "bg"), metric("f15Raon", "bg"), metric("amphionFdb15", "bg"),
+          metric("duplexActions", "bridgeBackgroundJoint")))
     ],
     turn: [
       scenario("replyWindow", "Start inside the reply window", "在规定窗口内开口", referenceMeasures.turn),
@@ -303,7 +307,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     control: [
       scenario("instructedSilence", "Stay silent on request", "按要求保持静默", metric("act", "silentP"), metric("act", "silentI")),
       scenario("proactiveStart", "Speak when the context calls for it", "情境需要时主动开口", metric("act", "initN")),
-      scenario("listenerFeedback", "Give a brief acknowledgment as the listener", "作为听者适时简短附和", metric("interaction", "ibAgentBcPass"))
+      scenario("listenerFeedback", "Give a brief acknowledgment as the listener", "作为听者适时简短附和",
+        nativeRoutes(metric("interaction", "ibAgentBcPass"), metric("act", "actBcN"),
+          metric("duplexActions", "daAffirmativeI"), metric("bridgeListenerBase", "bridgeAffirmativeJoint")))
     ],
     extensions: [
       scenario("visualQA", "Answer questions about a complete audio–video clip", "根据完整的音视频片段回答问题",
@@ -375,6 +381,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
 
   // All four tasks were run for each named build. The single aggregate certifies
   // both abilities and never enters either performance grid.
+  // HalluFDB reports joint scenario rules. They establish direct participation
+  // without filling a semantic-answer, natural-endpoint or initiation slot.
+  for (const [metric, axis] of Object.entries({hallInterrupt:"interrupt", hallOverlap:"turn",
+    hallMultiRespond:"turn", hallWatchSilence:"control", hallWatchAlert:"control", hallMultiSilence:"control"})) {
+    endorsementAxes.set("halluFdb/" + metric, axis);
+  }
   endorsementAxes.set("sophonFdbV1/sophonFdbFourTaskMean", ["turn", "interrupt"]);
 
   function isAttributedCopy(reading, modelId) {
@@ -441,6 +453,16 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return input.repeatSelection?.usedRunIds || [input.sourceRunId];
   }
 
+  function rankableTransfer(transfer) {
+    const audit = transfer?.validation;
+    const better = (error, identity, baseline) => [error, identity, baseline].every(Number.isFinite) &&
+      error < identity && error < baseline;
+    return transfer?.rankEligible === true && transfer.mode === "multi-anchor" && transfer.anchorCount >= 2 &&
+      audit?.folds?.length === transfer.anchorCount && audit.familyFolds?.length === transfer.anchorCount &&
+      better(audit.mae, audit.identityMae, audit.baselineMae) &&
+      better(audit.familyMae, audit.familyIdentityMae, audit.familyBaselineMae);
+  }
+
   function boardInput(model, axis, protocol, includeEstimates, selectedInputs, repeatPolicy) {
     const alternatives = Array.isArray(protocol) ? protocol : [protocol];
     for (const {family, metricId} of alternatives) {
@@ -484,7 +506,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         sourceMetricId = metricId;
       } else {
         const matching = includeEstimates ? (estimates?.byModel.get(model.id) || []).filter(row =>
-          row.transfer?.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
+          rankableTransfer(row.transfer) && row.transfer.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
           (family !== "visoff" || eligiblePerformanceRow(runs.get(row.transfer.target.runId), model.id)) &&
           (!model.allowedRuns || [row.transfer.target.runId, row.transfer.source.runId]
             .every(id => model.allowedRuns.has(id)))) : [];
@@ -495,7 +517,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         estimateId = estimate.id;
         runId = estimate.transfer.target.runId;
         sourceRunId = estimate.transfer.source.runId;
-        sourceMetricId = estimate.transfer.source.metricId;
+        sourceMetricId = estimate.transfer.sourceObservation?.metricId || estimate.transfer.source.metricId;
       }
       if (!Number.isFinite(raw) || raw < 0 || raw > 100) return null;
       const scope = metricId === "f3EasyPass" ? singleStepShare : 1;

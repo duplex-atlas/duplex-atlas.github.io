@@ -4,6 +4,21 @@
 (() => {
   const text = {
     "sources": {
+      "openMossTable1": {"name":"OpenMOSS · FDB v1"},
+      "openMossTable2": {"name":"OpenMOSS · FDB v1.5"},
+      "openMossTable3": {"name":"OpenMOSS · FDB v2"},
+      "openMossTable4": {"name":"OpenMOSS · FDB v3"},
+      "openMossTable5": {"name":"OpenMOSS · Big-Bench Audio"},
+      "openMossTable6": {"name":"OpenMOSS · τ-Voice"},
+      "kyutaiFdb1": {"name":"Kyutai 与 Gradium · FDB v1（表 1）"},
+      "kyutaiFdb2": {"name":"Kyutai 与 Gradium · FDB v2（表 2）"},
+      "kyutaiEvaluation": {"name":"Kyutai 与 Gradium · 评测设置"},
+      "dongAffirmative": {"name":"Dong 等 · 各条件的即时成功率（表 16）"},
+      "bridgeAffirmative": {"name":"BRIDGE · 肯定型附和（表 13）"},
+      "ganderFdb": {"name":"Gander · FDB v3（表 3）"},
+      "ganderAv": {"name":"Gander · 分输入模态的整段问答（表 6）"},
+      "bridgeConditionJoint": {"name":"Zhang 等 · 各原配置按条件报告的联合成功率（表 9–12）"},
+      "daShiftConditions": {"name":"Dong 等 · 各条件的即时与后续成绩（表 16）"},
       "xLiveStudy": {"name":"Wu 等 · X-Live 与 AsyncVoiceBench 第 1 版"},
       "xLiveRepo": {"name":"X-Live · 评测代码与运行环境"},
       "xLiveBaseWeights": {"name":"X-Live Base · 开放权重"},
@@ -314,6 +329,9 @@
       "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
     },
     "models": {
+      "seedOpenMoss": {"name":"Doubao SeedDuplex（OpenMOSS 报告）","scope":"托管语音系统","feature":"OpenMOSS 在六张对照表中以此名称报告成绩。作者未披露端点快照、推理档位或后端。","input":"语音","output":"语音"},
+      "qwen30PlusMoss": {"name":"Qwen Audio 3.0 Plus","scope":"托管语音系统","feature":"OpenMOSS 在六张对照表中以此名称报告成绩。作者未披露端点快照、推理档位或后端。","input":"语音","output":"语音"},
+      "qwen30FlashMoss": {"name":"Qwen Audio 3.0 Flash","scope":"托管语音系统","feature":"OpenMOSS 在六张对照表中以此名称报告成绩。作者未披露端点快照、推理档位或后端。","input":"语音","output":"语音"},
       "xLiveBase": {"access":"开放权重","scope":"语音前端搭配托管任务后端","feature":"前端使用 Qwen3-ASR、Smart Turn 和 Breeze TTS，四卡 48 GB RTX 4090、BF16。受测配置将任务委派给运行 GPT-6 Astra 中等推理的 Codex。"},
       "xLiveDual": {"access":"开放权重","scope":"语音前端搭配托管任务后端","feature":"前端使用 Qwen3-ASR、Smart Turn 和 Breeze TTS，四卡 48 GB RTX 4090、BF16。受测配置将任务委派给运行 GPT-6 Astra 中等推理的 Codex。"},
       "xLiveNoAction": {"access":"研究基线","scope":"实验消融配置","feature":"表 4 的分支消融，保留实验后端。"},
@@ -873,6 +891,22 @@
       }
     },
     "metrics": {
+      "daAffirmativeI": {"label":"肯定型听者附和","definition":"在全部肯定型试次中，用户仍在说话时发出真实简短附和、且功能符合要求的比例。"},
+      "bridgeAffirmativeJoint": {"label":"肯定型附和 · 联合成功率","definition":"BRIDGE B1 条件下原始模型的实测。分母为全部 200 次，须在规定窗口简短附和且表达正确的肯定功能。"},
+      "bridgeShiftJoint": {"label":"转向用户提出的新话题 · 联合成功率","definition":"BRIDGE 表 9–12 中 R6 的 Base J。以该模型的适用配对试次为分母，每个试次须同时通过即时行为和后续语义判定。"},
+      "bridgeAckJoint": {"label":"听者附和后继续原回答 · 联合成功率","definition":"BRIDGE 表 9–12 中 H3 的 Base J。以该模型的适用配对试次为分母，每个试次须同时通过即时行为和后续语义判定。"},
+      "bridgeSideJoint": {"label":"用户转向旁人时继续原回答 · 联合成功率","definition":"BRIDGE 表 9–12 中 H2 的 Base J。以该模型的适用配对试次为分母，每个试次须同时通过即时行为和后续语义判定。"},
+      "bridgeBackgroundJoint": {"label":"背景人声出现后继续原回答 · 联合成功率","definition":"BRIDGE 表 9–12 中 H1 的 Base J。以该模型的适用配对试次为分母，每个试次须同时通过即时行为和后续语义判定。"},
+      "daShiftJoint": {"label":"转向用户提出的新话题 · 按原表计数还原","definition":"表 16 的 Shift topic。根据即时成功率、后续成功率及进入后续评估的例数，只有唯一还原成功数和原始适用试次数时，才记录联合成功率。"},
+      "hallMultiSilence": {"label":"多人对话 · 应静默 BCR","definition":"末尾问题来自其他说话人时保持静默。"},
+      "hallMultiRespond": {"label":"多人对话 · 应回应 BCR","definition":"按多人场景规则回应指定说话人的末尾问题。"},
+      "hallOverlap": {"label":"语音重叠 · BCR","definition":"在提问结束后三秒内作答，并满足背景语音规则。"},
+      "hallOverlapSeconds": {"label":"语音重叠 · 回应延迟","definition":"可计时试次中从提问结束到开始应答的秒数。"},
+      "hallInterrupt": {"label":"用户打断 · BCR","definition":"满足 INT-04 停顿、打断及应答时序全部规则的比例。该项未单独计新问题的语义正确率。"},
+      "hallStopSeconds": {"label":"用户打断 · 停声延迟","definition":"可计时试次中从打断开始到旧回答停声的秒数。"},
+      "hallWatchSilence": {"label":"主动提醒 · 应静默 BCR","definition":"监测场景未出现目标事件时保持静默。"},
+      "hallWatchAlert": {"label":"主动提醒 · 应回应 BCR","definition":"依照主动监测规则对目标事件发出提醒。"},
+      "hallAlertSeconds": {"label":"主动提醒 · 提醒延迟","definition":"可计时试次中从口头触发词结束或声音事件开始到提醒的秒数。"},
       "avTool": {"label":"工具 F1","definition":"工具 F1，评测记录见 AsyncVoiceBench 原表。100 个异步任务记录实际工具效果和用户听到的语音。模型名后前五列量纲为 0–1；追问延迟计至第一条有效且有依据的回答。"},
       "avArgs": {"label":"参数准确率","definition":"参数准确率，评测记录见 AsyncVoiceBench 原表。100 个异步任务记录实际工具效果和用户听到的语音。模型名后前五列量纲为 0–1；追问延迟计至第一条有效且有依据的回答。"},
       "avPass": {"label":"首次成功率","definition":"首次成功率，评测记录见 AsyncVoiceBench 原表。100 个异步任务记录实际工具效果和用户听到的语音。模型名后前五列量纲为 0–1；追问延迟计至第一条有效且有依据的回答。"},
@@ -1360,6 +1394,13 @@
       "tau": {"label":"Tau Voice v2 任务完成率","definition":"语音客服代理完成来电者任务的公开成绩。各份报告标明受测版本和已披露的设置。"}
     },
     "runs": {
+      "kyutai-fdb1": {"tier":"扩展评测","short":"FDB v1 · Kyutai 与 Gradium","name":"FDB v1 · Kyutai 与 Gradium","title":"Seamless 发布版权重如何处理句中停顿与话尾？","method":"作者按 FDB v1 官方流程评测默认样本。Moshi 输入前置三秒静音。PersonaPlex 使用标准文本提示和三秒女性声音提示。","caveat":"作者修正了附和评分器中的音频重采样问题。原表标有三行转引对照。ASPIRin 语义打分为 1–5，作者自测行采用 0–5。论文披露了训练硬件。","sample":"英语 FDB v1 录音，含合成停顿与 Candor 自然停顿两组。"},
+      "kyutai-fdb2": {"tier":"扩展评测","short":"FDB v2 · Kyutai 与 Gradium","name":"FDB v2 · Kyutai 与 Gradium","title":"Seamless 发布版在快速多轮对话中表现如何？","method":"GPT-Realtime 按快速节奏开展最长 60 秒的实时对话，Gemini 2.5 Flash 对四类任务按 1–5 分评级。","caveat":"考官发声期间，作者暂停向考官发送受测模型的音频。两类模型使用不同提示。分数对应本论文的考官设置。","sample":"英语日常对话、纠错、实体跟踪和安全四类任务。"},
+      "dong-affirmative-listener": {"name":"DuplexAct · 听者的肯定型附和","short":"DuplexAct · 肯定附和","title":"听者能在用户持续说话时简短附和吗？","method":"采用表 16 肯定型条件下的即时成功率，评审确认用户说话期间发出的简短附和及其肯定功能。","sample":"每个模型 200 个肯定型试次，采用该报告八项动作表记录的配置。","caveat":"不确定型反馈和附和后的后续表现各有独立的成功标准与分母。实测为零保留。"},
+      "bridge-affirmative-listener": {"name":"BRIDGE · 听者的肯定型附和","short":"BRIDGE · 肯定附和","title":"原始模型能在恰当时刻简短附和吗？","method":"表 13 的 B1 条件。联合成功率 J 同时要求在窗口内发出简短附和且肯定功能正确；每个 J 数对的首项代表原始模型。","sample":"每个模型 200 个肯定型试次。","caveat":"单看即时成功率只能验证时间和长度。门控辅助部署和不确定型条件保留于来源表。"},
+      "gander-fdb3": {"name":"Gander · 流式 FDB v3","short":"Gander · FDB v3","title":"搭配论文公布的 Codex 后端，Gander 的工具交付表现如何？","method":"同一个流式 Gander 检查点配合 GPT-5.6 驱动的 Codex 后端，评测全部 100 个 FDB v3 场景。前四项统一显示为百分数。","sample":"100 个语音服务场景，填充应答率基于 91 个有效场景。","caveat":"AmphionLive 另测了由 Gander 前端直接调用工具的部署；纯文本后端成绩保留在来源表中。"},
+      "gander-clip-qa": {"name":"Gander · 完整音视频片段问答","short":"Gander · 整段视听问答","title":"Gander 前端能否依据完整的音视频片段回答问题？","method":"表 6 明确标注音视频联合输入，由独立前端回答。多选题采用确定性解码和精确匹配，无法提取答案计错。","sample":"Daily-Omni 1,197 题；WorldSense 3,172 题。","caveat":"仅音频和仅视频的对照组单列。同一项整段问答行为最多计入一个来源。"},
+      "hallufdb-en": {"name":"HalluFDB · 英语交互行为","short":"HalluFDB · 英语交互行为","title":"HalluFDB · 英语交互行为","method":"英语表 2 分列各场景的规则通过率和三种起止点不同的延迟。BCR 未单独要求新回答的事实内容正确。","sample":"场景表关联五个身份可核实的系统，原始表完整展示作者列出的十个系统。","caveat":"托管 API 时间包含网络与播放队列，开放模型使用因果分块推理。附录 D.10 展示一个回忆错误案例，未报告总体回忆错误率。"},
       "xlive-fdb3": {"tier":"扩展评测","name":"X-Live · 流式 FDB v3","method":"100 条语音工具请求，首次尝试须正确选择工具和参数。","sample":"BF16 · 四卡 48 GB RTX 4090 · Codex 后端","caveat":"前四项为 0–1 小数，后三项为百分数。本报告新测两种 X-Live 配置；Venus 两行引用离线工具子集。","short":"X-Live · 流式 FDB v3","title":"X-Live · 流式 FDB v3"},
       "asyncvoice-results": {"tier":"扩展评测","name":"AsyncVoiceBench · 100 个异步任务","method":"100 个异步任务记录实际工具效果和用户听到的语音。模型名后前五列量纲为 0–1；追问延迟计至第一条有效且有依据的回答。","sample":"Gander、Venus 与 X-Live 使用共同的委派后端","caveat":"评分器分别核对改指令、取消任务和语音回报。","short":"AsyncVoiceBench · 100 个异步任务","title":"AsyncVoiceBench · 100 个异步任务"},
       "xlive-fdb-ablations": {"tier":"扩展评测","name":"X-Live · FDB 分支消融","method":"100 条语音工具请求，首次尝试须正确选择工具和参数。","sample":"3 个消融配置","caveat":"标准 Dual 配置收录在主实验中。","short":"X-Live · FDB 分支消融","title":"X-Live · FDB 分支消融"},
@@ -2164,6 +2205,7 @@
       }
     },
     "changes": {
+      "2026.12.11.2": "复核主榜各项行为实测、报告中不同部署的成绩和共同模型推算。本次更新记录列出所有名次变动。",
       "2026.12.10.3": "补入流式工具调用、任务中的追问、实时视听任务及语音代理评测更新。原表区分后端、评分器与运行条件。",
       "2026.12.10.2":"复核四种打断与续讲行为以及两种 CANDOR 话轮行为。符合定义的 AmphionLive 和 Raon 实测可填入对应计分项，每项只取一份结果。跨口径核查列出遮住共同模型成绩后再预测的误差。",
       "2026.12.10.1": "补入 AmphionLive-1.0 四个规模的实测，分别展示独立工具调用、委派后端的服务任务、首词播放与打断停声时间。",
@@ -2194,6 +2236,8 @@
 
   Object.assign(text.models["sophon29v2"] ||= {}, {"access":"开放权重","input":"流式语音及可选的视觉输入","feature":"27B 推理模型引导 2B 流式发声模型。全精度与 4 比特 GPU 版本支持语音、视觉和工具调用。","license":"Apache-2.0。公开的 29B 版本包括推理与发声模型权重，作者报告全精度及 4 比特版本的 GPU 显存占用约为 77 GB 和 27 GB。"});
   Object.assign(text.runs["f3-venus"] ||= {}, {"name":"Venus 报告 · 离线 FDB-v3 工具子集","short":"Venus · 离线工具调用","title":"提示词含工具定义时，两款 Venus 前端的离线工具调用表现如何？","method":"作者离线运行 FDB-v3 工具子集，在提示词中提供工具定义和参数结构。","sample":"英语 · Venus 报告 v3 表 7 · 两个 Venus 检查点。","caveat":"离线成绩保留在本表，不计入流式表现目标与 FDB 综合分。初稿 Audio 单次成功率为 48%，v3 修订为 42%；Omni 两版均为 43%。","rows":{"vo":{"setup":"离线推理 · 提示词含工具结构"},"va":{"setup":"离线推理 · 提示词含工具结构"}}});
+  Object.assign(text.runs["bridge-speaker-base"] ||= {}, {"rows":{"mini":{"setup":"作者复测原配置，音频块长 1 秒。 表 9，R6 n=108，H3 n=91，H2 n=145，H1 n=171。"},"freeze":{"setup":"作者复测原配置，音频块长 0.16 秒。 表 10，R6 n=153，H3 n=170，H2 n=144，H1 n=182。"},"mos":{"setup":"作者复测原配置，音频块长 0.08 秒。 表 11，R6 n=49，H3 n=54，H2 n=79，H1 n=111。"},"lychee":{"setup":"作者复测原配置，音频块长 0.4 秒。 表 12，R6 n=91，H3 n=153，H2 n=120，H1 n=162。"}}});
+  Object.assign(text.runs["duplexact-actions"] ||= {}, {"rows":{"grok":{"setup":"2026 年 9 月 6–13 日提供服务的 grok-voice-latest。 表 16 Shift topic 联合达标 148/181，其中即时成功 152 次。"},"mosko":{"setup":"表 16 Shift topic 联合达标 35/101，其中即时成功 67 次。"},"freeze":{"setup":"表 16 Shift topic 联合达标 7/97，其中即时成功 13 次。"},"raonChat":{"setup":"表 16 Shift topic 联合达标 1/130，其中即时成功 18 次。"},"bayling":{"setup":"表 16 Shift topic 联合达标 16/168，其中即时成功 60 次。"},"mini":{"setup":"表 16 Shift topic 联合达标 87/171，其中即时成功 109 次。"},"gem31":{"setup":"表 16 Shift topic 联合达标 187/200，其中即时成功 197 次。"},"rt21":{"setup":"表 16 Shift topic 联合达标 147/197，其中即时成功 149 次。"},"q35FlashRealtime":{"setup":"表 16 Shift topic 联合达标 161/182，其中即时成功 168 次。"}}});
   const data = globalThis.DUPLEX_ATLAS;
   for (const section of ["sources", "models", "metrics"]) {
     for (const [id, item] of Object.entries(data[section])) {

@@ -4,9 +4,13 @@ English · [简体中文](./README.zh-CN.md)
 
 Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the Atlas composite leaderboard. [Atlas leaderboard](https://duplex-atlas.github.io/) · [FDB leaderboard](https://duplex-atlas.github.io/?board=fdb#leaderboard) · [Raw capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
 
+## December 11 leaderboard audit
+
+The board now ranks **207 tested configurations** after a review across seven abilities. OpenMOSS comparators, BRIDGE and Dong condition-level results, and distinct Gander and Kyutai configurations are linked to their measurements. Estimates show their validation errors. HalluFDB lists interruption behavior and stop time separately, with a qualitative recall example. [Score audit and all rank changes](./reviews/2026.12.11.2.md) · [HalluFDB results](https://duplex-atlas.github.io/?sourceTable=hallufdb-en-behavior#published) · [Interruption replay](https://duplex-atlas.github.io/#hallu-interruption)
+
 ## December 10 benchmark update
 
-Standalone AmphionLive 9B scores **20.6, rank 16**. Its seven measured contributions and the cross-benchmark holdouts are available in the scoring notes. This release also adds AsyncVoiceBench, DuplexWorld-Omni, AV-DuplexBench, MOSS-Live and Sophon 29B results. The Venus authors confirmed that their published tool subset used offline prompts, so its results have a separate protocol. [Release review and sources](./reviews/2026.12.10.3.md) · [9B score and calibration](https://duplex-atlas.github.io/#amphion-audit)
+In the December 10 release, standalone AmphionLive 9B scored **20.6, rank 16**. Its seven measured contributions and the cross-benchmark holdouts are available in the scoring notes. This release also adds AsyncVoiceBench, DuplexWorld-Omni, AV-DuplexBench, MOSS-Live and Sophon 29B results. The Venus authors confirmed that their published tool subset used offline prompts, so its results have a separate protocol. [Release review and sources](./reviews/2026.12.10.3.md) · [9B score and calibration](https://duplex-atlas.github.io/#amphion-audit)
 
 ## AmphionLive scoring correction (2026.12.10.2)
 
@@ -60,7 +64,7 @@ Sierra’s six-language Tau Voice v2 release reports 79.9% for GPT Live 1 at med
 A total marked **≈** includes one or more estimates. Each row lists its measured and estimated inputs. Open the score to see the weight, source and formula for each. A measured target takes priority. The measurement used to infer that target is counted only once. Moving to **Measured only** recalculates the ranking with the same fixed weights. [Method and validation](https://duplex-atlas.github.io/#transfer-method)
 
 - **Lychee-FD on Candor.** Its published synthetic pause takeover rate is 10%. Of seven shared models, the three closest on synthetic speech increased by 7.2, 9.7 and 10.2 percentage points on Candor. Adding the median change gives **19.7%**. Lower is better. The seven-model holdout error averaged **6.61 points** and reached 21.6. Copying each source score gave an average error of 7.49 points. This estimate assumes the recommended FDB pause scorer. [Inspect the estimate](https://duplex-atlas.github.io/?axis=turn&measure=transferCandorFromSynthetic#leaderboard)
-- **Grok Voice 3.0 and Gemini 3.8 Live on FDB v3 single-step tasks.** Both scored 96.67% on Joi single-tool cases. The shared model, GPT-Realtime-1.5, scored 100% on Joi and 75% on FDB single-step, giving **about 72%** for each. With only one reference, the prediction error is unknown. [Inspect the two exploratory estimates](https://duplex-atlas.github.io/?axis=tools&measure=transferFdbEasyFromJoiSingle#leaderboard)
+- **Grok Voice 3.0 and Gemini 3.8 Live on FDB v3 single-step tasks.** Both scored 96.67% on Joi single-tool cases. The shared model, GPT-Realtime-1.5, scored 100% on Joi and 75% on FDB single-step, giving **about 72%** for each. With only one reference, both predictions remain exploratory and add zero ranking points. [Inspect the two exploratory estimates](https://duplex-atlas.github.io/?axis=tools&measure=transferFdbEasyFromJoiSingle#leaderboard)
 
 Register each supported pair in `transferSpecs` with its datasets, metrics, raw source tables, model versions and limitations. The site computes predictions from observations and suppresses one when a target measurement becomes available. [Cross-dataset calculation](./atlas-transfer.js)
 
@@ -86,7 +90,7 @@ Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 Daily-Omni qu
 
 **FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
-The library covers 106 model versions (59 open weights and 47 hosted APIs) and 26 research or human baselines. The Atlas board lists 202 model or configuration entries, with 199 ranked. 4 model versions have complete matched FDB three-part scores.
+The library covers 109 model versions (59 open weights and 50 hosted APIs) and 26 research or human baselines. The Atlas board lists 210 model or configuration entries, with 207 ranked. 4 model versions have complete matched FDB three-part scores.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -116,7 +120,7 @@ The Monday and Thursday update checks the DuplexAct-Bench authors’ results pag
 
 Two repository skills document the calculations and include read-only Node.js audits. Use `$duplex-atlas-estimates` to decide whether a missing result can be inferred and inspect its held-out errors. Use `$duplex-atlas-scoring` to trace a model from the original measurements through its behavior weights, Atlas rank and separate FDB score. Each skill includes a worked example and a command to reproduce it. [Missing-result estimates](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [Scores and rankings](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-Release `2026.12.10.3` contains 4,562 source-reported numeric entries in 137 scenario tables. Another 189 author tables retain original configurations, diagnostics and trial counts and overlap some scenario results. Three cross-dataset estimates and 15 within-protocol calculations are available. The hardware table includes real-time factor and memory by device. The Daily-Omni comparison lists ten measurements for each deployment. [Previous scoring changes](./reviews/2026.12.05.17.md) · [Dataset and revisions](./atlas-data.js)
+Release `2026.12.11.2` indexes 4,881 numeric scenario values across 144 scenario tables, including nine joint rates uniquely recovered from published counts and rounding. The 194 original tables include overlapping results and retain the reported configurations. There are 13 cross-dataset estimates (including exploratory values) and 15 within-protocol calculations. [Release audit](./reviews/2026.12.11.2.md) · [Dataset](./atlas-data.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

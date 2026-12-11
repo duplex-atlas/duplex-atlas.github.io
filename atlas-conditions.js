@@ -3,7 +3,7 @@
 // Comparisons describe the systems as tested. A model's access or licence in
 // the library does not establish how a particular paper ran that model.
 globalThis.atlasConditions = (() => {
-  const timeMetrics = new Set(["lycheeStop", "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "mtLiveOnset", "mtLiveStop", "stop", "reply", "smoothLatency", "jint", "toolS", "toolM",
+  const timeMetrics = new Set(["hallOverlapSeconds", "hallStopSeconds", "hallAlertSeconds", "lycheeStop", "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "mtLiveOnset", "mtLiveStop", "stop", "reply", "smoothLatency", "jint", "toolS", "toolM",
     "annS", "annM", "ibOnsetMs", "f3CompletionLatency", "f3FirstWord", "f3FirstCall", "firstAudio",
     "mptStopP50", "mptStopP10", "mptStopP90", "mptOnsetP50", "mptOnsetP10", "mptOnsetP90",
     "bayStopSec", "d2TurnLatency", "d2InterruptLatency", "hwLatency", "hdDelay", "daYieldLatency", "daInterruptOffset", "daRecoverLatency",

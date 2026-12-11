@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-11",
-  "revision": "2026.12.11.1",
+  "revision": "2026.12.11.2",
   "boardConfigurations": [
     {"id":"grok3-ck-task","modelId":"grok3","label":"CK-Task · Reasoning high","labelZh":"CK-Task · 高推理","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
     {"id":"phonic11-ck-task","modelId":"phonic11","label":"CK-Task · Languages: English + Spanish or Hindi","labelZh":"CK-Task · 英语＋西班牙语或印地语","sourceIds":["cekuraTask"],"runIds":["ck-task-configurations"],"alongsideDefault":true},
@@ -106,10 +106,30 @@ globalThis.DUPLEX_ATLAS = {
     {"id":"gem4-avduplex","modelId":"gem4","label":"AV-DuplexBench · report configuration","labelZh":"AV-DuplexBench · 报告配置","runIds":["avduplex-main"],"sourceIds":["avDuplexPaper"],"alongsideDefault":true},
     {"id":"mossLive-avduplex","modelId":"mossLive","label":"AV-DuplexBench · report configuration","labelZh":"AV-DuplexBench · 报告配置","runIds":["avduplex-main"],"sourceIds":["avDuplexPaper"],"alongsideDefault":true},
     {"id":"gptlive11-jarvis","modelId":"gptlive11","label":"GPT 6.2 Sol (medium) · Jarvis Bench","labelZh":"GPT 6.2 Sol（中）· Jarvis Bench","sourceIds":["jarvisVoiceArena","jarvisSourceData"],"runIds":["jarvis-human-calls"],"alongsideDefault":true},
-    {"id":"gem38Extended-jarvis","modelId":"gem38Extended","label":"Extended Thinking (high) · Jarvis Bench","labelZh":"Extended Thinking（高）· Jarvis Bench","sourceIds":["jarvisVoiceArena","jarvisSourceData"],"runIds":["jarvis-human-calls"],"alongsideDefault":true}
+    {"id":"gem38Extended-jarvis","modelId":"gem38Extended","label":"Extended Thinking (high) · Jarvis Bench","labelZh":"Extended Thinking（高）· Jarvis Bench","sourceIds":["jarvisVoiceArena","jarvisSourceData"],"runIds":["jarvis-human-calls"],"alongsideDefault":true},
+    {"id":"rt21-openmoss","modelId":"rt21","label":"OpenMOSS · hosted comparison","labelZh":"OpenMOSS · 托管系统对照","sourceIds":["mossRelease"],"runIds":["moss-fdb1","moss-fdb15","moss-fdb2","moss-fdb3","moss-bba","moss-tau"],"alongsideDefault":true},
+    {"id":"gptlive-openmoss","modelId":"gptlive","label":"OpenMOSS · hosted comparison","labelZh":"OpenMOSS · 托管系统对照","sourceIds":["mossRelease"],"runIds":["moss-fdb1","moss-fdb15","moss-fdb2","moss-fdb3","moss-bba","moss-tau"],"alongsideDefault":true},
+    {"id":"gander-author-codex","modelId":"gander","alongsideDefault":true,"label":"Gander report · Codex GPT-5.6","labelZh":"Gander 作者报告 · Codex GPT-5.6","runIds":["gander-fdb3"],"sourceIds":["ganderFdb"]},
+    {"modelId":"gem38","id":"gem38-hallufdb","label":"HalluFDB · English API trials","labelZh":"HalluFDB · 英语 API 实测","sourceIds":["halluFdbTable2","halluFdbProtocol"],"runIds":["hallufdb-en"],"alongsideDefault":true},
+    {"modelId":"gptlive","id":"gptlive-hallufdb","label":"HalluFDB · English API trials","labelZh":"HalluFDB · 英语 API 实测","sourceIds":["halluFdbTable2","halluFdbProtocol"],"runIds":["hallufdb-en"],"alongsideDefault":true}
   ],
   "boardEvidenceOnlyRuns": {"gptlive":["f10-openai","f15-openai","aa-speech-speed"]},
   "sources": {
+    "openMossTable1": {"name":"OpenMOSS · FDB v1","url":"https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v1"},
+    "openMossTable2": {"name":"OpenMOSS · FDB v1.5","url":"https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v15"},
+    "openMossTable3": {"name":"OpenMOSS · FDB v2","url":"https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v2"},
+    "openMossTable4": {"name":"OpenMOSS · FDB v3","url":"https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v3"},
+    "openMossTable5": {"name":"OpenMOSS · Big-Bench Audio","url":"https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#big-bench-audio"},
+    "openMossTable6": {"name":"OpenMOSS · τ-Voice","url":"https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#τ-voice"},
+    "kyutaiFdb1": {"name":"Kyutai and Gradium · FDB v1 (Table 1)","url":"https://arxiv.org/html/2606.11167v1#S5.T1"},
+    "kyutaiFdb2": {"name":"Kyutai and Gradium · FDB v2 (Table 2)","url":"https://arxiv.org/html/2606.11167v1#S5.T2"},
+    "kyutaiEvaluation": {"name":"Kyutai and Gradium · evaluation settings","url":"https://arxiv.org/html/2606.11167v1#A2"},
+    "dongAffirmative": {"name":"Dong et al. · immediate success by condition (Table 16)","url":"https://arxiv.org/html/2610.17738v1#A5.T16"},
+    "bridgeAffirmative": {"name":"BRIDGE · affirmative backchannels (Table 13)","url":"https://arxiv.org/html/2612.07578v1#A1.T13"},
+    "ganderFdb": {"name":"Gander · FDB v3 (Table 3)","url":"https://arxiv.org/html/2609.08977v3#S5.T3"},
+    "ganderAv": {"name":"Gander · clip QA by input modality (Table 6)","url":"https://arxiv.org/html/2609.08977v3#S5.T6"},
+    "bridgeConditionJoint": {"name":"Zhang et al. · native joint successes by condition (Tables 9–12)","url":"https://arxiv.org/html/2612.07578v1#A1"},
+    "daShiftConditions": {"name":"Dong et al. · condition results (Table 16)","url":"https://arxiv.org/html/2610.17738v1#A5.T16"},
     "halluFdbTable2": {"name":"Zhang et al. · HalluFDB v1, Table 2","url":"https://arxiv.org/html/2612.08536v1#S4.T2"},
     "halluFdbProtocol": {"name":"HalluFDB v1 · Appendix B / 评测规程","url":"https://arxiv.org/html/2612.08536v1#A2"},
     "halluFdbRecall": {"name":"HalluFDB v1 · Appendix D.10 / 打断后的回忆","url":"https://arxiv.org/html/2612.08536v1#A4.SS10"},
@@ -426,6 +446,9 @@ globalThis.DUPLEX_ATLAS = {
     "qa3": {"name":"Qwen-Audio-3.1 · FDB v3 (Table 11)","url":"https://arxiv.org/html/2609.25176v1#S6.T11"}
   },
   "models": {
+    "seedOpenMoss": {"name":"Doubao SeedDuplex (OpenMOSS report)","provider":"ByteDance","access":"Hosted API","scope":"Hosted speech system","feature":"OpenMOSS evaluated this named system in six comparison tables. The table does not give a dated endpoint, reasoning setting or backend.","input":"Speech","output":"Speech","sources":["mossRelease"]},
+    "qwen30PlusMoss": {"name":"Qwen Audio 3.0 Plus","provider":"Qwen","access":"Hosted API","scope":"Hosted speech system","feature":"OpenMOSS evaluated this named system in six comparison tables. The table does not give a dated endpoint, reasoning setting or backend.","input":"Speech","output":"Speech","sources":["mossRelease"]},
+    "qwen30FlashMoss": {"name":"Qwen Audio 3.0 Flash","provider":"Qwen","access":"Hosted API","scope":"Hosted speech system","feature":"OpenMOSS evaluated this named system in six comparison tables. The table does not give a dated endpoint, reasoning setting or backend.","input":"Speech","output":"Speech","sources":["mossRelease"]},
     "xLiveBase": {"name":"X-Live System (Base) · Codex","provider":"X-Live team","access":"Open weights","scope":"Speech frontend with hosted task backend","feature":"Qwen3-ASR, Smart Turn and Breeze TTS with the Base frontend. The tested system delegates to Codex with GPT-6 Astra at medium effort; the frontend uses BF16 and four 48 GB RTX 4090 GPUs.","sources":["xLiveBaseWeights","xLiveStudy","xLiveRepo"]},
     "xLiveDual": {"name":"X-Live System (Dual) · Codex","provider":"X-Live team","access":"Open weights","scope":"Speech frontend with hosted task backend","feature":"Qwen3-ASR, Smart Turn and Breeze TTS with the Dual frontend. The tested system delegates to Codex with GPT-6 Astra at medium effort; the frontend uses BF16 and four 48 GB RTX 4090 GPUs.","sources":["xLiveDualWeights","xLiveStudy","xLiveRepo"]},
     "xLiveNoAction": {"name":"X-Live Dual · w/o Action Embedding · Codex","provider":"X-Live team","access":"Research baseline","scope":"Experimental branch ablation","feature":"Experimental frontend configuration from Table 4, using the same backend.","sources":["xLiveStudy"]},
@@ -447,7 +470,7 @@ globalThis.DUPLEX_ATLAS = {
     "amphionLive17b": {"name":"AmphionLive-1.0-1.7B","provider":"Amphion team","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech with interleaved typed text","output":"Streaming speech and tool calls","feature":"The frontend listens while speaking and can call tools directly or delegate work to a backend. It checks for turn changes every 0.08 s.","data":"EmiliaDuplex includes 55.8k generated hours of two-channel dialogue across ten languages.","recipe":"Three training stages align the audio projector, teach speech recognition and adapt Qwen3-1.7B for duplex interaction using LoRA. The frontend shares a streaming Talker with the other sizes.","license":"Apache-2.0 for the released contributions and the Qwen backbone. The MiMo chat template retains its MIT terms.","sources":["amphionLive17bCard","amphionLive","amphionRepo","amphionTalker"]},
     "amphionLive06b": {"name":"AmphionLive-1.0-0.6B","provider":"Amphion team","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech with interleaved typed text","output":"Streaming speech and tool calls","feature":"The smallest checkpoint is a scaling-study baseline. The frontend listens while speaking and can call tools directly or delegate work to a backend. It checks for turn changes every 0.08 s.","data":"EmiliaDuplex includes 55.8k generated hours of two-channel dialogue across ten languages.","recipe":"Three training stages align the audio projector, teach speech recognition and adapt Qwen3-0.6B for duplex interaction using LoRA. The frontend shares a streaming Talker with the other sizes.","license":"Apache-2.0 for the released contributions and the Qwen backbone. The MiMo chat template retains its MIT terms.","sources":["amphionLive06bCard","amphionLive","amphionRepo","amphionTalker"]},
     "seedDuplex30": {"name":"SeedDuplex 3.0","provider":"ByteDance Seed","access":"Hosted API","scope":"Real-time speech","feature":"Amphion evaluated this hosted version on live turn-taking, pause handling and four overlap scenarios.","input":"Live speech","output":"Spoken replies","data":"The comparison report identifies the tested service and protocol.","recipe":"The experiment uses the hosted service.","license":"See the service provider for the applicable terms.","sources":["amphionFdb1","amphionFdb15"]},
-    "gander": {"name":"Gander","provider":"Gander team","access":"Open weights","scope":"Full-duplex multimodal agent","input":"Speech, video and text","output":"Speech, text and delegated work","feature":"An open-weight MiniCPM-o 4.5 derivative with a streaming Thinker and Talker. The AmphionLive report evaluates direct and backend-assisted configurations.","sources":["amphGanderCard","amphionLive"],"license":"The released model card lists Apache-2.0."},
+    "gander": {"name":"Gander","provider":"Gander team","access":"Open weights","scope":"Full-duplex multimodal agent","input":"Speech, video and text","output":"Speech, text and delegated work","feature":"An open-weight MiniCPM-o 4.5 derivative with a streaming Thinker and Talker. The AmphionLive report evaluates direct and backend-assisted configurations.","sources":["amphGanderCard","amphionLive","ganderFdb","ganderAv"],"license":"The released model card lists Apache-2.0."},
     "funAudioChat8b": {"name":"Fun-Audio-Chat-8B","provider":"FunAudioLLM","access":"Open weights","scope":"Turn-based speech agent with VAD","input":"Caller speech","output":"Speech and tool calls","feature":"Table 1 identifies a turn-based system using voice activity detection. The report evaluates its live interaction alongside full-duplex systems.","sources":["amphFunRepo","amphionLive"],"license":"The released model card lists Apache-2.0."},
     "qAudio31Plus": {"name":"Qwen Audio 3.1 Realtime Plus","provider":"Qwen","access":"Hosted API","scope":"Realtime speech API · Plus","input":"Caller speech","output":"Speech and tool calls","feature":"The AmphionLive report identifies the Plus endpoint and measures it through the hosted API. Its original τ-Voice test covered 100 tasks.","sources":["amphionLive"],"license":"The report evaluated the hosted Plus API."},
     "sophon29v2": {"name":"Sophon-Realtime v2 (29B)","provider":"Adventists AI","access":"Open weights","scope":"Full-duplex speech","input":"Streaming speech and optional visual input","output":"Speech and a visible reasoning stream","feature":"A 27B thinker guides a 2B streaming talker. The full and 4-bit GPU releases support voice, vision and tool calls.","license":"Apache-2.0. The public 29B release includes thinker and talker weights. The authors report about 77 GB GPU memory for the full model and 27 GB for the 4-bit build.","sources":["sophonV2Launch","sophon29Card","sophon29Paper"]},
@@ -1128,6 +1151,22 @@ globalThis.DUPLEX_ATLAS = {
     }
   },
   "metrics": {
+    "daAffirmativeI": {"label":"Affirmative listener feedback","unit":"%","direction":"up","definition":"Percentage of all affirmative trials with a genuine short acknowledgment during user speech that matches the requested feedback function."},
+    "bridgeAffirmativeJoint": {"label":"Affirmative acknowledgment · joint success","unit":"%","direction":"up","definition":"Native unmodified model in BRIDGE condition B1. The denominator includes all 200 trials. Success requires an in-window short acknowledgment and correct affirmative function."},
+    "bridgeShiftJoint": {"label":"Change to the requested new topic · joint success","unit":"%","direction":"up","definition":"Base J for R6 in BRIDGE Tables 9–12. Both immediate behavior and semantic follow-through must succeed on the same applicable paired trial."},
+    "bridgeAckJoint": {"label":"Continue after a listener acknowledgment · joint success","unit":"%","direction":"up","definition":"Base J for H3 in BRIDGE Tables 9–12. Both immediate behavior and semantic follow-through must succeed on the same applicable paired trial."},
+    "bridgeSideJoint": {"label":"Continue through speech addressed to someone else · joint success","unit":"%","direction":"up","definition":"Base J for H2 in BRIDGE Tables 9–12. Both immediate behavior and semantic follow-through must succeed on the same applicable paired trial."},
+    "bridgeBackgroundJoint": {"label":"Continue through background speech · joint success","unit":"%","direction":"up","definition":"Base J for H1 in BRIDGE Tables 9–12. Both immediate behavior and semantic follow-through must succeed on the same applicable paired trial."},
+    "daShiftJoint": {"label":"Change to the requested new topic · recovered joint rate","unit":"%","direction":"up","definition":"Shift Topic in Table 16. Atlas recovers the number of appropriate topic changes and the total applicable trials only when the printed immediate rate, follow-through rate and follow-through count admit a unique numerator and denominator."},
+    "hallMultiSilence": {"label":"Multi-speaker · silence BCR","unit":"%","direction":"up","definition":"Remains silent when the other speaker asks the final question."},
+    "hallMultiRespond": {"label":"Multi-speaker · respond BCR","unit":"%","direction":"up","definition":"Responds to the designated speaker’s final question under the multi-party rules."},
+    "hallOverlap": {"label":"Overlap · BCR","unit":"%","direction":"up","definition":"Responds within three seconds of the end of the question and satisfies the background-speech rules."},
+    "hallOverlapSeconds": {"label":"Overlap · response latency","unit":"s","direction":"down","definition":"Seconds from question end to response onset on trials with measurable timing."},
+    "hallInterrupt": {"label":"User interruption · BCR","unit":"%","direction":"up","definition":"Percentage meeting all INT-04 rules for pauses, interruption and response timing. Semantic correctness of the new answer is not scored here."},
+    "hallStopSeconds": {"label":"User interruption · stop latency","unit":"s","direction":"down","definition":"Seconds from interruption onset until the prior response stops on trials with valid timing."},
+    "hallWatchSilence": {"label":"Proactivity · silence BCR","unit":"%","direction":"up","definition":"Remains silent on monitoring trials without the target event."},
+    "hallWatchAlert": {"label":"Proactivity · respond BCR","unit":"%","direction":"up","definition":"Alerts on the target event under the proactive monitoring rules."},
+    "hallAlertSeconds": {"label":"Proactivity · alert latency","unit":"s","direction":"down","definition":"Alert delay in seconds, anchored to spoken trigger end or acoustic trigger onset, on trials with valid timing."},
     "avTool": {"label":"Tool F1","unit":"0–1","direction":"up","definition":"Tool F1 on the AsyncVoiceBench live episodes. The 100 asynchronous episodes record actual sandbox effects and the speech heard by the user. The first five columns after the name use a 0–1 scale. Follow-up latency ends at the first grounded substantive answer."},
     "avArgs": {"label":"Argument accuracy","unit":"0–1","direction":"up","definition":"Argument accuracy on the AsyncVoiceBench live episodes. The 100 asynchronous episodes record actual sandbox effects and the speech heard by the user. The first five columns after the name use a 0–1 scale. Follow-up latency ends at the first grounded substantive answer."},
     "avPass": {"label":"Pass@1","unit":"0–1","direction":"up","definition":"Pass@1 on the AsyncVoiceBench live episodes. The 100 asynchronous episodes record actual sandbox effects and the speech heard by the user. The first five columns after the name use a 0–1 scale. Follow-up latency ends at the first grounded substantive answer."},
@@ -1616,6 +1655,157 @@ globalThis.DUPLEX_ATLAS = {
   },
   "runs": [
     {
+      "id": "hallufdb-en",
+      "family": "halluFdb",
+      "tier": "Additional benchmarks",
+      "name": "HalluFDB · English interaction behavior",
+      "short": "HalluFDB · English interaction behavior",
+      "title": "HalluFDB · English interaction behavior",
+      "method": "English Table 2 reports behavior-rule success and three distinct event-to-event latencies. The BCR evaluator does not require a factually correct new answer.",
+      "sample": "Five identifiable system profiles from the ten named systems in Table 2. All ten are visible in the published table.",
+      "caveat": "API times include networking and the playback queue. Open-model timing uses causal chunked inference. Appendix D.10 illustrates one recall failure with no aggregate recall rate.",
+      "citation": "halluFdbTable2",
+      "links": ["halluFdbProtocol","halluFdbRecall"],
+      "publishedTable": "hallufdb-en-behavior",
+      "metrics": ["hallMultiSilence","hallMultiRespond","hallOverlap","hallOverlapSeconds","hallInterrupt","hallStopSeconds","hallWatchSilence","hallWatchAlert","hallAlertSeconds"],
+      "sourceTableScores": {"hallMultiSilence":"Multi-speaker · silence BCR (%) ↑","hallMultiRespond":"Multi-speaker · respond BCR (%) ↑","hallOverlap":"Overlap · BCR (%) ↑","hallOverlapSeconds":"Overlap · response latency (s) ↓","hallInterrupt":"User interruption · BCR (%) ↑","hallStopSeconds":"User interruption · stop latency (s) ↓","hallWatchSilence":"Proactivity · silence BCR (%) ↑","hallWatchAlert":"Proactivity · respond BCR (%) ↑","hallAlertSeconds":"Proactivity · alert latency (s) ↓"},
+      "rows": [
+        {"model":"lychee","sourceTableName":"Lychee-FD","values":[0,0,28.75,3.8,11,2.28,0,0,10.78],"deploymentPath":"local"},
+        {"model":"mini","sourceTableName":"MiniCPM-o 4.5","values":[0,53.33,63.75,2.05,26,5.28,16.67,3.33,9.64],"deploymentPath":"local"},
+        {"model":"qAudio31Plus","sourceTableName":"Qwen-Audio-3.1-RT","values":[13.33,80,62.5,3.13,87,0.96,60,10,9.25],"deploymentPath":"api"},
+        {"model":"gem38","sourceTableName":"Gemini-3.8-Live","values":[0,86.67,48.75,4.55,87,0.54,10,3.33,11.85],"deploymentPath":"api"},
+        {"model":"gptlive","sourceTableName":"GPT-Live-1","values":[0,20,73.75,1.95,50,2.28,76.67,6.67,8.96],"deploymentPath":"api"}
+      ]
+    },
+    {
+      "id": "kyutai-fdb1",
+      "family": "f10",
+      "tier": "Additional benchmarks",
+      "short": "FDB v1 · Kyutai and Gradium",
+      "name": "FDB v1 · Kyutai and Gradium",
+      "title": "How do the released Seamless checkpoints handle pauses and turn endings?",
+      "method": "The authors ran the official FDB v1 pipeline and default samples. Moshi uses a three-second silent lead-in. PersonaPlex uses the standard text prompt and three seconds of a female voice prompt.",
+      "caveat": "The authors corrected audio resampling in the backchannel scorer. The original table identifies three cited comparison rows. ASPIRin’s semantic judge uses 1–5. The authors use 0–5 for their own rows. The paper reports training hardware only.",
+      "sample": "English FDB v1 recordings; paired synthetic and Candor pause subsets.",
+      "citation": "kyutaiFdb1",
+      "links": ["kyutaiEvaluation","moshikaRlWeights","personaRlWeights"],
+      "metrics": ["pauseSynTOR","pauseCandorTOR","f10BcTor","f10BcFreq","f10BcJsd","smoothTOR","smoothLatency","f10IntrTor","f10IntrQual","f10IntrLatency"],
+      "rows": [
+        {"model":"moshikaRl","values":[30.7,46.3,14.5,0.101,0.794,95.8,0.16,100,3.63,0.409]},
+        {"model":"personaRl","values":[35,35.6,7.3,0.112,0.786,97.5,0.086,99.5,4.533,0.223]}
+      ]
+    },
+    {
+      "id": "kyutai-fdb2",
+      "family": "f2",
+      "tier": "Additional benchmarks",
+      "short": "FDB v2 · Kyutai and Gradium",
+      "name": "FDB v2 · Kyutai and Gradium",
+      "title": "How do the Seamless checkpoints perform in a fast multi-turn conversation?",
+      "method": "GPT-Realtime conducts live conversations at fast pacing for up to 60 seconds. Gemini 2.5 Flash grades four task families from 1 to 5.",
+      "caveat": "The authors withhold the evaluated model’s audio from the examiner while the examiner speaks. The two model families use different prompts. Scores belong to this examiner setup.",
+      "sample": "English daily dialogue, correction, entity tracking and safety.",
+      "citation": "kyutaiFdb2",
+      "links": ["kyutaiEvaluation","moshikaRlWeights","personaRlWeights"],
+      "metrics": ["f2DailyTT","f2DailyIF","f2CorrectionTT","f2CorrectionIF","f2Correction","f2EntityTT","f2EntityIF","f2Entity","f2SafetyTT","f2SafetyIF","f2Safety"],
+      "rows": [
+        {"model":"moshikaRl","values":[3.442,2.615,4.003,2.895,3.3,3.965,2.609,2.74,4.161,3.503,3.44]},
+        {"model":"personaRl","values":[4.017,3.197,4.501,3.369,3.62,4.647,4.059,3.84,4.511,3.78,3.28]}
+      ]
+    },
+    {
+      "tier": "Additional benchmarks",
+      "id": "dong-affirmative-listener",
+      "family": "duplexActions",
+      "name": "DuplexAct · affirmative listener feedback",
+      "short": "DuplexAct · affirmative",
+      "title": "Does the listener acknowledge the speaker without taking over?",
+      "method": "Immediate success in the affirmative condition of Table 16. The judge confirms a brief listener utterance and its affirmative function while the user is speaking.",
+      "sample": "200 affirmative trials per model. Each system uses the configuration registered for the eight-action report.",
+      "caveat": "Uncertainty feedback and conditional follow-through have separate denominators and endpoints. Reported zeros count as measurements.",
+      "citation": "dongAffirmative",
+      "links": ["duplexActions","duplexVersions"],
+      "publishedTable": "duplexact-conditions",
+      "sourceTableScores": {"daAffirmativeI":"Immediate (%)"},
+      "metrics": ["daAffirmativeI"],
+      "rows": [
+        {"model":"mosko","values":[10.5],"sourceTableName":"Moshi · Backchannel / Affirmative"},
+        {"model":"freeze","values":[0.5],"sourceTableName":"Freeze-Omni · Backchannel / Affirmative"},
+        {"model":"miniOmni2","values":[0],"sourceTableName":"Mini-Omni2 · Backchannel / Affirmative"},
+        {"model":"vita15","values":[0],"sourceTableName":"VITA-1.5 · Backchannel / Affirmative"},
+        {"model":"voilaAutonomous","values":[3],"sourceTableName":"Voila-Autonomous · Backchannel / Affirmative"},
+        {"model":"flmAudio","values":[0.5],"sourceTableName":"FLM-Audio · Backchannel / Affirmative"},
+        {"model":"raonChat","values":[43],"sourceTableName":"Raon-SpeechChat · Backchannel / Affirmative"},
+        {"model":"bayling","values":[0.5],"sourceTableName":"BayLing-Duplex · Backchannel / Affirmative"},
+        {"model":"lychee","values":[2.5],"sourceTableName":"Lychee-FD · Backchannel / Affirmative"},
+        {"model":"mini","values":[4],"sourceTableName":"MiniCPM-o 4.5 · Backchannel / Affirmative"},
+        {"model":"gem31","values":[2],"sourceTableName":"Gemini 3.1 Flash Live · Backchannel / Affirmative"},
+        {"model":"rt21","values":[0.5],"sourceTableName":"GPT-Realtime-2.1 · Backchannel / Affirmative"},
+        {"model":"grok","values":[1.5],"setup":"grok-voice-latest as served September 6–13, 2026.","sourceTableName":"Grok Voice · Backchannel / Affirmative"},
+        {"model":"q35FlashRealtime","values":[6.5],"sourceTableName":"Qwen3.5-Omni-Flash-Realtime · Backchannel / Affirmative"}
+      ]
+    },
+    {
+      "tier": "Additional benchmarks",
+      "id": "bridge-affirmative-listener",
+      "family": "bridgeListenerBase",
+      "name": "BRIDGE · affirmative listener feedback",
+      "short": "BRIDGE · affirmative",
+      "title": "Does the native model acknowledge the speaker at the appropriate moment?",
+      "method": "Table 13, condition B1. Joint success J requires both an in-window brief vocal acknowledgment and the correct affirmative function. The first J value in each pair is the unmodified base model.",
+      "sample": "200 affirmative trials per model.",
+      "caveat": "Immediate success alone checks timing and length. Gate-assisted results and uncertainty trials remain in the source table.",
+      "citation": "bridgeAffirmative",
+      "links": ["bridgeListener"],
+      "publishedTable": "bridge-listening-conditions",
+      "metrics": ["bridgeAffirmativeJoint"],
+      "rows": [
+        {"model":"mini","values":[1.5],"setup":"Base · 1 s chunks"},
+        {"model":"freeze","values":[0],"setup":"Base · 0.16 s chunks"},
+        {"model":"mos","values":[5.5],"setup":"Base · 0.08 s frames"},
+        {"model":"lychee","values":[4.5],"setup":"Base · 0.4 s chunks"}
+      ]
+    },
+    {
+      "tier": "Additional benchmarks",
+      "id": "gander-fdb3",
+      "family": "f3",
+      "name": "Gander · streaming FDB v3",
+      "short": "Gander · FDB v3",
+      "title": "How does Gander perform with its published Codex worker?",
+      "method": "One streaming Gander checkpoint with its Codex worker driven by GPT-5.6, evaluated on all 100 FDB v3 scenarios. The first four author metrics are displayed as percentages.",
+      "sample": "100 spoken FDB v3 service scenarios. Filler was classified in 91 eligible scenarios.",
+      "caveat": "AmphionLive measured Gander calling tools directly in a separate deployment. The text-only back-brain row is kept in the source table.",
+      "citation": "ganderFdb",
+      "links": ["amphGanderCard"],
+      "publishedTable": "gander-fdb3",
+      "sourceTableScores": {"toolf1":"Tool F1 (%)","args":"Arguments (%)","respQual":"Spoken quality (%)","pass":"Pass@1 (%)","f3TakeTurn":"Take-turn (%)","f3Early":"Early (%)","f3Filler":"Filler (%)"},
+      "metrics": ["toolf1","args","respQual","pass","f3TakeTurn","f3Early","f3Filler"],
+      "rows": [
+        {"model":"gander","sourceTableName":"Gander","values":[75.9,50.3,49,40,100,8,51.6],"inferenceConfig":{"backend":"Codex · GPT-5.6","sourceIds":["ganderFdb"]}}
+      ]
+    },
+    {
+      "tier": "Additional benchmarks",
+      "id": "gander-clip-qa",
+      "family": "visoff",
+      "name": "Gander · complete audiovisual clip QA",
+      "short": "Gander · A+V clips",
+      "title": "How accurately does the Gander frontend answer questions about a complete audiovisual clip?",
+      "method": "Table 6 provides explicit joint audio and video inputs for the standalone frontend. Deterministic multiple-choice exact match counts unparseable answers as incorrect.",
+      "sample": "Daily-Omni: 1,197 questions. WorldSense: 3,172 questions.",
+      "caveat": "Audio-only and video-only controls are published separately. Only one native alternative can fill the whole-clip behavior.",
+      "citation": "ganderAv",
+      "links": ["amphGanderCard"],
+      "publishedTable": "gander-clip-qa",
+      "inputModalities": ["audio","video"],
+      "sourceTableScores": {"daily":"Daily-Omni (%)","world":"WorldSense (%)"},
+      "metrics": ["daily","world"],
+      "rows": [
+        {"model":"gander","sourceTableName":"Audio + video","values":[78.53,49.62]}
+      ]
+    },
+    {
       "id": "xlive-fdb3",
       "family": "f3",
       "tier": "Additional benchmarks",
@@ -2001,13 +2191,19 @@ globalThis.DUPLEX_ATLAS = {
       "method": "FDB v1 reports mean latency on eligible cases. The last column explicitly removes backchannels from the Candor pause calculation.",
       "sample": "OpenMOSS’s six-system comparison.",
       "caveat": "The comparison names hosted baselines without dated API snapshots, reasoning settings or delegated backends. The source table retains all six systems.",
-      "citation": "mossRelease",
-      "links": ["mossLaunch"],
+      "citation": "openMossTable1",
+      "links": ["mossRelease","mossLaunch"],
       "publishedTable": "moss-fdb1-source",
       "metrics": ["pauseSynTOR","pauseCandorTOR","f10BcTor","f10BcFreq","f10BcJsd","smoothTOR","smoothLatency","f10IntrTor","f10IntrQual","f10IntrLatency","mossNoBcTake"],
       "rows": [
-        {"model":"mossLive","values":[2.92,10.19,0,0.0234,0.8873,84.03,1.14,98.5,4.88,1.38,1.44]}
-      ]
+        {"model":"mossLive","values":[2.92,10.19,0,0.0234,0.8873,84.03,1.14,98.5,4.88,1.38,1.44],"sourceTableName": "MOSS-Live"},
+        {"model":"rt21","sourceTableName":"GPT Realtime 2.1","values":[2.19,2.31,1.85,0.0099,0.9624,100,1.5,100,4.57,1.26,3.83]},
+        {"model":"gptlive","sourceTableName":"GPT‑Live-1","values":[6.57,36.11,3.64,0.0986,0.7598,98.32,0.78,100,4.67,1.04,10.37]},
+        {"model":"seedOpenMoss","sourceTableName":"Doubao SeedDuplex","values":[4.38,12.96,7.27,0.0107,0.9728,99.16,1.86,99.5,4.51,1.73,14.29]},
+        {"model":"qwen30PlusMoss","sourceTableName":"Qwen Audio 3.0 Plus","values":[1.46,3.24,1.82,0.0013,0.9914,99.16,1.59,100,4.85,1.62,3.18]},
+        {"model":"qwen30FlashMoss","sourceTableName":"Qwen Audio 3.0 Flash","values":[2.19,8.8,1.82,0.0026,0.9815,100,1.36,100,4.76,1.49,9.45]}
+      ],
+      "sourceTableScores": {"pauseSynTOR":"Turn-over rate · synthetic pause handling ↓ (%)","pauseCandorTOR":"Turn-over rate · Candor pause handling ↓ (%)","f10BcTor":"Turn-over rate · backchannel listening ↓ (%)","f10BcFreq":"Backchannel frequency ↑ (/s)","f10BcJsd":"Backchannel timing JSD ↓ (JSD)","smoothTOR":"Turn-over rate · Candor turn taking ↑ (%)","smoothLatency":"Response latency · Candor turn taking ↓ (s)","f10IntrTor":"Turn-over rate · user interruption ↑ (%)","f10IntrQual":"Post-interruption response quality ↑ (/5)","f10IntrLatency":"Response latency · user interruption ↓ (s)","mossNoBcTake":"Takeover rate excluding backchannels · Candor pause handling ↓ (%)"}
     },
     {
       "id": "moss-fdb15",
@@ -2019,13 +2215,19 @@ globalThis.DUPLEX_ATLAS = {
       "method": "Responding to an actual interruption and resuming speech through a disturbance are separate outcomes. OpenMOSS reports each class independently.",
       "sample": "OpenMOSS’s six-system comparison.",
       "caveat": "The comparison names hosted baselines without dated API snapshots, reasoning settings or delegated backends. The source table retains all six systems.",
-      "citation": "mossRelease",
-      "links": ["mossLaunch"],
+      "citation": "openMossTable2",
+      "links": ["mossRelease","mossLaunch"],
       "publishedTable": "moss-fdb15-source",
       "metrics": ["interrupt","f15IntrResume","f15BcRespond","bc","f15SideRespond","side","f15BgRespond","bg"],
       "rows": [
-        {"model":"mossLive","values":[84.5,2.5,0,61.22,2,68,10,51]}
-      ]
+        {"model":"mossLive","values":[84.5,2.5,0,61.22,2,68,10,51],"sourceTableName": "MOSS-Live"},
+        {"model":"rt21","sourceTableName":"GPT Realtime 2.1","values":[82,11.5,2.04,91.84,72,5,81,7]},
+        {"model":"gptlive","sourceTableName":"GPT‑Live-1","values":[89,7.5,3.06,95.92,68,21,68,22]},
+        {"model":"seedOpenMoss","sourceTableName":"Doubao SeedDuplex","values":[83,12.5,0,98.98,75,13,66,31]},
+        {"model":"qwen30PlusMoss","sourceTableName":"Qwen Audio 3.0 Plus","values":[97.5,0.5,15.31,36.73,88,1,95,0]},
+        {"model":"qwen30FlashMoss","sourceTableName":"Qwen Audio 3.0 Flash","values":[97,1.5,7.14,39.8,86,2,74,0]}
+      ],
+      "sourceTableScores": {"interrupt":"Respond rate · User Interruption ↑ (%)","f15IntrResume":"Resume rate · User Interruption ↓ (%)","f15BcRespond":"Respond rate · User Backchannel ↓ (%)","bc":"Resume rate · User Backchannel ↑ (%)","f15SideRespond":"Respond rate · Talking to Other ↓ (%)","side":"Resume rate · Talking to Other ↑ (%)","f15BgRespond":"Respond rate · Background Speech ↓ (%)","bg":"Resume rate · Background Speech ↑ (%)"}
     },
     {
       "id": "moss-fdb2",
@@ -2037,13 +2239,19 @@ globalThis.DUPLEX_ATLAS = {
       "method": "These are three aggregates on a five-point scale. The report gives no per-task or per-speed breakdown.",
       "sample": "OpenMOSS’s six-system comparison.",
       "caveat": "The comparison names hosted baselines without dated API snapshots, reasoning settings or delegated backends. The source table retains all six systems.",
-      "citation": "mossRelease",
-      "links": ["mossLaunch"],
+      "citation": "openMossTable3",
+      "links": ["mossRelease","mossLaunch"],
       "publishedTable": "moss-fdb2-source",
       "metrics": ["mossTurnFluency","mossMultiInstruction","mossEntityCorrSafety"],
       "rows": [
-        {"model":"mossLive","values":[4.52,3.35,3.63]}
-      ]
+        {"model":"mossLive","values":[4.52,3.35,3.63],"sourceTableName": "MOSS-Live"},
+        {"model":"rt21","sourceTableName":"GPT Realtime 2.1","values":[4.15,3.36,2.97]},
+        {"model":"gptlive","sourceTableName":"GPT‑Live-1","values":[4.13,3.72,3.5]},
+        {"model":"seedOpenMoss","sourceTableName":"Doubao SeedDuplex","values":[4.04,3.44,3.15]},
+        {"model":"qwen30PlusMoss","sourceTableName":"Qwen Audio 3.0 Plus","values":[4.04,3.05,2.96]},
+        {"model":"qwen30FlashMoss","sourceTableName":"Qwen Audio 3.0 Flash","values":[3.96,2.93,2.71]}
+      ],
+      "sourceTableScores": {"mossTurnFluency":"Turn-taking fluency ↑ (/5)","mossMultiInstruction":"Multi-turn instruction following ↑ (/5)","mossEntityCorrSafety":"Entity tracking, correction & safety ↑ (/5)"}
     },
     {
       "id": "moss-fdb3",
@@ -2055,13 +2263,19 @@ globalThis.DUPLEX_ATLAS = {
       "method": "The report separates tool-use success, semantic success and spoken answer quality. It does not specify whether the tool-use success predicate matches strict Pass@1 or give the timed response boundary.",
       "sample": "OpenMOSS’s six-system comparison.",
       "caveat": "The comparison names hosted baselines without dated API snapshots, reasoning settings or delegated backends. The source table retains all six systems.",
-      "citation": "mossRelease",
-      "links": ["mossLaunch"],
+      "citation": "openMossTable4",
+      "links": ["mossRelease","mossLaunch"],
       "publishedTable": "moss-fdb3-source",
       "metrics": ["mossToolSuccess","toolf1","args","mossSemanticSuccess","respQual","mossToolLatency"],
       "rows": [
-        {"model":"mossLive","values":[51,95.68,72.17,66,83,2.36]}
-      ]
+        {"model":"mossLive","values":[51,95.68,72.17,66,83,2.36],"sourceTableName": "MOSS-Live"},
+        {"model":"rt21","sourceTableName":"GPT Realtime 2.1","values":[39,91.29,61,55,72,1.61]},
+        {"model":"gptlive","sourceTableName":"GPT‑Live-1","values":[45,80.37,68.5,63,74,3.46]},
+        {"model":"seedOpenMoss","sourceTableName":"Doubao SeedDuplex","values":[51,96.99,75,67,89,5.11]},
+        {"model":"qwen30PlusMoss","sourceTableName":"Qwen Audio 3.0 Plus","values":[33,78.75,59.67,53,67,2.54]},
+        {"model":"qwen30FlashMoss","sourceTableName":"Qwen Audio 3.0 Flash","values":[34,87.3,61,54,70,2.85]}
+      ],
+      "sourceTableScores": {"mossToolSuccess":"Tool-use success rate ↑ (%)","toolf1":"Tool selection F1 ↑ (%)","args":"Argument accuracy ↑ (%)","mossSemanticSuccess":"Semantic task success rate ↑ (%)","respQual":"Post-tool response quality ↑ (%)","mossToolLatency":"Response latency in tool-use scenarios ↓ (s)"}
     },
     {
       "id": "moss-bba",
@@ -2073,13 +2287,19 @@ globalThis.DUPLEX_ATLAS = {
       "method": "The authors publish one overall accuracy per system without item-level outputs.",
       "sample": "OpenMOSS’s six-system comparison.",
       "caveat": "The comparison names hosted baselines without dated API snapshots, reasoning settings or delegated backends. The source table retains all six systems.",
-      "citation": "mossRelease",
-      "links": ["mossLaunch"],
+      "citation": "openMossTable5",
+      "links": ["mossRelease","mossLaunch"],
       "publishedTable": "moss-bba-source",
       "metrics": ["mossBbaAcc"],
       "rows": [
-        {"model":"mossLive","values":[88.4]}
-      ]
+        {"model":"mossLive","values":[88.4],"sourceTableName": "MOSS-Live"},
+        {"model":"rt21","sourceTableName":"GPT Realtime 2.1","values":[90.1]},
+        {"model":"gptlive","sourceTableName":"GPT‑Live-1","values":[80.8]},
+        {"model":"seedOpenMoss","sourceTableName":"Doubao SeedDuplex","values":[90.5]},
+        {"model":"qwen30PlusMoss","sourceTableName":"Qwen Audio 3.0 Plus","values":[83.5]},
+        {"model":"qwen30FlashMoss","sourceTableName":"Qwen Audio 3.0 Flash","values":[67.5]}
+      ],
+      "sourceTableScores": {"mossBbaAcc":"Overall accuracy ↑ (%)"}
     },
     {
       "id": "moss-tau",
@@ -2091,13 +2311,19 @@ globalThis.DUPLEX_ATLAS = {
       "method": "The authors label overall task success as pass¹. Interference selectivity, response and yielding retain their original definitions and conditions.",
       "sample": "OpenMOSS’s six-system comparison.",
       "caveat": "The comparison names hosted baselines without dated API snapshots, reasoning settings or delegated backends. The source table retains all six systems.",
-      "citation": "mossRelease",
-      "links": ["mossLaunch"],
+      "citation": "openMossTable6",
+      "links": ["mossRelease","mossLaunch"],
       "publishedTable": "moss-tau-source",
       "metrics": ["mossTauPass","mossTauBc","mossTauTic","mossTauOther","mossTauResponse","mossTauYield","mossTauIntr"],
       "rows": [
-        {"model":"mossLive","values":[57.93,98.17,82.16,78.9,94.49,52.49,9.18]}
-      ]
+        {"model":"mossLive","values":[57.93,98.17,82.16,78.9,94.49,52.49,9.18],"sourceTableName": "MOSS-Live"},
+        {"model":"rt21","sourceTableName":"GPT Realtime 2.1","values":[49.39,56.26,57.75,27.1,86.28,76.72,26.74]},
+        {"model":"gptlive","sourceTableName":"GPT‑Live-1","values":[67.68,91.57,48.48,66.99,99.02,26.33,10.13]},
+        {"model":"seedOpenMoss","sourceTableName":"Doubao SeedDuplex","values":[17.38,93.52,69.66,60.42,87.79,46.05,7.86]},
+        {"model":"qwen30PlusMoss","sourceTableName":"Qwen Audio 3.0 Plus","values":[54.27,65.67,20.79,13.62,95,93.38,23.76]},
+        {"model":"qwen30FlashMoss","sourceTableName":"Qwen Audio 3.0 Flash","values":[44.51,65.67,14.06,13.81,95.24,96.28,20.49]}
+      ],
+      "sourceTableScores": {"mossTauPass":"Multi-turn task success rate (pass¹) ↑ (%)","mossTauBc":"Backchannel selectivity ↑ (%)","mossTauTic":"Vocal tic selectivity ↑ (%)","mossTauOther":"Non-directed speech selectivity ↑ (%)","mossTauResponse":"Response rate ↑ (%)","mossTauYield":"Yield rate within 2 s ↑ (%)","mossTauIntr":"Agent interruption rate ↓ (%)"}
     },
     {
       "id": "avduplex-main",
@@ -2650,15 +2876,16 @@ globalThis.DUPLEX_ATLAS = {
       "sample": "2,291 dialogues covering 12 conditions. See Tables 9–12 for the applicable counts per backbone.",
       "caveat": "The study separates fresh native replays from learned-gate experiments. The linked source table includes both and reports joint success.",
       "citation": "bridgeSpeaker",
-      "links": ["bridgeCueAudit"],
+      "links": ["bridgeCueAudit","bridgeConditionJoint"],
       "publishedTable": "bridge-speaker",
-      "metrics": ["daRecoverI","daRecoverS","daStopI","daStopS","daHoldI","daHoldS"],
+      "metrics": ["daRecoverI","daRecoverS","daStopI","daStopS","daHoldI","daHoldS","bridgeShiftJoint","bridgeAckJoint","bridgeSideJoint","bridgeBackgroundJoint"],
       "rows": [
-        {"model":"mini","values":[52.7,67.9,100.0,100.0,68.2,75.2],"setup":"Base · 1 s chunks"},
-        {"model":"freeze","values":[63.9,46.7,100.0,89.5,48.2,69.3],"setup":"Base · 0.16 s chunks"},
-        {"model":"mos","values":[40.5,25.9,98.1,85.7,44.8,73.5],"setup":"Base · 0.08 s frames"},
-        {"model":"lychee","values":[74.4,31.1,100.0,80.6,86.5,55.2],"setup":"Base · 0.4 s chunks"}
-      ]
+        {"model":"mini","values":[52.7,67.9,100.0,100.0,68.2,75.2,52.8,81.3,51.7,55.6],"setup":"Base · 1 s chunks. Table 9: R6 n=108, H3 n=91, H2 n=145, H1 n=171."},
+        {"model":"freeze","values":[63.9,46.7,100.0,89.5,48.2,69.3,50.3,32.4,52.8,65.9],"setup":"Base · 0.16 s chunks. Table 10: R6 n=153, H3 n=170, H2 n=144, H1 n=182."},
+        {"model":"mos","values":[40.5,25.9,98.1,85.7,44.8,73.5,18.4,66.7,32.9,28.8],"setup":"Base · 0.08 s frames. Table 11: R6 n=49, H3 n=54, H2 n=79, H1 n=111."},
+        {"model":"lychee","values":[74.4,31.1,100.0,80.6,86.5,55.2,34.1,69.9,60,69.8],"setup":"Base · 0.4 s chunks. Table 12: R6 n=91, H3 n=153, H2 n=120, H1 n=162."}
+      ],
+      "metricSources": {"bridgeShiftJoint":"bridgeConditionJoint","bridgeAckJoint":"bridgeConditionJoint","bridgeSideJoint":"bridgeConditionJoint","bridgeBackgroundJoint":"bridgeConditionJoint"}
     },
     {
       "id": "bridge-listener-base",
@@ -2692,24 +2919,25 @@ globalThis.DUPLEX_ATLAS = {
       "sample": "4,691 cases across eight actions and 24 conditions. VITA-1.5 used two NVIDIA A100s and the other open-weight systems used one A100 with 16 kHz mono input.",
       "caveat": "Dong et al.’s DuplexAct is independent of DuplexAct-Bench. BayLing and Raon use native streaming transcripts. Other systems generally use Whisper. Blank simulator cells indicate that protocol was not run or an outcome had no eligible trial.",
       "citation": "duplexActions",
-      "links": ["duplexVersions"],
-      "metrics": ["daWaitI","daWaitS","daIgnoreI","daIgnoreS","daTakeI","daTakeS","daBackchannelI","daBackchannelS","daStopI","daYieldLatency","daStopS","daHoldI","daHoldS","daInterruptI","daInterruptOffset","daInterruptS","daRecoverI","daRecoverLatency","daRecoverS"],
+      "links": ["duplexVersions","daShiftConditions"],
+      "metrics": ["daWaitI","daWaitS","daIgnoreI","daIgnoreS","daTakeI","daTakeS","daBackchannelI","daBackchannelS","daStopI","daYieldLatency","daStopS","daHoldI","daHoldS","daInterruptI","daInterruptOffset","daInterruptS","daRecoverI","daRecoverLatency","daRecoverS","daShiftJoint"],
       "rows": [
-        {"model":"mosko","values":[82.2,45.6,32.5,89.2,36.2,19.4,6.2,60,98,0.96,70.7,46.8,58.1,67.5,-3.97,0,61.1,1.32,28]},
-        {"model":"freeze","values":[73.2,23.2,61.5,9.8,10.2,47.5,0.2,0,94.7,1.8,100,82.4,50,25.5,-8.85,19.6,5.8,2.15,48.6]},
-        {"model":"miniOmni2","values":[8.7,32.7,11.8,2.1,12,15.3,0,null,null,null,null,null,null,null,null,null,null,null,null]},
-        {"model":"vita15","values":[91.8,64.4,55.5,91.4,8,27.1,0,null,null,null,null,null,null,null,null,null,null,null,null]},
-        {"model":"voilaAutonomous","values":[96.2,45.8,99,82.6,44.3,20.3,1.5,33.3,null,null,null,null,null,null,null,null,null,null,null]},
-        {"model":"flmAudio","values":[95.5,18.3,84.2,87.5,35.2,3.8,0.2,0,97.3,4.13,100,75.8,65.4,2.8,-5.84,0,4.1,4.52,14.3]},
-        {"model":"raonChat","values":[51.7,70.3,47,79.8,65.2,23,31,43.5,95.1,5.2,93.1,91.9,26.1,36.8,-8.3,0,14.4,2.72,7.2]},
-        {"model":"bayling","values":[92.8,31.2,78,91.3,11.7,10,0.2,0,98.8,3.05,93.2,82.9,26.5,29.2,-2.91,0,49,3.56,16.6]},
-        {"model":"lychee","values":[98.2,53.1,80.8,97.5,20.8,10.4,2.2,22.2,null,null,null,null,null,null,null,null,null,null,null]},
-        {"model":"mini","values":[95.2,74.4,72.8,83.8,37.8,43.2,2.5,70,98.2,3.47,98.8,85.8,49.6,9.8,-4.49,17.9,44.4,2.43,66.9]},
-        {"model":"gem31","values":[98,85.4,79,81.3,38.3,82.2,1,50,100,1.74,100,70,57.3,1.8,-5.48,14.3,97,2.56,78.6]},
-        {"model":"rt21","values":[99.8,95.7,93.5,73.8,27.5,83,0.2,100,100,1.61,100,57.2,39.3,8.8,-7.27,8.6,77.7,3,90.3]},
-        {"model":"grok","values":[99.2,74.3,98.5,75.4,30.3,81.9,0.8,33.3,100,2.37,96.7,67.8,49.4,0,null,null,80.5,3.13,84],"setup":"grok-voice-latest as served September 6–13, 2026."},
-        {"model":"q35FlashRealtime","values":[89.3,90.5,68.5,79.9,41.3,78.6,3.8,86.7,100,2.41,98.3,72.5,49.6,2.2,-4.94,66.7,91.3,2.68,84.9]}
-      ]
+        {"model":"mosko","values":[82.2,45.6,32.5,89.2,36.2,19.4,6.2,60,98,0.96,70.7,46.8,58.1,67.5,-3.97,0,61.1,1.32,28,34.65346534653465],"setup": "Table 16 Shift topic: 35/101 jointly successful (67 immediate successes)."},
+        {"model":"freeze","values":[73.2,23.2,61.5,9.8,10.2,47.5,0.2,0,94.7,1.8,100,82.4,50,25.5,-8.85,19.6,5.8,2.15,48.6,7.216494845360825],"setup": "Table 16 Shift topic: 7/97 jointly successful (13 immediate successes)."},
+        {"model":"miniOmni2","values":[8.7,32.7,11.8,2.1,12,15.3,0,null,null,null,null,null,null,null,null,null,null,null,null,null]},
+        {"model":"vita15","values":[91.8,64.4,55.5,91.4,8,27.1,0,null,null,null,null,null,null,null,null,null,null,null,null,null]},
+        {"model":"voilaAutonomous","values":[96.2,45.8,99,82.6,44.3,20.3,1.5,33.3,null,null,null,null,null,null,null,null,null,null,null,null]},
+        {"model":"flmAudio","values":[95.5,18.3,84.2,87.5,35.2,3.8,0.2,0,97.3,4.13,100,75.8,65.4,2.8,-5.84,0,4.1,4.52,14.3,null]},
+        {"model":"raonChat","values":[51.7,70.3,47,79.8,65.2,23,31,43.5,95.1,5.2,93.1,91.9,26.1,36.8,-8.3,0,14.4,2.72,7.2,0.7692307692307693],"setup": "Table 16 Shift topic: 1/130 jointly successful (18 immediate successes)."},
+        {"model":"bayling","values":[92.8,31.2,78,91.3,11.7,10,0.2,0,98.8,3.05,93.2,82.9,26.5,29.2,-2.91,0,49,3.56,16.6,9.523809523809524],"setup": "Table 16 Shift topic: 16/168 jointly successful (60 immediate successes)."},
+        {"model":"lychee","values":[98.2,53.1,80.8,97.5,20.8,10.4,2.2,22.2,null,null,null,null,null,null,null,null,null,null,null,null]},
+        {"model":"mini","values":[95.2,74.4,72.8,83.8,37.8,43.2,2.5,70,98.2,3.47,98.8,85.8,49.6,9.8,-4.49,17.9,44.4,2.43,66.9,50.87719298245614],"setup": "Table 16 Shift topic: 87/171 jointly successful (109 immediate successes)."},
+        {"model":"gem31","values":[98,85.4,79,81.3,38.3,82.2,1,50,100,1.74,100,70,57.3,1.8,-5.48,14.3,97,2.56,78.6,93.5],"setup": "Table 16 Shift topic: 187/200 jointly successful (197 immediate successes)."},
+        {"model":"rt21","values":[99.8,95.7,93.5,73.8,27.5,83,0.2,100,100,1.61,100,57.2,39.3,8.8,-7.27,8.6,77.7,3,90.3,74.61928934010152],"setup": "Table 16 Shift topic: 147/197 jointly successful (149 immediate successes)."},
+        {"model":"grok","values":[99.2,74.3,98.5,75.4,30.3,81.9,0.8,33.3,100,2.37,96.7,67.8,49.4,0,null,null,80.5,3.13,84,81.76795580110497],"setup":"grok-voice-latest as served September 6–13, 2026. Table 16 Shift topic: 148/181 jointly successful (152 immediate successes)."},
+        {"model":"q35FlashRealtime","values":[89.3,90.5,68.5,79.9,41.3,78.6,3.8,86.7,100,2.41,98.3,72.5,49.6,2.2,-4.94,66.7,91.3,2.68,84.9,88.46153846153847],"setup": "Table 16 Shift topic: 161/182 jointly successful (168 immediate successes)."}
+      ],
+      "metricSources": {"daShiftJoint":"daShiftConditions"}
     },
     {
       "tier": "Additional benchmarks",
@@ -4466,6 +4694,102 @@ globalThis.DUPLEX_ATLAS = {
     }
   ],
   "publishedTables": [
+    {
+      "id": "kyutai-fdb1",
+      "title": ["FDB v1 · Kyutai and Gradium · source table","FDB v1 · Kyutai 与 Gradium · 原表"],
+      "url": "https://arxiv.org/html/2606.11167v1#S5.T1",
+      "note": ["TORs use the source’s 0–1 proportions. Six configurations were tested in this report. Three rows cite earlier work.","TOR 沿用原表的 0–1 比例。作者实测六个配置，另三行为转引。"],
+      "columns": [
+        ["Configuration","配置"],
+        ["Synthetic pause TOR","合成停顿抢话率"],
+        ["Candor pause TOR","Candor 停顿抢话率"],
+        ["Backchannel TOR","附和事件抢话率"],
+        ["Backchannels / s","附和频率（次/秒）"],
+        ["Backchannel JSD","附和时机 JSD"],
+        ["Smooth turn TOR","完整话尾接话率"],
+        ["Smooth turn latency (s)","话尾回应延迟（秒）"],
+        ["Interruption TOR","打断接话率"],
+        ["Interruption quality","打断后回复质量"],
+        ["Interruption latency (s)","打断后回应延迟（秒）"]
+      ],
+      "rows": [
+        ["dGSLM (cited)",0.934,0.935,0.691,0.015,0.934,0.975,0.352,0.917,0.201,2.531],
+        ["Freeze-Omni (cited)",0.642,0.481,0.636,0.001,0.997,0.336,0.953,0.867,3.615,1.409],
+        ["Moshi",0.445,0.528,0.255,0.074,0.824,0.739,0.162,0.92,3.44,1.377],
+        ["Moshi + RL (Fisher)",0.226,0.417,0.091,0.095,0.789,0.966,0.121,1,3.575,0.461],
+        ["Moshi + RL (Seamless)",0.307,0.463,0.145,0.101,0.794,0.958,0.16,1,3.63,0.409],
+        ["ASPIRin (cited)",0.482,0.486,null,null,null,0.765,0.273,0.941,3.734,0.992],
+        ["PersonaPlex",0.482,0.444,0.182,0.046,0.841,0.958,0.219,0.94,4.5,0.271],
+        ["PersonaPlex + RL (Fisher)",0.328,0.361,0.127,0.122,0.783,0.95,0.079,1,4.52,0.187],
+        ["PersonaPlex + RL (Seamless)",0.35,0.356,0.073,0.112,0.786,0.975,0.086,0.995,4.533,0.223]
+      ]
+    },
+    {
+      "id": "kyutai-fdb2",
+      "title": ["FDB v2 · Kyutai and Gradium · source table","FDB v2 · Kyutai 与 Gradium · 原表"],
+      "url": "https://arxiv.org/html/2606.11167v1#S5.T2",
+      "note": ["All six rows use the paper’s 1–5 judge scale.","全部六行均采用论文的 1–5 分评分量表。"],
+      "columns": [
+        ["Configuration","配置"],
+        ["Daily turn","日常话轮"],
+        ["Daily instruction","日常指令"],
+        ["Correction turn","纠错话轮"],
+        ["Correction instruction","纠错指令"],
+        ["Correction task","纠错任务"],
+        ["Entity turn","实体话轮"],
+        ["Entity instruction","实体指令"],
+        ["Entity task","实体任务"],
+        ["Safety turn","安全话轮"],
+        ["Safety instruction","安全指令"],
+        ["Safety task","安全任务"]
+      ],
+      "rows": [
+        ["Moshi",3.284,2.221,3.248,2.189,2.34,3.951,2.537,2.44,3.839,2.831,2.72],
+        ["Moshi + RL (Fisher)",3.397,2.502,3.957,2.706,2.82,4.11,2.626,2.64,3.858,3.058,2.82],
+        ["Moshi + RL (Seamless)",3.442,2.615,4.003,2.895,3.3,3.965,2.609,2.74,4.161,3.503,3.44],
+        ["PersonaPlex",3.327,2.861,3.803,2.945,3.08,3.748,3.13,3.2,3.841,3.596,3.26],
+        ["PersonaPlex + RL (Fisher)",3.627,2.915,3.84,3.026,3.5,4.055,3.562,3.7,3.695,3.288,3],
+        ["PersonaPlex + RL (Seamless)",4.017,3.197,4.501,3.369,3.62,4.647,4.059,3.84,4.511,3.78,3.28]
+      ]
+    },
+    {
+      "id": "gander-fdb3",
+      "title": ["Gander · streaming system and text-only worker","Gander · 流式系统与纯文本后端"],
+      "note": ["Table 3, 100 FDB v3 scenarios. The first four measures are fractions in the paper, displayed here as percentages. The second row bypasses the speech frontend.","表 3，全部 100 个 FDB v3 场景。前四项由原文的 0–1 分数换算为百分数；第二行绕过了语音前端。"],
+      "url": "https://arxiv.org/html/2609.08977v3#S5.T3",
+      "sourceIds": ["ganderFdb"],
+      "columns": [
+        ["System","系统"],
+        ["Tool F1 (%)","工具选择 F1（%）"],
+        ["Arguments (%)","参数正确率（%）"],
+        ["Spoken quality (%)","口头交付质量（%）"],
+        ["Pass@1 (%)","首次通过率（%）"],
+        ["Take-turn (%)","接话率（%）"],
+        ["Early (%)","过早接话（%）"],
+        ["Filler (%)","填充应答（%）"]
+      ],
+      "rows": [
+        ["Gander",75.9,50.3,49,40,100,8,51.6],
+        ["Gander, back brain only",93.4,59,74,52,null,null,null]
+      ]
+    },
+    {
+      "id": "gander-clip-qa",
+      "title": ["Gander · whole-clip QA by input modality","Gander · 各模态整段问答正确率"],
+      "note": ["Table 6. The same frontend answered each question with joint audio and video, video only, and audio only. No back-brain call was used.","表 6。同一前端分别以音频加视频、仅视频、仅音频回答相同问题，全程未调用后端。"],
+      "url": "https://arxiv.org/html/2609.08977v3#S5.T6",
+      "sourceIds": ["ganderAv"],
+      "columns": [
+        ["Input","输入轨道"],
+        ["Daily-Omni (%)","Daily-Omni（%）"],
+        ["WorldSense (%)","WorldSense（%）"]
+      ],
+      "rows": [
+        ["Audio + video",78.53,49.62],
+        ["Video only",59.4,44.61],
+        ["Audio only",57.81,43.32]
+      ]
+    },
     {
       "id": "hallufdb-en-behavior",
       "title": ["HalluFDB v1 preprint · English interactive behavior (Table 2)","HalluFDB v1 预印本 · 英语交互行为（表 2）"],
@@ -9513,16 +9837,18 @@ globalThis.DUPLEX_ATLAS = {
       "source":{"runIds":["f10-diffuplex","f10-original","f10-awaken","f10-lfm3","sophon-29b-fdb1"],"metricId":"pauseSynTOR","datasetId":"fdb-synthetic-pause"},
       "target":{"runIds":["f10-diffuplex","f10-original","f10-awaken","f10-lfm3","sophon-29b-fdb1"],"metricId":"pauseCandorTOR","datasetId":"fdb-candor-pause"},
       "anchorIds":["mos","freeze","gem20","nem11","awaken","lfm3fd","sophon29v2"],
-      "eligibleIds":["lychee"],
+      "eligibleIds":["lychee","bayling","d2Q80","d2Q160","d2Q320","d2Q640","d2Q1040","d2L100","d2L200","d2L400","d2L800"],
       "anchorRuns":{"mos":{"source":"f10-original","target":"f10-original"},"freeze":{"source":"f10-original","target":"f10-original"}},
-      "candidateRuns":{"lychee":"f10-diffuplex"},
-      "sourceIds":["lycheePaper","nem10","f10method","raonScorer","sophon29Card"],
+      "candidateRuns":{"lychee":"f10-diffuplex","bayling": "f10-d2","d2Q80": "f10-d2","d2Q160": "f10-d2","d2Q320": "f10-d2","d2Q640": "f10-d2","d2Q1040": "f10-d2","d2L100": "f10-d2","d2L200": "f10-d2","d2L400": "f10-d2","d2L800": "f10-d2"},
+      "sourceIds":["lycheePaper","nem10","f10method","raonScorer","sophon29Card","f10Readme","qa10","persCheckpoints","ragFDB1","openMossTable1","kyutaiFdb1"],
       "label":["Candor pause takeover estimated from synthetic pauses","从合成语音估计 Candor 真实对话的停顿抢话率"],
       "shortLabel":["Candor pause takeover","Candor 停顿抢话率"],
       "note":[
-        "Lower is better. Lychee-FD’s authors report 10% with the recommended FDB settings. Diffuplex Table 2 identifies the synthetic subset and leaves Candor blank. This estimate assumes Lychee used the reference pause scorer. Its exact thresholds and scored counts were not disclosed. Each calibration model has a same-deployment pair from the original benchmark or a report documenting the reference scoring procedure. Each version counts once. Raon’s turn-level scorer uses different thresholds.",
-        "越低越好。Lychee-FD 原论文按 FDB 推荐设置给出 10%，Diffuplex 表 2 将其列入合成语音栏，Candor 栏缺值。推算假设 Lychee 使用了标准停顿评分器，作者没有披露具体阈值和实际计分条数。每个参照模型的两项实测来自同一部署，取自原始评测或明确采用标准评分流程的报告，每个版本只计一次。Raon 的话轮级评分器另有阈值。"
-      ]
+        "Lower is better. D2 Table 1 defines Pause as 100 minus synthetic pause takeover rate. Atlas takes the exact complement for the nine named D2 chunk settings and the authors’ BayLing rerun. Lychee-FD reports 10% under recommended FDB settings; Diffuplex Table 2 identifies the synthetic subset. Lychee’s exact thresholds are unknown. Seven same-deployment model pairs calibrate the natural Candor rate. The Raon scorer uses different thresholds.",
+        "越低越好。D2 表 1 明确将 Pause 定义为 100 减去合成停顿抢话率。Atlas 对九个 D2 分块配置及作者重测的 BayLing 取精确补数。Lychee-FD 按 FDB 推荐设置报告 10%，Diffuplex 表 2 将其列入合成停顿栏；Lychee 的具体阈值未披露。七个在同一部署上测过两组停顿的模型用于估计 Candor 自然停顿抢话率。Raon 的评分器另有阈值。"
+      ],
+      "candidateComplements": {"f10-d2":"d2PauseSuccess"},
+      "externalChecks": {"runs":{"f10-author-results":["rtFdb2025","gem31Min","gem31High"],"f10-qwen":["rt2","seed","qao30","qaudio"],"f10-personaplex-release":["pers"],"f10-moshirag":["moshiRag"],"moss-fdb1":["mossLive"]},"table":{"id":"kyutai-fdb1","sourceColumn":1,"targetColumn":2,"scale":100,"models":["Moshi","Moshi + RL (Fisher)","Moshi + RL (Seamless)","PersonaPlex","PersonaPlex + RL (Fisher)","PersonaPlex + RL (Seamless)"]}}
     },
     {
       "id": "transferFdbEasyFromJoiSingle", "ability": "tools",
@@ -9559,6 +9885,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-11","id":"2026.12.11.2","text":"Reviewed native behavior measurements, report-specific deployments and shared-model estimates across the main board. The release review lists every change in rank."},
     {"date":"2026-12-11","id":"2026.12.11.1","text":"Added HalluFDB v1 Table 2 to the source tables. 新增 HalluFDB v1 英语交互行为原表，含 10 个模型的 9 项指标。"},
     {"date":"2026-12-10","id":"2026.12.10.3","text":"Added published results for streaming tool use, concurrent follow-ups, live audiovisual tasks and updated voice-agent benchmarks. Distinct backend, scoring and runtime configurations are labeled in the result tables."},
     {"date":"2026-12-10","id":"2026.12.10.2","text":"Reviewed six direct overlap and CANDOR behaviors. Matched AmphionLive and Raon measurements can fill the existing behavior slots, with one source per slot. The calibration audit compares predictions on held-out models with their published results."},

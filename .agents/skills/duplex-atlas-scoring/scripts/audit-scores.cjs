@@ -14,6 +14,9 @@ const runs = new Map(data.runs.map(run => [run.id, run]));
 const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
 const fmt = value => Number.isFinite(value) ? value.toFixed(1) : "—";
 
+const validTestCalibration = {rankEligible:true, mode:"multi-anchor", anchorCount:3, validation:{folds:[{},{},{}],
+  familyFolds:[{},{},{}], mae:2, identityMae:4, baselineMae:7, familyMae:3, familyIdentityMae:5, familyBaselineMae:8}};
+
 function close(actual, expected, label) {
   assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) < 1e-8,
     `${label}: got ${actual}, expected ${expected}`);
@@ -159,7 +162,20 @@ function auditRow(row, basis, policy) {
           const candidates = (estimates.byModel.get(modelId) || []).filter(e => e.id === input.estimateId &&
             e.transfer?.target.metricId === input.metricId && e.transfer.target.runId === input.runId);
           assert.equal(candidates.length, 1, label);
-          close(candidates[0].transfer.sourceValue, source, label);
+          const transfer = candidates[0].transfer;
+          assert.equal(transfer.mode, "multi-anchor", label);
+          assert.ok(transfer.anchorCount >= 2 && transfer.validation.folds.length === transfer.anchorCount &&
+            transfer.validation.familyFolds.length === transfer.anchorCount, label);
+          for (const [error, identity, baseline] of [["mae","identityMae","baselineMae"],
+            ["familyMae","familyIdentityMae","familyBaselineMae"]]) {
+            assert.ok(transfer.validation[error] < Math.min(transfer.validation[identity], transfer.validation[baseline]), label);
+          }
+          if (transfer.sourceObservation) {
+            close(transfer.sourceObservation.value, source, label);
+            close(transfer.sourceValue, 100 - source, label);
+          } else {
+            close(transfer.sourceValue, source, label);
+          }
           close(input.raw, candidates[0].value, label);
           estimated++;
           estimatedWeight += weight;
@@ -315,7 +331,7 @@ function auditNativeRoutes() {
     assert.equal(alternate.inputs[0].metricId, otherMetric, "secondary alone supplies the native result");
     close(alternate.measuredPerformance, performanceFraction * 95 * weight, "no penalty for absent primary");
     close(alternate.coverageCredit, both.coverageCredit, "duplicate reports do not raise endorsement");
-    const transfer = {id: "audit-only", value: 99, transfer: {
+    const transfer = {id: "audit-only", value: 99, transfer: {...validTestCalibration,
       source: {runId: secondary.id, metricId: otherMetric}, target: {runId: primary.id, metricId}
     }};
     const prediction = {rows: [transfer], byModel: new Map([["freeze", [transfer]]])};
@@ -359,7 +375,7 @@ function auditAmphionNativeRoutes() {
 
   const copy = structuredClone(data);
   copy.runs = copy.runs.filter(run => ["f10-original","f10-raon","amphion-fdb1","f15-raon","amphion-fdb15"].includes(run.id));
-  const transfer = {id:"audit-only", value:31, transfer:{
+  const transfer = {id:"audit-only", value:31, transfer:{...validTestCalibration,
     target:{runId:"f10-original", metricId:"pauseCandorTOR"},
     source:{runId:"amphion-fdb1", metricId:"amphCandorPause"}
   }};
@@ -690,7 +706,7 @@ function auditConfigurationIsolation() {
     {id:"audit-deploy-b", modelId:target, label:"B", sourceIds:["tauGptSetup"], runIds:["tau-i18n"]}
   ];
   copy.boardConfigurations = scoped;
-  const mockTransfer = {id:"audit-cross-deployment", value:99, transfer:{
+  const mockTransfer = {id:"audit-cross-deployment", value:99, transfer:{...validTestCalibration,
     source:{runId:"tau-i18n", metricId:"tau"}, target:{runId:"interaction-timing", metricId:"ibInterruptPass"}
   }};
   const timing = copy.runs.find(run => run.id === "interaction-timing");

@@ -1076,8 +1076,12 @@
       " · " + data.metrics[observation.metricId].label;
     group.append(el("p", "", t("Estimated endpoint · ", "目标数据集估分 · ") + referenceName(target)));
     const sourceReading = el("p");
+    const observation = row.transfer.sourceObservation || {...source, value:sourceValue};
     sourceReading.append(t("Observed for ", "源实测 · ") + model.name + " · ",
-      link(referenceName(source) + " " + estimateFormat.format(sourceValue) + "%", metricLink(source.runId, source.metricId, model.id)));
+      link(referenceName(observation) + " " + estimateFormat.format(observation.value) + "%",
+        metricLink(observation.runId, observation.metricId, model.id)));
+    if (row.transfer.sourceObservation) sourceReading.append(t(" · synthetic takeover rate ", " · 合成停顿抢话率 ") +
+      "(100 − " + estimateFormat.format(observation.value) + ")% = " + estimateFormat.format(sourceValue) + "%");
     group.append(sourceReading);
 
     const section = el("section", "board-transfer-anchors");
@@ -1120,6 +1124,25 @@
       return;
     }
     const error = value => estimateFormat.format(value) + t(" pp", " 个百分点");
+    const localCheck = row.transfer.localValidation;
+    if (localCheck?.model && localCheck?.provider) {
+      const check = f=>[f.mae,f.copy,f.targetMean].map(error).join(" / ");
+      group.append(el("p","board-transfer-check",t(
+        "For the candidate’s nearest references, held-out errors (adjusted / copy / target mean) were " +
+        check(localCheck.model) + " by model and " + check(localCheck.provider) + " by provider. " +
+        (row.transfer.rankEligible ? "The estimate qualifies for the mixed board." : "This local check keeps the estimate exploratory."),
+        "只看与这个候选最接近的参照，逐模型留出的误差（校准 / 照搬来源 / 训练集目标均值）为 " +
+        check(localCheck.model) + "，按提供方留出为 " + check(localCheck.provider) + "。" +
+        (row.transfer.rankEligible ? "该估计可进入混合榜。" : "这组邻近样本的检验未通过，仅展示探索值。"))));
+    }
+    const range = row.transfer.independentRange;
+    if (range && (sourceValue < range.min || sourceValue > range.max)) {
+      const bounds = estimateFormat.format(range.min) + "%–" + estimateFormat.format(range.max) + "%";
+      group.append(el("p","board-transfer-check",t(
+        "The " + range.count + " separately checked configurations cover source rates of " + bounds +
+        ". The candidate’s source rate lies outside that external sample.",
+        "额外核验的 " + range.count + " 个配置的来源实测范围是 " + bounds + "。这个候选的来源成绩超出该组外部样本的范围。")));
+    }
     if (Number.isFinite(validation?.mae) && Number.isFinite(validation?.baselineMae)) {
       let checkText = t(
         "Leaving out one model at a time gave a mean absolute error of " + error(validation.mae) + ". Predicting the mean of the other models gave " + error(validation.baselineMae) + ".",

@@ -8,11 +8,11 @@ Each endpoint below is a `run.family/metricId` pair. A named behavior has one fi
 
 | Ability | Behavior ID and event | Accepted endpoints and treatment |
 | --- | --- | --- |
-| Interruption handling | `newRequest` · answer a genuine interrupting request | `f15/interrupt`, `interaction/ibInterruptPass`, `f15Raon/interrupt`, `amphionFdb15/interrupt`. Merely yielding does not establish an appropriate reply. |
+| Interruption handling | `newRequest` · answer a genuine interrupting request | `f15/interrupt`, `interaction/ibInterruptPass`, `f15Raon/interrupt`, `amphionFdb15/interrupt`, `act/userN` (bilingual natural), `duplexActions/bridgeShiftJoint`, `duplexActions/daShiftJoint`. Merely yielding does not establish an appropriate reply. |
 | Interruption handling | `selectiveYield` · distinguish an interruption from a backchannel in group speech | `multi/stopBA`. Published balanced accuracy averages the correct yield rate and the correct continuation rate. Count it once. |
-| False interruption resistance | `acknowledgment` · keep answering when the listener acknowledges the model | `f15/bc`, `interaction/ibUserBcPass`, `f15Raon/bc`, `amphionFdb15/bc`. Apply the native protocol priority below. |
-| False interruption resistance | `sideTalk` · keep answering when the user addresses someone else | `f15/side`, `f15Raon/side`, `amphionFdb15/side` |
-| False interruption resistance | `backgroundSpeech` · keep answering through background voices | `f15/bg`, `f15Raon/bg`, `amphionFdb15/bg` |
+| False interruption resistance | `acknowledgment` · keep answering when the listener acknowledges the model | `f15/bc`, `interaction/ibUserBcPass`, `f15Raon/bc`, `amphionFdb15/bc`, `duplexActions/bridgeAckJoint`. Apply the native protocol priority below. |
+| False interruption resistance | `sideTalk` · keep answering when the user addresses someone else | `f15/side`, `f15Raon/side`, `amphionFdb15/side`, `duplexActions/bridgeSideJoint` |
+| False interruption resistance | `backgroundSpeech` · keep answering through background voices | `f15/bg`, `f15Raon/bg`, `amphionFdb15/bg`, `duplexActions/bridgeBackgroundJoint` |
 | Turn-taking | `replyWindow` · respond in the prescribed window after the last word | `interaction/ibTurnPass` |
 | Turn-taking | `naturalPause` · wait through a natural Candor within-turn pause | `f10/pauseCandorTOR`, `f10/raonPauseCandorTOR`, `amphionFdb1/amphCandorPause`. Score = 100 − the reported natural-pause takeover rate. |
 | Turn-taking | `naturalEnding` · take the turn at a true Candor ending | `f10/smoothTOR`, `f10/raonSmoothTOR`, `amphionFdb1/amphTimelyTake`. Use the reported successful take on the completed CANDOR recordings according to the selected protocol. |
@@ -26,7 +26,7 @@ Each endpoint below is a `run.family/metricId` pair. A named behavior has one fi
 | Task execution | `endToEndTask` · finish a spoken service task end to end | `tau/tau` · the native Tau Voice v2 task-completion percentage. Keep the test frame, model settings and source alongside the score. |
 | Initiative and control | `instructedSilence` · obey a silence instruction | `act/silentP` (instruction before the conversation), `act/silentI` (instruction during it). Reserve half of this behavior for each instruction condition. |
 | Initiative and control | `proactiveStart` · take initiative when called for by context | `act/initN` |
-| Initiative and control | `listenerFeedback` · give a short acknowledgment while listening | `interaction/ibAgentBcPass`. Here the **model** is the listener. |
+| Initiative and control | `listenerFeedback` · give a short acknowledgment while listening | `interaction/ibAgentBcPass`, `act/actBcN` (bilingual natural), `duplexActions/daAffirmativeI`, `bridgeListenerBase/bridgeAffirmativeJoint`. Here the **model** is the listener. |
 | Multimodal and affective capabilities | `visualQA` · answer questions about an audiovisual clip | Use overall Daily-Omni accuracy on audio **and** video, then WorldSense A+V accuracy as a fallback. Preserve the selected protocol, model version and input configuration. |
 | Multimodal and affective capabilities | `emotionRecognition` · recognize emotion in audiovisual clips | Use StreamingBench Omni-Source ER accuracy. Its separate EU column measures event understanding. |
 | Multimodal and affective capabilities | `emotionGeneration` · repeat neutral speech with a requested emotion | Take the unweighted mean of the three ESD baseline target-match percentages (emotion2vec+large, Qwen3-Omni and WavLM) on the same outputs. All three judges are required and their individual rates remain visible. Derive this mean at read time from the three source cells. |
@@ -96,3 +96,7 @@ The following source values for Qwen-Audio-3.1-Realtime (`qaudio`) cover eight t
 | Task execution | 54 | 1/28 |
 
 These results cover 37.8571% of the performance weight and earn 30.1589 performance points. The five directly evidenced abilities earn `5 × 5/7 ≈ 3.5714` credit points, for a total of **33.7/100**. Its matched FDB panel gives `(84.5 + (96.94 + 96 + 87)/3 + 54)/3 = 77.3`. For Qwen-Audio-3.0-Realtime, the 26% background-speech result adds `0.95 × 26/21 ≈ 1.18` performance points. Other direct continuation tests already establish the ability’s credit. If the only accepted test of an ability reports zero success, it earns the full 5/7 credit with zero performance points. Recompute the examples when the source rows change. [Qwen Table 10](https://arxiv.org/html/2609.25176v1#S6.T10) · [Qwen Table 11](https://arxiv.org/html/2609.25176v1#S6.T11)
+
+## Evidence checks before publication
+
+Use the protocol order in the table for native alternatives and preserve a measured zero. For a genuine interruption, verify that the initial answer was playing when the cue arrived and that the endpoint scores the requested new response. For resistance to false interruption, verify continuation of the original response. Use printed joint rates or uniquely recoverable integer fractions with the appropriate denominator. A combined timing rule in HalluFDB can establish ability coverage, while actual stopping seconds stay with their own clock. Run the [native behavior audit](../../../../scripts/audit-native-behaviors.cjs) and [transfer diagnostics](../../../../scripts/audit-board-transfers.cjs) before comparing both boards. [Release and full rank comparison](../../../../reviews/2026.12.11.2.md)
