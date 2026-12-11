@@ -1,98 +1,106 @@
 "use strict";
 
-// Presentation groups for measured variants of one release. Start from an
-// actual board model, so catalog-only sizes and absent settings create no rows.
+// boardConfig scopes measurements to the deployment tested by a report.
+// Its model.id identifies the model in every such configuration. The entries
+// below cover publicly documented variants that also have separate model IDs.
 globalThis.atlasVariantFor = (() => {
-  // The four AmphionLive 1.0 checkpoint cards are attached to the model profiles.
-  const amphionSizes = new Map([
-    ["amphionLive06b", 0.6], ["amphionLive17b", 1.7],
-    ["amphionLive4b", 4], ["amphionLive9b", 9]
-  ]);
-  // These suffixes identify independently scored deployments within a release.
-  // Only the same published experiment can fold these configuration rows together.
-  const amphionExperiments = new Map([
-    ["qa-delegate", "amphion-spoken-qa-delegate"],
-    ["amph-tau-both", "amphion-tau-both-tools"],
-    ["amph-spoken-report", "amphion-spoken-delegation"]
-  ]);
-  const gemini38Experiments = new Map([
-    ["ck-turn", "cekura-turn-primary-clean"], ["speko-tasks", "speko-task-calls"]
-  ]);
-
-  // The FDB repository identifies gemini-3.1-flash-live-preview for both
-  // explicit settings. The general Atlas row retains its own pooled evidence.
-  const gemini31Settings = new Map([
-    ["gem31", ["Atlas aggregate · level unspecified", "原榜汇总 · 档位未标明"]],
-    ["gem31Min", ["Minimal thinking", "最低思考档"]],
-    ["gem31High", ["High thinking", "高思考档"]]
-  ]);
-
-  function group(model, id, name, experiments) {
-    const config = model.boardConfig;
-    if (!config) return {id, name, nameZh:name};
-    for (const [suffix, runId] of experiments) {
-      if (config.id === model.id + "-" + suffix && config.runIds.length === 1 && config.runIds[0] === runId) {
-        return {id:id + "-" + suffix, name:name + " · " + config.label,
-          nameZh:name + " · " + (config.labelZh || config.label)};
-      }
+  const profiles = new Map();
+  function register(id, name, variants) {
+    for (const [modelId, fields] of Object.entries(variants)) {
+      profiles.set(modelId, {id, name, ...fields});
     }
-    return null;
   }
 
+  register("amphion-live-1-0", "AmphionLive-1.0", {
+    amphionLive06b:{size:"0.6B"}, amphionLive17b:{size:"1.7B"},
+    amphionLive4b:{size:"4B"}, amphionLive9b:{size:"9B"}
+  });
+  register("gemini-3-1-flash-live-preview", "Gemini 3.1 Flash Live Preview", {
+    gem31:{thinking:"Atlas aggregate · level unspecified", thinkingZh:"原榜汇总 · 档位未标明"},
+    gem31Min:{thinking:"Minimal thinking", thinkingZh:"最低思考档"},
+    gem31High:{thinking:"High thinking", thinkingZh:"高思考档"}
+  });
+  register("gemini-3-8-live", "Gemini 3.8 Live", {
+    gem38:{thinking:"Standard endpoint", thinkingZh:"标准端点"},
+    gem38Extended:{thinking:"Extended thinking", thinkingZh:"扩展思考"}
+  });
+
+  // Table 1 varies streaming chunk duration within each D2 backbone.
+  // https://arxiv.org/html/2610.17124v1#S4.T1
+  const chunk = ms => ({condition:ms + " ms chunk", conditionZh:ms + " 毫秒分块"});
+  register("qwen3-omni-d2", "Qwen3-Omni-D2", {
+    d2Q80:chunk(80), d2Q160:chunk(160), d2Q320:chunk(320), d2Q640:chunk(640), d2Q1040:chunk(1040)
+  });
+  register("llama-omni-2-d2", "LLaMA-Omni 2-D2", {
+    d2L100:chunk(100), d2L200:chunk(200), d2L400:chunk(400), d2L800:chunk(800)
+  });
+
+  // The model profiles retain the underlying AV-DuplexBench / DuplexWorld,
+  // FDB / Speko, and BayLing / InteractionBench source tables respectively.
+  register("duplexomni", "DuplexOmni", {
+    avDuplexOmni:{condition:"AV-DuplexBench · default system", conditionZh:"AV-DuplexBench · 默认系统"},
+    duplexOmniSystem:{condition:"DuplexWorld · GPT-6 Astra (medium)", conditionZh:"DuplexWorld · GPT-6 Astra（中推理档）"}
+  });
+  register("gpt-realtime-unsuffixed", "GPT-Realtime", {
+    rtSpeko:{condition:"Speko · undated endpoint", conditionZh:"Speko · 端点快照未披露"},
+    rtFdb2025:{condition:"FDB v1 · snapshot unspecified", conditionZh:"FDB v1 · 快照未披露"},
+    rtFdbV2:{condition:"FDB v2 · snapshot unspecified", conditionZh:"FDB v2 · 快照未披露"}
+  });
+  register("moshika", "Moshika", {
+    moska:{condition:"InteractionBench · a49141e", conditionZh:"InteractionBench · a49141e"},
+    moshikaBayling:{condition:"BayLing · revision unspecified", conditionZh:"BayLing · 权重修订未披露"}
+  });
+
   return function atlasVariantFor(model) {
-    if (amphionSizes.has(model.id)) {
-      const family = group(model, "amphion-live-1-0", "AmphionLive-1.0", amphionExperiments);
-      const billions = amphionSizes.get(model.id);
-      return family && {...family, size:billions + "B"};
+    const variant = profiles.get(model.id);
+    if (["gem31", "gem38"].includes(model.id) && model.boardConfig?.runIds.includes("cekura-turn-primary-clean")) {
+      return {...variant, thinking:"Default thinking", thinkingZh:"默认思考"};
     }
-    if (gemini31Settings.has(model.id) && !model.boardConfig) {
-      const [thinking, thinkingZh] = gemini31Settings.get(model.id);
-      return {id:"gemini-3-1-flash-live-preview", name:"Gemini 3.1 Flash Live Preview", thinking, thinkingZh};
+    if (model.id === "gem31" && model.boardConfig) {
+      return {...variant, thinking:"Level unspecified", thinkingZh:"档位未披露"};
     }
-    if (model.id === "gem38" || model.id === "gem38Extended") {
-      const family = group(model, "gemini-3-8-live", "Gemini 3.8 Live", gemini38Experiments);
-      if (!family) return null;
-      if (model.id === "gem38Extended") return {...family, thinking:"Extended thinking", thinkingZh:"扩展思考"};
-      // CK-Turn explicitly records default thinking. Speko only names the endpoint.
-      return model.boardConfig?.runIds.includes("cekura-turn-primary-clean")
-        ? {...family, thinking:"Default thinking", thinkingZh:"默认思考"}
-        : {...family, thinking:"Standard endpoint", thinkingZh:"标准端点"};
-    }
-    return null;
+    return variant || {id:model.id, name:model.name};
   };
 })();
 
-// The caller supplies the visible rows in the active column order. Each summary
-// keeps one real configuration's complete row, including its global rank.
+// Rank each published model identity once across the full board. The filtered
+// table selects its best *visible* configuration while retaining that model
+// rank. Both the global leader and the visible representative are actual rows.
 globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSortedRows) {
-  const globalOrder = new Map(Array.from(allRows, (row, index) => [row.id, index]));
-  const groups = new Map();
-  const eligible = visibleSortedRows.filter(row =>
-    globalOrder.has(row.id) && Number.isInteger(row.rank) && row.rank > 0 && Number.isFinite(row.score));
-  for (const row of eligible) {
+  const byRow = new Map();
+  const models = new Map();
+  const byScore = (a, b) => b.score - a.score || a.id.localeCompare(b.id);
+  for (const row of allRows) {
+    if (!Number.isInteger(row.rank) || row.rank < 1 || !Number.isFinite(row.score)) continue;
     const variant = globalThis.atlasVariantFor(row.model);
-    const id = variant ? "variant:" + variant.id : "row:" + row.id;
-    if (!groups.has(id)) {
-      groups.set(id, {id, name:variant?.name || row.model.name, nameZh:variant?.nameZh,
-        representative:row, members:[], kinds:[], rank:row.rank});
+    let group = models.get(variant.id);
+    if (!group) {
+      group = {id:variant.id, name:variant.name, nameZh:variant.nameZh, rank:null,
+        leader:row, representative:null, totalMembers:0, members:[], kinds:[]};
+      models.set(group.id, group);
     }
-    const group = groups.get(id);
-    group.members.push(row);
-    const best = group.representative;
-    if (row.score > best.score ||
-        (row.score === best.score && globalOrder.get(row.id) < globalOrder.get(best.id))) {
-      group.representative = row;
-      group.rank = row.rank;
-    }
+    if (byScore(row, group.leader) < 0) group.leader = row;
+    group.totalMembers++;
+    byRow.set(row.id, group);
   }
+  const ordered = [...models.values()].sort((a, b) => byScore(a.leader, b.leader));
+  ordered.forEach((group, index) => {
+    const previous = ordered[index - 1];
+    group.rank = previous && previous.leader.score.toFixed(1) === group.leader.score.toFixed(1)
+      ? previous.rank : index + 1;
+  });
 
-  const summaries = new Map();
-  for (const group of groups.values()) {
-    if (group.members.length > 1) {
-      const variants = group.members.map(row => globalThis.atlasVariantFor(row.model));
-      group.kinds = ["size", "thinking"].filter(key => new Set(variants.map(v => v[key])).size > 1);
-    }
-    summaries.set(group.representative.id, group);
+  for (const row of visibleSortedRows) {
+    const group = byRow.get(row.id);
+    if (!group) continue;
+    group.members.push(row);
+    if (!group.representative || byScore(row, group.representative) < 0) group.representative = row;
   }
-  return eligible.filter(row => summaries.has(row.id)).map(row => summaries.get(row.id));
+  for (const group of models.values()) {
+    if (group.members.length < 2) continue;
+    const variants = group.members.map(r => globalThis.atlasVariantFor(r.model));
+    group.kinds = ["size", "thinking"].filter(key => new Set(variants.map(v => v[key])).size > 1);
+    if (!group.kinds.length || group.members.some(row => row.model.boardConfig)) group.kinds.push("configuration");
+  }
+  return visibleSortedRows.filter(row => byRow.get(row.id)?.representative?.id === row.id).map(row => byRow.get(row.id));
 };

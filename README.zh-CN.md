@@ -4,11 +4,13 @@
 
 Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [七项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
-## 主榜如何展示尺寸和思考档位
+## 主榜中的模型、配置与单项评测
 
-同一发布版本有多个已计分尺寸或思考档位时，主表先显示当前筛选和计分方式下综合分最高的配置。展开行可对照各配置的原始全榜名次、分数和实测来源。折叠行的能力分与延迟都来自所示配置。不同版本分别占行，明确使用不同后端或专属部署的结果也分别展示。
+主榜为每个已收录且有可比总分的模型版本分配一个名次。同一版本的单项评测、报告、后端、部署、尺寸和思考档位可以展开查看。在当前数据中，**207 条有分数的记录对应 90 个模型条目**，其中 35 个可展开。
 
-例如 AmphionLive-1.0 独立前端可展开 0.6B、1.7B、4B、9B。Gemini 3.1 Flash Live Preview 的原榜汇总行和两条明确档位的记录可一起展开。汇总行标明档位未披露。[查看 AmphionLive](https://duplex-atlas.github.io/zh/?q=AmphionLive#leaderboard) · [查看 Gemini 3.1](https://duplex-atlas.github.io/zh/?q=Gemini+3.1#leaderboard)
+每个模型以所选计分方式下最高的配置综合分参排。能力分和延迟沿用该配置的实测条件。展开后可查看各条记录测了哪些能力、配置分数与名次，以及原始来源。筛选特定报告时，行内会标注当前匹配的配置及得分，模型名次仍取全榜。分数保留一位小数后相同的模型并列。
+
+例如 GPT-Live-1 的 18 条记录归为一行，GPT-Live-1.1 另有一行。AmphionLive-1.0 的 17 条记录包括独立前端的四个尺寸和带后端的专项测试。Qwen3-Omni-D2 与 LLaMA-Omni 2-D2 分别展示各自实测的分块时长。无日期的 GPT-Realtime 评测按原文服务名归集，展开后保留各报告披露的快照信息。[查看 GPT-Live](https://duplex-atlas.github.io/zh/?q=GPT-Live-1#leaderboard) · [查看 AmphionLive](https://duplex-atlas.github.io/zh/?q=AmphionLive#leaderboard) · [D2 原表](https://arxiv.org/html/2610.17124v1#S4.T1)
 
 ## 12 月 11 日主榜复核
 
@@ -57,7 +59,7 @@ DuplexAct 复测显示，使用同一批求助和危险提示，提前开口能�
 
 同一指标有多份可比的独立实测时，主榜默认采用最近公开的那次评测，也可切换到各报告等权平均。Moshi 两次打断应答率分别为 50% 和 61%，听者附和后继续说话的比例分别为 6% 和 26%。默认取 61% 和 26%，均值为 55.5% 和 16%。[默认排名](https://duplex-atlas.github.io/zh/#leaderboard) · [完整榜单（按报告平均）](https://duplex-atlas.github.io/zh/?repeats=mean#leaderboard)
 
-GPT-Live-1 可搭配不同推理后端。主榜按各报告确认的受测配置分别计算表现、能力背书和名次。InteractionBench 用 GPT-5.5，OpenAI 的 FDB v3 工具测试用 Terra 低推理档，Joi 用 GPT-5.6-Terra，Sierra 用 GPT-6 Astra 中推理档。MultiPartyTurnBench 记录了由模型自行控制话轮的 Marin 会话，未披露推理后端，该报告的成绩单列。[查看 GPT-Live-1 的受测配置](https://duplex-atlas.github.io/zh/?q=GPT-Live-1#leaderboard) · [InteractionBench 配置](https://arxiv.org/html/2611.02430v1#S5.T3) · [MultiPartyTurnBench 配置](https://arxiv.org/html/2610.20172v1#A7.T33)
+GPT-Live-1 可搭配不同推理后端。展开模型行可查看各报告确认的受测配置，每个配置分别计算表现、能力背书和配置名次。InteractionBench 用 GPT-5.5，OpenAI 的 FDB v3 工具测试用 Terra 低推理档，Joi 用 GPT-5.6-Terra，Sierra 用 GPT-6 Astra 中推理档。MultiPartyTurnBench 记录了由模型自行控制话轮的 Marin 会话，未披露推理后端，该报告的成绩单列。[查看 GPT-Live-1 的受测配置](https://duplex-atlas.github.io/zh/?q=GPT-Live-1#leaderboard) · [InteractionBench 配置](https://arxiv.org/html/2611.02430v1#S5.T3) · [MultiPartyTurnBench 配置](https://arxiv.org/html/2610.20172v1#A7.T33)
 
 比较初版与 1.1，可以直接看同条件实测。搭配 GPT-6 Sol 低推理档，两代在 Cekura 上的任务完成率分别为 81.9% 和 83.8%。CellCog 在开场即提问的实验中记录到，两代分别成功转交 134/160 和 91/160 个问题。把首次提问推迟到第 10 秒，两者都是 48/60。[Cekura 原表](https://benchmarks.cekura.ai/speech-to-speech/real-calls) · [并排查看 CellCog 两代成绩](https://duplex-atlas.github.io/zh/?run=cellcog-live-11&metric=cellDirect&a=gptlive&b=gptlive11&pair=cellcog-live-11#compare)
 
@@ -96,7 +98,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-模型库收录 109 个模型版本（59 个开放权重、50 个托管 API）及 26 个研究或人类基线。210 个模型或配置中有 207 个具备可比总分，默认主榜折叠为 190 行。4 个模型版本具备完整的 FDB 三项综合分。
+模型库收录 109 个模型版本（59 个开放权重、50 个托管 API）及 26 个研究或人类基线。210 个模型或配置中有 207 个具备可比总分，默认主榜归为 90 个模型条目。4 个模型版本具备完整的 FDB 三项综合分。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 

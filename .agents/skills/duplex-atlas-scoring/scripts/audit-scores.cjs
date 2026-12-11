@@ -534,27 +534,48 @@ function auditExtensionRepeatedPanels() {
 }
 
 function auditCollapsedBoard(rows) {
-  const groups = globalThis.groupAtlasVariants(rows, rows);
-  const rankedIds = rows.filter(row => row.rank !== null).map(row => row.id).sort();
-  assert.deepEqual(groups.flatMap(group => group.members.map(row => row.id)).sort(), rankedIds);
-  for (const group of groups) {
-    assert.equal(group.representative.score, Math.max(...group.members.map(row => row.score)));
-    assert.equal(group.rank, group.representative.rank);
+  const groupRows = globalThis.groupAtlasVariants;
+  const groups = groupRows(rows, rows);
+  const ranked = rows.filter(row => row.rank !== null);
+  assert.deepEqual(groups.flatMap(g => g.members.map(r => r.id)).sort(), ranked.map(r => r.id).sort(),
+    "each ranked configuration belongs to one model exactly once");
+  const modelFor = new Map();
+  const allRanks = new Map();
+  const highest = group => Math.max(...group.members.map(row => row.score));
+  const descending = groups.slice().sort((a,b) => highest(b) - highest(a));
+  let expectedRank;
+  descending.forEach((group, index) => {
+    if (index === 0 || fmt(highest(group)) !== fmt(highest(descending[index-1]))) expectedRank = index + 1;
+    assert.equal(group.rank, expectedRank, "one competition rank per model release");
+    assert.equal(group.representative, group.leader);
+    assert.equal(group.totalMembers, group.members.length);
+    assert.equal(group.leader.score, highest(group));
     if (group.members.length > 1) assert.ok(group.kinds.length, group.id);
+    for (const row of group.members) {
+      assert.equal(modelFor.get(row.model.id) ?? group.id, group.id,
+        "all partial reports for a canonical model stay under the same parent");
+      modelFor.set(row.model.id, group.id);
+      allRanks.set(row.id, group.rank);
+    }
+  });
+  for (const versions of [["gptlive", "gptlive11"], ["qao30", "qaudio"], ["va", "vo"],
+    ["d2Q80", "d2L100"], ["moska","mosko"], ["moska","moshikaRl"]]) {
+    const [a,b] = versions.map(id => modelFor.get(id));
+    assert.ok(a && b && a !== b, versions.join(" and ") + " stay separate");
   }
-  const reversed = globalThis.groupAtlasVariants(rows, rows.slice().reverse());
-  assert.deepEqual(reversed.map(g => g.representative.id), groups.map(g => g.representative.id).reverse(),
-    "a column sort reorders the summaries by their displayed configurations");
-
+  for (const aliases of [["rtSpeko","rtFdb2025","rtFdbV2"], ["avDuplexOmni","duplexOmniSystem"],
+    ["moska","moshikaBayling"], ["amphionLive06b","amphionLive9b"], ["gem31Min","gem31High","gem31"]]) {
+    const ids = aliases.map(id => modelFor.get(id));
+    assert.ok(ids.every(id => id && id === ids[0]), aliases.join(", "));
+  }
+  const reversed = groupRows(rows, rows.slice().reverse());
+  assert.deepEqual(reversed.map(g => g.representative.id), groups.map(g => g.representative.id).reverse());
   const subset = rows.filter(row => ["amphionLive06b", "amphionLive4b"].includes(row.id));
-  const narrowed = globalThis.groupAtlasVariants(rows, subset);
-  assert.equal(narrowed.length, 1);
-  assert.deepEqual(narrowed[0].members.map(row => row.id), subset.map(row => row.id));
-  assert.equal(narrowed[0].representative.score, Math.max(...subset.map(row => row.score)));
-  for (const id of ["qao30", "qaudio"]) {
-    const entry = groups.find(group => group.members.some(row => row.id === id));
-    assert.ok(entry && entry.members.every(row => row.model.id === id), "different Qwen releases stay separate");
-  }
+  const [narrowed] = groupRows(rows, subset);
+  assert.deepEqual(narrowed.members, subset);
+  assert.equal(narrowed.representative.score, highest(narrowed));
+  assert.equal(narrowed.rank, allRanks.get(narrowed.representative.id));
+  assert.ok(narrowed.totalMembers > subset.length && !subset.includes(narrowed.leader));
 }
 
 function auditRanks(rows) {

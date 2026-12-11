@@ -533,14 +533,34 @@
       "在计表现分的直接实测中，按统一得分方向选出最低项") + (lowerIsBetter ? t(" · raw value, lower is better", " · 原始值，越低越好") : "");
     return line;
   }
+  function recordDetails(row) {
+    const model = row.model, variant = globalThis.atlasVariantFor(model);
+    const parts = [variant?.size, zh ? variant?.thinkingZh || variant?.thinking : variant?.thinking,
+      zh ? variant?.conditionZh || variant?.condition : variant?.condition, configLabel(model)].filter(Boolean);
+    if (!model.boardConfig) {
+      const sources = new Set(row.inputs.map(input => input.sourceRunId).filter(Boolean));
+      for (const ability of Object.values(row.abilities)) {
+        for (const item of ability.measuredEvidence || []) if (item.runId) sources.add(item.runId);
+      }
+      if (sources.size === 1) {
+        const source = runs.get([...sources][0]);
+        if (source) parts.push(source.short || source.name);
+      } else if (sources.size > 1) {
+        parts.push(t(sources.size + " source tables", sources.size + " 张来源表"));
+      }
+    }
+    return [...new Set(parts)];
+  }
   function addVariantDisclosure(parent, variants, children) {
     const identity = parent.querySelector(".board-model");
     const name = zh ? variants.nameZh || variants.name : variants.name;
     const count = children.length;
     const kinds = variants.kinds;
-    const label = kinds.length !== 1 ? t(count + " configurations", count + " 个配置") :
-      kinds[0] === "thinking" ? t(count + " reasoning settings", count + " 个思考档位") :
-        t(count + " sizes", count + " 个尺寸");
+    const label = variants.totalMembers > count ?
+      t(count + " of " + variants.totalMembers + " records", "共 " + variants.totalMembers + " 条，当前 " + count + " 条") :
+      kinds.length === 1 && kinds[0] === "thinking" ? t(count + " reasoning settings", count + " 个思考档位") :
+      kinds.length === 1 && kinds[0] === "size" ? t(count + " sizes", count + " 个尺寸") :
+        t(count + " evaluation records", count + " 条评测记录");
     const toggle = action("", "board-variant-toggle");
     toggle.append(el("span", "board-variant-name", name), el("span", "board-variant-count", label));
     toggle.dataset.variantToggle = variants.id;
@@ -548,13 +568,13 @@
     identity.prepend(toggle);
     const representative = identity.querySelector('[data-inspect="model"]');
     const model = variants.representative.model;
-    const setting = globalThis.atlasVariantFor(model);
-    const shown = [setting?.size, zh ? setting?.thinkingZh || setting?.thinking : setting?.thinking].filter(Boolean).join(" · ");
+    const details = recordDetails(variants.representative);
+    const variant = globalThis.atlasVariantFor(model);
+    if (model.name !== name && !variant?.size && !variant?.thinking && !variant?.condition) details.unshift(model.name);
     representative.classList.add("board-representative");
-    representative.textContent = t("Shown · ", "本行 · ") + (shown || displayName(model));
+    representative.textContent = t("Shown · ", "本行 · ") + (details.join(" · ") || displayName(model));
     representative.setAttribute("aria-label", displayName(model) + " · " + representative.textContent);
     parent.dataset.variantGroup = variants.id;
-    parent.dataset.groupRank = variants.rank;
     // A version can appear in multiple separate timing panels. Keep each
     // disclosure attached to the set of configurations currently shown there.
     const key = children.map(child => child.dataset.model).sort().join("/");
@@ -570,19 +590,23 @@
   function atlasTable(title, note, entries) {
     const group = section(title, note);
     group.dataset.tier = entries[0].tier;
-    const columns = [["rank", t("Rank", "名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
+    const columns = [["rank", t("Model rank", "模型名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
       ["overall", indexName], ...tableAxes.map(key => [key, dimensions[key]])];
     const {scroller, body} = makeTable(title, columns, "atlas", "overall");
-    function appendRow(row) {
+    function appendRow(row, modelRank = null) {
       const {model} = row;
       const tr = body.insertRow();
       Object.assign(tr.dataset, {model:row.id, sourceModel:model.id, tier:row.tier, coverage:row.axisCount, measuredAbilities:row.measuredAxisCount,
         measured:row.observedCount, estimated:row.estimatedCount, families:row.sourceFamilies.length});
       const rankCell = tr.insertCell(); rankCell.dataset.col = "rank";
       if (row.rank) {
-        tr.dataset.rank = row.rank;
-        if (row.tier === "composite") tr.dataset.atlasRank = row.rank;
-        rankCell.textContent = String(row.rank);
+        const rank = modelRank ?? row.rank;
+        tr.dataset.configRank = row.rank;
+        tr.dataset.rank = rank;
+        if (row.tier === "composite") tr.dataset.atlasRank = rank;
+        rankCell.textContent = String(rank);
+        if (modelRank !== null) tr.dataset.groupRank = rank;
+        else rankCell.append(el("small", "board-rank-scope", t("record", "配置")));
       } else rankCell.append(emptyCell());
       const identity = modelHeader(model);
       const counts = Object.values(row.abilities).reduce((count, ability) => ({
@@ -684,18 +708,44 @@
       }
       return tr;
     }
-    for (const variants of globalThis.groupAtlasVariants([...atlasRows().values()], entries)) {
-      const parent = appendRow(variants.representative);
-      if (variants.members.length < 2) continue;
+    const summaries = globalThis.groupAtlasVariants([...atlasRows().values()], entries);
+    if (!state.column || state.column === "rank") {
+      const direction = state.column && tableDirection() === "desc" ? -1 : 1;
+      summaries.sort((a,b) => direction * (a.rank - b.rank) || b.leader.score - a.leader.score ||
+        a.id.localeCompare(b.id));
+    } else if (state.column === "model") {
+      const name = group => zh ? group.nameZh || group.name : group.name;
+      const direction = tableDirection() === "asc" ? 1 : -1;
+      summaries.sort((a,b) => direction * name(a).localeCompare(name(b), document.documentElement.lang) || a.rank - b.rank);
+    }
+    for (const variants of summaries) {
+      const parent = appendRow(variants.representative, variants.rank);
+      if (variants.leader.id !== variants.representative.id) {
+        const leader = variants.leader;
+        parent.querySelector('[data-col="rank"]').append(el("small", "board-rank-scope",
+          t("record #", "配置 #") + variants.representative.rank));
+        const label = t("Full-board leader · ", "全榜代表 · ") + displayName(leader.model) + " · " + scoreText(leader.score, leader.estimatedCount);
+        const button = inspect(leader.model, "atlas-score", "overall", label);
+        button.dataset.globalLeader = leader.id;
+        button.classList.add("board-rank-leader");
+        parent.querySelector(".board-model").append(button);
+      }
+      if (variants.members.length === 1) {
+        if (variants.totalMembers > 1) {
+          const model = variants.representative.model, name = displayName(model).toLowerCase();
+          const extra = recordDetails(variants.representative).filter(label => !name.includes(label.toLowerCase()));
+          extra.push(t("1 of " + variants.totalMembers + " records", "共 " + variants.totalMembers + " 条，当前 1 条"));
+          parent.querySelector('[data-inspect="model"]').after(el("small", "board-variant-setting", extra.join(" · ")));
+        }
+        continue;
+      }
       const children = variants.members.map(member => {
         const child = appendRow(member);
         child.id = "board-variant-" + member.id;
         child.dataset.variantMember = variants.id;
-        const setting = globalThis.atlasVariantFor(member.model);
-        const thinking = zh ? setting?.thinkingZh || setting?.thinking : setting?.thinking;
-        if (thinking && !displayName(member.model).toLowerCase().includes(thinking.toLowerCase())) {
-          child.querySelector('[data-inspect="model"]').after(el("small", "board-variant-setting", thinking));
-        }
+        const name = displayName(member.model).toLowerCase();
+        const extra = recordDetails(member).filter(label => !name.includes(label.toLowerCase()));
+        if (extra.length) child.querySelector('[data-inspect="model"]').after(el("small", "board-variant-setting", extra.join(" · ")));
         return child;
       });
       addVariantDisclosure(parent, variants, children);
@@ -710,8 +760,8 @@
     const board = atlasRows();
     const rows = list.map(model => board.get(boardId(model)));
     if (state.column === "latency") return latencyTables(rows);
-    const note = t("Expand a model to compare tested sizes or reasoning settings. The summary shows the highest Atlas score among the matching configurations and that configuration’s global rank.",
-      "展开模型可比较已收录的尺寸或思考档位。汇总行展示当前匹配配置中综合分最高的一项，名次为该配置的全榜名次。");
+    const note = t("Each model version ranks once, using its highest configuration score. Expand a model to see its reports, tested settings and individual record ranks. Filtering keeps the global model rank and shows the best matching record.",
+      "每个模型版本按最高配置分排一次。展开可看各份报告、受测条件和每条记录的配置名次。筛选时保留模型全榜名次，显示匹配记录中的最高分。");
     if (state.column) {
       const key = state.column;
       const direction = tableDirection() === "asc" ? 1 : -1;
@@ -747,9 +797,10 @@
       entries.sort((a,b) => direction * (shownTimings.get(a.id).value - shownTimings.get(b.id).value) || byName(a.model,b.model));
       const title = [timing.run.name, timing.metric.label, timing.condition].filter(Boolean).join(" · ");
       const note = timing.cohort
-        ? t("Sorted within this verified timing group. Rank refers to the global Atlas score.", "在已核实的同条件计时组内排序。名次列指 Atlas 全局名次。")
-        : t("Sorted by the reported value for this experiment and endpoint. Hardware, network or effective trials can vary. Rank refers to the global Atlas score.",
-          "按本实验中同一指标的记录值排序。硬件、网络或有效试次可能不同。名次列指 Atlas 全局名次。");
+        ? t("Each model appears once in this timing group. Rows are sorted by the displayed record’s latency and retain their global model rank.",
+          "同一计时组内每个模型列一次，按本行记录的实测延迟排序，保留模型全榜名次。")
+        : t("Each model appears once for this experiment and timing endpoint. Hardware, network or effective trials can vary. Rank is the global model rank.",
+          "本实验同一计时指标下每个模型列一次。硬件、网络或有效试次可能不同。名次列为模型全榜名次。");
       const section = atlasTable(title, note, entries);
       section.dataset.latencyGroup = JSON.stringify([timing.runId, timing.metricId, timing.cohort || timing.condition]);
       return section;
@@ -996,7 +1047,7 @@
       if (mainBoard && !mainBoard.get(boardId(model))?.rank) return false;
       const variant = mainBoard ? globalThis.atlasVariantFor(model) : null;
       const name = [model.name, model.boardConfig?.label, model.boardConfig?.labelZh, model.profile.provider, ...(model.profile.aliases || []),
-        variant?.name, variant?.nameZh, variant?.size, variant?.thinking, variant?.thinkingZh].join(" ").normalize("NFKC").toLowerCase();
+        variant?.name, variant?.nameZh, variant?.size, variant?.thinking, variant?.thinkingZh, variant?.condition, variant?.conditionZh].join(" ").normalize("NFKC").toLowerCase();
       return (state.access === "all" || model.access === state.access) && words.every(word => name.includes(word));
     });
     const shortcuts = find("board-calculated-links");
@@ -1020,10 +1071,9 @@
       const shown = list.map(model => mainBoard.get(boardId(model)));
       const grouped = globalThis.groupAtlasVariants([...mainBoard.values()], shown);
       const count = find("board-count");
-      const configurationCount = t(list.length + (list.length === 1 ? " ranked configuration" : " ranked configurations"),
-        list.length + " 个有排名的配置");
-      count.textContent = state.column === "latency" ? configurationCount :
-        t(grouped.length + (grouped.length === 1 ? " row" : " rows"), grouped.length + " 行") + " · " + configurationCount;
+      const configurationCount = t(list.length + (list.length === 1 ? " scored record" : " scored records"), list.length + " 条计分记录");
+      count.textContent = t(grouped.length + (grouped.length === 1 ? " model version" : " model versions"),
+        grouped.length + " 个模型版本") + " · " + configurationCount;
       const filters = [state.q.trim(), state.access === "all" ? "" : accessNames[state.access]].filter(Boolean);
       if (filters.length) {
         const summary = filters.join(" · ");
@@ -1509,8 +1559,11 @@
 
   function addAtlasComposite(container, model) {
     const row = atlasRows().get(boardId(model));
+    const [release] = globalThis.groupAtlasVariants([...atlasRows().values()], [row]);
+    const ranks = release ? t("Model rank #", "模型全榜名次 #") + release.rank + " · " +
+      t("Configuration rank #", "配置全榜名次 #") + row.rank + " · " : "";
     container.append(el("p", "board-computed", scoreText(row.score, row.estimatedCount) + " / 100"),
-      el("p", "", t("Overall rank ", "综合排名 ") + "#" + row.rank + " · " + measuredAbilities(row)),
+      el("p", "", ranks + measuredAbilities(row)),
       coverageSummary(row));
     if (!row.inputs.length) {
       const note = el("p", "board-credit-only", t(
@@ -1547,7 +1600,7 @@
     if (row.inputs.some(input => input.routeStatus === "alternate" && ["interrupt", "continuation"].includes(input.axis))) {
       const comparison = ranking.atlasOverlapSensitivity(state.basis, state.repeats).find(entry => entry.id === row.id);
       const detail = el("details", "board-coverage-sensitivity");
-      detail.append(el("summary", "", t("How much does the overlap protocol affect this rank?", "重叠语音评测的选择对名次有多大影响？")),
+      detail.append(el("summary", "", t("How much does the overlap protocol affect this configuration’s rank?", "重叠语音评测的选择对配置名次有多大影响？")),
         el("p", "", t("With just the reference FDB v1.5 protocol for interruption response and the three continuation behaviors, the score is ",
           "若打断应答和三项续讲行为都只采用 FDB v1.5 参考口径，模型总分为 ") +
           scoreText(comparison.score, row.estimatedCount) + t(" points · #", " 分 · 第 ") + comparison.rank + t(". ", " 名。") +
@@ -1572,7 +1625,7 @@
 
   function weightSensitivity(row) {
     const detail = el("details", "board-coverage-sensitivity");
-    detail.append(el("summary", "", t("How does credit for tested abilities affect the rank?", "能力实测分的占比如何影响名次？")),
+    detail.append(el("summary", "", t("How does credit for tested abilities affect the configuration’s rank?", "能力实测分的占比如何影响配置名次？")),
       el("p", "", t("Vary the points shared by the seven abilities for direct measurement. The remaining points reward performance on the same tests. Totals tied at one decimal share a rank.",
         "调整由七项能力平分的实测分上限，其余分值用于相同测试上的表现。得分保留一位小数后相同的模型并列。")));
     const list = el("ul", "board-sensitivity-list");
