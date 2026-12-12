@@ -12,7 +12,7 @@
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./leaderboard.css?ui=6">
-  <link rel="stylesheet" href="./release.css?ui=6">
+  <link rel="stylesheet" href="./release.css?ui=7">
   <script src="./atlas-data.js?ui=6" defer></script>
   <script src="./atlas-conditions.js?ui=6" defer></script>
   <script src="./atlas-ranking.js" defer></script>
@@ -21,11 +21,12 @@
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas-insights.js?ui=6" defer></script>
-  <script src="./atlas.js?ui=6" defer></script>
+  <script src="./atlas.js?ui=7" defer></script>
   <script src="./atlas-families.js?ui=6" defer></script>
   <script src="./atlas-radar.js?ui=6" defer></script>
   <script src="./atlas-compare.js?ui=6" defer></script>
-  <script src="./atlas-entry.js?ui=6" defer></script>
+  <script src="./atlas-source-audit.js?ui=7" defer></script>
+  <script src="./atlas-entry.js?ui=7" defer></script>
   <script src="./atlas-community.js?ui=6" defer></script>
   <script src="./leaderboard.js?ui=6" defer></script>
 </head>
@@ -276,7 +277,9 @@
 </section>
 </div><section id="records" class="community-page" data-page="records" hidden><h1>Research records</h1>
 <p>Inspect release records, research baselines and study-specific setups. Every entry links back to its evidence.</p><div class="community-controls"><label>Record type<select id="record-track"><option value="research">All research records</option><option value="all">All records</option></select></label><label>Model or configuration<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>Reported model and setup</th><th>Classification</th><th>Evidence</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
-<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">How stable is the ranking?</h1><div id="reliability-body">
+<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">How stable is the ranking?</h1>
+    <p class="source-lead"><a href="#source-check">Would this release still lead without one report? Check the sources →</a></p>
+    <div id="reliability-body">
         <section id="weight-simulator" hidden aria-labelledby="weight-heading"><h2 id="weight-heading">How do weights change the ranking?</h2><p></p></section>
       </div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
@@ -295,6 +298,7 @@
       <p>Select a ranked release to check its score, find gaps in measured scores and share a dated rank card.</p>
       <label class="entry-pick" for="candidate">Release<select id="candidate"></select></label>
       <div id="entry-summary"></div>
+      <details id="source-check" hidden><summary id="source-check-title"></summary><div id="source-check-body"></div></details>
     </section>
     <section id="entry-rules" aria-labelledby="admission-title">
       <h2 id="admission-title">What qualifies for a rank?</h2>
@@ -309,6 +313,11 @@
           <p>Performance requires a matching behavior and protocol or a validated estimate. Missing behaviors keep their weight. Weak results stay visible. A release uses its best eligible whole record, keeping incompatible setups separate.</p>
           <p>Atlas publishes decisions and rank changes. Scores tied at one decimal share a rank. <a href="#atlas-method">Scoring rules</a> · <a href="#news">Decisions</a></p></section>
       </div>
+      <details class="entry-integrity"><summary>How to make a result verifiable</summary>
+        <p>Identify the operator and its relationship to the model. A public benchmark can host a provider’s own run. Separate the benchmark author, the team that ran the evaluation and any independent reproducer.</p>
+        <p>Link the exact release, evaluator revision and unfiltered public results, including failed calls, timeouts, retries and excluded cases. Explain how the sample and settings were chosen and whether the test appeared in development. Share a public recipe or an independent rerun where possible.</p>
+        <p>If one result decides first place, check that the tested model and serving conditions match the public release. A repost of the same data gives no additional confirmation. Source sensitivity alone cannot establish misconduct.</p>
+      </details>
       <p class="entry-trust">Use public links only. Never send keys, private recordings or internal reports. A submission opens a review. Funding has no effect on admission or rank. To dispute a result, include its record ID, Atlas revision and the original source. <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml" target="_blank" rel="noopener noreferrer">Request review ↗</a></p>
     </section>
   </div>

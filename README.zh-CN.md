@@ -47,6 +47,14 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 选择系列可与榜首对比，展开尚无直接表现分的行为，点击示例查看公开测试。排名卡始终使用默认全榜，显示并列状态、代表记录、证据状态、日期和版本。分享 PNG 时可附上核对链接。新增报告可能使分数升高或降低。
 
+### 一份报告能改变第一名吗？
+
+打开[逐来源复核](https://duplex-atlas.github.io/zh/#source-check)，或选择 [Qwen Audio 3.1 Realtime](https://duplex-atlas.github.io/zh/?candidate=qaudio#source-check)、[GPT-Realtime-2.1](https://duplex-atlas.github.io/zh/?candidate=rt21#source-check)、[GPT-Live-1](https://duplex-atlas.github.io/zh/?candidate=gptlive#source-check)。每次移除一个系列在一份来源中的全部结果和已登记的转载，重选合格代表配置，与其他系列的原分比较。表内模拟结果不影响正式排名。
+
+本版按 72 个系列完成 369 次模拟。48 个有直接表现分的系列中，29 个当前代表的直接表现输入来自单一来源。即使允许切换配置，仍有 23 个系列在分别移除某一来源时会失去全部表现输入。另有 5 个系列在某次模拟中得分更高。不同论文可能来自同一团队，同一仓库也可能承载多方提交。来源数不等于独立复测次数，模拟结果无法判断是否有人故意夸大。
+
+项目将送测申请、公开证据和独立复测分开核查。提交材料请标明实际测评方、与模型团队的关系、版本、失败与超时、试验选取规则以及可复核的公开依据。争议结果应先核查来源，不能只凭申请获得背书或成为推算依据。[复核流程](research/protocol.md#review-provenance-and-high-impact-claims) · [复算脚本](scripts/audit-source-dependence.cjs) · [机器可读结果](atlas-source-audit.js)
+
 ### 同日的上一版
 
 版本 2026.12.12.3 补入 53 张来源表、51 组评测。新增 Human-1、KAME、AURA、L3Voice-4B、Hydra 1.1、Fullplex 1 与 Amazon Nova 2.5 Sonic，Qwen3.5-Omni 的 Flash 和 Plus 档可在同一系列下展开。原有系列中有 53 个名次变化、16 个代表分数变化。[AdaptDuplex 表 18](https://arxiv.org/html/2609.29217v3#A5.T18) 更新后，MiniCPM-o 4.5 默认排第 5，按独立报告等权平均排第 3。DuplexOmni 升至第 28。[上版复核](reviews/2026.12.12.3.md) · [历次记录](reviews/)

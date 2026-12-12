@@ -47,6 +47,14 @@ The current leaders are **Gemini 3.1 Flash Live Preview** (38.6), **Qwen Audio 3
 
 Choose a series to compare its representative with the leader and inspect behaviors without a directly measured performance score. Follow each example to the public protocol. Rank cards use the default full leaderboard and preserve ties, record identity, evidence status, date and revision. Share the verification link with the PNG. A new report may move a score in either direction.
 
+### Can a single report decide first place?
+
+Open [Source check](https://duplex-atlas.github.io/#source-check) or inspect [Qwen Audio 3.1 Realtime](https://duplex-atlas.github.io/?candidate=qaudio#source-check), [GPT-Realtime-2.1](https://duplex-atlas.github.io/?candidate=rt21#source-check) or [GPT-Live-1](https://duplex-atlas.github.io/?candidate=gptlive#source-check). Each scenario withholds one source for one release across all of its configurations and recorded copies. Atlas reselects the best eligible record while peers keep their published scores. Simulated ranks have no effect on the leaderboard.
+
+This snapshot covers 369 withdrawals across 72 releases. Of 48 series with measured performance, 29 have a representative whose direct performance inputs come from one source. After allowing a change of representative, 23 series can still lose all performance inputs in a single withdrawal. Five series can score higher when one report is removed. Publications can share an operator and one repository can hold multiple submissions. Source counts cannot establish independent replication or intent.
+
+A submission starts a review. Identify the actual evaluator, its relationship to the developer, release, failures, timeouts, trial selection and reproducible public evidence. An unsupported claim cannot supply ability credit or a transfer anchor. [Review procedure](research/protocol.md#review-provenance-and-high-impact-claims) · [Replay script](scripts/audit-source-dependence.cjs) · [Machine-readable results](atlas-source-audit.js)
+
 ### Earlier that day
 
 Release 2026.12.12.3 added 53 source tables and 51 runs. Human-1, KAME, AURA, L3Voice-4B, Hydra 1.1, Fullplex 1 and Amazon Nova 2.5 Sonic joined the board. Expand Qwen3.5-Omni Realtime to see Flash and Plus separately. Among returning series, 53 changed rank and 16 changed score. With [AdaptDuplex Table 18](https://arxiv.org/html/2609.29217v3#A5.T18), MiniCPM-o 4.5 ranks fifth using the latest reports and third with equal report weights. DuplexOmni rises to 28th. [Previous audit](reviews/2026.12.12.3.md) · [Earlier releases](reviews/)

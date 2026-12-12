@@ -32,6 +32,12 @@ Apply the [release protocol](../../../research/protocol.md) every Monday and Thu
 5. Freeze the previous published SHA. For a new revision run `node scripts/check-release.cjs --prepare PREVIOUS_SHA --browser`. Inspect the score, representative, group, rank delta and reason for each movement. Separate new evidence from changes in group membership. Check source deletions, alternative priorities, coverage, repeated tests, masking and ability-weight scenarios. Re-run `node scripts/check-release.cjs --browser` after edits and publish the bilingual review, README and release note. Verify the deployed bytes and both languages. Flag any change to a scoring rule, representative selection or reliability finding for the maintainer.
 
 
+## Check the origin of claims
+
+Use the [provenance review](../../../research/protocol.md#review-provenance-and-high-impact-claims) on new releases, changed scores and leaderboard submissions. Identify the evaluator separately from the host and model team. Check the run selection, public version, denominators, failures and any benchmark-specific configuration. Treat an unsupported claim as a lead. Preserve the public link outside scoring while the result remains unresolved.
+
+Check `node scripts/audit-source-dependence.cjs --json` before publishing. When the lead changes, identify the sources that decide first place or create a tie. Report missing independent checks and any missing or withdrawn adverse measurement. A sensitivity result has no score weight and is not proof of misconduct. A single eligible study can still earn the full evidence credit for an ability.
+
 ## Recurring verification
 
 Run the [discovery and comparison procedure](../../../research/protocol.md) each Monday and Thursday and before publication. Recheck all [official channels](../../../reviews/), then run `node scripts/replicate-transfer.cjs`. Keep a missing behavior distinct from a measured zero. Verify the current release leader, repeat chronology, unranked profiles and the score difference between measured-only and mixed views after any new observation. Recheck both language editions and the release CSV. Report a failed replication, a change in measurement definition or an unsupported extrapolation with the affected model ranks. A newly indexed historical study is a retrospective check. A future prediction requires its own eligibility and release record.

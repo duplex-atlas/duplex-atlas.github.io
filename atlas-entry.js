@@ -45,6 +45,79 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
   const box=(tag,cl,value)=>Object.assign(node(tag,value),{className:cl});
   const button=(label,cl)=>Object.assign(box("button",cl,label),{type:"button"});
   for(const g of roster)select.add(new Option(rank(g)+" · "+name(g),g.id));
+  // This view is descriptive. The published board never reads these values.
+  const audit=globalThis.atlasSourceAudit;
+  const verified=audit?.summary.revision===data.revision ? new Map(audit.output.map(x=>[x.id,x])) : new Map();
+  const reportCount=n=>t(n+" direct performance "+(n===1?"source":"sources"),"直接表现分来源 "+n+" 份");
+  const checkUrl=g=>local({candidate:g.id,snapshot:data.revision},"source-check");
+  function sourceImpact(g){
+    const test=byId("source-check"),body=byId("source-check-body");
+    const x=verified.get(g.id);
+    if(!test)return null;
+    test.hidden=!x || x.record!==g.leader.id || fixed(x.score)!==fixed(g.leader.score) || x.rank!==g.rank;
+    if(test.hidden)return null;
+    if(location.hash==="#source-check")test.open=true;
+    const title=byId("source-check-title");
+    title.textContent=t("Source check","逐来源复核")+" · "+name(g)+" · "+reportCount(x.performanceSources);
+    const intro=box("div","source-meta");
+    const note=box("p","",t("What if one report were unavailable?","如果拿掉一份报告会怎样？"));
+    const anchor=link(t("Link to this check","本次复核链接"),checkUrl(g));
+    intro.append(note,anchor);
+    const info=node("p",t("Start from "+fixed(x.score)+" points and "+rank(g)+". Remove this series’ results from one source at a time, including copies and alternate settings. Reselect the best remaining record. Other releases keep their published scores.",
+      "从 "+fixed(x.score)+" 分、"+rank(g)+" 出发。每次只移除该系列在一个来源中的结果，包括转载和其他配置，再选剩余配置中综合分最高的记录。其他系列保留已发布的分数。"));
+    const disclaimer=node("p",t("Source counts use the representative’s directly scored measurements. Tables in one publication count together. Multiple publications can share an evaluator. A score change shows dependence on evidence and cannot establish misconduct.",
+      "来源数只统计主榜代表直接计入表现分的实测。同一报告的多张表合计一份，不同报告也可能由同一团队运行。分数变化反映证据依赖程度，不能据此认定存在不当行为。"));
+    const current=box("div","source-current");
+    current.append(node("strong",t("Published","当前发布")+" · "+fixed(x.score)+" · "+rank(g)),
+      node("span",t(x.checks+" source checks","共 "+x.checks+" 次复核")));
+    const makeRow=c=>{
+      const line=box("li","withdrawal-row");
+      line.dataset.study=c.study;
+      line.dataset.source=x.provenance.includes(c.study)?"performance":x.estimatedFrom.includes(c.study)?"estimate":"other";
+      const publisher=box("div","withdrawal-paper");
+      const ids=[c.citation,...(c.extra||[])];
+      for(const id of ids){
+        const source=data.sources[id];
+        const url=source?.url||c.url;
+        const table=source?null:data.publishedTables.find(p=>p.url===url);
+        const label=source?.name || (table?t(...table.title):new URL(url).hostname);
+        const a=link(label+" ↗",url);a.rel="noopener noreferrer";a.target="_blank";
+        publisher.append(a);
+      }
+      const reason=line.dataset.source==="performance"?t("Measured performance","直接表现分来源"):
+        line.dataset.source==="estimate"?t("Estimate input","推算输入"):t("Other evidence or setting","其他证据或配置");
+      publisher.append(node("small",reason));
+      const alt=box("div","withdrawal-result");
+      const label=c.rank?(c.tied?t("Tied ","并列 "):"")+"#"+c.rank:t("Unranked","无排名");
+      alt.append(node("strong",c.rank?fixed(c.score)+" · "+label:label));
+      if(!c.rank)alt.append(node("span",t("No eligible record remains","无合格记录可替代")));
+      else{
+        const selected=g.members.find(r=>r.id===c.record);
+        const alternate=selected?setting({...g,leader:selected}):c.record;
+        alt.append(node("span",c.record===x.record?t("Same record","配置不变"):t("Switch to ","改用 ")+alternate));
+        if(!c.inputs)alt.append(node("small",t("Credit only","仅背书")));
+      }
+      line.append(publisher,alt);return line;
+    };
+    const list=box("ul","withdrawal-list");
+    const more=box("details","withdrawal-more"),rest=box("ul","withdrawal-list");
+    for(const c of x.changes){
+      const important=x.provenance.includes(c.study)||x.estimatedFrom.includes(c.study)||
+        !c.rank||c.rank!==g.rank||c.record!==x.record||c.score!==x.score||c.coverage!==x.coverage||c.inputs!==x.inputs;
+      (important?list:rest).append(makeRow(c));
+    }
+    const headings=box("div","withdrawal-labels");
+    headings.append(node("span",t("Source withheld","模拟移除的来源")),node("span",t("Hypothetical score & rank","模拟分数和名次")));
+    body.replaceChildren(intro,info,current,headings,list);
+    if(rest.children.length){
+      more.append(node("summary",t("Other checks with the same score and rank","其他分数和名次未变的检查")+" · "+rest.children.length),rest);
+      body.append(more);
+    }
+    const caveat=box("p","source-caution",t("These scenarios test sensitivity. They have no effect on the live ranking. Estimates can use training studies beyond the measured source count.",
+      "以上为假设情境，实际榜单保持不变。推算可能另用参照报告，未计入直接实测来源数。"));
+    body.append(disclaimer,caveat);
+    return x;
+  }
   function details(g){
     const checklist=box("details","entry-checklist");
     const gaps=axes.map(key=>[key,g.leader.abilities[key].scenarios.filter(s=>!s.inputs.some(i=>i.kind==="observed"))]);
@@ -74,6 +147,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
   function render(g,notice="",old=null){
     select.value=g.id;select.title=select.selectedOptions[0].textContent;
     const row=g.leader,other=g===first?roster[1]:first;
+    const test=sourceImpact(g);
     const card=box("section","entry-card");
     card.dataset.release=g.id;card.dataset.record=row.id;
     const status=box("div","entry-standing");
@@ -93,6 +167,10 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     const archive=link(t("Snapshot JSON","当期快照 JSON"),snapshotUrl(data.revision));archive.target="_blank";archive.rel="noopener";
     const verify=box("div","entry-verify");verify.append(open,calc,archive);
     card.append(status,headline,policy,verify);
+    if(test){
+      const trace=link(reportCount(test.performanceSources)+" · "+t("Test source impact ↓","查看来源影响 ↓"),checkUrl(g));
+      trace.className="entry-trace";card.append(trace);
+    }
     const actions=box("div","entry-actions"),copy=button(t("Copy rank link","复制排名链接"),"entry-copy");
     const save=button(t("Save card · PNG","保存排名卡 · PNG"),"entry-save");
     const input=node("input");input.readOnly=true;input.hidden=true;input.value=proofUrl(g);
@@ -103,7 +181,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     });
     save.addEventListener("click",async()=>{
       save.disabled=true;
-      try{await document.fonts.ready;download(g,evidence,measured);}
+      try{await document.fonts.ready;download(g,evidence+(test?"  ·  "+reportCount(test.performanceSources):""),measured);}
       catch{save.textContent=t("Use the rank link","请复制排名链接");}
       finally{save.disabled=false;}
     });
@@ -162,7 +240,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     const g=roster.find(x=>x.id===select.value);
     if(!g)return;
     render(g);
-    const url=proofUrl(g);
+    const url=location.hash==="#source-check"?checkUrl(g):proofUrl(g);
     history.replaceState(history.state,"",url);
     window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url}));
   });

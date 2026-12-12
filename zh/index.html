@@ -12,7 +12,7 @@
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../leaderboard.css?ui=6">
-  <link rel="stylesheet" href="../release.css?ui=6">
+  <link rel="stylesheet" href="../release.css?ui=7">
   <script src="../atlas-data.js?ui=6" defer></script>
   <script src="../atlas-zh.js?ui=6" defer></script>
   <script src="../atlas-conditions.js?ui=6" defer></script>
@@ -22,11 +22,12 @@
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas-insights.js?ui=6" defer></script>
-  <script src="../atlas.js?ui=6" defer></script>
+  <script src="../atlas.js?ui=7" defer></script>
   <script src="../atlas-families.js?ui=6" defer></script>
   <script src="../atlas-radar.js?ui=6" defer></script>
   <script src="../atlas-compare.js?ui=6" defer></script>
-  <script src="../atlas-entry.js?ui=6" defer></script>
+  <script src="../atlas-source-audit.js?ui=7" defer></script>
+  <script src="../atlas-entry.js?ui=7" defer></script>
   <script src="../atlas-community.js?ui=6" defer></script>
   <script src="../leaderboard.js?ui=6" defer></script>
 </head>
@@ -277,7 +278,9 @@
 </section>
 </div><section id="records" class="community-page" data-page="records" hidden><h1>研究记录</h1>
 <p>查阅发布模型、研究基线和特定配置的原始来源。</p><div class="community-controls"><label>记录类型<select id="record-track"><option value="research">全部研究记录</option><option value="all">全部记录</option></select></label><label>模型或配置<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>原报告的模型与设置</th><th>分类</th><th>来源</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
-<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">排名有多稳定？</h1><div id="reliability-body">
+<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">排名有多稳定？</h1>
+    <p class="source-lead"><a href="#source-check">拿掉一份报告，榜首会换吗？查看逐来源复核 →</a></p>
+    <div id="reliability-body">
         <section id="weight-simulator" hidden aria-labelledby="weight-heading"><h2 id="weight-heading">能力权重会如何影响排名？</h2><p></p></section>
       </div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>榜单动态</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
@@ -296,6 +299,7 @@
       <p>选择主榜系列，查看分差、可补测行为和带日期的排名卡。</p>
       <label class="entry-pick" for="candidate">发布系列<select id="candidate"></select></label>
       <div id="entry-summary"></div>
+      <details id="source-check" hidden><summary id="source-check-title"></summary><div id="source-check-body"></div></details>
     </section>
     <section id="entry-rules" aria-labelledby="admission-title">
       <h2 id="admission-title">什么样的结果可以上榜？</h2>
@@ -310,6 +314,11 @@
           <p>表现分要求行为与协议匹配或通过验证的推算。缺测保留权重，弱项如实展示。每个系列选一个综合分最高的合格记录，不拼接不兼容配置。</p>
           <p>公开审计和名次变化。总分保留一位小数后相同则并列。 <a href="#atlas-method">计分细则</a> · <a href="#news">更新审计</a></p></section>
       </div>
+      <details class="entry-integrity"><summary>怎样让评测结果可被复核</summary>
+        <p>说明谁运行了测试、与模型团队有什么关系。公开榜单也可能托管厂商自测，评测设计者、实际运行方和独立复测方要分开说明。</p>
+        <p>提供准确版本、评测代码版本和完整公开结果，包括失败、超时、重试及被排除的样本。说明样本和配置怎样选定、开发中是否接触过测试集。尽可能附上公开复现方法或独立复测。</p>
+        <p>一份结果足以决定第一名时，重点检查受测模型与部署条件是否符合公开版本。相同数据的转载无法提供额外验证。来源敏感性本身不能证明存在不当行为。</p>
+      </details>
       <p class="entry-trust">仅接受公开链接。请勿提交密钥、私人录音或内部报告。提交后需复核，任何资助均不影响收录和排名。申请更正时请附记录 ID、Atlas 版本及原始来源。 <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml" target="_blank" rel="noopener noreferrer">提交复核 ↗</a></p>
     </section>
   </div>

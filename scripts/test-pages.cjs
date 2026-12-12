@@ -53,7 +53,7 @@ async function main() {
     const nav=async (url,lang,hash,table)=>{const r=await cdp("Page.navigate",{url:new URL(url,base).href});assert.ok(!r.errorText,r.errorText);await route(lang,hash,table);};
     const switchLang=async (lang,hash,table)=>{await ev("document.querySelector('#language-switch').click()");await route(lang,hash,table);};
     const root=path.resolve(__dirname,"..");
-    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights"]) require(path.join(root,file+".js"));
+    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights","atlas-source-audit"]) require(path.join(root,file+".js"));
     const db=globalThis.DUPLEX_ATLAS, engine=globalThis.buildAtlasRanking(db,globalThis.buildAtlasEstimates(db));
 
     const size=(width,height=900)=>cdp("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
@@ -217,12 +217,14 @@ async function main() {
           out.push([select.value,card.dataset.release,card.dataset.record,card.querySelector(".entry-number strong").textContent,
             card.querySelector(".entry-points strong").textContent,urls[0].searchParams.get("series"),urls[1].searchParams.get("example"),
             urls[2].pathname,pair.get("versus"),pair.get("vsView"),pair.get("basis"),pair.get("repeats"),
-            new URL(document.getElementById("language-switch").href).searchParams.get("candidate")]);
+            new URL(document.getElementById("language-switch").href).searchParams.get("candidate"),
+            Array.from(document.querySelectorAll("#source-check .withdrawal-row"),li=>[li.dataset.study,li.dataset.source,
+              li.querySelector(".withdrawal-result strong").textContent,li.querySelector(".withdrawal-paper a").href])]);
         }
         return out;
       `);
       const first=records[0][0];
-      for(const [id,release,record,rank,score,series,example,file,pair,view,basis,repeats,langId] of records){
+      for(const [id,release,record,rank,score,series,example,file,pair,view,basis,repeats,langId,sourceChecks] of records){
         const g=groups.find(x=>x.id===id);
         assert.deepEqual([release,record,score,series,example,langId],[g.id,g.leader.id,g.leader.score.toFixed(1),g.id,g.leader.id,g.id]);
         assert.equal(file,"/research/releases/"+db.revision+".json");
@@ -230,6 +232,21 @@ async function main() {
         assert.equal(rank.startsWith("#"),!groups.some(x=>x.id!==id && x.rank===g.rank));
         assert.deepEqual(pair.split(","),[record,id===first?records[1][2]:records[0][2]]);
         assert.deepEqual([view,basis,repeats],["radar","mixed","latest"]);
+        const check=atlasSourceAudit.output.find(t=>t.id===id);
+        assert.deepEqual([check.record,check.rank,check.score,check.checks],[record,g.rank,Number(score),sourceChecks.length]);
+        assert.equal(new Set(sourceChecks.map(t=>t[0])).size,sourceChecks.length);
+        assert.equal(sourceChecks.filter(t=>t[1]==="performance").length,check.performanceSources);
+        for(const [study,kind,value,href] of sourceChecks){
+          const after=check.changes.find(s=>s.study===study);
+          assert.ok(after && href.startsWith("https://"));
+          assert.equal(atlasTransferProtocol(db).studyKey(href),study);
+          if(after.rank){
+            const ahead=groups.filter(x=>x.id!==id && Number(x.leader.score.toFixed(1))>after.score);
+            assert.equal(after.rank,1+ahead.length);
+            assert.ok(value.startsWith(after.score.toFixed(1)) && value.endsWith("#"+after.rank));
+          }else assert.ok(!value.includes("#"));
+          assert.equal(kind==="performance",check.provenance.includes(study));
+        }
       }
       await set("#candidate","gptlive");
       const dir=path.join(profile,"cards-"+lang);fs.mkdirSync(dir);
@@ -242,7 +259,15 @@ async function main() {
       await click(".entry-versus");await route(lang,"#leaderboard");
       assert.ok(await has("#release-comparison .versus-radar[open] .profile-plot"));
       await click("#release-comparison .board-close");
-      console.log(lang+": default rank cards, ties, dated downloads and challenge links verified for all releases.");
+      await nav(prefix+"?candidate=qaudio#source-check",lang,"#source-check");
+      await widthOK();
+      assert.ok(await has("#source-check[open] .withdrawal-row"));
+      assert.equal(await ev("document.querySelector('.entry-card').dataset.release"),"qaudio");
+      assert.equal(await ev("new URL(document.querySelector('.source-meta a').href).hash"),"#source-check");
+      await set("#candidate","gptlive");
+      assert.ok(await has("#source-check[open] .withdrawal-row"));
+      assert.equal(await ev("new URL(document.getElementById('language-switch').href).searchParams.get('candidate')"),"gptlive");
+      console.log(lang+": default rank cards, ties, source withdrawals, dated downloads and challenge links verified for all releases.");
     }
     async function checkExamples(prefix,lang){
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");

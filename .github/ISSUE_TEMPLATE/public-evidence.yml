@@ -58,6 +58,11 @@ body:
       description: Give original units, direction, denominator, repeats, failures and the full set of public results for the claimed setting. Link public evaluation code or redacted public logs when available. For corrections, explain the discrepancy and evidence.
     validations:
       required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Reproduction and checks / 复现和核验
+      description: Link public code, a versioned configuration, independent repeats or other checks. Explain test-set exposure, benchmark-specific routing and how runs were selected. If unknown, state what cannot be checked. Public material only.
   - type: checkboxes
     id: disclosure
     attributes:

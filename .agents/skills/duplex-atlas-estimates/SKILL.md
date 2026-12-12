@@ -41,6 +41,12 @@ node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs transferC
 5. Follow the [publication checklist](../../../research/protocol.md) and verify the on-site ranking, both languages and the mixed versus measured-only comparison. Flag material changes to support, admission, error, study sensitivity or representative selection.
 
 
+## Review the origin of each input
+
+Follow the [provenance review](../../../research/protocol.md#review-provenance-and-high-impact-claims) before adding a training anchor, held-out target or estimate input. Trace the actual evaluator through citations, leaderboard submissions and reprints. Keep unverified claims out of both training and validation. Do not count an author's duplicate table or a hosted copy as independent replication. Flag undisclosed test-set overlap, benchmark routing or selected trials where they affect interpretation.
+
+Inspect `node scripts/audit-source-dependence.cjs --json` for changes driven by one report. Also check training-study and lineage holdouts. A count of direct performance sources excludes prediction references and cannot replace transfer validation. Notify the maintainer if a contested result would affect another model's prediction.
+
 ## Recurring verification
 
 Run the [discovery and comparison procedure](../../../research/protocol.md) each Monday and Thursday and before publication. Recheck all [official channels](../../../reviews/), then run `node scripts/replicate-transfer.cjs`. Reconcile newly available paired observations against the frozen release. Keep same-day settings and related releases in the correct study and lineage blocks. Record unsupported inputs and both baselines in the [replication register](../../../research/replications.json) and [sensitivity output](../../../research/releases/). Report a failed replication, a change in measurement definition or an unsupported extrapolation with the affected model ranks. A newly indexed historical study is a retrospective check. A future prediction requires its own eligibility and release record.
