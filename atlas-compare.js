@@ -42,7 +42,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       b.append(el("span","",displayName(row.model)),el("span","","×"));
       b.title=displayName(row.model);
       b.setAttribute("aria-label",t("Remove ","移除 ")+displayName(row.model));
-      b.addEventListener("click",()=>{ids.delete(row.id);sync();});
+      b.addEventListener("click",()=>{ids.delete(row.id);sync();saveSelection();});
       chosen.append(b);
     }
     for(const box of root.querySelectorAll("input[data-compare-record]")){
@@ -50,6 +50,13 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       box.disabled=!box.checked && ids.size>=2;
       box.closest("tr").classList.toggle("comparison-selected",box.checked);
     }
+  }
+  function saveSelection(){
+    const url=new URL(location.href);
+    if(ids.size)url.searchParams.set("pick",[...ids].join(","));
+    else url.searchParams.delete("pick");
+    history.replaceState(history.state,"",url);
+    window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
   }
   function addCheck(cell,row){
     const label=el("label","versus-check");
@@ -65,9 +72,9 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     if(!box)return;
     if(box.checked && ids.size<2)ids.add(box.dataset.compareRecord);
     else ids.delete(box.dataset.compareRecord);
-    sync();
+    sync();saveSelection();
   });
-  reset.addEventListener("click",()=>{ids.clear();sync();});
+  reset.addEventListener("click",()=>{ids.clear();sync();saveSelection();});
   function shareLink(){
     const url=new URL(location.href);
     url.search=new URLSearchParams({versus:[...ids].join(","),basis:state.basis,repeats:state.repeats,revision:data.revision});
@@ -305,20 +312,23 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     const url=new URL(location.href);
     if(!url.searchParams.has("versus"))return;
     url.searchParams.delete("versus");url.searchParams.delete("revision");
+    if(ids.size)url.searchParams.set("pick",[...ids].join(","));
     history.replaceState(history.state,"",url);
     window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
   });
   function restore(){
-    const param=new URLSearchParams(location.search).get("versus");
-    if(!param||location.hash && location.hash!=="#leaderboard")return;
+    const query=new URLSearchParams(location.search);
+    const compareNow=query.get("versus") && (!location.hash || location.hash==="#leaderboard");
+    const param=compareNow?query.get("versus"):query.get("pick");
+    if(!param)return;
     ids.clear();
     for(const id of param.split(",").slice(0,2))if(permitted(atlasRows().get(id)))ids.add(id);
     sync();
-    if(ids.size===2)open();
-    else {
+    if(compareNow && ids.size===2)open();
+    else if(ids.size!==param.split(",").length || compareNow){
       const status=root.querySelector("#board-count");
       status.append(t(" · A shared record is unavailable in this release."," · 分享的记录在此版本中不可用。"));
     }
   }
-  return {addCheck,sync,restore};
+  return {addCheck,sync,restore,selection:()=>[...ids]};
 };

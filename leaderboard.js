@@ -118,7 +118,7 @@
     interrupt: ["interrupt"], continue: ["bc", "side", "bg"], tools: ["pass"]
   };
   const accessNames = {all:t("All", "全部"), open:t("Open weights", "开放权重"), hosted:t("Hosted API", "托管 API")};
-  const defaults = {board:"atlas", basis:"mixed", repeats:"latest", access:"all", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:""};
+  const defaults = {board:"atlas", basis:"mixed", repeats:"latest", access:"all", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:"", evidence:"all"};
   const state = {...defaults};
   function atlasRows(basis = state.basis) {
     const key = basis + "/" + state.repeats;
@@ -163,8 +163,9 @@
 
   root.innerHTML = `
     <div class="board-tools"><div class="board-tabs" role="group" aria-label="${t("Results view", "结果视图")}">
-      <button type="button" id="board-view-atlas" data-view="atlas">${t("Atlas leaderboard", "Atlas 综合榜")}</button>
-      <button type="button" id="board-view-fdb" data-view="fdb">${t("FDB leaderboard", "FDB 综合榜")}</button>
+      <button type="button" id="board-view-atlas" data-view="atlas">${t("Atlas ranking", "Atlas 综合榜")}</button>
+      <button type="button" id="board-view-metrics" data-view="metrics">${t("By experiment", "按实验查")}</button>
+      <button type="button" id="board-view-fdb" data-view="fdb">${t("FDB ranking", "FDB 综合榜")}</button>
       <button type="button" id="board-view-capabilities" data-view="capabilities">${t("Capability matrix", "能力矩阵")}</button>
     </div>
     <div class="board-controls">
@@ -172,10 +173,10 @@
       <label class="board-search-label"><span class="sr-only">${t("Search models or providers", "搜索模型或团队")}</span><input type="search" id="board-search" placeholder="${t("Find a model or provider", "搜索模型或团队")}"></label>
     </div>
     </div><details id="board-options-drawer" open><summary>${t("Scoring and sorting options", "评分与排序选项")}</summary><div class="board-options">
-      <label id="board-coverage-option">${t("Evidence", "证据类型")}<select id="board-coverage"><option value="all">${t("All releases", "全部模型")}</option><option value="performance">${t("Performance scored", "有表现分")}</option><option value="credit">${t("Evidence credit only", "仅实测背书")}</option><option value="estimated">${t("Includes estimates", "含推算分")}</option></select></label>
+      <label id="board-coverage-option">${t("Overall evidence", "综合分证据")}<select id="board-coverage"><option value="all">${t("All releases", "全部模型")}</option><option value="performance">${t("Performance scored", "有表现分")}</option><option value="credit">${t("Evidence credit only", "仅实测背书")}</option><option value="estimated">${t("Includes estimates", "含推算分")}</option></select></label>
       <label id="board-basis-option">${t("Score inputs", "综合分依据")}<select id="board-basis"><option value="mixed">${t("Measured + estimated", "实测＋推算")}</option><option value="measured">${t("Measured only", "仅实测")}</option></select></label>
       <label id="board-repeat-option">${t("Repeat measurements", "同指标复测")}<select id="board-repeat"><option value="latest">${t("Latest report", "最新报告")}</option><option value="mean">${t("Mean across reports", "各报告等权平均")}</option></select></label>
-      <label class="board-atlas-option">${t("Compare by", "比较指标")}<select id="board-atlas-sort"></select></label>
+      <label class="board-atlas-option">${t("Ability", "选择能力")}<select id="board-atlas-sort"></select></label>
       <label id="board-axis-measure" hidden>${t("Measure", "具体指标")}<select id="board-native-measure"></select></label>
       <label id="board-axis-report" hidden>${t("Source experiment", "来源实验")}<select id="board-axis-run"></select></label>
       <a id="board-atlas-help" class="board-atlas-option" href="#atlas-method">${t("Scoring and coverage", "评分与覆盖范围")}</a>
@@ -185,12 +186,25 @@
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
     </div><div id="board-mobile-options"></div></details>
     <div class="board-meta"><div id="board-count" role="status"></div>
+    <button type="button" id="board-share" aria-haspopup="dialog">${t("Share / CSV","分享 / CSV")}</button>
     <button type="button" id="board-density" aria-pressed="false"></button>
     <details id="board-calculations" hidden>
       <summary>${t("Calculated results", "推算结果")}</summary>
       <div id="board-calculated-links" role="navigation" aria-label="${t("Calculated results by measure", "按指标查看推算结果")}"></div>
     </details>
-    </div><div id="phone-sort"><label for="phone-sort-field">${t("Sort by","排序")}</label><select id="phone-sort-field"></select><button id="phone-sort-direction" type="button"></button></div><div id="board-results"></div>
+    </div><div id="phone-sort"><label for="phone-sort-field">${t("Sort by","排序")}</label><select id="phone-sort-field"></select><button id="phone-sort-direction" type="button"></button></div><div id="ability-filter" hidden role="group"></div>
+    <div id="board-results"></div>
+    <dialog id="board-export" aria-labelledby="board-export-title">
+      <div class="board-dialog-head"><h2 id="board-export-title">${t("Share this ranking","分享当前榜单")}</h2><button type="button" class="board-close">${t("Close","关闭")}</button></div>
+      <div class="export-body">
+        <p id="export-summary"></p>
+        <label for="ranking-link">${t("View link", "当前视图链接")}</label>
+        <div class="export-actions"><input type="url" id="ranking-link" readonly><button type="button" id="copy-view">${t("Copy link","复制链接")}</button></div>
+        <p id="share-scope"></p>
+        <div class="export-file"><button type="button" id="save-rows">${t("Download CSV","下载 CSV")}</button><p id="csv-scope"></p></div>
+        <output id="export-feedback" aria-live="polite"></output>
+      </div>
+    </dialog>
     <dialog id="board-evidence" aria-labelledby="board-evidence-title">
       <div class="board-dialog-head"><h2 id="board-evidence-title"></h2><button type="button" class="board-close">${t("Close", "关闭")}</button></div>
       <div class="board-dialog-body"></div>
@@ -198,9 +212,11 @@
 
   const find = id => root.querySelector("#" + id);
   const output = find("board-results");
+  const displayedRows=[];
   const phoneField=find("phone-sort-field"),phoneDirection=find("phone-sort-direction");
   for(const [key,title] of [["overall",indexName],["rank",t("Rank","名次")],["model",t("Model","模型")],
-    ...tableAxes.map(k=>[k,dimensions[k]])])phoneField.add(new Option(title,key));
+    ...tableAxes.map(k=>[k,({control:t("Initiative & control","主动交互与指令控制"),
+      continuation:t("False stop resistance","抗误打断")})[k]||dimensions[k]])])phoneField.add(new Option(title,key));
   phoneField.addEventListener("change",()=>{
     state.direction=naturalDirection(phoneField.value);
     setState("column",phoneField.value);
@@ -223,7 +239,6 @@
   for (const [value, text] of Object.entries(scoreNames)) find("board-sort").add(new Option(text, value));
   find("board-ability").add(new Option(t("All capabilities", "全部能力"), "all"));
   for (const key of ranking.capabilities) find("board-ability").add(new Option(dimensions[key], key));
-  find("board-atlas-sort").add(new Option(indexName, "overall"));
   for (const key of tableAxes) find("board-atlas-sort").add(new Option(dimensions[key], key));
 
   const measureId = measure => measure.family + "/" + measure.metricId;
@@ -256,7 +271,8 @@
     const params = new URLSearchParams(location.search);
     const allowed = {
       board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], repeats:["latest","mean"], access:Object.keys(accessNames), coverage:["all","performance","credit","estimated"], density:["compact","detailed"], sort:Object.keys(scoreNames),
-      scope:["combined", "report"], ability:["all", ...ranking.capabilities], axis:["overall", ...tableAxes]
+      scope:["combined", "report"], ability:["all", ...ranking.capabilities], axis:["overall", ...tableAxes],
+      evidence:Object.keys(evidenceNames)
     };
     allowed.column = ["rank", "model", "overall", ...tableAxes];
     allowed.direction = ["asc", "desc"];
@@ -265,7 +281,15 @@
       state[key] = options.includes(value) ? value : defaults[key];
     }
     if (!params.has("board") && (params.has("sort") || params.has("scope"))) state.board = "fdb";
+    // Older links use ?ability=… for a focused ranking. Only the matrix
+    // owns that key when an explicit board has been selected.
+    if (!params.has("board") && state.board==="atlas" && state.axis==="overall" && !state.column
+        && tableAxes.includes(params.get("ability"))) {
+      state.column=params.get("ability");
+      state.ability="all";
+    }
     if (!state.column) state.direction = "";
+    if (!activeAbility() || (state.basis==="measured" && state.evidence==="estimated")) state.evidence="all";
     if(state.basis==="measured" && state.coverage==="estimated")state.coverage="all";
     const measure = params.get("measure");
     // These published links used turn-taking before initiative and control had its own column.
@@ -280,6 +304,14 @@
 
   function setState(key, value) {
     if(key==="q")state.series="";
+    if ((key==="column" && state.column!==value) || key==="axis" || key==="board" ||
+        (key==="basis" && value==="measured" && state.evidence==="estimated")) state.evidence="all";
+    if(key==="board"){
+      if(value!=="capabilities")state.ability="all";
+      state.axis="overall";
+      state.measure="reference";
+      state.axisRun="all";
+    }
     if(key==="basis" && value==="measured" && state.coverage==="estimated")state.coverage="all";
     if((key==="board"||key==="axis") && state.series){
       state.q=find("board-search").value;
@@ -398,6 +430,13 @@
   function tableDirection() {
     return state.direction || naturalDirection(state.column || "overall");
   }
+  function revealColumn(){
+    if(compactOptions.matches || !tableAxes.includes(state.column))return;
+    for(const cell of output.querySelectorAll("thead th[aria-sort]")){
+      const frame=cell.closest(".board-scroll");
+      if(frame.clientWidth)frame.scrollLeft=Math.max(0,cell.offsetLeft+cell.offsetWidth-frame.clientWidth+20);
+    }
+  }
   function sortAtlasColumn(button) {
     const key = button.dataset.sortColumn;
     const currentGroup = button.closest(".board-section").dataset.latencyGroup;
@@ -407,7 +446,8 @@
     const section = currentGroup && [...output.children].find(node => node.dataset.latencyGroup === currentGroup);
     const next = (section || output).querySelector(`[data-sort-column="${key}"]`);
     if (next) {
-      next.closest(".board-scroll").scrollLeft = scrollLeft;
+      const frame=next.closest(".board-scroll");
+      frame.scrollLeft = Math.max(frame.scrollLeft,scrollLeft);
       next.focus({preventScroll:true});
     }
   }
@@ -681,6 +721,7 @@
         cell.dataset.capability = key;
         if (key === "extensions") cell.dataset.col = key;
         cell.append(el("span", "board-phone-label", dimensions[key]));
+        if(key===state.column)cell.classList.add("board-active-metric");
         if (ability.scenarios.length) {
           cell.dataset.coveredScenarios = ability.coveredScenarios;
           cell.dataset.totalScenarios = ability.scenarios.length;
@@ -722,6 +763,11 @@
           if (key === "extensions") cell.append(inspect(model, "atlas-ability", key, statusText.unmeasured));
           else cell.append(el("span", "board-missing", statusText.unmeasured));
         }
+        if (key===activeAbility() && ability.inputs.length){
+          const details=el("small","focus-coverage",ability.coveredScenarios+"/"+ability.scenarios.length+t(" behaviors"," 个行为"));
+          details.title=coverageText(ability);
+          cell.append(details);
+        }
         if (ability.scenarios.length) {
           cell.dataset.directlyTested = String(ability.measuredEvidence.length > 0);
           if (Number.isFinite(ability.score)) {
@@ -746,9 +792,7 @@
         const toggle=action("", "board-card-toggle");
         const controls=[];
         for(const cell of tr.querySelectorAll("td[data-capability]")){
-          if(cell.dataset.capability===state.column){
-            cell.classList.add("board-active-metric");
-          }else{
+          if(cell.dataset.capability!==state.column){
             cell.id="ability-"+cardKey+"-"+cell.dataset.capability;
             controls.push(cell.id);
           }
@@ -779,7 +823,9 @@
       summaries.sort((a,b) => direction * name(a).localeCompare(name(b), document.documentElement.lang) || a.rank - b.rank);
     }
     for (const variants of summaries) {
+      displayedRows.push(variants);
       const parent = appendRow(variants.representative, variants.rank);
+      alternateSetting(parent,variants);
       if (variants.leader.id !== variants.representative.id) {
         const leader = variants.leader;
         parent.querySelector('[data-col="rank"]').append(el("small", "board-rank-scope",
@@ -836,7 +882,7 @@
           (a.rank ?? Infinity) - (b.rank ?? Infinity) || byName(a.model,b.model);
       });
     } else rows.sort((a,b) => a.rank - b.rank || b.score - a.score || a.id.localeCompare(b.id));
-    const group = atlasTable(t("Atlas composite ranking", "Atlas 综合排名"), note, rows);
+    const group = atlasTable(activeAbility()?dimensions[state.column]:t("Atlas composite ranking", "Atlas 综合排名"), note, rows);
     group.querySelector(".board-section-head").append(link(t("Ranking stability", "排名稳定性"), "#reliability"));
     return [group];
   }
@@ -869,6 +915,61 @@
       t("No timing endpoint is indexed for these versions.", "这些版本尚无已收录的计时数值。"), missing.sort((a,b)=>byName(a.model,b.model))));
     return groups;
   }
+  // Count models once per raw metric across eligible reports, without
+  // combining the reported values or equating different test protocols.
+  function measurementOptions(list){
+    const native=find("board-native-measure");
+    const measures=ranking.measuresFor(state.axis);
+    const readings=new Map();
+    for(const model of list)for(const item of model.evidence[state.axis]){
+      if(!Number.isFinite(item.value))continue;
+      if(!readings.has(item.metricId))readings.set(item.metricId,[]);
+      readings.get(item.metricId).push([item.runId,model.id]);
+    }
+    const options=measures.map((item,index)=>{
+      const reports=new Set(ranking.referenceRuns(state.axis,item).map(run=>run.id));
+      const count=new Set((readings.get(item.metricId)||[]).filter(([id])=>reports.has(id)).map(([,id])=>id)).size;
+      const option=new Option(inputName(item)+"  ("+count+")",index?measureId(item):"reference");
+      option.dataset.measuredCount=count;
+      return option;
+    });
+    const actual=el("optgroup");
+    actual.label=t("Measurements · number of matching models","原始实测 · 括号内为匹配模型数");
+    actual.append(...options);
+    native.replaceChildren(actual);
+    const calculated=el("optgroup");
+    calculated.label=t("Calculated results","推算结果");
+    for(const row of estimatedMeasures.values()){
+      if(row.ability===state.axis)calculated.append(new Option(t(...row.label)+" · "+estimateLabel(row,false),row.metricId));
+    }
+    if(calculated.childElementCount)native.append(calculated);
+    native.value=state.measure===measureId(measures[0])?"reference":state.measure;
+  }
+  function measurementGap(estimated=false){
+    const panel=el("div","board-empty measurement-gap");
+    panel.append(el("strong","",estimated?t("No matching estimate for this metric.","当前指标没有匹配的推算结果。"):
+      t("No matching measurements for this metric and experiment.","当前指标和实验没有匹配的实测。")));
+    const native=find("board-native-measure");
+    const options=[...native.options].filter(o=>Number(o.dataset.measuredCount)>0 && (!o.selected || state.axisRun!=="all"));
+    if(options.length){
+      panel.append(el("p","",t("Measured alternatives for the same ability · ","同一能力下还有实测的指标 · ")+dimensions[state.axis]));
+      const buttons=el("div","measurement-alternatives");
+      for(const option of options.slice(0,4)){
+        const button=action(option.text+" →","");
+        button.dataset.switchMeasure=option.value;
+        button.addEventListener("click",()=>{
+          setState("measure",option.value);
+          native.focus();
+        });
+        buttons.append(button);
+      }
+      panel.append(buttons);
+      if(options.length>4)panel.append(el("p","",t("All "+options.length+" are listed in Measure above.","上方「具体指标」可查全部 "+options.length+" 项。")));
+    }
+    if(state.q || state.access!=="all")panel.append(clearFilters());
+    return panel;
+  }
+
   function renderEstimateTable(list, measure) {
     const group = section(t(...measure.label), t(...measure.method));
     group.dataset.estimateMeasure = measure.metricId;
@@ -891,7 +992,7 @@
         } else calculation.textContent = result.formula;
       }
     }
-    if (!body.rows.length) return [el("p", "board-empty", t("No calculated results match these filters.", "当前筛选条件下没有此项推算结果。"))];
+    if (!body.rows.length) return [measurementGap(true)];
     group.querySelector(".board-section-head").append(link(t("Calculation and validation", "推算方法与验证"), measure.transfer ? "#transfer-method" : "#estimation-method"));
     group.append(scroller);
     return [group];
@@ -955,7 +1056,7 @@
         sections.push(...renderEstimateTable(list, item));
       }
     }
-    if (!sections.length) sections.push(el("p", "board-empty", t("No matching measurement in this experiment.", "所选实验中没有符合筛选条件的实测值。")));
+    if (!sections.length) sections.push(measurementGap());
     return sections;
   }
   function renderScores(list) {
@@ -1081,26 +1182,269 @@
     if(nextBasis()==="measured"){
       href.searchParams.set("basis","measured");
       if(state.coverage==="estimated")href.searchParams.delete("coverage");
+      if(state.evidence==="estimated")href.searchParams.delete("evidence");
     }else href.searchParams.delete("basis");
     href.hash="leaderboard";
     basisShortcut.href=href.href;
     basisShortcut.textContent=state.basis==="measured"?t("Include estimates","加入推算"):t("Measured only","只看实测");
   }
+  // The focus filter classifies the row already shown for each release. It
+  // must never promote a better-scoring setting from another experiment.
+  const evidenceNames={
+    all:t("All","全部"), measured:t("Measured score","实测表现分"),
+    estimated:t("Includes estimates","含推算"), credit:t("Credit only","仅背书"),
+    missing:t("No score","暂无分数")
+  };
+  function activeAbility(){
+    return state.board==="atlas" && state.axis==="overall" && ranking.boardScoreAxes.includes(state.column)
+      ? state.column : null;
+  }
+  function evidenceFor(ability){
+    if(!Number.isFinite(ability?.score))return "missing";
+    if(!ability.inputs.length)return "credit";
+    return ability.inputs.some(input=>input.kind==="estimated")?"estimated":"measured";
+  }
+  function focusFilter(board,list){
+    const key=activeAbility(), panel=find("ability-filter");
+    panel.hidden=!key;
+    panel.replaceChildren();
+    if(!board)return list;
+    const groups=groupAtlasVariants([...board.values()],list.map(model=>board.get(boardId(model))))
+      .filter(({representative:row})=>state.coverage==="all" ||
+        (state.coverage==="performance" && row.inputs.length) ||
+        (state.coverage==="credit" && !row.inputs.length) ||
+        (state.coverage==="estimated" && row.estimatedCount));
+    const totals={all:groups.length,measured:0,estimated:0,credit:0,missing:0};
+    const keep=new Set();
+    for(const group of groups){
+      const current=key && evidenceFor(group.representative.abilities[key]);
+      if(key)totals[current]++;
+      if(!key || state.evidence==="all" || state.evidence===current){
+        for(const row of group.members)keep.add(row.id);
+      }
+    }
+    const filtered=list.filter(model=>keep.has(boardId(model)));
+    if(!key)return filtered;
+    const title=dimensions[key]+t(" · Displayed settings"," · 当前展示配置");
+    panel.setAttribute("aria-label",title);
+    const heading=el("strong","",t("Displayed settings","当前展示配置"));
+    heading.prepend(el("span","focus-name",dimensions[key]+" · "));
+    const choices=el("div","focus-choices");
+    panel.append(heading,choices);
+    for(const [kind,name] of Object.entries(evidenceNames)){
+      if(kind==="estimated" && !totals[kind] && state.evidence!==kind)continue;
+      const button=action(name+" ","");
+      button.append(el("span","",String(totals[kind])));
+      button.dataset.focusEvidence=kind;
+      button.setAttribute("aria-pressed",String(kind===state.evidence));
+      button.disabled=kind!=="all" && !totals[kind] && kind!==state.evidence;
+      choices.append(button);
+    }
+    const raw=action(t("View experiments →","查看分项实验 →"),"focus-experiments");
+    raw.dataset.experiment=key;
+    panel.append(raw);
+    return filtered;
+  }
+  find("ability-filter").addEventListener("click",event=>{
+    const button=event.target.closest("button");
+    if(!button)return;
+    if(button.dataset.experiment){
+      setState("axis",button.dataset.experiment);
+      find("board-atlas-sort").focus();
+    }else if(button.dataset.focusEvidence){
+      const kind=button.dataset.focusEvidence;
+      setState("evidence",kind);
+      find("ability-filter").querySelector('[data-focus-evidence="'+kind+'"]').focus({preventScroll:true});
+    }
+  });
+
+  function alternateSetting(parent,group){
+    const key=activeAbility();
+    if(!key || group.representative.abilities[key].inputs.length)return;
+    const other=group.members.filter(row=>row.abilities[key].inputs.length)
+      .sort((a,b)=>b.score-a.score || a.id.localeCompare(b.id))[0];
+    if(!other)return;
+    const ability=other.abilities[key];
+    const alt=inspect(other.model,"atlas-ability",key,t("Scored in another setting","另有配置计分"));
+    alt.classList.add("other-setting");
+    alt.title=[displayName(other.model),dimensions[key],scoreText(ability.score,evidenceFor(ability)==="estimated")].join(" · ");
+    alt.setAttribute("aria-label",alt.textContent+" · "+alt.title);
+    parent.querySelector('[data-capability="'+key+'"]').append(alt);
+  }
+
+  function rankingLink(){
+    // Only copy the controls visible in this board. Omit historical navigation,
+    // unrelated searches and arbitrary query strings from incoming links.
+    const url=new URL(location.href);
+    const params=new URLSearchParams({basis:state.basis,repeats:state.repeats,
+      column:state.column||"overall",direction:tableDirection(),snapshot:data.revision});
+    for(const key of ["access","coverage","density","evidence","q","series"]){
+      if(state[key]!==defaults[key])params.set(key,state[key]);
+    }
+    const picked=comparison.selection();
+    if(picked.length)params.set("pick",picked.join(","));
+    url.search=params;
+    url.hash="leaderboard";
+    return url.href;
+  }
+
+  function rankingCSV(){
+    // Construct from the exact group order passed to the renderer. Filtering a
+    // family can change the visible row but never changes its full-board rank.
+    const labels=[t("View order","当前顺序"),t("Overall rank","全榜名次"),t("Release","发布系列"),
+      t("Model and setting","模型与配置"),t("Record ID","记录 ID"),t("Access","开放方式"),indexName,
+      t("Measured abilities","有实测背书的能力数"),t("Measured inputs","实测输入数"),t("Estimated inputs","推算输入数")];
+    for(const key of ranking.boardScoreAxes){
+      const name=dimensions[key];
+      labels.push(name,name+t(" evidence"," · 证据"),name+t(" scored behaviors"," · 有表现分的行为数"),
+        name+t(" total behaviors"," · 行为总数"));
+    }
+    labels.push(t("Latency (s)","交互延迟 (s)"),t("Timing endpoint","计时口径"),t("Timing experiment","计时实验"),
+      t("Timing group","计时分组"),t("Timing setting","计时设置"),t("Timing run ID","计时实验 ID"),t("Timing metric ID","计时指标 ID"),
+      t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),t("Revision","数据版本"));
+    const fixed=n=>Number.isFinite(n)?n.toFixed(1):"";
+    const entries=displayedRows.map((variants,i)=>{
+      const row=variants.representative;
+      const timing=shownTimings.get(row.id);
+      const values=[i+1,variants.rank,zh?variants.nameZh||variants.name:variants.name,displayName(row.model),row.id,
+        accessNames[row.model.access],fixed(row.score),row.measuredAxisCount,row.observedCount,row.estimatedCount];
+      for(const key of ranking.boardScoreAxes){
+        const ability=row.abilities[key];
+        values.push(fixed(ability.score),evidenceNames[evidenceFor(ability)],ability.coveredScenarios,ability.scenarios.length);
+      }
+      values.push(timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"",timing?.metric.label,
+        timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,timing?.runId,timing?.metricId,
+        state.basis,state.repeats,state.column||"overall",tableDirection(),data.revision);
+      return values;
+    });
+    const quote=value=>{
+      const text=String(value??"");
+      // Treat external names as text even if a spreadsheet interprets a
+      // leading formula character. Numeric cells, including zero, stay numeric.
+      const safe=/^\s*[=+@-]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)?"'"+text:text;
+      return '"'+safe.replaceAll('"','""')+'"';
+    };
+    return "\uFEFF"+[labels,...entries].map(row=>row.map(quote).join(",")).join("\r\n")+"\r\n";
+  }
+  const shareDialog=find("board-export");
+  shareDialog.classList.add("versus-dialog");
+  find("board-share").addEventListener("click",()=>{
+    const n=displayedRows.length;
+    find("ranking-link").value=rankingLink();
+    find("export-summary").textContent=[data.revision,phoneField.selectedOptions[0].text+" "+(tableDirection()==="asc"?"↑":"↓"),
+      find("board-basis").selectedOptions[0].text,find("board-repeat").selectedOptions[0].text].join(" · ");
+    const picks=comparison.selection().length;
+    find("share-scope").textContent=t("Includes the current filters and sort order.","保留当前筛选和排序。")+
+      (state.q?t(" Includes your search text.","包含搜索词。"):"")+
+      (picks?t(" Restores "+picks+" selected for comparison.","保留已勾选的 "+picks+" 个对比配置。"):"")+
+      t(" Links open the latest data.","链接打开时使用最新数据。");
+    const scope=state.column==="latency"
+      ?t("One row per release in each timing group. Compare within groups only.","每个计时组内每系列一行，仅在同组内比较。")
+      :t("One displayed setting per release. Includes overall ranks and per-ability evidence.","每系列导出当前展示的一个配置，含全榜名次与各项证据。");
+    find("csv-scope").textContent=t(n+(n===1?" row":" rows"),n+" 行")+" · "+scope;
+    find("export-feedback").textContent="";
+    shareDialog.showModal();
+  });
+  shareDialog.querySelector(".board-close").addEventListener("click",()=>shareDialog.close());
+  find("copy-view").addEventListener("click",async()=>{
+    const field=find("ranking-link");
+    try{
+      await navigator.clipboard.writeText(field.value);
+      find("export-feedback").textContent=t("View link copied.","已复制当前榜单链接。");
+    }catch{
+      field.focus();field.select();
+      find("export-feedback").textContent=t("Copy the selected link.","链接已选中，可手动复制。");
+    }
+  });
+  find("save-rows").addEventListener("click",()=>{
+    const url=URL.createObjectURL(new Blob([rankingCSV()],{type:"text/csv;charset=utf-8"}));
+    const save=link("",url);
+    save.download="duplex-atlas-"+data.revision+"-"+(state.column||"overall")+(zh?"-zh":"")+".csv";
+    shareDialog.append(save);save.click();save.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    find("export-feedback").textContent=t("CSV prepared · ","已生成 CSV · ")+save.download;
+  });
+
   function clearFilters(){
     const clear=action(t("Clear filters","清除筛选"),"board-clear");
     clear.addEventListener("click",()=>{
-      state.access="all";state.coverage="all";
+      state.access="all";state.coverage="all";state.evidence="all";
       setState("q","");
       find("board-search").focus({preventScroll:true});
     });
     return clear;
   }
+  let linkedPolicy="";
+  function indexReleaseLinks(){
+    const policy=state.basis+"/"+state.repeats;
+    if(policy===linkedPolicy || !globalThis.atlasRecordLinks)return;
+    linkedPolicy=policy;
+    const rows=[...atlasRows().values()];
+    const releases=new Map(),byModel=new Map(),order=new Map();
+    for(const group of groupAtlasVariants(rows,rows)){
+      for(const row of group.members)releases.set(row.id,group);
+      [...group.members].sort((a,b)=>b.score-a.score || a.id.localeCompare(b.id))
+        .forEach((row,i)=>order.set(row.id,i));
+    }
+    for(const row of rows){
+      if(!byModel.has(row.model.id))byModel.set(row.model.id,[]);
+      byModel.get(row.model.id).push(row);
+    }
+    const href=(params,hash)=>"?"+new URLSearchParams({...params,basis:state.basis,repeats:state.repeats})+"#"+hash;
+    atlasRecordLinks.connect(slot=>{
+      const {modelRef:id,recordRef:record,runRef:run}=slot.dataset;
+      const records=(byModel.get(id)||[]).filter(row=>
+        (!record || row.id===record) && (!run || !row.model.allowedRuns || row.model.allowedRuns.has(run)));
+      const ranked=records.filter(row=>releases.has(row.id));
+      const group=releases.get(ranked[0]?.id);
+      slot.replaceChildren();
+      delete slot.dataset.position;
+      if(group){
+        const rank=link(t("Series #","系列第 ")+group.rank+t(""," 名"),href({series:group.id},"leaderboard"));
+        rank.dataset.rankRef=group.id;
+        rank.title=(zh?group.nameZh||group.name:group.name)+" · "+t("Overall release rank","系列综合排名");
+        slot.append(rank);
+        if(ranked.length===1 && (!run || records.length===1)){
+          const row=ranked[0];
+          const score=scoreText(row.score,row.estimatedCount);
+          const representative=row.id===group.leader.id;
+          const name=group.totalMembers>1 && representative?t("Ranked setting ","主榜代表 "):t("Setting ","此配置 ");
+          const check=link(name+score+" →",href({example:row.id,revision:data.revision},"score-example"));
+          check.dataset.scoreRef=row.id;
+          check.title=displayName(row.model)+" · "+inputCounts(row.observedCount,row.estimatedCount);
+          slot.append(check);
+          slot.dataset.position=order.get(row.id);
+          if(!representative && !run){
+            const top=group.leader,variant=atlasVariantFor(top.model);
+            const size=variant?.size && variant.size!==atlasVariantFor(row.model).size?variant.size:null;
+            const compare=link(size?t("Compare with ","对比 ")+size:t("Compare with ranked setting","对比主榜代表"),
+              href({series:group.id,versus:top.id+","+row.id,revision:data.revision},"leaderboard"));
+            compare.title=displayName(top.model)+" ↔ "+displayName(row.model);
+            compare.dataset.compareRef=top.id;
+            slot.append(compare);
+          }
+        }
+      }else{
+        slot.append(el("span","",t("Outside the ranking","未计入主榜")));
+      }
+      if(!record){
+        const more=ranked.length>1?t(ranked.length+" scored settings",ranked.length+" 个计分配置"):t("Source records","来源记录");
+        const archive=link(more,"?"+new URLSearchParams({record:id})+"#records");
+        slot.append(archive);
+      }
+    });
+  }
+
   function update() {
-    for (const b of root.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", b.dataset.view === state.board);
+    indexReleaseLinks();
+    displayedRows.length=0;
+    const currentView=state.board==="atlas" && state.axis!=="overall"?"metrics":state.board;
+    for (const b of root.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", b.dataset.view === currentView);
     for (const b of accessGroup.children) b.setAttribute("aria-pressed", b.dataset.access === state.access);
     root.classList.toggle("compact",state.density==="compact");
     const density=find("board-density");
     density.hidden=state.board!=="atlas"||state.axis!=="overall";
+    find("board-share").hidden=density.hidden;
     find("phone-sort").hidden=density.hidden;
     phoneField.value=state.column||"overall";
     const asc=tableDirection()==="asc";
@@ -1111,13 +1455,14 @@
     const matrix = state.board === "capabilities";
     const atlas = state.board === "atlas";
     root.querySelectorAll(".board-fdb-option").forEach(node => node.hidden = state.board !== "fdb");
-    root.querySelectorAll(".board-atlas-option").forEach(node => node.hidden = !atlas);
+    root.querySelectorAll(".board-atlas-option").forEach(node => node.hidden = currentView!=="metrics");
     root.querySelector(".board-matrix-option").hidden = !matrix;
     find("board-scope").value = state.scope;
     find("board-sort").value = state.sort;
     find("board-ability").value = state.ability;
     find("board-atlas-sort").value = state.axis;
     const withinExperiment = atlas && state.axis !== "overall";
+    if (withinExperiment && !find("board-options-drawer").open) find("board-options-drawer").open=true;
     find("board-coverage-option").hidden = !atlas || withinExperiment;
     refreshBasisShortcut();
     find("board-coverage").value = state.coverage;
@@ -1129,14 +1474,7 @@
     find("board-axis-report").hidden = !withinExperiment || !!selectedEstimate();
     find("board-axis-measure").hidden = !withinExperiment;
     if (withinExperiment) {
-      const nativeSelect = find("board-native-measure");
-      const measures = ranking.measuresFor(state.axis);
-      nativeSelect.replaceChildren(...measures.map((item,index) => new Option(
-        inputName(item), index ? measureId(item) : "reference")));
-      for (const row of estimatedMeasures.values()) {
-        if (row.ability === state.axis) nativeSelect.add(new Option(t(...row.label) + " · " + estimateLabel(row, false), row.metricId));
-      }
-      nativeSelect.value = state.measure === measureId(measures[0]) ? "reference" : state.measure;
+      // Populate the measure list after applying model and access filters.
       const reportSelect = find("board-axis-run");
       reportSelect.replaceChildren(new Option(t("All experiments", "全部来源实验"), "all"),
         ...ranking.referenceRuns(state.axis, selectedMeasure()).map(run => new Option(run.name, run.id)));
@@ -1147,20 +1485,9 @@
       .map(row=>globalThis.atlasVariantFor(row.model)).find(group=>group.id===state.series);
     const term=exact?(zh?exact.nameZh||exact.name:exact.name):state.series||state.q;
     find("board-search").value = term;
-    const admitted = new Set();
-    if (mainBoard) {
-      const all = [...mainBoard.values()];
-      for(const g of groupAtlasVariants(all,all)){
-        const matches = state.coverage === "all" ||
-          (state.coverage === "performance" && g.leader.inputs.length) ||
-          (state.coverage === "credit" && !g.leader.inputs.length) ||
-          (state.coverage === "estimated" && g.leader.estimatedCount);
-        if(matches)for(const member of g.members)admitted.add(member.id);
-      }
-    }
+
     const candidates = mainBoard ? [...boardModels.values()] : ranking.models;
-    const list = candidates.filter(model => {
-      if (mainBoard && !admitted.has(boardId(model))) return false;
+    const matching = candidates.filter(model => {
       const variant = mainBoard ? globalThis.atlasVariantFor(model) : null;
       if(state.access !== "all" && model.access !== state.access)return false;
       if(state.series)return variant?.id===state.series;
@@ -1168,6 +1495,8 @@
       return atlasSearch.test([model.name, model.boardConfig?.label, model.boardConfig?.labelZh, model.profile.provider, ...(model.profile.aliases || []),
         variant?.name, variant?.nameZh, variant?.size, variant?.thinking, variant?.thinkingZh, variant?.condition, variant?.conditionZh],term);
     });
+    if(withinExperiment)measurementOptions(matching);
+    const list=focusFilter(mainBoard,matching);
     const shortcuts = find("board-calculated-links");
     shortcuts.replaceChildren();
     if (atlas && !withinExperiment && state.basis === "mixed") {
@@ -1189,18 +1518,21 @@
       const shown = list.map(model => mainBoard.get(boardId(model)));
       const grouped = globalThis.groupAtlasVariants([...mainBoard.values()], shown);
       const count = find("board-count");
-      const configurationCount = t(list.length + (list.length === 1 ? " scored record" : " scored records"), list.length + " 条计分记录");
-      count.textContent = t(grouped.length + (grouped.length === 1 ? " release family" : " release families"),
-        grouped.length + " 个发布系列") + " · " + configurationCount;
-      const creditOnly = grouped.filter(g=>!g.leader.inputs.length).length;
-      if (creditOnly) count.append(" · ", el("span","credit-legend",t(creditOnly+" evidence only",creditOnly+" 个仅实测背书")));
+      const short=compactOptions.matches;
+      const configurationCount = t(list.length + (list.length === 1 ? " record" : " records"), list.length + " 条记录");
+      count.textContent=t(grouped.length + (grouped.length===1?" release":" releases"),grouped.length+" 个系列")+" · "+configurationCount;
+      const creditOnly = grouped.filter(g=>!g.representative.inputs.length).length;
+      if (creditOnly) count.append(" · ", el("span","credit-legend",short?t(creditOnly+" credit only","仅背书 "+creditOnly):t(creditOnly+" credit only overall",creditOnly+" 个综合分仅含背书")));
+      const snapshot=new URLSearchParams(location.search).get("snapshot");
+      if(snapshot && snapshot!==data.revision)count.append(" · ",el("span","policy-flag",
+        t("Updated since sharing. Showing ","分享后榜单已更新，当前为 ")+data.revision));
       if(state.basis==="measured")count.append(" · ",el("span","policy-flag",t("Measured only","仅实测")));
       if(state.repeats==="mean")count.append(" · ",el("span","policy-flag",t("Report mean","复测取平均")));
-      const filters = [term.trim(), state.access === "all" ? "" : accessNames[state.access],
-        state.coverage==="all" ? "" : find("board-coverage").selectedOptions[0].textContent].filter(Boolean);
-      if (filters.length) {
-        const summary = filters.join(" · ");
-        count.append(t(" matching “" + summary + "”", "匹配「" + summary + "」"));
+      if (term.trim() || state.access!=="all" || state.coverage!=="all" || state.evidence!=="all") {
+        // Keep filters in their own controls. Repeat a collapsed option only
+        // when the option itself would otherwise be invisible on a phone.
+        if(short && state.coverage!=="all" && state.coverage!=="credit")
+          count.append(" · ",find("board-coverage").selectedOptions[0].textContent);
         count.append(" · ", clearFilters());
       }
     } else if (matrix) {
@@ -1223,6 +1555,18 @@
       find("board-count").textContent = t(measured + " model versions with a measurement", measured + " 个模型版本有该项实测") +
         (projected ? t(" · " + projected + " with an estimate", " · " + projected + " 个有跨数据集估计") : "");
     }
+    if(withinExperiment){
+      const focus=action(t("Sort Atlas by this ability →","回主榜按此项排序 →"),"board-clear");
+      focus.id="rank-this-ability";
+      focus.addEventListener("click",()=>{
+        state.column=state.axis;
+        state.direction=naturalDirection(state.column);
+        if(compactOptions.matches)find("board-options-drawer").open=false;
+        setState("board","atlas");
+        phoneField.focus({preventScroll:true});
+      });
+      find("board-count").append(" · ",focus);
+    }
     if (!list.length) {
       const empty=el("div","board-empty");
       empty.append(el("strong","",t("No matches in this view.","此视图中没有匹配结果。")));
@@ -1235,7 +1579,9 @@
       output.replaceChildren(empty);
     } else if (atlas) output.replaceChildren(...renderAtlas(list));
     else output.replaceChildren(...(matrix ? renderMatrix(list) : renderScores(list)));
+    find("board-share").disabled=!displayedRows.length;
     comparison.sync();
+    revealColumn();
   }
 
   function addEvidence(container, model, readings) {
@@ -2065,7 +2411,12 @@
 
   root.querySelector(".board-tabs").addEventListener("click", event => {
     const button = event.target.closest("button[data-view]");
-    if (button) setState("board", button.dataset.view);
+    if (!button || button.getAttribute("aria-pressed")==="true")return;
+    if(button.dataset.view==="metrics"){
+      const axis=tableAxes.includes(state.column)?state.column:"interrupt";
+      state.board="atlas";
+      setState("axis",axis);
+    }else setState("board",button.dataset.view);
   });
   accessGroup.addEventListener("click", event => {
     const button = event.target.closest("button[data-access]");
@@ -2091,6 +2442,7 @@
   });
   window.addEventListener("popstate", () => {
     if (dialog.open) dialog.close();
+    if (shareDialog.open) shareDialog.close();
     readState();
     update();
   });
@@ -2098,17 +2450,28 @@
   const setOptionsLayout = () => {
     const query = new URLSearchParams(location.search);
     const small=compactOptions.matches,drawer=find("board-options-drawer");
+    const sort=find("phone-sort");
+    if(small)find("ability-filter").before(sort);
+    else root.querySelector(".board-options").append(sort);
+    if(zh){
+      find("board-view-atlas").textContent=small?"综合榜":"Atlas 综合榜";
+      find("board-view-fdb").textContent=small?"FDB":"FDB 综合榜";
+      find("board-view-metrics").textContent=small?"查实验":"按实验查";
+    }
     const nest=small?find("board-mobile-options"):root.querySelector(".board-meta");
     nest.append(find("board-density"),calculations);
     drawer.querySelector("summary").textContent=small?t("Filters","筛选与排序"):t("Scoring and sorting options","评分与排序选项");
     if(!zh){
-      find("board-view-atlas").textContent=small?"Atlas":"Atlas leaderboard";
-      find("board-view-fdb").textContent=small?"FDB":"FDB leaderboard";
-      find("board-view-capabilities").textContent=small?"Capabilities":"Capability matrix";
+      find("board-view-atlas").textContent=small?"Atlas":"Atlas ranking";
+      find("board-view-fdb").textContent=small?"FDB":"FDB ranking";
+      find("board-view-metrics").textContent=small?"Experiments":"By experiment";
+      find("board-view-capabilities").textContent=small?"Matrix":"Capability matrix";
       find("board-search").placeholder=small?"Find a model":"Find a model or provider";
     }
-    drawer.open = !small || ["measure","axis","ability","scope","sort"].some(key => query.has(key) && query.get(key)!==defaults[key]);
+    drawer.open = !small || query.get("board")==="capabilities" ||
+      ["measure","axis","scope","sort"].some(key => query.has(key) && query.get(key)!==defaults[key]);
   };
+  window.addEventListener("hashchange",()=>{if(location.hash==="#leaderboard")revealColumn();});
   setOptionsLayout();
   compactOptions.addEventListener("change",()=>{setOptionsLayout();update();});
   readState();

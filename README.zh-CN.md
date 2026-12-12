@@ -11,6 +11,9 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 | 入口 | 可以查看什么 |
 | --- | --- |
 | [综合榜](https://duplex-atlas.github.io/zh/) | 筛选开放方式，或用 `AmphionLive9B`、`百聆` 等名称搜索。点系列名可展开配置，手机点「详情」查看全部能力和延迟。按能力排序时保留当前指标，名次仍是全榜综合名次。 |
+| [按能力选型](https://duplex-atlas.github.io/zh/?column=control&evidence=measured#leaderboard) · [按实验查](https://duplex-atlas.github.io/zh/?axis=control&measure=duplexActions%2FdaAffirmativeI#leaderboard) | 选一列排序后，可按当前展示配置区分实测表现分、含推算、仅背书和暂无分数。切到「按实验查」可核对某个原始指标。若该项没有匹配值，页面会列出同一能力下有实测的其他指标。 |
+| [尺寸和受测设置](https://duplex-atlas.github.io/zh/?record=amphion-live-1-0#records) | 搜 `9B` 会排除 `29B`。系列记录页可打开各配置的复算明细，或与主榜代表直接对比。名次属于系列，研究专用设置只在档案中展示。 |
+| [分享视图与下载 CSV](https://duplex-atlas.github.io/zh/?column=control&access=open#leaderboard) | 「分享 / CSV」生成的链接保留搜索词、筛选、排序、计分选项和勾选配置。链接展示最新数据，版本变化时会提示。CSV 保留下载当时的展示行、配置 ID、证据类型、全榜名次和以秒为单位的计时口径，展开的子行不重复导出。按延迟排序时，同一文件内按计时组分别列出。 |
 | [复算分数](https://duplex-atlas.github.io/zh/?example=qaudio#score-example) | 先选系列，再选受测配置。逐项查看表现分、实测背书和计入综合分的分值。点能力名能回查原始证据。横线表示缺项，实测为零显示 0，总分使用未舍入数值计算。 |
 | [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.12.3#leaderboard) | 勾选第一行，点「查找模型」选择另一行，点「对比」直达同报告实测、跨报告同指标或逐项行为。分享链接保留受测配置与计分选项。 |
 | [仅实测](https://duplex-atlas.github.io/zh/?basis=measured#leaderboard) · [含推算的系列](https://duplex-atlas.github.io/zh/?coverage=estimated#leaderboard) | 区分实测表现、推算值、未知项和一次性实测背书。 |
@@ -100,6 +103,8 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 跨报告排名为暂列顺序，评测设置可能有差异。切换到报告内排名，可查看同一份报告中的对比。显示分数保留一位小数，相同分数共享名次。七项能力矩阵同时收录只有部分数据的模型，点开实测结果可查看指标定义、条件和出处。空项表示本站尚未收录该行为的数值，实测零值正常显示。[评分方法](https://duplex-atlas.github.io/zh/#methodology)
 
 ## 按场景查看和对比结果
+
+在「跨实验搜索」中试试 [HalluFDB Gemini 停声](https://duplex-atlas.github.io/zh/?findReport=HalluFDB%20Gemini%20%E5%81%9C%E5%A3%B0#explore)。所有关键词都要能在同一份报告、同一指标和同一个有实测值的模型上匹配。点结果或用方向键和回车查看同场数据。「筛选本表」仅限当前报告。回到主榜时保留原筛选、排序和勾选配置。单表分享链接与 GitHub 纠错草稿都不含个人搜索词。
 
 1. **从「场景评测」选择对话场景。** 试试打断模型，再切换到它说话时轻声附和。前者看模型多少秒后停声，后者看模型听到附和后继续说话的比例。[查看停声时间](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=stop#explore) · [查看附和结果](https://duplex-atlas.github.io/zh/?run=f15-orig&metric=bc#explore)
 2. **在一张表里读同一份报告。** 点列头可将该指标移到模型名旁边。页面会说明何时可按数值浏览、何时保留原表顺序。描述性时延分布保留正负号。「未收录」表示缺少数值，实测零值显示为 0。手机端可展开「更换报告、排序与筛选」调整选项。

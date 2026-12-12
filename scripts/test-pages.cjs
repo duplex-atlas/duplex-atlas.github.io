@@ -207,6 +207,173 @@ async function main() {
       assert.ok(page<=screen+2,"page overflows by "+(page-screen)+" pixels");
     }
     const local=engine.atlasBoard();
+    async function checkExport(visible,axis,lang){
+      const folder=path.join(profile,"exports-"+axis+"-"+lang);
+      fs.mkdirSync(folder);
+      await cdp("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:folder});
+      await click("#board-share");await widthOK();
+      const link=new URL(await ev("document.getElementById('ranking-link').value"));
+      assert.equal(link.searchParams.get("snapshot"),db.revision);
+      assert.equal(link.searchParams.get("column"),axis);
+      await click("#save-rows");
+      const filename=await poll(()=>fs.readdirSync(folder).find(f=>f.endsWith(".csv")),"CSV download");
+      const content=fs.readFileSync(path.join(folder,filename),"utf8");
+      assert.equal(content.charCodeAt(0),0xfeff);
+      const [head,...lines]=content.slice(1).trimEnd().split("\r\n").map(line=>
+        Array.from(line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g),m=>m[1].replaceAll('""','"')));
+      assert.equal(lines.length,visible.length);
+      const keyOf=a=>!Number.isFinite(a.score)?"missing":!a.inputs.length?"credit":
+        a.inputs.some(i=>i.kind==="estimated")?"estimated":"measured";
+      const statuses=await ev("Object.fromEntries(Array.from(document.querySelectorAll('#ability-filter button[data-focus-evidence]'),b=>[b.dataset.focusEvidence,b.firstChild.nodeValue.trim()]))");
+      const offset=10+engine.boardScoreAxes.length*4;
+      lines.forEach((cells,i)=>{
+        const {id,rank,score}=visible[i];
+        const row=local.find(r=>r.id===id);
+        assert.equal(cells.length,head.length);
+        assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
+        assert.equal(cells.at(-1),db.revision);
+        engine.boardScoreAxes.forEach((key,j)=>{
+          const a=row.abilities[key],start=10+4*j;
+          assert.equal(cells[start],Number.isFinite(a.score)?a.score.toFixed(1):"");
+          assert.equal(+cells[start+2],a.coveredScenarios);
+          assert.equal(+cells[start+3],a.scenarios.length);
+          if(statuses[keyOf(a)])assert.equal(cells[start+1],statuses[keyOf(a)]);
+        });
+        if(cells[offset]!==""){
+          const runId=cells[offset+5],metricId=cells[offset+6];
+          const measured=row.model.evidence.latency.find(m=>m.runId===runId && m.metricId===metricId);
+          assert.ok(measured && cells[offset+1] && cells[offset+2],id+" timing scope");
+          assert.equal(cells[offset],atlasConditions.formatSeconds(measured.value,db.metrics[metricId].unit));
+        }
+      });
+      await click("#board-export .board-close");
+      return link;
+    }
+
+    async function checkFocusedViews(prefix,lang){
+      const groups=groupAtlasVariants(local,local);
+      await nav(prefix+"?ability=control#leaderboard",lang,"#leaderboard");
+      assert.equal(await ev("document.getElementById('phone-sort-field').value"),"control");
+      allOrdered(await actualRows(),"control",-1);
+      for(const key of engine.boardScoreAxes){
+        await set("#phone-sort-field",key);
+        const counts={all:groups.length,measured:0,estimated:0,credit:0,missing:0};
+        for(const {leader} of groups){
+          const a=leader.abilities[key];
+          counts[!Number.isFinite(a.score)?"missing":!a.inputs.length?"credit":a.inputs.some(i=>i.kind==="estimated")?"estimated":"measured"]++;
+        }
+        const chips=await ev("Object.fromEntries(Array.from(document.querySelectorAll('[data-focus-evidence]'),b=>[b.dataset.focusEvidence,+b.querySelector('span').textContent]))");
+        assert.deepEqual({estimated:0,...chips},counts);
+        const alternate=groups.filter(g=>!g.leader.abilities[key].inputs.length&&g.members.some(r=>r.abilities[key].inputs.length));
+        assert.equal(await count("[data-group-rank] .other-setting"),alternate.length);
+        await widthOK();
+      }
+      await set("#phone-sort-field","control");
+      await click('[data-focus-evidence="measured"]');
+      await click("#phone-sort-direction");
+      const visible=await actualRows();
+      allOrdered(visible,"control",1);
+      assert.deepEqual(visible.map(v=>v.id).sort(),groups.filter(g=>{
+        const a=g.leader.abilities.control;
+        return a.inputs.length && a.inputs.every(i=>i.kind==="observed");
+      }).map(g=>g.leader.id).sort());
+      await click("[data-group-rank] [data-compare-record]");
+      const link=await checkExport(visible,"control",lang);
+      assert.equal(link.searchParams.get("pick"),visible[0].id);
+      assert.equal(link.searchParams.get("direction"),"asc");
+      assert.equal(link.searchParams.get("evidence"),"measured");
+      await nav(link.href,lang,"#leaderboard");
+      assert.deepEqual(await actualRows(),visible);
+      assert.ok(await has(".versus-choice"));
+      await click('#site-nav [href="#published"]');await route(lang,"#published");
+      await set("#published-select","hallufdb-en-content");
+      await input("#published-filter","Gemini");
+      const other=lang==="en"?"zh-CN":"en";
+      await switchLang(other,"#published","hallufdb-en-content");
+      assert.equal(await ev("document.getElementById('published-filter').value"),"Gemini");
+      assert.ok(await count("#published-grid tbody tr"));
+      assert.ok(!/pick=|Gemini|evidence=/.test(await ev("document.getElementById('table-url').value")));
+      await switchLang(lang,"#published","hallufdb-en-content");
+      await click('#site-nav [href="#leaderboard"]');await route(lang,"#leaderboard");
+      await poll(()=>ev("!location.search.includes('sourceTable')"),"discard inactive table parameters");
+      assert.deepEqual(await actualRows(),visible);
+      assert.equal(await ev("document.querySelector('[data-group-rank] :checked').dataset.compareRecord"),visible[0].id);
+      await click(".versus-reset");
+      await set("#phone-sort-field","latency");
+      assert.ok(!(await has("#ability-filter")));
+      await checkExport(await actualRows(),"latency",lang);
+      await nav(prefix+"?q=bayling&axis=control#leaderboard",lang,"#leaderboard");
+      if(await has(".measurement-alternatives button")){
+        await click(".measurement-alternatives button");
+        assert.ok(await has("#board-results [data-model='bayling']"));
+      }else assert.ok(await has("#board-results [data-model='bayling']"));
+      await click("#rank-this-ability");
+      assert.equal(await ev("document.getElementById('phone-sort-field').value"),"control");
+      await input("#board-search","9B");
+      const sizes=(await actualRows()).map(r=>r.id);
+      assert.ok(sizes.includes("amphionLive9b")&&!sizes.includes("sophon29v2"));
+      assert.ok(await ev("!atlasSearch.test(['Gemma 4 backend'],'4B') && !atlasSearch.test(['1.7B'],'7B') && atlasSearch.test(['AmphionLive-1.0-1.7B'],'AmphionLive1.7B')"));
+      await input("#board-search","GPT-Live-1 HalluFDB");
+      const setup=local.find(r=>r.id==="gptlive-hallufdb");
+      await set("#board-coverage",setup.inputs.length?"performance":"credit");
+      assert.ok((await actualRows()).some(row=>row.id===setup.id));
+      await set("#board-coverage",setup.inputs.length?"credit":"performance");
+      assert.ok(!(await actualRows()).some(row=>row.id===setup.id));
+      await nav(prefix+"?board=capabilities&ability=control#leaderboard",lang,"#leaderboard");
+      assert.equal(await ev("document.getElementById('board-ability').value"),"control");
+      console.log(lang+": focused scores, exact sizes, filtered links, return navigation and downloaded CSV checked.");
+    }
+
+    async function checkRecordPaths(prefix,lang){
+      await nav(prefix+"?recordTrack=all#records",lang,"#records");await widthOK();
+      const entries=await ev("Array.from(document.querySelectorAll('#record-list tr'),tr=>[tr.dataset.record,tr.querySelector('[data-rank-ref]')?.dataset.rankRef||'',tr.querySelector('[data-score-ref]')?.dataset.scoreRef||''])");
+      const release=new Map(groupAtlasVariants(local,local).flatMap(g=>g.members.map(r=>[r.id,g.id])));
+      const sources=await ev("Object.fromEntries(Array.from(document.querySelectorAll('#record-list tr'),tr=>[tr.dataset.record,Array.from(tr.querySelectorAll('td:last-child a'),a=>a.getAttribute('href'))]))");
+      for(const model of [...local.map(row=>row.model),...engine.baselines]){
+        const refs=[...new Set(model.boardConfig?.sourceIds||model.profile.sources||[])];
+        assert.deepEqual(sources[model.boardConfig?.id||model.id],refs.map(id=>db.sources[id].url));
+      }
+      assert.equal(entries.filter(([,rank])=>rank).length,release.size);
+      for(const [id,series,score] of entries){
+        assert.equal(series,release.get(id)||"",id+" release link");
+        assert.equal(score,release.has(id)?id:"",id+" score link");
+      }
+      await nav(prefix+"?record=amphion-live-1-0#records",lang,"#records");
+      const family=groupAtlasVariants(local,local).find(g=>g.id==="amphion-live-1-0");
+      assert.equal(await ev("document.querySelector('#record-list tr').dataset.record"),family.leader.id);
+      const [other]=family.members.filter(r=>r.id!==family.leader.id);
+      await click('#record-list [data-record="'+other.id+'"] [data-compare-ref]');
+      await poll(()=>has("#release-comparison[open]"),"compare with ranked setting");
+      assert.equal(await ev("new URLSearchParams(location.search).get('versus')"),family.leader.id+","+other.id);
+      await click("#release-comparison .board-close");
+      await nav(prefix+"?profiles=AmphionLive&profile=amphionLive4b#library",lang,"#library");
+      assert.ok(await has('.card[open] [data-score-ref="amphionLive4b"]'));
+      await click('.card[open] [data-score-ref="amphionLive4b"]');
+      await route(lang,"#score-example");
+      assert.equal(await ev("document.getElementById('example-record').value"),"amphionLive4b");
+      await nav(prefix+"#explore",lang,"#explore");
+      await input("#find-experiment","HalluFDB Gemini Lychee");
+      assert.equal(await count(".experiment-hit"),0,"cannot merge terms from different tested systems");
+      await input("#find-experiment",lang==="en"?"HalluFDB Gemini stop":"HalluFDB Gemini 停声");
+      const hit='[data-run="hallufdb-en"][data-metric="hallStopSeconds"]';
+      assert.ok((await read(hit)).includes("0.54 s"));
+      await ev("document.getElementById('find-experiment').focus()");
+      await press("ArrowDown",40);
+      assert.ok(await ev("document.activeElement.matches('.experiment-hit')"));
+      await press("Enter",13);
+      await poll(()=>has(".finder-target"),"highlight search result");
+      assert.ok((await read(".finder-target")).includes("0.54 s"));
+      assert.equal(await count("#report-table tbody tr"),db.runs.find(r=>r.id==="hallufdb-en").rows.length);
+      await widthOK();
+      await input("#chart-search","no-matching-xyz");
+      assert.ok(await has("#report-table .empty button"));
+      await click("#report-table .empty button");
+      assert.equal(await ev("document.getElementById('find-experiment').value"),"no-matching-xyz");
+      await press("Escape",27);
+      assert.equal(await ev("document.getElementById('find-experiment').value"),"");
+      console.log(lang+": all "+release.size+" record destinations and cross-experiment search checked.");
+    }
+
     function checkScores(visible,all=local){
       const groups=groupAtlasVariants(all,all);
       assert.equal(visible.length,groups.length);
@@ -251,6 +418,8 @@ async function main() {
       }
       assert.ok(await ev("document.querySelector('[data-group-rank=\"1\"] [data-inspect=\"atlas-score\"]').getBoundingClientRect().top<innerHeight"),"first score above fold");
       assert.equal(await ev("document.querySelector('#board-options-drawer').open"),width>900);
+      assert.ok(await has("#phone-sort-field"));
+      assert.ok(await ev("[...document.querySelectorAll('.board-tabs button')].every(b=>b.scrollWidth<=b.clientWidth+1)"),"tab label clipped");
       if(width<=900){
         await ev("document.getElementById('nav-toggle').focus()");
         await press("Enter",13);assert.ok(await has("#site-nav"));
@@ -278,8 +447,9 @@ async function main() {
           return box.scrollLeft>0 && model.left>=start && model.right<start+box.clientWidth;
         `);
         assert.ok(sticky,"release identity lost on horizontal scroll");
-        await click("[data-sort-column='extensions']");
-        assert.ok(await ev("document.querySelector('.board-scroll').scrollLeft>0"),"lost the sorted column");
+        await ev("document.querySelector('.board-scroll').scrollLeft=0");
+        await set("#phone-sort-field","extensions");
+        assert.ok(await ev("document.querySelector('.board-scroll').scrollLeft>0 && document.querySelector('.board-scroll [aria-sort]').getBoundingClientRect().right<innerWidth"),"lost the sorted column");
       }
       if(width!==1440 && !(width===390&&lang==="zh-CN"))continue;
       await ev("document.querySelector('[data-group-rank] [data-inspect=atlas-score]').focus()");
@@ -389,6 +559,8 @@ async function main() {
         await click("#board-evidence .board-close");
       }
       await checkExamples(prefix,lang);
+      await checkFocusedViews(prefix,lang);
+      await checkRecordPaths(prefix,lang);
       await nav(prefix+"#records",lang,"#records");
       await widthOK();assert.equal(await count("#record-list tr"),Object.entries(expected.data.counts)
         .reduce((n,[k,v])=>n+(k==="release"?0:v),0));

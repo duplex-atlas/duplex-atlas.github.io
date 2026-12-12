@@ -11,8 +11,8 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../leaderboard.css?ui=2">
-  <link rel="stylesheet" href="../release.css?ui=2">
+  <link rel="stylesheet" href="../leaderboard.css?ui=3">
+  <link rel="stylesheet" href="../release.css?ui=3">
   <script src="../atlas-data.js" defer></script>
   <script src="../atlas-zh.js" defer></script>
   <script src="../atlas-conditions.js" defer></script>
@@ -22,11 +22,11 @@
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas-insights.js" defer></script>
-  <script src="../atlas.js?ui=2" defer></script>
+  <script src="../atlas.js?ui=3" defer></script>
   <script src="../atlas-families.js" defer></script>
-  <script src="../atlas-compare.js?ui=2" defer></script>
-  <script src="../atlas-community.js?ui=2" defer></script>
-  <script src="../leaderboard.js?ui=2" defer></script>
+  <script src="../atlas-compare.js?ui=3" defer></script>
+  <script src="../atlas-community.js?ui=3" defer></script>
+  <script src="../leaderboard.js?ui=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -63,6 +63,15 @@
   </div></div>
   <div class="wrap results">
     <noscript>请启用 JavaScript 以浏览评测结果，或<a href="../atlas-data.js">查看原始数据</a>。</noscript>
+    <div id="experiment-finder" role="search" aria-label="所有实验">
+      <div class="experiment-search">
+        <label for="find-experiment">跨实验搜索</label>
+        <input id="find-experiment" type="search" autocomplete="off" placeholder="报告、模型或指标" aria-controls="experiment-matches">
+        <button id="clear-experiment" type="button" hidden>清空</button>
+        <span id="experiment-status" role="status"></span>
+      </div>
+      <div id="experiment-matches" hidden></div>
+    </div>
     <div class="panel report-panel">
       <div class="report-head">
         <h2 id="chart-source"></h2>
@@ -74,7 +83,7 @@
           <label>实验与报告<select id="run"></select></label>
           <label>排序指标<select id="metric"></select></label>
           <label>开放方式<select id="access"><option value="">所有开放方式</option><option>开放权重</option><option>托管 API</option><option>研究基线</option></select></label>
-          <label>查找模型<input type="search" id="chart-search" placeholder="模型或团队"></label>
+          <label>筛选本表<input type="search" id="chart-search" placeholder="模型或团队"></label>
         </div>
       </details>
       <div id="report-table"></div>

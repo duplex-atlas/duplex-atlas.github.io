@@ -9,12 +9,22 @@ globalThis.atlasSearch = (() => {
     const parts=values.filter(Boolean).map(normalize);
     return parts.join(" ")+" "+parts.map(part=>part.replaceAll(" ","")).join(" ");
   };
-  const matches = (text, query) => normalize(query).split(" ").every(word=>{
-    if (text.includes(word)) return true;
-    const suffix=word.match(/^([a-z]{3,})(\d+(?:\.\d+)?[a-z]*)$/);
-    return !!suffix && text.includes(suffix[1]) && text.includes(suffix[2]);
-  });
-  return {index, matches, test:(values,query)=>matches(index(values),query)};
+  const compile = query => {
+    const tests=normalize(query).replace(/(\d)\s+b\b/g,"$1b").split(" ").map(word=>{
+      // Size queries need numeric boundaries on both the original and the
+      // compact spelling: 9B excludes 29B, and "4 backend" is not 4B.
+      const size=word.match(/^([\p{L}]*)(\d+(?:\.\d+)?)b$/u);
+      if(size){
+        const pattern=new RegExp("(^|[^0-9.])"+size[2].replace(".","\\.")+"b(?![a-z0-9])");
+        return text=>text.includes(size[1]) && pattern.test(text);
+      }
+      const suffix=word.match(/^([a-z]{3,})(\d+(?:\.\d+)?[a-z]*)$/);
+      return text=>text.includes(word) || (!!suffix && text.includes(suffix[1]) && text.includes(suffix[2]));
+    });
+    return text=>tests.every(test=>test(text));
+  };
+  const matches=(text,query)=>compile(query)(text);
+  return {index, matches, compile, test:(values,query)=>matches(index(values),query)};
 })();
 
 (() => {
@@ -189,6 +199,12 @@ globalThis.atlasSearch = (() => {
 
   function saveView() {
     const url = new URL(location.href);
+    url.searchParams.delete("findReport");
+    if(highlighted)url.searchParams.set("highlight",highlighted);else url.searchParams.delete("highlight");
+    const filter=byId("chart-search").value;
+    if(filter)url.searchParams.set("chartModel",filter);else url.searchParams.delete("chartModel");
+    const selectedAccess=byId("access").value;
+    if(selectedAccess)url.searchParams.set("chartAccess",accessClass(selectedAccess));else url.searchParams.delete("chartAccess");
     const controls = {run:"run", metric:"metric", a:"model-a", b:"model-b", pair:"compare-run"};
     for (const [param, id] of Object.entries(controls)) {
       if (byId(id).value) url.searchParams.set(param, byId(id).value);
@@ -216,8 +232,38 @@ globalThis.atlasSearch = (() => {
     if (/^https?:$/.test(target.protocol)) target.pathname = target.pathname.replace(/\/index\.html$/, "/");
     target.search = view.search;
     target.hash = view.hash;
+    if(view.hash==="#explore"){
+      const value=byId("find-experiment")?.value;
+      if(value)target.searchParams.set("findReport",value);else target.searchParams.delete("findReport");
+    }
+    if(view.hash==="#published"){
+      const value=byId("published-filter").value;
+      if(value)target.searchParams.set("rows",value);else target.searchParams.delete("rows");
+    }
     languageLink.href = target.href;
   }
+  // Preserve the originating board on internal drill-down links, including
+  // selections made after a table was rendered. Never decorate external URLs,
+  // language switches, corrections or standalone table / comparison permalinks.
+  const boardKeys=["board","access","q","series","basis","repeats","coverage","evidence","density",
+    "column","direction","sort","scope","axis","axisRun","measure","ability","snapshot","pick"];
+  function retainBoard(event){
+    const link=event.target.closest("a[href]");
+    if(!link || link.target || link.id==="language-switch" || link.getAttribute("href").startsWith("#"))return;
+    const target=new URL(link.href);
+    if(target.origin!==location.origin || target.pathname!==location.pathname ||
+      !["#explore","#compare","#published","#records","#score-example","#library"].includes(target.hash))return;
+    const current=new URLSearchParams(location.search);
+    for(const key of boardKeys){
+      const value=key==="pick"?current.get("pick")||current.get("versus"):current.get(key);
+      if(value)target.searchParams.set(key,value);
+      else if(key==="pick")target.searchParams.delete(key);
+    }
+    link.href=target.href;
+  }
+  document.addEventListener("click",retainBoard,true);
+  document.addEventListener("auxclick",retainBoard,true);
+
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
@@ -252,7 +298,7 @@ globalThis.atlasSearch = (() => {
     if (page === "leaderboard" && hash) {
       const clean = new URL(location.href);
       if(clean.searchParams.has("example") && !clean.searchParams.has("versus"))clean.searchParams.delete("revision");
-      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordsQuery","change","example"]) clean.searchParams.delete(key);
+      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordTrack","recordsQuery","change","example","profile","profiles","libAccess","rows","findReport","chartAccess","chartModel","highlight"]) clean.searchParams.delete(key);
       if (clean.href !== location.href) history.replaceState(null, "", clean);
     }
     for (const section of document.querySelectorAll("main section[data-page]")) {
@@ -290,6 +336,25 @@ globalThis.atlasSearch = (() => {
   function badge(model) {
     return element("span", "access-tag " + accessClass(model.access), model.access);
   }
+
+  // atlas.js creates these slots before the deferred ranking code has
+  // indexed eligible records. Refill them when the score policy changes.
+  let fillReference;
+  function releaseReference(modelId,runId="",recordId=""){
+    const slot=element("div","release-reference");
+    slot.dataset.modelRef=modelId;
+    if(runId)slot.dataset.runRef=runId;
+    if(recordId)slot.dataset.recordRef=recordId;
+    if(fillReference)fillReference(slot);
+    return slot;
+  }
+  globalThis.atlasRecordLinks={
+    slot:releaseReference,
+    connect(renderer){
+      fillReference=renderer;
+      for(const slot of document.querySelectorAll(".release-reference[data-model-ref]"))renderer(slot);
+    }
+  };
 
   function infoList(pairs) {
     const dl = element("dl");
@@ -461,13 +526,15 @@ globalThis.atlasSearch = (() => {
     if(!publishedSelect.value)return;
     if(write){
       const url = new URL(location.href);
-      url.search = new URLSearchParams({sourceTable:publishedSelect.value}).toString();
+      url.searchParams.set("sourceTable",publishedSelect.value);
+      url.searchParams.delete("rows");
       url.hash = "published";
       history.replaceState(null, "", url);
       syncLanguageLink(url);
     }
     publishedFilter.value="";
     renderPublished();
+    if(write)syncLanguageLink();
   }
   function filterTables(){
     const results=catalogue.filter(item=>atlasSearch.matches(item.text,publishedSearch.value));
@@ -500,7 +567,10 @@ globalThis.atlasSearch = (() => {
     byId("source-quick").append(button);
   }
   publishedSelect.addEventListener("change",()=>chooseTable());
-  publishedFilter.addEventListener("input", renderPublished);
+  // A translation can retain the row filter. Table permalinks and issue
+  // drafts above stay limited to the public table identifier.
+  publishedFilter.value=query.get("rows")||"";
+  publishedFilter.addEventListener("input",()=>{renderPublished();syncLanguageLink();});
   renderPublished();
 
   function resetMetrics(preferred) {
@@ -510,7 +580,9 @@ globalThis.atlasSearch = (() => {
     restore(select, preferred, run.metrics.includes("stop") ? "stop" : run.metrics[0]);
   }
 
-  function changeReport(run, metric) {
+  function changeReport(run, metric,focusModel="") {
+    highlighted=focusModel;
+    if(finder?.value){finder.value="";showMatches();}
     byId("run").value = run.id;
     resetMetrics(metric);
     reverseSort = false;
@@ -584,6 +656,110 @@ globalThis.atlasSearch = (() => {
     bg: label("Continues over background speech", "背景人声中继续"), reply: label("Time to reply", "回复延迟")
   };
 
+  // Index finite cells lazily. Terms from different models or different
+  // metrics in one paper cannot be combined into a fictitious match.
+  let experimentIndex;
+  const finder=byId("find-experiment"),finderResults=byId("experiment-matches");
+  const clearFinder=byId("clear-experiment"),finderStatus=byId("experiment-status");
+  let highlighted=query.get("highlight")||"";
+  function buildFinder(){
+    const names=new Map(modelIds.map(id=>{
+      const model=models[id];
+      return [id,atlasSearch.index([model.name,model.provider,...(model.aliases||[])])];
+    }));
+    const items=[];
+    for(const run of runs){
+      const report=atlasSearch.index([run.id,run.name,run.short,run.title,run.family]);
+      run.metrics.forEach((id,i)=>{
+        const metric=metrics[id];
+        const heading=report+" "+atlasSearch.index([id,metric.label,shortLabels[id]]);
+        const cells=run.rows.filter(row=>cellValue(row,i)!==null)
+          .map(row=>({model:row.model,text:names.get(row.model),value:cellValue(row,i)}));
+        if(cells.length)items.push({run,id,heading,cells});
+      });
+    }
+    return items;
+  }
+  function showMatches(limit=6){
+    if(!finder)return;
+    const term=finder.value.trim();
+    finderResults.replaceChildren();
+    clearFinder.hidden=finderResults.hidden=!term;
+    if(!term){
+      finderStatus.textContent=label(runs.length+" experiments",runs.length+" 个实验");
+      return;
+    }
+    if(!experimentIndex)experimentIndex=buildFinder();
+    const results=[],match=atlasSearch.compile(term);
+    for(const item of experimentIndex){
+      const cells=match(item.heading)?item.cells:item.cells.filter(cell=>match(item.heading+" "+cell.text));
+      if(cells.length)results.push({...item,cells});
+    }
+    const count=results.length;
+    const n=new Set(results.map(item=>item.run.id)).size;
+    finderStatus.textContent=label(n+(n===1?" experiment":" experiments")+" · "+count+(count===1?" metric":" metrics"),
+      n+" 个实验 · "+count+" 项指标");
+    if(!count){
+      finderResults.append(element("p","",label("No recorded value matches all terms. Try a shorter model name or a single metric.",
+        "没有同时匹配这些关键词的实测值。可缩短模型名或只搜一个指标。")));
+      return;
+    }
+    for(const {run,id,cells} of results.slice(0,limit)){
+      const choice=element("button","experiment-hit");
+      choice.type="button";
+      choice.dataset.run=run.id;
+      choice.dataset.metric=id;
+      const row=cells.length===1?cells[0]:null;
+      const reading=row?models[row.model].name+" · "+measure(row.value,metrics[id]):
+        label(cells.length+" entries",cells.length+" 条实测");
+      choice.append(element("strong","",run.name),element("span","",metrics[id].label),element("span","",reading));
+      choice.addEventListener("click",()=>{
+        finder.value="";showMatches();
+        byId("chart-search").value="";
+        byId("access").value="";
+        changeReport(run,id,row?.model);
+        const target=byId("report-table").querySelector("tr.finder-target input") ||
+          byId("report-table").querySelector(".metric-sort");
+        if(target){
+          target.focus({preventScroll:true});
+          target.scrollIntoView({behavior:"instant",block:"center",inline:"nearest"});
+        }
+      });
+      finderResults.append(choice);
+    }
+    if(count>limit){
+      const more=element("button","finder-more",label("Show more results","显示更多结果")+" · "+limit+"/"+count);
+      more.type="button";
+      more.addEventListener("click",()=>{
+        showMatches(limit+12);
+        finderResults.children[limit].focus();
+      });
+      finderResults.append(more);
+    }
+  }
+  if(finder){
+    finder.value=query.get("findReport")||"";
+    finder.addEventListener("input",()=>{showMatches();syncLanguageLink();});
+    const reset=()=>{
+      finder.value="";showMatches();syncLanguageLink();finder.focus();
+    };
+    clearFinder.addEventListener("click",reset);
+    byId("experiment-finder").addEventListener("keydown",event=>{
+      if(event.isComposing)return;
+      if(event.key==="Escape" && finder.value){
+        event.preventDefault();reset();
+      }else if(event.target===finder && event.key==="Enter"){
+        event.preventDefault();finderResults.querySelector(".experiment-hit")?.click();
+      }else if(["ArrowDown","ArrowUp"].includes(event.key) && finderResults.childElementCount){
+        const buttons=[...finderResults.querySelectorAll("button")];
+        const index=buttons.indexOf(event.target);
+        const next=event.key==="ArrowDown"?buttons[index+1]:index>0?buttons[index-1]:finder;
+        if(next){event.preventDefault();next.focus();}
+      }
+    });
+    showMatches();
+  }
+
   function methodLink() {
     const a = element("a", "plain-link", label("Comparison rules", "比较条件说明"));
     a.href = "#comparison-method";
@@ -603,7 +779,7 @@ globalThis.atlasSearch = (() => {
       a.rel = "noopener noreferrer";
       citations.append(a);
     }
-    details.append(citations);
+    details.append(citations,releaseReference(row.model,run.id));
     return details;
   }
 
@@ -698,6 +874,11 @@ globalThis.atlasSearch = (() => {
     const result = table([label("Model version", "模型版本"), ...headings], entries);
     const grid = result.querySelector("table");
     grid.setAttribute("aria-label", run.name);
+    if(highlighted){
+      for(let i=0;i<sorted.length;i++)if(sorted[i].model===highlighted){
+        grid.tBodies[0].rows[i].classList.add("finder-target");
+      }
+    }
     if (!order.sourceOrder) grid.tHead.rows[0].cells[1].setAttribute("aria-sort", ascending ? "ascending" : "descending");
     container.replaceChildren(result);
     if (order.note) {
@@ -715,7 +896,25 @@ globalThis.atlasSearch = (() => {
       } else note.append(methodLink());
       container.prepend(note);
     }
-    if (!entries.length) container.append(element("p", "empty", label("No models match these filters.", "没有符合筛选条件的模型。")));
+    if(!entries.length){
+      const empty=element("div","empty");
+      empty.append(element("p","",label("No models match these filters in this experiment.","当前实验没有符合筛选条件的模型。")));
+      const term=byId("chart-search").value.trim();
+      if(term && finder){
+        const findAll=element("button","use-in-pair",label("Search all experiments","在所有实验中搜索"));
+        findAll.type="button";
+        findAll.onclick=()=>{finder.value=term;showMatches();syncLanguageLink();finder.focus();};
+        empty.append(findAll);
+      }
+      const reset=element("button","use-in-pair",label("Clear filters","清除筛选"));
+      reset.type="button";
+      reset.onclick=()=>{
+        byId("access").value=byId("chart-search").value="";
+        filterChart();
+        byId("report-table").querySelector(".metric-sort")?.focus();
+      };
+      empty.append(reset);container.append(empty);
+    }
     updateSelection(run);
   }
 
@@ -812,7 +1011,7 @@ globalThis.atlasSearch = (() => {
         clear.addEventListener("click", () => {
           byId("access").value = "";
           byId("chart-search").value = "";
-          renderChart();
+          filterChart();
           byId("chart-search").focus();
         });
         empty.append(clear);
@@ -1139,11 +1338,29 @@ globalThis.atlasSearch = (() => {
       location.hash = "compare";
       byId("model-a").focus({preventScroll:true});
     });
-    card.append(summary, element("p", "feature", model.feature), infoList(profileFields(model)), links(model.sources), compare);
+    card.dataset.profile=id;
+    card.append(summary,releaseReference(id),element("p","feature",model.feature),infoList(profileFields(model)),links(model.sources),compare);
+    card.addEventListener("toggle",()=>{
+      if(card.isConnected && location.hash==="#library")saveLibrary(card.open?id:null);
+    });
     return card;
   }
 
-  function renderLibrary() {
+  function saveLibrary(id){
+    const url=new URL(location.href);
+    const search=byId("library-search").value,access=byId("lib-access").value;
+    const open=id || byId("catalog").querySelector(".card[open]")?.dataset.profile;
+    for(const [key,value] of [["profiles",search],["libAccess",access&&accessClass(access)],["profile",open]]){
+      if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+    }
+    history.replaceState(history.state,"",url);
+    syncLanguageLink(url);
+  }
+  function restoreAccess(select,value){
+    const option=[...select.options].find(o=>o.value && accessClass(o.value)===value);
+    if(option)select.value=option.value;
+  }
+  function renderLibrary(profile) {
     const access = byId("lib-access").value;
     const term = byId("library-search").value;
     const hits = modelIds.filter(id => {
@@ -1151,7 +1368,10 @@ globalThis.atlasSearch = (() => {
       return (!access || model.access === access) &&
         matchText([model.name, model.provider, ...(model.aliases || []), model.scope, model.feature], term);
     });
+    const position=hits.indexOf(profile);
+    if(position>=visibleCards)visibleCards=Math.ceil((position+1)/9)*9;
     const items = hits.slice(0, visibleCards).map(modelCard);
+    if(position!==-1)items[position].open=true;
     byId("catalog").replaceChildren(...(items.length ? items : [element("p", "empty", label("No matching models.", "没有匹配的条目。"))]));
     byId("lib-count").textContent = label("Showing ", "显示 ") + items.length + label(" of ", " / ") + hits.length + label("", " 条");
     byId("more-models").hidden = items.length >= hits.length;
@@ -1191,8 +1411,14 @@ globalThis.atlasSearch = (() => {
     renderCompare();
     saveView();
   });
-  byId("access").addEventListener("change", renderChart);
-  byId("chart-search").addEventListener("input", renderChart);
+  byId("chart-search").value=query.get("chartModel")||"";
+  restoreAccess(byId("access"),query.get("chartAccess"));
+  if(query.has("chartModel")||query.has("chartAccess"))reportControls.open=true;
+  function filterChart(){
+    highlighted="";renderChart();saveView();
+  }
+  byId("access").addEventListener("change",filterChart);
+  byId("chart-search").addEventListener("input",filterChart);
   for (const id of ["model-a","model-b"]) {
     const select = byId(id);
     select.addEventListener("change", () => {
@@ -1201,10 +1427,17 @@ globalThis.atlasSearch = (() => {
     select.dataset.previous = select.value;
   }
   byId("compare-run").addEventListener("change", () => { renderCompare(); saveView(); });
+  byId("library-search").value=query.get("profiles")||"";
+  restoreAccess(byId("lib-access"),query.get("libAccess"));
   for (const [id,event] of [["library-search","input"],["lib-access","change"]]) {
-    byId(id).addEventListener(event, () => { visibleCards = 9; renderLibrary(); });
+    byId(id).addEventListener(event, () => { visibleCards = 9; renderLibrary(); saveLibrary(); });
   }
-  byId("more-models").addEventListener("click", () => { visibleCards += 9; renderLibrary(); });
+  byId("more-models").addEventListener("click", () => {
+    const open=[...byId("catalog").querySelectorAll(".card[open]")].map(card=>card.dataset.profile);
+    visibleCards+=9;
+    renderLibrary();
+    for(const card of byId("catalog").children)if(open.includes(card.dataset.profile))card.open=true;
+  });
   for (const change of data.changes) {
     const entry = element("div", "change-item");
     const time = element("time", "", change.date);
@@ -1212,7 +1445,8 @@ globalThis.atlasSearch = (() => {
     entry.append(time,element("p", "", change.text));
     byId("changes").append(entry);
   }
-  renderChart(); renderCompare(); renderLibrary();
+  renderChart(); renderCompare(); renderLibrary(query.get("profile"));
+  syncLanguageLink();
   if (innerAnchors.includes(location.hash.slice(1))) {
     // Later deferred scripts supply dynamic sections such as the replication audit.
     const restoreAnchor=()=>requestAnimationFrame(()=>showPage(true));

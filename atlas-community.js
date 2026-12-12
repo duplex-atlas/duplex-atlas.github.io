@@ -39,31 +39,70 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
   for (const [value,label,href] of stats) {
     const card=link("",href); card.append(node("strong",value),node("span",label)); byId("release-stats").append(card);
   }
+  const smallRecords=matchMedia("(max-width:700px)");
+  smallRecords.addEventListener("change",()=>{
+    for(const box of byId("record-list").querySelectorAll("details"))box.open=!smallRecords.matches;
+  });
   let exactRecord=null;
   function recordList() {
     const track=byId("record-track").value, query=byId("record-search").value.trim().toLowerCase();
-    const visible=records.filter(({model})=>{
-      const k=atlasRecordTrack(model);
+    const matches=records.filter(({model})=>{
       if(exactRecord && model.id!==exactRecord && atlasVariantFor(model).id!==exactRecord)return false;
-      return (track==="research"?k!=="release":track==="all"||k===track) &&
-        (exactRecord || atlasSearch.test([model.name,model.id,atlasVariantFor(model).id,model.boardConfig?.label,model.boardConfig?.labelZh,
+      return (exactRecord || atlasSearch.test([model.name,model.id,atlasVariantFor(model).id,model.boardConfig?.label,model.boardConfig?.labelZh,
           atlasVariantFor(model).name,atlasVariantFor(model).nameZh,model.profile.provider,...(model.profile.aliases||[])],query));
+    });
+    const visible=matches.filter(({model})=>{
+      const k=atlasRecordTrack(model);
+      return track==="research"?k!=="release":track==="all"||k===track;
     }).sort((a,b)=>a.model.name.localeCompare(b.model.name,"en") || (a.model.boardConfig?.id||"").localeCompare(b.model.boardConfig?.id||"","en"));
     byId("record-total").textContent=t(visible.length+" records",visible.length+" 条记录");
     const fragment=document.createDocumentFragment();
     for(const {model} of visible){
-      const tr=node("tr"), name=node("th",model.name), label=model.boardConfig && (zh?model.boardConfig.labelZh:model.boardConfig.label);
+      const tr=node("tr"), name=node("th",model.name), label=model.boardConfig && ((zh && model.boardConfig.labelZh)||model.boardConfig.label);
       name.scope="row"; if(label)name.append(node("small",label));
       const evidence=node("td"), ids=model.boardConfig?.sourceIds || model.profile.sources || [];
-      for(const id of ids.slice(0,3)){
-        const source=data.sources[id]; if(source)evidence.append(link(source.name,source.url));
-      }
-      tr.append(name,node("td",tracks[atlasRecordTrack(model)]),evidence);fragment.append(tr);
+      const references=[...new Set(ids)].map(id=>data.sources[id]).filter(Boolean);
+      const sources=node("details");
+      sources.open=!smallRecords.matches;
+      const toggle=node("summary",t(references.length===1?"Source":"Sources","来源")+" · "+references.length);
+      toggle.setAttribute("aria-label",model.name+" · "+toggle.textContent);
+      sources.append(toggle);
+      for(const source of references)sources.append(link(source.name,source.url));
+      evidence.append(sources);
+      const kind=atlasRecordTrack(model);
+      const status=node("td",tracks[kind]);
+      const rowId=model.boardConfig?.id||model.id;
+      tr.dataset.record=rowId;
+      if(kind==="release" && globalThis.atlasRecordLinks)status.append(atlasRecordLinks.slot(model.id,"",rowId));
+      tr.append(name,status,evidence);fragment.append(tr);
+    }
+    // For a single release, show all its eligible settings together before
+    // configurations that belong only to a particular study.
+    if(exactRecord){
+      const position=tr=>Number(tr.querySelector("[data-position]")?.dataset.position??Infinity);
+      fragment.append(...[...fragment.children].sort((a,b)=>position(a)-position(b)));
     }
     byId("record-list").replaceChildren(fragment);
+    if(!visible.length)byId("record-total").textContent=t("No records match these filters.","此筛选下没有匹配记录。");
+    if(matches.length>visible.length && (query || exactRecord)){
+      const expand=node("button",t("All types · ","全部类型 · ")+matches.length);
+      expand.type="button";expand.id="all-record-types";
+      expand.onclick=()=>{byId("record-track").value="all";changeRecords();byId("record-track").focus();};
+      byId("record-total").append(" ",expand);
+    }
   }
   for(const [k,v] of Object.entries(tracks))byId("record-track").add(new Option(v,k));
-  byId("record-track").onchange=recordList; byId("record-search").oninput=()=>{exactRecord=null;recordList();};
+  function changeRecords(){
+    recordList();
+    const url=new URL(location.href),track=byId("record-track").value;
+    for(const [key,value] of [["record",exactRecord],["recordsQuery",!exactRecord && byId("record-search").value],["recordTrack",track]]){
+      if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+    }
+    history.replaceState(history.state,"",url);
+    window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
+  }
+  byId("record-track").onchange=changeRecords;
+  byId("record-search").oninput=()=>{exactRecord=null;changeRecords();};
   function modelNameForRecord(id){
     const group=groups.find(g=>g.id===id);
     return (zh && group?.nameZh)||group?.name||data.models[id]?.name||id;
@@ -73,10 +112,10 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
     const params=new URLSearchParams(location.search);
     exactRecord=params.get("record");
     const q=params.get("recordsQuery");
-    if(exactRecord||q){
-      byId("record-search").value=exactRecord?modelNameForRecord(exactRecord):q;
-      byId("record-track").value="all";
-    }
+    const track=params.get("recordTrack");
+    byId("record-search").value=exactRecord?modelNameForRecord(exactRecord):q||"";
+    byId("record-track").value=[...byId("record-track").options].some(o=>o.value===track)?track:
+      exactRecord||q?"all":"research";
     recordList();
   }
   recordList(); restoreRecordSearch(); window.addEventListener("hashchange",restoreRecordSearch);
