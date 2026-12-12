@@ -73,6 +73,8 @@ globalThis.atlasConditions = (() => {
     unspecified:["Deployment path not established for this row", "本条结果的部署路径尚未核实"]
   };
   const protocolNotes = {
+    indic:["Each language has separate pause, turn, listener and interruption tests. Both response times average successful replies. The paper uses a duration over 1 s and the released VAD scripts accept at least 1 s. The interruption clock measures the new reply, not when playback stops.",
+      "每种语言分别测试停顿、交接、听者附和与打断。两种延迟只统计成功样本。论文的应答时长条件为超过 1 秒，公开评分代码采用至少 1 秒。打断响应计到新回答开始，不能用来判断停声速度。"],
     instructS2S:["InstructS2S-Eval uses 199 spoken instructions. Turn success uses a three-second window. Interruption success checks whether the assistant stops within two seconds. GPT-4o grades the first and post-interruption answers separately on a 1–5 scale.", "InstructS2S-Eval 包含 199 条口语指令。接话窗口为三秒，打断成功要求模型在两秒内停声。GPT-4o 分别按 1–5 分评价首答和打断后的回答。"],
     spokenQA:["Llama Questions and Web Questions each measure spoken factual QA accuracy on their own question set.", "Llama Questions 和 Web Questions 分别在各自题集上测量口语事实问答正确率。"],
     "f10-d2":["D² reports FDB v1.0 takeovers at completed Candor turns and successful waiting on synthetic pauses. Its latency adds the chunk duration to the event-aligned acoustic gap, excluding computation and network time.", "D² 报告了 FDB v1.0 中 Candor 真实话轮结束时的接话率和合成停顿时的等待成功率。其时延为音频事件间隔加分块时长，计算及网络耗时未计入。"],
@@ -105,6 +107,7 @@ globalThis.atlasConditions = (() => {
   };
   // Stable English keys refer to primary sources in the shared dataset.
   const sourceIds = {
+    indic:["indicSetup","indicMethod","indicLiveRef","indicModelMap","indicTurnCode","indicIntCode","indicSummary","indicOutput"],
     "f3-difficulty":["f3tiers","f3"],
     "f3-openai":["gptFdResponse","f3"],
     "f15-nemotron":["f15","nemCard"], "f3-nemotron":["f3","nemCard"],
@@ -127,6 +130,7 @@ globalThis.atlasConditions = (() => {
   // One results table can contain several distinct experiments. Only pair
   // a quality or success observation with timing from the same test condition.
   const testConditions = {
+    indic:[["indicTurn","indicTurnTime"],["indicInt","indicIntTime","indicAnswer"],["indicPause"],["indicNoTake","indicJsd","indicFrequency"]],
     amphionFdb1: [["amphTimelyTake","amphNoResponse","amphEarlyCut","amphTurnWordLatency"],["amphCandorPause"],["amphSyntheticPause"]],
     amphionFdb15: [["interrupt","f15IntrResume","stop","reply"],["bc","f15BcRespond"],["side","f15SideRespond"],["bg","f15BgRespond"]],
     "aa-speech-speed": [["aaSpeechReason", "firstAudio"]],
@@ -337,6 +341,13 @@ globalThis.atlasConditions = (() => {
     if (note) field("Task and scoring", "任务与评分", pick(note,zh));
     field("Deployment", "部署路径", pick(pathNames[path],zh));
     if (row.setup) field("System as tested", "受测配置", row.setup);
+    if (run.family==="indic"){
+      const endpoint=configFor(run,modelId)?.endpoint;
+      if(endpoint)field("Tested API ID","受测接口标识",endpoint);
+      if(modelId==="gptlive")field("Setup limits","配置边界",zh
+        ?"文献 13 与作者汇总代码均指向 gpt-live-1。未披露服务快照、推理后端、思考档位或会话参数。十种语言仅在本评测内归档。"
+        :"Reference 13 and the authors’ script identify gpt-live-1. The service snapshot, reasoning backend, effort and session parameters are unreported. The ten languages stay within this study.");
+    }
     if (row.cohort) field("Reported condition", "原文标注的条件", row.cohort);
     field("Evaluation precision","评测推理精度",precision(run,modelId,zh).reason);
     if (run.id === "mtalk" && modelId === "mtb") field("Training precision","训练精度",zh ? "附录 B 报告使用 BF16 混合精度训练 Moshi-MTB。推理配置另需评测记录确认。" : "Appendix B reports BF16 mixed-precision training for Moshi-MTB. The evaluation's inference configuration requires separate evidence.");
@@ -414,6 +425,10 @@ globalThis.atlasConditions = (() => {
       if (pa === pb && pa === "api" && isIB(run)) return say("conditional","Both use the study proxy and client-arrival clock. Provider paths, detection settings and eligible responses vary.","两者使用同一代理和客户端抵达时钟。提供商网络路径、检测设置与纳入回复可能不同。");
       if (pa === pb && pa === "h100") return say("conditional","Both use one H100, the same audio and stream-time clock. Precision, runtime and response selection still affect interpretation.","同为单张 H100、相同音频与流时钟，推理精度、软件栈和纳入的回复仍影响解读。");
       return say("insufficient","The source does not establish a matched inference environment or a controlled service path for this endpoint.","原文资料不足以核实该指标在相同推理环境或受控服务路径下测得。");
+    }
+    if (run.family === "indic") {
+      if(metric==="indicAnswer")return say("conditional","The relevance judge evaluates successful replies only. The sets of replies may differ.","仅成功应答进入相关性评分，两边纳入的回答集合可能不同。");
+      return say("conditional","Both systems use this language’s VAD rubric. Session parameters and effective sample counts are not fully documented.","同一语言使用相同语音活动评分规则，实际会话参数和每个系统的有效样本数未完全披露。");
     }
     if (run.id === "f15-orig") return say("matched","Same study, overlap scenario, audio protocol and response classifier. Scores compare the tested systems on this behavior.","同一实验、重叠场景、音频协议与应答分类器，可比较两个受测系统在此行为上的结果。");
     if (run.id === "f3-orig") return say("matched","Same recordings, tools, grading rule and LiveKit harness. Compare task outcomes for the evaluated service configurations.","共用录音、工具、判定规则与 LiveKit 框架，可比较所列服务配置的任务结果。");

@@ -16,6 +16,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
   const records = rows.map(r=>({model:r.model,rank:r.rank,score:r.score}));
   for (const model of ranking.baselines) records.push({model,rank:null,score:null});
   const groups = groupAtlasVariants(rows,rows);
+  renderAtlasEntry({data,ranking,groups,zh,t,node,link,byId});
   const tracks = {
     release:t("Release records","发布模型记录"), condition:t("Study-specific setup","研究专用配置"),
     wrapper:t("Evaluator pipeline","评测组装系统"), sweep:t("Parameter sweep","参数扫描"),
@@ -554,10 +555,16 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       search.addEventListener("input",drawChanges);
       const initial=new URLSearchParams(location.search).get("change");
       if(initial && [...filter.children].some(b=>b.dataset.change===initial)){selected=initial;diff.open=true;}
-      news.append(filter);
+      if(audit.changes.length)news.append(filter);
+      else{
+        news.append(node("p",t("The "+groups.length+" release scores and ranks are unchanged. See the release notes below for evidence updates.",
+          "本次 "+groups.length+" 个系列的分数和名次均未变化。下方记录了证据更新。")));
+        tools.hidden=true;
+      }
       diff.append(summary,node("p",t("Rank only means the Atlas score stayed the same while the release moved. Open a name to see the current series.",
         "仅名次变化表示综合分保持不变、名次发生移动。点击模型名可查看该系列的当前配置和证据。")),tools,list);
-      drawChanges();
+      if(audit.changes.length)drawChanges();
+      else{tools.remove();list.remove();diff.querySelector("p").remove();}
       diff.append(link(t("All releases · CSV","所有系列 · CSV"),reportBase+"reviews/"+audit.revision+"-rank-changes.csv"));news.append(diff);
     }
   }else{

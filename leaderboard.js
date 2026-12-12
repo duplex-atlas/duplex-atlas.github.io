@@ -41,7 +41,9 @@
     extensions: t("Multimodal & affect", "多模态与情感能力")
   };
   const indexName = t("Atlas composite", "Atlas 综合分");
-  const tableAxes = [...ranking.capabilities, "extensions"];
+  const tableAxes = [...ranking.boardScoreAxes, "latency"];
+  const matrixAxes = tableAxes.filter(key=>ranking.capabilities.includes(key));
+  const timingTitle=t("Latency (s) · unscored","延迟（秒）· 不计分");
   const {performanceBudget, directCreditBudget} = ranking;
   const abilityBudget = performanceBudget / ranking.boardScoreAxes.length;
   const extensionLabels = {
@@ -235,7 +237,7 @@
   const displayedRows=[];
   const phoneField=find("phone-sort-field"),phoneDirection=find("phone-sort-direction");
   for(const [key,title] of [["overall",indexName],["rank",t("Rank","名次")],["model",t("Model","模型")],
-    ...tableAxes.map(k=>[k,({control:t("Initiative & control","主动交互与指令控制"),
+    ...tableAxes.map(k=>[k,({latency:timingTitle,control:t("Initiative & control","主动交互与指令控制"),
       continuation:t("False stop resistance","抗误打断")})[k]||dimensions[k]])])phoneField.add(new Option(title,key));
   phoneField.addEventListener("change",()=>{
     state.direction=naturalDirection(phoneField.value);
@@ -248,7 +250,8 @@
   const dialog = find("board-evidence");
   const accessGroup = root.querySelector(".board-access");
   const calculations = find("board-calculations");
-  const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,
+  const profileChart=createAtlasRadar({el,action,t,atlasRows,ranking,displayName,dimensions,inspect,state});
+  const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,profileChart,
     metricLink,recordDetails,inspect,number,timings:shownTimings,scoreText,data,runs,showEvidence});
   for (const [key, name] of Object.entries(accessNames)) {
     const button = action(name, "");
@@ -258,8 +261,8 @@
   }
   for (const [value, text] of Object.entries(scoreNames)) find("board-sort").add(new Option(text, value));
   find("board-ability").add(new Option(t("All capabilities", "全部能力"), "all"));
-  for (const key of ranking.capabilities) find("board-ability").add(new Option(dimensions[key], key));
-  for (const key of tableAxes) find("board-atlas-sort").add(new Option(dimensions[key], key));
+  for (const key of matrixAxes) find("board-ability").add(new Option(key==="latency"?timingTitle:dimensions[key], key));
+  for (const key of tableAxes) find("board-atlas-sort").add(new Option(key==="latency"?timingTitle:dimensions[key], key));
 
   const measureId = measure => measure.family + "/" + measure.metricId;
   const estimatedMeasures = new Map(estimates.rows.map(row => [row.metricId, row]));
@@ -502,6 +505,14 @@
         cell.textContent = title;
         if (key === sortKey) cell.setAttribute("aria-sort", "descending");
       }
+      if(key==="latency" && (kind==="atlas" || kind==="matrix")){
+        const hint=el("small","timing-reference",t("Not scored","仅供参考 · 不计分"));
+        const sort=cell.querySelector("button");
+        if(sort){
+          sort.setAttribute("aria-label",sort.getAttribute("aria-label")+" · "+timingTitle);
+          sort.append(hint);
+        }else cell.append(hint);
+      }
       head.append(cell);
     }
     scroller.append(table);
@@ -676,7 +687,7 @@
     const group = section(title, note);
     group.dataset.tier = entries[0].tier;
     const short={interrupt:t("Interruption","真实打断处理"),continuation:t("False stop resistance","抗误打断"),turn:t("Turn taking","话轮时机"),
-      latency:t("Latency","交互延迟"),dialogue:t("Dialogue","对话质量"),tools:t("Tasks","任务执行"),control:t("Initiative & control","主动交互与指令控制")};
+      latency:t("Latency (s)","延迟（秒）"),dialogue:t("Dialogue","对话质量"),tools:t("Tasks","任务执行"),control:t("Initiative & control","主动交互与指令控制")};
     const columns = [["rank", t("Rank", "名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
       ["overall", indexName], ...tableAxes.map(key => [key, state.density==="compact" && short[key] || dimensions[key]])];
     const {scroller, body} = makeTable(title, columns, "atlas", "overall");
@@ -738,13 +749,17 @@
           if (row.estimatedCount) total.append(el("small", "board-score-basis board-split-estimated",
             t(row.estimatedCount+" estimated inputs",row.estimatedCount+" 项推算输入")));
         }
+        const radar=inspect(model,"radar","",t("Radar","雷达图"));
+        radar.classList.add("open-radar");
+        radar.setAttribute("aria-label",t("Ability radar for ","能力雷达图 · ")+displayName(model));
+        total.append(radar);
       } else total.append(el("span", "board-missing", t("Unranked", "未入榜")));
       for (const key of tableAxes) {
         const ability = row.abilities[key];
         const cell = tr.insertCell();
         cell.dataset.capability = key;
         if (key === "extensions") cell.dataset.col = key;
-        cell.append(el("span", "board-phone-label", dimensions[key]));
+        cell.append(el("span", "board-phone-label", key==="latency"?timingTitle:dimensions[key]));
         if(key===state.column)cell.classList.add("board-active-metric");
         if (ability.scenarios.length) {
           cell.dataset.coveredScenarios = ability.coveredScenarios;
@@ -1139,7 +1154,7 @@
     return show;
   }
   function renderMatrix(list) {
-    const dimensionsShown = state.ability === "all" ? ranking.capabilities : [state.ability];
+    const dimensionsShown = state.ability === "all" ? matrixAxes : [state.ability];
     const title = t("Evidence by capability", "各项能力的公开结果");
     const sectionNode = section(title, t("Each measure is listed with its protocol. Expand a cell to see more behaviors, then select a result for its definition and source.", "每个实测指标均标明协议。展开单元格可看其他行为，点击结果可查看定义、条件和出处。"));
     const columns = [["model", t("Model version", "模型版本")], ...dimensionsShown.map(key => [key, dimensions[key]])];
@@ -1487,11 +1502,11 @@
       labels.push(name,name+t(" evidence"," · 证据"),name+t(" scored behaviors"," · 有表现分的行为数"),
         name+t(" total behaviors"," · 行为总数"));
     }
-    labels.push(t("Latency (s)","交互延迟 (s)"),t("Timing endpoint","计时口径"),t("Timing experiment","计时实验"),
-      t("Timing group","计时分组"),t("Timing setting","计时设置"),t("Timing run ID","计时实验 ID"),t("Timing metric ID","计时指标 ID"),
-      t("Required abilities","必备能力"),t("Evidence requirement","证据要求"),
+    labels.push(t("Required abilities","必备能力"),t("Evidence requirement","证据要求"),
       t("Overall representative ID","全榜代表记录 ID"),t("Overall representative score","全榜代表综合分"),
-      t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),t("Revision","数据版本"));
+      t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),t("Revision","数据版本"),
+      t("Timing endpoint","计时口径"),t("Timing experiment","计时实验"),t("Timing group","计时分组"),
+      t("Timing setting","计时设置"),t("Timing run ID","计时实验 ID"),t("Timing metric ID","计时指标 ID"),timingTitle);
     const fixed=n=>Number.isFinite(n)?n.toFixed(1):"";
     const entries=displayedRows.map((variants,i)=>{
       const row=variants.representative;
@@ -1502,10 +1517,10 @@
         const ability=row.abilities[key];
         values.push(fixed(ability.score),evidenceNames[evidenceFor(ability)],ability.coveredScenarios,ability.scenarios.length);
       }
-      values.push(timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"",timing?.metric.label,
-        timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,timing?.runId,timing?.metricId,
-        state.needs,state.needs?state.proof:"",variants.leader.id,fixed(variants.leader.score),
-        state.basis,state.repeats,state.column||"overall",tableDirection(),data.revision);
+      values.push(state.needs,state.needs?state.proof:"",variants.leader.id,fixed(variants.leader.score),
+        state.basis,state.repeats,state.column||"overall",tableDirection(),data.revision,
+        timing?.metric.label,timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,
+        timing?.runId,timing?.metricId,timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"");
       return values;
     });
     const quote=value=>{
@@ -1763,6 +1778,7 @@
         message.append(link(t("Search all records","搜索全部记录"),"?"+new URLSearchParams({recordsQuery:term.trim()})+"#records"));
         empty.append(message);
       }
+      if(mainBoard)empty.append(link(t("Submit a model or result →","申请上榜或补充评测 →"),"#get-listed"));
       if(!mainBoard)empty.append(clearFilters());
       output.replaceChildren(empty);
     } else if (atlas) output.replaceChildren(...renderAtlas(list));
@@ -2285,6 +2301,58 @@
   // Use the same boundary as the score audit. With no default record, an
   // unassigned source must not be attributed to whichever setup is displayed.
   const registration=new Map();
+  function languageResults(row){
+    const block=document.createDocumentFragment();
+    if(row.model.id!=="gptlive")return block;
+    const ids=new Set(row.abilities.interrupt.measuredEvidence.filter(r=>r.metricId==="indicInt").map(r=>r.runId));
+    if(row.id!=="gptlive-indic"){
+      if(atlasRows().has("gptlive-indic")){
+        const jump=link(t("IndicFDB · check the separate GPT-Live-1 API results →","IndicFDB · 核对 GPT-Live-1 的独立接口测试 →"),
+          "?"+new URLSearchParams({example:"gptlive-indic",basis:state.basis,repeats:state.repeats,revision:data.revision})+"#score-example");
+        jump.className="language-shortcut";block.append(jump);
+      }
+      return block;
+    }
+    const samples=[...ids].map(id=>runs.get(id)).filter(r=>r?.family==="indic").map(run=>({
+      run,record:run.rows.find(x=>x.model===row.model.id)
+    })).filter(x=>x.record);
+    if(!samples.length)return block;
+    const count=samples.reduce((sum,s)=>sum+s.record.values.filter(Number.isFinite).length,0);
+    const box=el("details","language-evidence");
+    box.append(el("summary","",t("IndicFDB · "+samples.length+" languages · "+count+" measurements",
+      "IndicFDB · "+samples.length+" 种语言 · "+count+" 项实测")));
+    const explanation=el("p","",t("The paper and author code identify gpt-live-1. The exact deployment snapshot, voice, turn detector and inference precision are unreported. Each tested ability earns evidence credit once. The reply test checks speech duration, without judging the new intent.",
+      "论文与作者代码确认了 gpt-live-1。具体后端快照、音色、话轮检测设置及推理精度未披露。同一能力只记一次背书。打断应答看起声和时长，未判定是否接对了新意图。"));
+    box.append(explanation);
+    const table=el("table","language-table");
+    const head=table.createTHead().insertRow(),body=table.createTBody();
+    for(const name of [t("Language","语言"),t("Reply rate","打断应答率"),t("After interruption","打断后起声"),t("After turn","轮末起声")]){
+      const th=el("th","",name);th.scope="col";head.append(th);
+    }
+    for(const {run,record} of samples){
+      const line=body.insertRow();
+      const lang=el("th","",run.short.replace(/^IndicFDB\s*·\s*/i,""));
+      lang.scope="row";line.append(lang);
+      for(const id of ["indicInt","indicIntTime","indicTurnTime"]){
+        const cell=line.insertCell(),value=record.values[run.metrics.indexOf(id)];
+        if(!Number.isFinite(value)){cell.textContent="—";continue;}
+        const url=new URL(metricLink(run.id,id,row.model.id));
+        url.searchParams.set("highlight",row.model.id);
+        const label=id==="indicInt"?value.toFixed(2)+"%":value.toFixed(3)+" s";
+        const target=link(label,url.href);
+        target.setAttribute("aria-label",lang.textContent+" · "+data.metrics[id].label+" · "+label);
+        cell.append(target);
+      }
+    }
+    box.append(table,el("p","",t("Both times measure the start of a successful reply from the end of the respective user speech. Neither measures playback stop. Select a value to see the experiment.",
+      "两个时间分别从用户打断结束、话轮结束算到成功回复起声，都不衡量停播。点击数值查看实验。")));
+    const refs=el("div","language-refs");
+    for(const [id,label] of [["indicfdbTable",t("All metrics · Table 2","表 2 全部指标")],["indicLiveRef",t("API reference","接口引用")],["indicModelMap",t("Author code","作者代码")]]){
+      refs.append(link(label+" ↗",data.sources[id].url,true));
+    }
+    box.append(refs);block.append(box);return block;
+  }
+
   function outsideScores(modelId){
     if(!registration.has(modelId)){
       const configs=(data.boardConfigurations||[]).filter(c=>c.modelId===modelId);
@@ -2378,13 +2446,23 @@
       select.title=select.selectedOptions[0].title;
       releases.title=releases.selectedOptions[0].textContent;
       const key=group.leader.id===row.id?t("Ranked setup","主榜代表"):t("Alternate setup","其他配置");
-      context.append(el("span","",key),link(t("See release #","查看全榜第 ")+group.rank+t(" →"," 名 →"),
+      context.append(el("span","",key),
+        link(t("Rank card and test gaps →","排名卡与补测清单 →"),"?"+new URLSearchParams({candidate:group.id,snapshot:data.revision})+"#get-listed"),
+        link(t("See release #","查看全榜第 ")+group.rank+t(" →"," 名 →"),
         "?"+new URLSearchParams({series:group.id,basis:state.basis,repeats:state.repeats})+"#leaderboard"));
       const full=inspect(row.model,"atlas-score","overall",t("Inspect all measurements and estimates →","查看全部实测和推算 →"));
       full.classList.add("example-audit");
       const title=el("div","example-selection",select.title);
       title.setAttribute("role","status");
-      output.replaceChildren(title,context,outsideScores(row.model.id),scoreLedger(row),full);
+      const onChange=values=>{
+        const url=new URL(location.href);
+        url.searchParams.set("example",row.id);
+        for(const [key,value] of Object.entries(values))if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+        history.replaceState(history.state,"",url);
+        window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
+      };
+      const chart=profileChart([row],{params:new URLSearchParams(location.search),onChange});
+      output.replaceChildren(title,context,languageResults(row),chart,outsideScores(row.model.id),scoreLedger(row),full);
     };
     releases.addEventListener("change",()=>{
       setOptions(groups.find(g=>g.id===releases.value));
@@ -2432,7 +2510,9 @@
       note.append(" ", inspect(model, "model", "", t("View the original measurements", "查看各项原始实测")));
       container.append(note);
     }
-    container.append(outsideScores(row.model.id),scoreLedger(row));
+    const profile=inspect(model,"radar","",t("View ability radar and averages","查看能力雷达图与均值"));
+    profile.classList.add("profile-shortcut");
+    container.append(profile,languageResults(row),outsideScores(row.model.id),scoreLedger(row));
     if(row.estimatedCount)container.append(el("p","ledger-note",
       t("Performance includes ","表现分中有 ")+pointsFormat.format(row.measuredPerformance)+t(" measured points and "," 分来自实测，")+
       pointsFormat.format(row.estimatedPerformance)+t(" estimated points."," 分来自推算。")));
@@ -2564,15 +2644,16 @@
   document.body.append(dialog);
   const previousEvidence=[];
   let evidenceButton;
-  function showEvidence(button,back=false) {
-    if(dialog.open && !back && evidenceButton)
-      previousEvidence.push({button:evidenceButton,top:dialog.scrollTop,title:dialog.querySelector("#board-evidence-title").textContent});
+  function showEvidence(button) {
+    if(dialog.open && evidenceButton)
+      previousEvidence.push({button:evidenceButton,top:dialog.scrollTop,title:dialog.querySelector("#board-evidence-title").textContent,
+        children:Array.from(dialog.querySelector(".board-dialog-body").childNodes),focus:button});
     evidenceButton=button;
     const {inspect:kind, key, report} = button.dataset;
     const model = button.dataset.boardRow ? boardModels.get(button.dataset.boardRow) : models.get(button.dataset.model);
     const body = dialog.querySelector(".board-dialog-body");
     const title = dialog.querySelector("#board-evidence-title");
-    const subtitle = {model:t("Published evidence", "已公开结果"), license:t("Access and license", "开放方式与许可"),
+    const subtitle = {radar:t("Ability radar","能力雷达图"),model:t("Published evidence", "已公开结果"), license:t("Access and license", "开放方式与许可"),
       score:scoreNames[key], capability:dimensions[key], "atlas-score":indexName, "atlas-ability":dimensions[key],
       estimate:t("Calculated result", "推算结果")};
     title.textContent = displayName(model) + " · " + subtitle[kind];
@@ -2583,12 +2664,34 @@
       backButton.title=prev.title;
       backButton.addEventListener("click",()=>{
         previousEvidence.pop();
-        showEvidence(prev.button,true);
+        evidenceButton=prev.button;
+        title.textContent=prev.title;
+        body.replaceChildren(...prev.children);
+        prev.focus.focus({preventScroll:true});
         dialog.scrollTop=prev.top;
       });
       body.append(backButton);
     }
-    if (model.boardConfig) {
+    const record=atlasRows().get(boardId(model));
+    if(kind==="radar" && record){
+      const ref=new URL(location.href);
+      ref.search=new URLSearchParams({example:record.id,basis:state.basis,repeats:state.repeats,revision:data.revision});
+      ref.hash="score-example";
+      const more=link(t("Open a link to this view →","打开此图的独立链接 →"),ref.href);
+      const onChange=settings=>{
+        for(const [key,value] of Object.entries(settings))if(value)ref.searchParams.set(key,value);else ref.searchParams.delete(key);
+        more.href=ref.href;
+      };
+      const chart=profileChart([record],{onChange});
+      const tools=el("div","profile-actions");
+      tools.append(inspect(model,"atlas-score","overall",indexName+" · "+scoreText(record.score,record.estimatedCount)),more);
+      const family=atlasVariantFor(model);
+      if(atlasRecordTrack(model)==="release" && family)
+        tools.append(link(t("Rank card and test gaps →","排名卡与补测清单 →"),
+          "?"+new URLSearchParams({candidate:family.id,snapshot:data.revision})+"#get-listed"));
+      body.append(languageResults(record),chart,tools);
+    }
+    if (model.boardConfig && kind!=="radar") {
       const scope = el("div", "board-config-sources");
       scope.append(el("strong", "", t("Tested configuration", "受测配置") + " · " + configLabel(model)));
       for (const id of model.boardConfig.sourceIds) {
@@ -2598,11 +2701,14 @@
       scope.append(inspect(models.get(model.id), "model", "", t("View all evidence for ", "查看全部模型实测 · ") + model.name));
       body.append(scope);
     }
-    if (kind === "license") {
+    if (kind === "radar") {
+      if(!record)body.append(el("p","",t("No scored record for this setting.","此配置当前没有计分记录。")));
+    } else if (kind === "license") {
       body.append(el("h3", "", accessNames[model.access]));
       license(body, model);
     } else if (kind === "model") {
       body.append(el("p", "board-intro", model.profile.feature));
+      if(record?.rank && atlasRecordTrack(model)==="release")body.append(profileChart([record]));
       for (const row of modelEstimates(model)) addEstimate(body, model, row);
       const values = allReadings(model);
       if (values.length) addEvidence(body, model, values);

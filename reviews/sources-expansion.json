@@ -172,11 +172,14 @@
       "https://arxiv.org/abs/2609.31967",
       "https://arxiv.org/abs/2604.23295",
       "https://3bk47sbkf7b.github.io/indicfdb/",
+      "https://github.com/3bk47sbkf7b/indicfdb",
+      "https://github.com/3bk47sbkf7b/indicfdb/commits/main",
+      "https://raw.githubusercontent.com/3bk47sbkf7b/indicfdb/main/scripts/summarize_evaluations.py",
       "https://huggingface.co/VoiceArena/Human-1",
       "https://ai.joshtalks.com/research/human-1"
     ],
-    "finding": "Record language-specific results and check the Hindi values against Human-1. The paper identifies the four hosted model IDs.",
-    "limits": "Unequal languages and voice-activity scoring prevent substitution for English FDB. The Hindi duplicate is checked but not added twice."
+    "finding": "Compare all language rows, the author's model map and the Hindi duplicate in Human-1. Reference 13 and the aggregation script both identify gpt-live-1.",
+    "limits": "The explorer contains selected examples only. No serving snapshot, delegated model or inference precision is documented for GPT-Live-1. Isolate its IndicFDB API record, keep the Hindi duplicate once and preserve success-conditioned clocks."
   },
   {
     "family": [

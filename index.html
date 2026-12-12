@@ -11,28 +11,30 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./leaderboard.css?ui=5">
-  <link rel="stylesheet" href="./release.css?ui=5">
-  <script src="./atlas-data.js" defer></script>
-  <script src="./atlas-conditions.js" defer></script>
+  <link rel="stylesheet" href="./leaderboard.css?ui=6">
+  <link rel="stylesheet" href="./release.css?ui=6">
+  <script src="./atlas-data.js?ui=6" defer></script>
+  <script src="./atlas-conditions.js?ui=6" defer></script>
   <script src="./atlas-ranking.js" defer></script>
   <script src="./atlas-estimates.js" defer></script>
   <script src="./atlas-transfer.js" defer></script>
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
-  <script src="./atlas-insights.js" defer></script>
-  <script src="./atlas.js?ui=5" defer></script>
-  <script src="./atlas-families.js?ui=5" defer></script>
-  <script src="./atlas-compare.js?ui=5" defer></script>
-  <script src="./atlas-community.js?ui=5" defer></script>
-  <script src="./leaderboard.js?ui=5" defer></script>
+  <script src="./atlas-insights.js?ui=6" defer></script>
+  <script src="./atlas.js?ui=6" defer></script>
+  <script src="./atlas-families.js?ui=6" defer></script>
+  <script src="./atlas-radar.js?ui=6" defer></script>
+  <script src="./atlas-compare.js?ui=6" defer></script>
+  <script src="./atlas-entry.js?ui=6" defer></script>
+  <script src="./atlas-community.js?ui=6" defer></script>
+  <script src="./leaderboard.js?ui=6" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
   <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true">☰</span></button>
-  <nav id="site-nav" aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#published">Source tables</a><a href="#library">Model library</a><a href="#methodology">Methodology</a><a href="#reliability">Reliability</a><a href="#records">Records</a><a href="#news">News</a><a href="#support">Support</a></nav>
+  <nav id="site-nav" aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#published">Source tables</a><a href="#library">Model library</a><a href="#methodology">Methodology</a><a href="#reliability">Reliability</a><a href="#records">Records</a><a href="#news">News</a><a href="#support">Submit</a></nav>
   <a id="language-switch" lang="zh-CN" hreflang="zh-CN" href="./zh/index.html">中文</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
@@ -42,7 +44,7 @@
     <div class="mast-copy"><p class="board-date">Public benchmark snapshot <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex voice leaderboard</h1>
       <p class="board-intro"><span>Seven abilities. Up to 95 points for performance and 5 for direct evidence.</span><span class="phone-intro">7 abilities · 95 performance + 5 evidence</span></p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">Scoring guide</a><a id="quick-basis" href="?basis=measured#leaderboard">Measured only</a><a href="#news">What’s new</a></div>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">Scoring guide</a><a id="quick-basis" href="?basis=measured#leaderboard">Measured only</a><a class="entry-link" href="#get-listed">Get listed</a></div>
     </div>
     <div class="mast-figures"><div class="atlas-wave" aria-hidden="true"></div><div id="release-stats" class="release-stats"></div></div>
   </div></div>
@@ -138,11 +140,11 @@
       <dt>Interruption handling · 2 behaviors</dt><dd>Answer a new request after an interruption. Separately, distinguish genuine interruptions from group backchannels. The group test scores correct yields and correct holds together.</dd>
       <dt>False interruption resistance · 3 behaviors</dt><dd>Continue answering through a listener acknowledgment, side talk and background speech. Each behavior is worth 95/21 points (about 4.52). FDB v1.5 reports all three. InteractionBench also reports responses to a listener acknowledgment.</dd>
       <dt>Turn-taking · 5 scenarios</dt><dd>InteractionBench measures starting in the reply window and waiting through an inserted pause before answering. FDB v1.0 separately measures taking a completed Candor turn and avoiding a takeover on a clip containing a natural pause. The latter uses 100 minus the takeover percentage. MultiPartyTurnBench measures distinguishing turn endings from mid-turn holds in group speech, using START balanced accuracy. Its component rates are available in the raw table. Qwen does not specify its exact pause scorer. Raon’s adapted scorer is indexed separately.</dd>
-      <dt>Interaction latency</dt><dd>Atlas displays stop time, reply onset and tool completion in seconds (s). Each measurement retains its own timing boundary and clock. Hardware and serving paths vary across the FDB reports. The current release has no common calibration for stop time.</dd>
       <dt>Dialogue quality · 2 scenarios</dt><dd>Answer a question based on earlier conversation (InteractionBench). Deliver the requested result in speech after a tool call (FDB v3). The latter is a judge score rescaled to 0–100. A correct call can still be followed by an incomplete spoken answer.</dd>
       <dt>Task execution · 4 behaviors</dt><dd>FDB v3 measures strict tool execution. Joi measures first-attempt multi-tool success and handling a changed or withdrawn request. Tau Voice v2 measures end-to-end voice task completion. Each has a 95/28-point budget (about 3.39). Where only the FDB single-step subset is available, its 36 of 100 original tasks cover 36% of the strict execution budget.</dd>
       <dt>Interaction initiative and control · 3 behaviors</dt><dd>Respect a request to remain silent, initiate speech when the context calls for it, and give a brief acknowledgment while listening. DuplexAct-Bench tests silence instructions before and during the session. These two conditions share one behavior’s weight. Atlas uses the English–Chinese cohort for fixed performance points and records the English-only cohort as direct ability evidence. InteractionBench checks the model’s own listener acknowledgments. <a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct-Bench Table 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench Table 5</a></dd>
       <dt>Multimodal &amp; affect · 3 behaviors</dt><dd>Answer audiovisual questions, recognize emotion in audiovisual clips, and convey an emotion through voice conversion. Each behavior has 95/21 performance points. <a href="#extension-method">Protocols and scoring example</a></dd>
+      <dt>Interaction latency · reference only, zero weight</dt><dd>Atlas displays stop time, reply onset and tool completion in seconds (s). Each measurement retains its own timing boundary and clock. Hardware and serving paths vary across the FDB reports. The current release has no common calibration for stop time.</dd>
     </dl></details>
     <p>Atlas recognizes original measurements by benchmark protocol, metric, model version and ability. A published test can establish that an ability was measured even when its scale or task differs from the fixed performance tests. A transfer can contribute estimated performance. Its original source can independently qualify as a direct test of the ability. Models with compatible evidence enter one ranking. Ties at one decimal share a rank. <a href="?basis=measured#leaderboard">Measured-only ranking</a></p>
     <p id="repeat-method"><strong>How are repeated tests scored?</strong> For comparable measurements of the same tested version, protocol and metric, Atlas defaults to the latest publicly reported independent evaluation. The mean option gives each independent report equal weight. A reprinted result counts once. Runs over several seeds within a paper use the authors’ summary. Score details show the observations, dates and source tables. FDB tool success and spoken-response quality still use the uniquely matched report where the board has a complete matching panel. <a href="?repeats=mean#leaderboard">View the mean-based board</a></p>
@@ -170,7 +172,7 @@
   </section>
   <section id="transfer-method" class="index-method">
     <h2>Estimating a score on a second dataset</h2>
-    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.12.3.md">Inspect this release’s evidence and rank changes</a></p>
+    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.12.4.md">Inspect this release’s evidence and rank changes</a></p>
     <p><strong>Seven shared models.</strong> FDB scores model speech on 137 synthetic clips and 216 natural Candor clips that contain mid-turn pauses. It detects takeovers from the transcript of each clip. Lychee-FD has a reported 10% synthetic takeover rate. Among seven calibration models, the three closest to 10% on synthetic speech saw their rates change by +10.2, +7.2 and +9.7 percentage points. The middle difference gives <strong>10 + 9.7 = 19.7%</strong> on Candor. Lower is better. The subset label comes from Diffuplex Table 2. Lychee’s own report describes the recommended settings and leaves its exact scoring thresholds unspecified. <a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">Inspect the seven reference models</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex Table 2</a></p>
     <details class="index-input-list"><summary>How accurate was the pause estimate on known results?</summary><p>Holding out each calibration model gave a mean absolute error of 6.61 points. Copying the synthetic rate gave 7.49, and predicting the other models’ mean Candor rate gave 25.45. The largest miss was 21.6 points. The two extreme source scores stay in this error calculation even though they fall outside the remaining models’ range. The calculation uses the raw predictions before any bounds check. Each anchor has a different lineage here, so both holdouts yield the same seven checks.</p><p>Tests on other reports hold out the evaluated lineage. A ranked prediction requires lower error than both baselines across at least two external study groups and two lineages. Every declared external case must be supported. Candidate source rates must fall inside both the calibration and external ranges. <a href="#reliability">See the current tests and errors</a></p></details>
     <p><strong>One shared model.</strong> GPT-Realtime-1.5 passed 100% of Joi-Bench single-tool cases and 75% of FDB v3 single-step cases. Grok Voice 3.0 and Gemini 3.8 Live each passed 58 of 60 Joi cases. Applying the shared model’s 25-point drop gives 96.67 − 25 ≈ <strong>72%</strong> for each on the FDB single-step subset. This single-anchor estimate is displayed for exploration and contributes zero performance points. Its perfect Joi score also limits the comparison near the top of the scale. <a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">Inspect both estimates</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi Table 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB Table 4</a></p>
@@ -278,7 +280,39 @@
         <section id="weight-simulator" hidden aria-labelledby="weight-heading"><h2 id="weight-heading">How do weights change the ranking?</h2><p></p></section>
       </div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
-<section id="support" class="community-page" data-page="support" hidden><h1>Support Duplex Atlas</h1><div class="support-sections"><section><h2>Contribute evidence</h2><p>Send the source table, tested release, protocol and any missing conditions. Corrections to model identities are welcome.</p><a id="suggest-evidence" href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new" target="_blank" rel="noopener noreferrer">Submit evidence or a correction ↗</a></section>
+<section id="support" class="community-page" data-page="support" hidden>
+  <div id="get-listed">
+    <header class="entry-top">
+      <div><h1>Get listed on Duplex Atlas</h1>
+        <p>Open weights and hosted APIs are welcome. Submit a public result, a benchmark or a correction. Anyone can request a review at no cost.</p>
+      </div>
+      <div class="entry-submit"><a id="suggest-evidence" href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml" target="_blank" rel="noopener noreferrer">Submit public evidence ↗</a>
+        <a href="#entry-rules">How admission works ↓</a>
+      </div>
+    </header>
+    <section id="entry-guide" aria-labelledby="entry-title">
+      <h2 id="entry-title">Compare with the leader</h2>
+      <p>Select a ranked release to check its score, find gaps in measured scores and share a dated rank card.</p>
+      <label class="entry-pick" for="candidate">Release<select id="candidate"></select></label>
+      <div id="entry-summary"></div>
+    </section>
+    <section id="entry-rules" aria-labelledby="admission-title">
+      <h2 id="admission-title">What qualifies for a rank?</h2>
+      <div class="entry-stages">
+        <section><h3>1 · Identify the release</h3>
+          <p>Link the public model release and original results. Give the API ID or weights revision, size, mode and evaluator. Label provider results and independent tests. Disclose unknown settings.</p>
+          <p>Unresolved versions, research baselines, wrappers and parameter sweeps stay separate. <a href="#records">View records</a></p></section>
+        <section><h3>2 · Verify the test</h3>
+          <p>Include the benchmark version, language, scoring rules, sample size, failures and repeated trials. Link full public tables or public logs. Give the hardware, precision and timing boundaries when known.</p>
+          <p>A relevant public test can earn direct credit once per ability. A feature claim or latency alone earns no points.</p></section>
+        <section><h3>3 · Reproduce the score</h3>
+          <p>Performance requires a matching behavior and protocol or a validated estimate. Missing behaviors keep their weight. Weak results stay visible. A release uses its best eligible whole record, keeping incompatible setups separate.</p>
+          <p>Atlas publishes decisions and rank changes. Scores tied at one decimal share a rank. <a href="#atlas-method">Scoring rules</a> · <a href="#news">Decisions</a></p></section>
+      </div>
+      <p class="entry-trust">Use public links only. Never send keys, private recordings or internal reports. A submission opens a review. Funding has no effect on admission or rank. To dispute a result, include its record ID, Atlas revision and the original source. <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml" target="_blank" rel="noopener noreferrer">Request review ↗</a></p>
+    </section>
+  </div>
+  <div class="support-sections">
 <section><h2>Donations</h2><p id="funding-state">Donations are currently closed. A verified payment link will appear here when available.</p></section>
 <section><h2>Site visits</h2><p>Hits counts eligible document loads across both languages. Reloads can count again. The badge shows today and all time. Privacy signals and disabled counting exclude visits.</p><img id="traffic-badge" alt="Today / total page loads" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">Counter details ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>
 </main>

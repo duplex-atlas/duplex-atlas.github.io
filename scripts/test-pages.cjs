@@ -53,7 +53,7 @@ async function main() {
     const nav=async (url,lang,hash,table)=>{const r=await cdp("Page.navigate",{url:new URL(url,base).href});assert.ok(!r.errorText,r.errorText);await route(lang,hash,table);};
     const switchLang=async (lang,hash,table)=>{await ev("document.querySelector('#language-switch').click()");await route(lang,hash,table);};
     const root=path.resolve(__dirname,"..");
-    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-compare","atlas-insights"]) require(path.join(root,file+".js"));
+    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights"]) require(path.join(root,file+".js"));
     const db=globalThis.DUPLEX_ATLAS, engine=globalThis.buildAtlasRanking(db,globalThis.buildAtlasEstimates(db));
 
     const size=(width,height=900)=>cdp("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
@@ -107,6 +107,142 @@ async function main() {
         }
       }
       return result;
+    }
+    async function checkProfiles(prefix,lang){
+      const groups=groupAtlasVariants(local,local),keys=engine.boardScoreAxes;
+      const ref=atlasRadarStats(groups,keys);
+      await nav(prefix+"?q=GPT-Live-1#leaderboard",lang,"#leaderboard");
+      const opening="#board-results [data-group-rank] .open-radar";
+      const pop="#board-evidence",profile=pop+" .ability-profile";
+      assert.ok(await has(opening));
+      await click(opening);
+      assert.ok(await has(profile));
+      assert.equal(await count(profile+" [data-spoke]"),6);
+      assert.equal(await count(profile+" [data-trace=mean]"),1);
+      assert.equal(await count(profile+" [data-point=latency]"),0);
+      assert.equal(await count(profile+" td[data-state=credit]"),2);
+      const main=groups.find(g=>g.id==="gptlive").leader;
+      for(const key of keys){
+        const tr=profile+" tr[data-axis="+key+"]";
+        const samples=await ev("document.querySelector("+JSON.stringify(tr+" td[data-peers]")+").dataset.peers");
+        assert.equal(+samples,ref[key].n,"the roster must ignore search filters");
+        const a=main.abilities[key];
+        assert.equal(await count(profile+" [data-point="+key+"]"),Number(!!a.inputs.length && key!=="extensions"));
+      }
+      await click(profile+" .profile-axes");
+      await set(profile+" .profile-scale","relative");
+      await click(profile+" .profile-mean input");
+      assert.equal(await count(profile+" [data-spoke]"),7);
+      assert.equal(await count(profile+" [data-trace=mean]"),0);
+      await click(profile+" tr[data-axis=interrupt] button");
+      await click(pop+" .evidence-back");
+      assert.equal(await count(profile+" [data-spoke]"),7);
+      assert.equal(await count(profile+" [data-trace=mean]"),0);
+      assert.equal(await ev("document.querySelector('#board-evidence .profile-scale').value"),"relative");
+      const single=new URL(await ev("document.querySelector('#board-evidence .profile-actions a').href"));
+      assert.equal(single.searchParams.get("example"),main.id);
+      assert.equal(single.searchParams.get("radarAxes"),"7");
+      await click(pop+" .board-close");
+      await nav(prefix+"?example=gptlive-indic#score-example",lang,"#score-example");
+      await click("#score-example .language-evidence summary");
+      assert.equal(await count(".language-table tbody tr"),10);
+      assert.equal(await count(".language-table tbody a"),30);
+      assert.equal(await count("#score-example .profile-plot"),0);
+      assert.equal(await count("#score-example .profile-table td[data-state=credit]"),4);
+      const urls=await ev("Array.from(document.querySelectorAll('.language-table tbody a'),a=>a.href)");
+      const runs=new Set();
+      for(const href of urls){
+        const url=new URL(href),params=url.searchParams;
+        runs.add(params.get("run"));
+        assert.equal(url.hash,"#explore");assert.equal(params.get("highlight"),"gptlive");
+        assert.ok(db.runs.find(r=>r.id===params.get("run") && r.family==="indic")?.metrics.includes(params.get("metric")));
+      }
+      assert.equal(runs.size,10);
+      await widthOK();
+      await nav(prefix+"?versus=gem31,qaudio&vsView=radar&radarAxes=7&radarScale=relative#leaderboard",lang,"#leaderboard");
+      const both="#release-comparison .versus-radar";
+      assert.ok(await has(both+" .profile-plot"));
+      assert.equal(await count(both+" [data-spoke]"),7);
+      for(const [j,id] of ["gem31","qaudio"].entries()){
+        const row=local.find(r=>r.id===id);
+        for(const key of keys){
+          const a=row.abilities[key];
+          const path=both+" [data-trace="+["a","b"][j]+"] [data-point="+key+"]";
+          assert.equal(await count(path),Number(ref[key].scalable && a.inputs.length>0));
+          if(a.inputs.length){
+            const val=await read(both+" tr[data-axis="+key+"] td:nth-of-type("+(j+1)+") button");
+            const exact=ref[key].scalable?50+20*(a.score-ref[key].mean)/ref[key].sd:a.score;
+            assert.equal(val.replace("≈",""),exact.toFixed(1));
+          }
+        }
+      }
+      await widthOK();
+      await click(both+" .profile-axes");await click(both+" .profile-mean input");
+      const shared=new URL(await ev("document.querySelector('.versus-url').value"));
+      assert.equal(shared.searchParams.get("vsView"),"radar");
+      assert.equal(shared.searchParams.get("radarMean"),"off");
+      assert.equal(shared.searchParams.get("radarScale"),"relative");
+      assert.ok(!shared.searchParams.has("radarAxes"));
+      await click(both+" .profile-table button");assert.ok(await has("#board-evidence[open]"));
+      await click("#board-evidence .board-close");await click(".versus-radar>summary");
+      await click("[data-jump=radar]");assert.equal(await count(both+" [data-trace=mean]"),0);
+      await click("#release-comparison .board-close");
+      console.log(lang+": radar data, relative scales, shared views, evidence and language results checked.");
+    }
+    async function checkEntry(prefix,lang){
+      const groups=groupAtlasVariants(local,local);
+      await nav(prefix+"?candidate=gptlive&snapshot=2026.12.12.3&basis=measured&repeats=mean&rank=1#get-listed",lang,"#get-listed");
+      const grant=await ev("new URL(document.querySelector('#suggest-evidence').href).searchParams.get('template')");
+      assert.equal(grant,"public-evidence.yml");
+      const frozen=await ev("document.querySelector('.entry-notice a').href");
+      assert.equal(new URL(frozen).pathname,"/research/releases/2026.12.12.3.json");
+      assert.equal(await count("#candidate option"),groups.length);
+      assert.ok(await has(".entry-card[data-release=gptlive]"));
+      await click(".entry-checklist summary");await widthOK();
+      const sample=await ev("Array.from(document.querySelectorAll('.entry-checklist li a'),a=>a.href)");
+      assert.ok(sample.length>0);
+      for(const href of sample){
+        const u=new URL(href);
+        if(u.hash==="#atlas-method")continue;
+        const run=db.runs.find(r=>r.id===u.searchParams.get("run"));
+        assert.ok(run?.metrics.includes(u.searchParams.get("metric")),href);
+      }
+      const records=await run(`
+        const select=document.querySelector("#candidate"),out=[];
+        for(const option of select.options){
+          select.value=option.value;select.dispatchEvent(new Event("change"));
+          const card=document.querySelector(".entry-card");
+          const urls=Array.from(document.querySelectorAll(".entry-verify a"),a=>new URL(a.href));
+          const pair=new URL(document.querySelector(".entry-versus").href).searchParams;
+          out.push([select.value,card.dataset.release,card.dataset.record,card.querySelector(".entry-number strong").textContent,
+            card.querySelector(".entry-points strong").textContent,urls[0].searchParams.get("series"),urls[1].searchParams.get("example"),
+            urls[2].pathname,pair.get("versus"),pair.get("vsView"),pair.get("basis"),pair.get("repeats"),
+            new URL(document.getElementById("language-switch").href).searchParams.get("candidate")]);
+        }
+        return out;
+      `);
+      const first=records[0][0];
+      for(const [id,release,record,rank,score,series,example,file,pair,view,basis,repeats,langId] of records){
+        const g=groups.find(x=>x.id===id);
+        assert.deepEqual([release,record,score,series,example,langId],[g.id,g.leader.id,g.leader.score.toFixed(1),g.id,g.leader.id,g.id]);
+        assert.equal(file,"/research/releases/"+db.revision+".json");
+        assert.ok(rank.endsWith("#"+g.rank));
+        assert.equal(rank.startsWith("#"),!groups.some(x=>x.id!==id && x.rank===g.rank));
+        assert.deepEqual(pair.split(","),[record,id===first?records[1][2]:records[0][2]]);
+        assert.deepEqual([view,basis,repeats],["radar","mixed","latest"]);
+      }
+      await set("#candidate","gptlive");
+      const dir=path.join(profile,"cards-"+lang);fs.mkdirSync(dir);
+      await cdp("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:dir});
+      await click(".entry-save");
+      const filename=await poll(()=>fs.readdirSync(dir).find(f=>f.endsWith(".png")),"rank card download");
+      const png=fs.readFileSync(path.join(dir,filename));
+      assert.ok(filename.includes("gptlive-"+db.revision));
+      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
+      await click(".entry-versus");await route(lang,"#leaderboard");
+      assert.ok(await has("#release-comparison .versus-radar[open] .profile-plot"));
+      await click("#release-comparison .board-close");
+      console.log(lang+": default rank cards, ties, dated downloads and challenge links verified for all releases.");
     }
     async function checkExamples(prefix,lang){
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
@@ -253,9 +389,10 @@ async function main() {
         const row=local.find(r=>r.id===id);
         assert.equal(cells.length,head.length);
         assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
-        assert.equal(cells.at(-1),db.revision);
+        assert.equal(cells.at(-8),db.revision);
+        assert.match(head.at(-1),/Latency \(s\).*unscored|延迟（秒）.*不计分/);
         const owner=groupAtlasVariants(local,local).find(g=>g.members.some(member=>member.id===id));
-        assert.deepEqual(cells.slice(offset+7,offset+11),[link.searchParams.get("needs")||"",
+        assert.deepEqual(cells.slice(offset,offset+4),[link.searchParams.get("needs")||"",
           link.searchParams.has("needs")?link.searchParams.get("proof")||"measured":"",
           owner.leader.id,owner.leader.score.toFixed(1)]);
         engine.boardScoreAxes.forEach((key,j)=>{
@@ -265,11 +402,11 @@ async function main() {
           assert.equal(+cells[start+3],a.scenarios.length);
           if(statuses[keyOf(a)])assert.equal(cells[start+1],statuses[keyOf(a)]);
         });
-        if(cells[offset]!==""){
-          const runId=cells[offset+5],metricId=cells[offset+6];
+        if(cells.at(-1)!==""){
+          const runId=cells.at(-3),metricId=cells.at(-2);
           const measured=row.model.evidence.latency.find(m=>m.runId===runId && m.metricId===metricId);
-          assert.ok(measured && cells[offset+1] && cells[offset+2],id+" timing scope");
-          assert.equal(cells[offset],atlasConditions.formatSeconds(measured.value,db.metrics[metricId].unit));
+          assert.ok(measured && cells.at(-7) && cells.at(-6),id+" timing scope");
+          assert.equal(cells.at(-1),atlasConditions.formatSeconds(measured.value,db.metrics[metricId].unit));
         }
       });
       await click("#board-export .board-close");
@@ -756,6 +893,8 @@ async function main() {
         a[1]-b[1] || visible.findIndex(x=>x.id===a[0])-visible.findIndex(x=>x.id===b[0])));
       checkScores(visible);
       assert.equal(visible[0].rank,1);
+      assert.ok(await count(".board-atlas-table th[data-col=latency]:last-child .timing-reference"));
+      assert.equal(await count(".board-atlas-table [data-group-rank] td[data-capability=latency]:last-child"),visible.length);
       assert.deepEqual(await ev("Array.from(document.querySelectorAll('[id]'),v=>v.id).filter((v,i,a)=>a.indexOf(v)!==i)"),[]);
       if(width<=900){
         const first="[data-group-rank='1']";
@@ -910,6 +1049,8 @@ async function main() {
         if(replay?.review)assert.ok(note.includes(replay.fresh.prediction.toFixed(2))&&note.includes(String(row.directRank)));
         await click("#board-evidence .board-close");
       }
+      await checkProfiles(prefix,lang);
+      await checkEntry(prefix,lang);
       await checkExamples(prefix,lang);
       await checkFocusedViews(prefix,lang);
       await checkShortlists(prefix,lang);

@@ -1,0 +1,67 @@
+name: Submit a model, benchmark or correction
+description: Request a review of public full-duplex speech results. English and Chinese are welcome.
+title: "[Evidence] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the [admission and scoring guide](https://duplex-atlas.github.io/#get-listed) first. A submission opens a public review and carries no automatic points. Use public links only. Never include credentials, private recordings, personal data, internal reports or partnership material.
+
+        欢迎使用中文。提交前请阅读[收录和计分说明](https://duplex-atlas.github.io/zh/#get-listed)。请只提供已公开的资料。不要粘贴密钥、非公开录音、个人信息、内部报告或合作资料。
+  - type: dropdown
+    id: request
+    attributes:
+      label: Review requested / 申请类型
+      options:
+        - Add a released model or version / 新模型或版本
+        - Add measurements for a listed model / 为已收录模型补测
+        - Add or update a benchmark / 新榜单或评测更新
+        - Correct a result, identity or rank / 结果、身份或名次纠错
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Tested release or benchmark / 被测版本或评测
+      description: Give the exact API model ID or weights revision and size. For corrections, identify the current row and Atlas revision.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Public primary source / 公开一手来源
+      description: Link the table, row, dated leaderboard, code commit or public results file. Include the provider or author release link and the evaluation date if known.
+    validations:
+      required: true
+  - type: dropdown
+    id: provenance
+    attributes:
+      label: Who produced the measurement? / 测评方
+      options:
+        - Independent evaluator / 独立测评方
+        - Model provider / 模型提供方
+        - Joint evaluation / 联合测评
+        - Not disclosed or not applicable / 未披露或不适用
+    validations:
+      required: true
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Protocol and deployment / 测试协议和部署
+      description: Give benchmark version, split, language, scoring rule, prompt, reasoning mode, audio path and tools. For timing, include the clock boundaries, hardware and precision used for the quality result. Mark unknown fields as unreported.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results and limitations / 实测与限制
+      description: Give original units, direction, denominator, repeats, failures and the full set of public results for the claimed setting. Link public evaluation code or redacted public logs when available. For corrections, explain the discrepancy and evidence.
+    validations:
+      required: true
+  - type: checkboxes
+    id: disclosure
+    attributes:
+      label: Public review / 公开复核
+      options:
+        - label: I am sharing only public evidence and have identified any affiliation relevant to this result. / 仅提交公开证据，已说明与该结果相关的利益关系。
+          required: true

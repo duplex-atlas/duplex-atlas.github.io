@@ -91,7 +91,8 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       box.closest("tr").classList.toggle("comparison-selected",box.checked);
     }
   }
-  const comparisonKeys=["versus","revision","vsView","vsStatus","vsRun","vsTiming"];
+  const radarKeys=["radarAxes","radarScale","radarMean"];
+  const comparisonKeys=["versus","revision","vsView","vsStatus","vsRun","vsTiming",...radarKeys];
   function saveSelection(){
     root.querySelector("#pick-warning")?.remove();
     const url=new URL(location.href);
@@ -149,8 +150,15 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     const back=action(t("↑ Overview","↑ 对比概览"),"board-clear");
     back.hidden=true;
     head.replaceChildren(title,back,copy,close);
+    const params=new URLSearchParams(location.search);
+    const prefs=new URLSearchParams();
+    if(params.has("versus") && params.get("vsView")==="radar"){
+      for(const [key,value] of [["radarAxes","7"],["radarScale","relative"],["radarMean","off"]])
+        if(params.get(key)===value)prefs.set(key,value);
+    }
     function saveSection(section,{status,run,timing}={}){
-      for(const key of ["vsView","vsStatus","vsRun","vsTiming"])url.searchParams.delete(key);
+      for(const key of ["vsView","vsStatus","vsRun","vsTiming",...radarKeys])url.searchParams.delete(key);
+      if(section==="radar")for(const [key,value] of prefs)url.searchParams.set(key,value);
       if(section)url.searchParams.set("vsView",section);
       if(status && status!=="all")url.searchParams.set("vsStatus",status);
       if(run)url.searchParams.set("vsRun",run);
@@ -168,6 +176,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     function overview(){
       focused=null;
       for(const element of body.children)element.hidden=false;
+      radar.open=false;
       body.scrollTop=0;
       saveSection("");
       showHeader();
@@ -237,12 +246,12 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     }
     const clocks=selected.map(r=>timings.get(r.id));
     const timingStart=tbody.rows.length;
-    line(dimensions.latency,(cell,r)=>{
+    line(t("Latency (s) · not scored","延迟（秒）· 仅供参考，不计分"),(cell,r)=>{
       const item=timings.get(r.id);
       if(!item){cell.textContent="—";return;}
       cell.append(link(number(item.value,item.metric),metricLink(item.runId,item.metricId,r.model.id)),
         el("small","",item.metric.label+" · "+(item.run.short||item.run.name)));
-    });
+    },"versus-timing");
     if(clocks.some(Boolean))line(t("Timing context","计时条件"),(cell,r)=>{
       const item=timings.get(r.id);
       cell.textContent=item?item.configuration||t("See linked setup","见原始测试条件"):"—";
@@ -461,9 +470,16 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       warning.textContent=t("Timing conditions differ or are unverified. Do not compare these two speeds.",
         "未确认使用相同的计时和部署条件，以下两个延迟不能直接比快慢。");
     }
+    const radar=el("details","versus-details versus-radar");
+    const onChange=values=>{
+      for(const [key,value] of Object.entries(values))if(value)prefs.set(key,value);else prefs.delete(key);
+      saveSection("radar");
+    };
+    radar.append(el("summary","",t("Overlay ability profiles","叠加对比能力雷达图")),
+      api.profileChart(selected,{params:prefs,onChange}));
     const paths=el("div","versus-paths");
     paths.setAttribute("role","group");
-    paths.setAttribute("aria-label",t("Compare original evidence","对照原始证据"));
+    paths.setAttribute("aria-label",t("Comparison views","对比视图"));
     function goTo(target){
       focused=target;
       for(const element of body.children)element.hidden=element!==target && element!==bar && !element.classList.contains("versus-notice");
@@ -488,12 +504,13 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       jump(overlap,t("Same experiment","共同实测")+" · "+common.length,"joint");
     }else paths.append(el("span","",t("No shared measurements","无同实验共同实测")));
     if(disjoint.length)jump(separate,t("Different reports","跨报告同指标")+" · "+disjoint.length,"reports");
+    jump(radar,t("Radar","雷达图"),"radar");
     jump(details,t("Behavior breakdown","逐项行为"),"behaviors");
     body.insertBefore(paths,bar.nextSibling);
-    body.append(table,el("p","versus-note",explain),overlap);
+    body.append(table,el("p","versus-note",explain),radar,overlap);
     if(disjoint.length)body.append(separate);
     body.append(details);
-    for(const [target,section] of [[overlap,"joint"],[separate,"reports"],[details,"behaviors"]]){
+    for(const [target,section] of [[overlap,"joint"],[separate,"reports"],[details,"behaviors"],[radar,"radar"]]){
       target.querySelector("summary")?.addEventListener("click",event=>{
         event.preventDefault();
         if(focused===target){overview();return;}
@@ -505,11 +522,13 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     if(!modal.open)modal.showModal();
     body.scrollTop=0;
     showHeader();
-    const params=new URLSearchParams(location.search);
     const section=params.has("versus") && params.get("vsView");
     if(section==="joint" && showConditions){
       showConditions(params.get("vsStatus"),params.get("vsRun"),params.get("vsTiming")==="1");
       goTo(overlap);
+    }else if(section==="radar"){
+      saveSection(section);
+      goTo(radar);
     }else if(section==="behaviors" || (section==="reports" && disjoint.length)){
       saveSection(section);
       goTo(section==="reports"?separate:details);
@@ -541,7 +560,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     if(target.origin!==current.origin || target.pathname!==current.pathname || target.search===current.search)return false;
     const shared=new URL(body.querySelector(".versus-url").value);
     current.searchParams.delete("pick");
-    for(const name of ["vsView","vsRun","vsStatus","vsTiming"])current.searchParams.delete(name);
+    for(const name of ["vsView","vsRun","vsStatus","vsTiming",...radarKeys])current.searchParams.delete(name);
     for(const [name,value] of shared.searchParams)current.searchParams.set(name,value);
     current.hash="leaderboard";
     const where={ids:[...ids].join(","),top:body.scrollTop,source:[...body.querySelectorAll("a")].indexOf(source)};

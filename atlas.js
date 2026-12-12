@@ -249,7 +249,7 @@ globalThis.atlasSearch = (() => {
     "column","direction","sort","scope","axis","axisRun","measure","ability","snapshot","pick"];
   function retainBoard(event){
     const link=event.target.closest("a[href]");
-    if(!link || link.target || link.id==="language-switch" || link.getAttribute("href").startsWith("#"))return;
+    if(!link || link.target || link.closest("#entry-guide") || link.id==="language-switch" || link.getAttribute("href").startsWith("#"))return;
     const target=new URL(link.href);
     if(target.origin!==location.origin || target.pathname!==location.pathname ||
       !["#explore","#compare","#published","#records","#score-example","#library","#weight-simulator"].includes(target.hash))return;
@@ -267,12 +267,12 @@ globalThis.atlasSearch = (() => {
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    "score-example":"methodology", "weight-simulator":"reliability", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    "score-example":"methodology", "weight-simulator":"reliability", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", "get-listed":"support", "entry-rules":"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["score-example","weight-simulator","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["get-listed","entry-rules","score-example","weight-simulator","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
 
   const toggleNav=byId("nav-toggle"), nav=byId("site-nav");
@@ -297,8 +297,10 @@ globalThis.atlasSearch = (() => {
     const page = routes[target];
     if (page === "leaderboard" && hash) {
       const clean = new URL(location.href);
+      if(!clean.searchParams.has("versus"))
+        for(const key of ["radarAxes","radarScale","radarMean"])clean.searchParams.delete(key);
       if(clean.searchParams.has("example") && !clean.searchParams.has("versus"))clean.searchParams.delete("revision");
-      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordTrack","recordsQuery","change","example","profile","profiles","libAccess","rows","findReport","chartAccess","chartModel","highlight","weight","factor","wSeries","wView","wFind"]) clean.searchParams.delete(key);
+      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordTrack","recordsQuery","change","example","candidate","profile","profiles","libAccess","rows","findReport","chartAccess","chartModel","highlight","weight","factor","wSeries","wView","wFind"]) clean.searchParams.delete(key);
       if (clean.href !== location.href) history.replaceState(null, "", clean);
     }
     for (const section of document.querySelectorAll("main section[data-page]")) {
@@ -418,12 +420,8 @@ globalThis.atlasSearch = (() => {
   };
   const publicReminder=label("Only include public information. Review this draft before posting.",
     "仅填写可以公开的信息，检查后再提交。");
-  if(suggestion)suggestion.href=draft(label("New evidence · ","补充评测 · "),[
-    publicReminder,"",label("Public report and table link","公开报告及表格链接"),"",
-    label("Model version, size and tested settings","模型版本、尺寸和受测配置"),"",
-    label("Metric, unit and measured value","指标、单位和实测值"),"",
-    label("Evaluation protocol and limitations","测试条件与限制"),"","Duplex Atlas · "+data.revision
-  ]);
+  // The general entry link selects a structured review form. Only a specific
+  // source table uses the per-table correction draft below.
   const copyTable=byId("copy-table"),tableURL=byId("table-url");
   const copyLabel=copyTable?.textContent;
   let copyReset;
