@@ -41,6 +41,14 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 「相对刻度」参考 [LLM Bench](https://llmbench.app/methodology.html)，计算为 `50 + 20 ×（原始分 − 均值）÷ 总体标准差`。Atlas 要求至少 4 个参照系列且标准差大于零。条件不足时只列原始分，图上留空。仅绘图范围限制在 0–100，表格保留超界值。两种刻度都不改变七项综合排名。**延迟**单列在主表最右侧，统一以秒展示，耗时本身不计分。
 
+### V1 评测来源和 V2 规划
+
+点击模型旁的来源标签，可以分开查看计入表现分的实测、用于推算的原始测量及其他背书，展开团队还能查看指标和原表。[V1 来源复核页](https://duplex-atlas.github.io/zh/#evidence-policy) 并列展示待复核差异、双方出处与计分处理。CSV 同步注明来源类型、复核编号和已复现指标。
+
+厂商自测与第三方实测适用同一规则。以 [OpenMOSS 原表](https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v1) 为例，[同一实验](https://duplex-atlas.github.io/zh/?run=moss-fdb1#explore) 中自家模型和其他团队的模型有不同来源标签。提交类标签只说明提交方。作者重叠、测评方未确认会分别标出。多篇报告引用同一成绩不会获得独立复现认证。认证只针对具体实测项，不加分。
+
+[V2 规划](ROADMAP.md#中文) 拟使用私有留出测试集，按统一条件直接评测公开版本。尚无 V2 成绩。V1 继续只使用可追溯的公开数据。
+
 ### 申请上榜或提交新评测
 
 [上榜指南](https://duplex-atlas.github.io/zh/#get-listed) 说明公开评测的收录条件。任何人均可使用[公开复核表单](https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml)。请注明测评方和利益关系、发布版本或接口 ID、协议、设置、失败样本及原始表格，缺失条件标明未披露。开放权重和托管 API 采用相同规则。研究专用配置和身份待核实的模型保留在[研究记录](https://duplex-atlas.github.io/zh/#records)。资助和提交次数都不影响排名。
@@ -163,6 +171,7 @@ Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任
 只读核查使用 Node.js 24，浏览器检查另需 Chrome 或 Edge。去掉第一条命令的 `--browser` 可只做数值和发布文件检查。
 
 ```sh
+node scripts/audit-provenance.cjs --json
 node scripts/check-release.cjs --browser
 node scripts/test-pages.cjs https://duplex-atlas.github.io/
 ```

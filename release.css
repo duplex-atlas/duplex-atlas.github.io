@@ -1432,3 +1432,62 @@ html {scroll-padding-top:4.5rem}
   .withdrawal-paper a{font-size:.87rem}
   .withdrawal-result span,.withdrawal-paper small,.withdrawal-result small{font-size:.79rem}
 }
+
+/* Measurement provenance */
+.board-scroll .board-model .origin-button,.board-dialog-body .origin-button,.example-context .origin-button{
+  padding:0;border:0;background:transparent;color:#264e89;text-decoration:underline dotted #6985a9;
+  text-underline-offset:3px;cursor:pointer;font:620 .92rem/1.32 var(--sans);min-height:25px
+}
+.board-scroll .board-model .origin-button{margin-inline-start:.48rem;font-size:.79rem;vertical-align:baseline}
+.origin-button:hover,.origin-button:focus-visible{color:#0c387c;text-decoration-style:solid}
+.origin-label,.origin-byline{font:585 .84rem/1.38 var(--sans);color:#38547b}
+.origin-label{display:inline-block;background:#e9effa;border-radius:.34rem;padding:.18rem .48rem;vertical-align:middle}
+.origin-byline,.origin-links{display:flex;gap:.16rem .7rem;flex-wrap:wrap;align-items:center}
+.origin-byline{margin:.23rem 0 .35rem}
+.origin-byline a,.origin-links a{font-weight:620;text-decoration:underline;text-underline-offset:3px}
+.origin-links a,#operator-checks>a{display:inline-flex;align-items:center;min-height:28px;overflow-wrap:anywhere}
+.origin-panel+button.board-inspect{padding:.45rem .78rem;font:620 .95rem/1.32 var(--sans);background:#eff4ff;color:#273e7b;border-radius:.6rem;border:1px solid #bfcee8;cursor:pointer}
+.origin-panel+button.board-inspect:hover{background:#e3eaff}
+.origin-byline a[data-case],.origin-review[data-status=open] .origin-label,.origin-label[data-status=open]{color:#794200;background:#fff0ce}
+.origin-review[data-status=verified] .origin-label,.origin-label[data-status=verified]{color:#105b50;background:#d4f7ef}
+.origin-button .origin-label{font-size:.78rem;padding:.08rem .32rem}
+.origin-panel .origin-intro,#evidence-policy p{color:#354968;line-height:1.5;margin:.62rem 0}
+.origin-group{margin:1rem 0 1.3rem}
+.origin-panel .origin-group h3{font-size:1.12rem;margin:.2rem 0 .5rem}
+.origin-team{border-top:1px solid #cfdae9;padding:.1rem 0}
+.origin-team summary{padding:.5rem 0;cursor:pointer;color:#172d51}
+.origin-team summary .origin-label{margin-inline-start:.5rem;font-size:.8rem}
+.origin-team summary small{display:block;margin:.15rem 0 0 1.04rem;font-size:.9rem;color:#415879}
+.origin-team[open]{padding-bottom:.4rem}
+.origin-team .origin-links,.origin-team .origin-metrics{margin:.25rem 0 .5rem 1rem;font-size:.92rem}
+.origin-team .origin-links{gap:.32rem .9rem}
+.origin-metrics{padding-left:1.07rem;line-height:1.5;overflow-wrap:anywhere}
+.origin-metrics li{margin-bottom:.3rem}
+#evidence-policy{scroll-margin:1rem;border-top:1px solid #c7d3e4;padding-top:1.65rem;margin-top:2rem}
+#evidence-policy>p{max-width:93ch}
+#origin-stats{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin:.85rem 0 1.25rem;color:#324975}
+#origin-stats strong{font:710 1.33rem/1.25 var(--sans);color:#203a64;font-variant-numeric:tabular-nums}
+.origin-principles,#origin-decisions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem}
+.origin-principles h3{font-size:1.1rem}
+#origin-decisions{margin-top:.55rem;gap:.85rem}
+.origin-review{padding:.86rem 1rem;background:#f7f9fe;border:1px solid #d3ddec;border-radius:.8rem;color:#122a50}
+.origin-review strong{display:block;font-size:1.04rem;margin:.48rem 0}
+.origin-review .origin-links{margin:.52rem 0;gap:.35rem .75rem;font-size:.94rem}
+.origin-review .origin-links a{color:#204780}
+#evidence-policy .origin-review p,.origin-panel .origin-review p{font-size:.95rem;color:#354968;line-height:1.45;margin:0}
+#evidence-policy .origin-next{margin:1.2rem 0 0;padding:.75rem 1rem;background:#eaf3f8;border-left:.23rem solid #127274;max-width:none}
+.origin-next strong{display:block;color:#103d50}
+@media(max-width:940px){
+  .origin-principles,#origin-decisions{grid-template-columns:1fr;gap:.7rem}
+  #origin-stats{gap:.33rem 1rem}
+  #evidence-policy .origin-principles p{margin:.28rem 0}
+}
+@media(max-width:500px){
+  .board-scroll .board-model .origin-button{margin-inline-start:.35rem;font-size:.76rem}
+  .origin-team summary .origin-label{margin-inline-start:.25rem}
+  .origin-panel .origin-review{padding:.77rem}
+}
+
+.origin-pending{padding-left:1.2rem;line-height:1.5;color:#354968}
+.origin-pending li{margin:.4rem 0;overflow-wrap:anywhere}
+#operator-checks[open]{padding-bottom:1rem}

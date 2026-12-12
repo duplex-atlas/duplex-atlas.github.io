@@ -53,7 +53,7 @@ async function main() {
     const nav=async (url,lang,hash,table)=>{const r=await cdp("Page.navigate",{url:new URL(url,base).href});assert.ok(!r.errorText,r.errorText);await route(lang,hash,table);};
     const switchLang=async (lang,hash,table)=>{await ev("document.querySelector('#language-switch').click()");await route(lang,hash,table);};
     const root=path.resolve(__dirname,"..");
-    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights","atlas-source-audit"]) require(path.join(root,file+".js"));
+    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights","atlas-source-audit","atlas-provenance"]) require(path.join(root,file+".js"));
     const db=globalThis.DUPLEX_ATLAS, engine=globalThis.buildAtlasRanking(db,globalThis.buildAtlasEstimates(db));
 
     const size=(width,height=900)=>cdp("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
@@ -188,6 +188,51 @@ async function main() {
       await click("[data-jump=radar]");assert.equal(await count(both+" [data-trace=mean]"),0);
       await click("#release-comparison .board-close");
       console.log(lang+": radar data, relative scales, shared views, evidence and language results checked.");
+    }
+    async function checkProvenance(prefix,lang){
+      await nav(prefix+"#leaderboard",lang,"#leaderboard");
+      const origins=globalThis.atlasProvenance;
+      const records=await ev("Array.from(document.querySelectorAll('tr[data-group-rank]'),r=>[r.dataset.model,r.querySelector('.origin-button').dataset.role])");
+      assert.equal(records.length,releases);
+      for(const [id,role] of records)assert.equal(role,origins.describe(local.find(r=>r.id===id)).role);
+      const dialog="#board-evidence[open] ";
+      for(const id of ["qaudio","gem31","lychee","nem11","phonic11"]){
+        const tag=".board-atlas-table tr[data-model='"+id+"'] .origin-button";
+        await click(tag);
+        const info=origins.describe(local.find(r=>r.id===id));
+        assert.equal(await ev("document.querySelector('#board-evidence .origin-panel').dataset.record"),id);
+        assert.equal(await count(dialog+".origin-review[data-status=open]"),info.reviews.filter(x=>x.status==="open").length);
+        assert.equal(await count(dialog+".origin-review[data-status=verified]"),info.awards.length);
+        if(id==="nem11"){
+          const item=dialog+"[data-case=nemotron-turn]";
+          assert.equal(await count(item+" a"),2);
+          assert.match(await read(item),/81\.5%/);
+        }
+        if (id==="phonic11") assert.match(await read(tag),/Provider entry|厂商提交/);
+        if (id==="lychee") assert.ok(await has(dialog+"[data-use=estimate]"));
+        const first=dialog+".origin-team";
+        await click(first+" summary");
+        assert.ok(await has(first+" .origin-links a[rel~='noopener']"));
+        assert.ok(await has(first+" .origin-metrics a[href*='metric=']"));
+        await widthOK();
+        await click(dialog+".board-close");
+      }
+      await nav(prefix+"?run=moss-fdb1#explore",lang,"#explore");
+      for(const role of ["provider","external"])assert.ok(await has("#report-table .origin-byline[data-role="+role+"]"));
+      await nav(prefix+"#evidence-policy",lang,"#evidence-policy");
+      await widthOK();
+      assert.ok(await has("#origin-stats"));
+      assert.equal(await count("#origin-decisions [data-case]"),origins.cases.length);
+      assert.equal(await count("#origin-decisions [data-status=verified]"),origins.awards.length);
+      const pending=[...origins.records.values()].filter(x=>x.role==="unknown");
+      if(pending.length){
+        await click("#operator-checks summary");
+        assert.equal(await count(".origin-pending li"),new Set(pending.map(x=>x.runId)).size);
+        assert.ok(await has("#operator-checks a[href*='public-evidence.yml']"));
+        await widthOK();
+      }
+      assert.ok(await has(".origin-next a[href*='ROADMAP.md']"));
+      console.log(lang+" evidence roles, policy, disclosures and review links verified.");
     }
     async function checkEntry(prefix,lang){
       const groups=groupAtlasVariants(local,local);
@@ -415,6 +460,10 @@ async function main() {
         assert.equal(cells.length,head.length);
         assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
         assert.equal(cells.at(-8),db.revision);
+        assert.ok(cells[offset+4],"missing evidence type in CSV");
+        const origin=atlasProvenance.describe(row);
+        assert.equal(cells[offset+5],origin.reviews.filter(r=>r.status==="open").map(x=>x.id).join(" / "));
+        assert.equal(cells[offset+6],origin.awards.map(a=>a.metric).join(" / "));
         assert.match(head.at(-1),/Latency \(s\).*unscored|延迟（秒）.*不计分/);
         const owner=groupAtlasVariants(local,local).find(g=>g.members.some(member=>member.id===id));
         assert.deepEqual(cells.slice(offset,offset+4),[link.searchParams.get("needs")||"",
@@ -1075,6 +1124,7 @@ async function main() {
         await click("#board-evidence .board-close");
       }
       await checkProfiles(prefix,lang);
+      await checkProvenance(prefix,lang);
       await checkEntry(prefix,lang);
       await checkExamples(prefix,lang);
       await checkFocusedViews(prefix,lang);

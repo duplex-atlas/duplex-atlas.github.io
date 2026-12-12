@@ -4,13 +4,13 @@ const root=path.resolve(__dirname,".."),digest=b=>crypto.createHash("sha256").up
 const sha=cp.execFileSync("git",["rev-parse","HEAD"],{cwd:root,encoding:"utf8"}).trim();
 require("../atlas-data.js");
 const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-ranking.js","atlas-families.js","atlas-transfer.js",
-  "atlas-conditions.js","atlas-estimates.js","atlas-extensions.js","atlas-calibration.js","atlas-community.js","atlas-entry.js","atlas-source-audit.js","atlas.js",
+  "atlas-conditions.js","atlas-estimates.js","atlas-extensions.js","atlas-calibration.js","atlas-community.js","atlas-entry.js","atlas-source-audit.js","atlas-provenance.js","atlas-evidence-view.js","atlas.js",
   "leaderboard.js","atlas-radar.js","atlas-compare.js","atlas-insights.js","release.css","styles.css","leaderboard.css",
   ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
   "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+".md",
   "research/validation-study.md","research/replication-study.md","research/replications.json","reviews/sources-expansion.json",
   "research/protocol.md","research/candidate-decisions.json","research/overlap-adjudications.json",
-  "research/table-policies.json","README.md","README.zh-CN.md","duplex-signal.webp",
+  "research/table-policies.json","README.md","README.zh-CN.md","ROADMAP.md","duplex-signal.webp",
   "fonts/source-sans-3-latin.woff2","fonts/source-serif-4-latin.woff2"];
 async function verify(file){
   const url=new URL(file,"https://duplex-atlas.github.io/");url.searchParams.set("revision",sha);

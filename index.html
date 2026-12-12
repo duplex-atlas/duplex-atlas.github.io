@@ -12,7 +12,7 @@
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./leaderboard.css?ui=6">
-  <link rel="stylesheet" href="./release.css?ui=7">
+  <link rel="stylesheet" href="./release.css?ui=8">
   <script src="./atlas-data.js?ui=6" defer></script>
   <script src="./atlas-conditions.js?ui=6" defer></script>
   <script src="./atlas-ranking.js" defer></script>
@@ -21,14 +21,16 @@
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas-insights.js?ui=6" defer></script>
-  <script src="./atlas.js?ui=7" defer></script>
+  <script src="./atlas-provenance.js?ui=8" defer></script>
+  <script src="./atlas-evidence-view.js?ui=8" defer></script>
+  <script src="./atlas.js?ui=8" defer></script>
   <script src="./atlas-families.js?ui=6" defer></script>
   <script src="./atlas-radar.js?ui=6" defer></script>
   <script src="./atlas-compare.js?ui=6" defer></script>
   <script src="./atlas-source-audit.js?ui=7" defer></script>
-  <script src="./atlas-entry.js?ui=7" defer></script>
+  <script src="./atlas-entry.js?ui=8" defer></script>
   <script src="./atlas-community.js?ui=6" defer></script>
-  <script src="./leaderboard.js?ui=6" defer></script>
+  <script src="./leaderboard.js?ui=8" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
@@ -42,7 +44,7 @@
 <main id="top">
 <section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
   <div class="board-mast"><div class="wrap board-mast-inner">
-    <div class="mast-copy"><p class="board-date">Public benchmark snapshot <time id="board-date"></time></p>
+    <div class="mast-copy"><p class="board-date">V1 · Public evidence <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex voice leaderboard</h1>
       <p class="board-intro"><span>Seven abilities. Up to 95 points for performance and 5 for direct evidence.</span><span class="phone-intro">7 abilities · 95 performance + 5 evidence</span></p>
       <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">Scoring guide</a><a id="quick-basis" href="?basis=measured#leaderboard">Measured only</a><a class="entry-link" href="#get-listed">Get listed</a></div>
@@ -128,7 +130,7 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#gateway-method">Voice gateway replay</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
+  <div class="method-jumps"><a href="#evidence-policy">Evidence policy</a><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#gateway-method">Voice gateway replay</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
     <div class="score-overview"><div class="score-rules">
     <p>The main table ranks each release family by its best eligible measured setup. Source-specific backends, parameter sweeps and unresolved versions are searchable in the research records. <a href="#records">Research records</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">Validation protocol and results</a></p>
@@ -313,12 +315,25 @@
           <p>Performance requires a matching behavior and protocol or a validated estimate. Missing behaviors keep their weight. Weak results stay visible. A release uses its best eligible whole record, keeping incompatible setups separate.</p>
           <p>Atlas publishes decisions and rank changes. Scores tied at one decimal share a rank. <a href="#atlas-method">Scoring rules</a> · <a href="#news">Decisions</a></p></section>
       </div>
+      <p class="origin-route"><a href="#evidence-policy">Source labels, independent reproduction and open reviews ↓</a></p>
       <details class="entry-integrity"><summary>How to make a result verifiable</summary>
         <p>Identify the operator and its relationship to the model. A public benchmark can host a provider’s own run. Separate the benchmark author, the team that ran the evaluation and any independent reproducer.</p>
         <p>Link the exact release, evaluator revision and unfiltered public results, including failed calls, timeouts, retries and excluded cases. Explain how the sample and settings were chosen and whether the test appeared in development. Share a public recipe or an independent rerun where possible.</p>
         <p>If one result decides first place, check that the tested model and serving conditions match the public release. A repost of the same data gives no additional confirmation. Source sensitivity alone cannot establish misconduct.</p>
       </details>
       <p class="entry-trust">Use public links only. Never send keys, private recordings or internal reports. A submission opens a review. Funding has no effect on admission or rank. To dispute a result, include its record ID, Atlas revision and the original source. <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml" target="_blank" rel="noopener noreferrer">Request review ↗</a></p>
+    </section>
+    <section id="evidence-policy" aria-labelledby="origin-title">
+      <h2 id="origin-title">Who ran the tests?</h2>
+      <p><strong>V1 uses public evidence.</strong> Provider and third-party tests face the same admission checks and earn the same points for the same result. Select the source label beside a model to inspect the evidence for that setting.</p>
+      <div id="origin-stats"></div>
+      <div class="origin-principles">
+        <section><h3>Source labels</h3><p>Self-test means the model team tested its own release. A third party tested another team’s model. A submission identifies who supplied a result. We flag shared authors and unconfirmed operators separately. Mixed means a record has multiple source types.</p></section>
+        <section><h3>Independent reproduction</h3><p>A badge covers one metric. An independent team must rerun the same release under matching conditions, document the same scoring rules and meet a declared tolerance. Reposts and estimates cannot qualify. The badge adds no points.</p></section>
+        <section><h3>Reviewing differences</h3><p>Different results for the same observation trigger a review. Both readings stay public with the scoring decision. Genuine repeat trials follow the <a href="#repeat-method">repeat policy</a>. A difference alone is insufficient to infer intent.</p></section>
+      </div>
+      <div id="origin-decisions"></div>
+      <p class="origin-next"><strong>V2 · Planned</strong> A separate evaluation on private, held-out tasks would test public model versions under a shared protocol. V2 has no scores yet. <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/ROADMAP.md">Read the roadmap ↗</a></p>
     </section>
   </div>
   <div class="support-sections">

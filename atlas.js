@@ -267,12 +267,12 @@ globalThis.atlasSearch = (() => {
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    "score-example":"methodology", "weight-simulator":"reliability", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", "get-listed":"support", "entry-rules":"support", "source-check":"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    "score-example":"methodology", "weight-simulator":"reliability", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", "get-listed":"support", "entry-rules":"support", "source-check":"support", "evidence-policy":"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["get-listed","entry-rules","source-check","score-example","weight-simulator","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["get-listed","entry-rules","source-check","evidence-policy","score-example","weight-simulator","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
 
   const toggleNav=byId("nav-toggle"), nav=byId("site-nav");
@@ -862,7 +862,7 @@ globalThis.atlasSearch = (() => {
         saveView();
       });
       pick.append(box, element("span", "", name));
-      identity.append(pick);
+      identity.append(pick,globalThis.atlasEvidenceView.rowNote(run.id,row.model));
       if (row.cohort) identity.append(element("small", "row-cohort", row.cohort));
       identity.append(setupDetails(run, row, label("Test setup", "测试设置")));
       const pairLink = pairingLink(run, key, row);

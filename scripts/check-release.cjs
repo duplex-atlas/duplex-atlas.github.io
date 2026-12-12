@@ -40,6 +40,8 @@ run("review-intake","--check");
 run("test-intake");
 run("test-radar");
 run("test-replication");
+run("audit-provenance");
+run("test-provenance");
 run("audit-source-dependence",prepare?"--write":"--check");
 run("scan-overlaps",prepare?"--write":"--check");
 for(const script of ["audit-release","audit-robustness","build-insights"])run(script,...(prepare?["--write"]:[]));

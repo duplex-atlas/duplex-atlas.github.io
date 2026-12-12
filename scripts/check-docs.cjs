@@ -7,7 +7,7 @@ const current=require("../research/releases/"+d.revision+".json");
 const tableCount=d.publishedTables.length;
 const tests=d.runs.flatMap(t=>t.rows.flatMap(row=>row.values.filter(Number.isFinite))).length;
 const review="reviews/"+d.revision+".md";
-const docs=["README.md","README.zh-CN.md",review,"research/protocol.md","research/validation-study.md","research/replication-study.md",
+const docs=["README.md","README.zh-CN.md","ROADMAP.md",review,"research/protocol.md","research/validation-study.md","research/replication-study.md",
   ".agents/skills/duplex-atlas-scoring/SKILL.md",".agents/skills/duplex-atlas-scoring/references/scoring-rules.md",
   ".agents/skills/duplex-atlas-estimates/SKILL.md",".agents/skills/duplex-atlas-estimates/references/estimation-rules.md"];
 let links=0;

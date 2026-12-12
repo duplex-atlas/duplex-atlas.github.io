@@ -12,7 +12,7 @@
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../leaderboard.css?ui=6">
-  <link rel="stylesheet" href="../release.css?ui=7">
+  <link rel="stylesheet" href="../release.css?ui=8">
   <script src="../atlas-data.js?ui=6" defer></script>
   <script src="../atlas-zh.js?ui=6" defer></script>
   <script src="../atlas-conditions.js?ui=6" defer></script>
@@ -22,14 +22,16 @@
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas-insights.js?ui=6" defer></script>
-  <script src="../atlas.js?ui=7" defer></script>
+  <script src="../atlas-provenance.js?ui=8" defer></script>
+  <script src="../atlas-evidence-view.js?ui=8" defer></script>
+  <script src="../atlas.js?ui=8" defer></script>
   <script src="../atlas-families.js?ui=6" defer></script>
   <script src="../atlas-radar.js?ui=6" defer></script>
   <script src="../atlas-compare.js?ui=6" defer></script>
   <script src="../atlas-source-audit.js?ui=7" defer></script>
-  <script src="../atlas-entry.js?ui=7" defer></script>
+  <script src="../atlas-entry.js?ui=8" defer></script>
   <script src="../atlas-community.js?ui=6" defer></script>
-  <script src="../leaderboard.js?ui=6" defer></script>
+  <script src="../leaderboard.js?ui=8" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -43,7 +45,7 @@
 <main id="top">
 <section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
   <div class="board-mast"><div class="wrap board-mast-inner">
-    <div class="mast-copy"><p class="board-date">公开评测快照 <time id="board-date"></time></p>
+    <div class="mast-copy"><p class="board-date">V1 · 公开评测快照 <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工语音排行榜</h1>
       <p class="board-intro">七项能力，表现分最高 95，直接实测背书最高 5。</p>
       <div class="mast-actions"><a class="scenario-entry" href="#explore">场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分方法</a><a id="quick-basis" href="?basis=measured#leaderboard">只看实测</a><a class="entry-link" href="#get-listed">申请上榜</a></div>
@@ -129,7 +131,7 @@
 </section>
 <section id="methodology" class="section" data-page="methodology" hidden aria-labelledby="method-title">
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
-  <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#gateway-method">语音网关回放</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
+  <div class="method-jumps"><a href="#evidence-policy">实测来源和复核</a><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#gateway-method">语音网关回放</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
     <div class="score-overview"><div class="score-rules">
     <p>主榜按每个发布系列中符合条件的配置选代表行。专用后端、参数扫描和版本未辨明的结果可在研究记录中查阅。 <a href="#records">研究记录</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">验证协议与实证结果</a></p>
@@ -314,12 +316,25 @@
           <p>表现分要求行为与协议匹配或通过验证的推算。缺测保留权重，弱项如实展示。每个系列选一个综合分最高的合格记录，不拼接不兼容配置。</p>
           <p>公开审计和名次变化。总分保留一位小数后相同则并列。 <a href="#atlas-method">计分细则</a> · <a href="#news">更新审计</a></p></section>
       </div>
+      <p class="origin-route"><a href="#evidence-policy">来源标注、独立复现和专项复核 ↓</a></p>
       <details class="entry-integrity"><summary>怎样让评测结果可被复核</summary>
         <p>说明谁运行了测试、与模型团队有什么关系。公开榜单也可能托管厂商自测，评测设计者、实际运行方和独立复测方要分开说明。</p>
         <p>提供准确版本、评测代码版本和完整公开结果，包括失败、超时、重试及被排除的样本。说明样本和配置怎样选定、开发中是否接触过测试集。尽可能附上公开复现方法或独立复测。</p>
         <p>一份结果足以决定第一名时，重点检查受测模型与部署条件是否符合公开版本。相同数据的转载无法提供额外验证。来源敏感性本身不能证明存在不当行为。</p>
       </details>
       <p class="entry-trust">仅接受公开链接。请勿提交密钥、私人录音或内部报告。提交后需复核，任何资助均不影响收录和排名。申请更正时请附记录 ID、Atlas 版本及原始来源。 <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml" target="_blank" rel="noopener noreferrer">提交复核 ↗</a></p>
+    </section>
+    <section id="evidence-policy" aria-labelledby="origin-title">
+      <h2 id="origin-title">这些结果是谁测的？</h2>
+      <p><strong>V1 汇总公开评测。</strong>厂商自测与第三方实测采用相同准入条件，同样的结果得同样的分数。点击模型旁的来源标签，可查看当前配置的证据。</p>
+      <div id="origin-stats"></div>
+      <div class="origin-principles">
+        <section><h3>来源标注</h3><p>“自测”指模型团队评测自己的版本，“第三方”指其他团队评测。提交类标签只说明谁提交了结果。作者有重叠、测评方未确认的情况分别标明。“多来源”指同一配置有多类来源。</p></section>
+        <section><h3>独立复现</h3><p>徽章只认证具体指标。独立团队须在匹配的条件下重测同一版本，公开相同的计分口径，偏差在事先约定的范围内。转载和推算不能获得认证。徽章不加分。</p></section>
+        <section><h3>差异复核</h3><p>同一次测量出现不同数值时，启动专项复核，公开两条记录和计分处理。独立开展的多次测量按<a href="#repeat-method">复测规则</a>处理。仅凭数值差异无法推断主观意图。</p></section>
+      </div>
+      <div id="origin-decisions"></div>
+      <p class="origin-next"><strong>V2 · 规划中</strong> 计划使用私有留出测试集，按统一协议对公开模型版本进行独立评测，单列结果。目前尚无 V2 成绩。<a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/ROADMAP.md#中文">查看规划 ↗</a></p>
     </section>
   </div>
   <div class="support-sections">

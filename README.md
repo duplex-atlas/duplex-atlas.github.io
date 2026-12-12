@@ -41,6 +41,14 @@ The current leaders are **Gemini 3.1 Flash Live Preview** (38.6), **Qwen Audio 3
 
 **Relative scale** uses `50 + 20 × (points − mean) / population standard deviation`, inspired by [LLM Bench](https://llmbench.app/methodology.html). Atlas requires at least four series and positive spread. Otherwise the table keeps the original points and the axis is left open. Only the drawing clips values to 0–100. Neither view changes the seven-ability rank. **Latency** is a separate reference in seconds at the right edge of the main table. Raw seconds contribute zero points.
 
+### V1 evidence and V2 plans
+
+Select the source label next to a model. The panel separates measured performance, measurements used for estimates and other evidence of testing. Expand a reporting team to see the metrics and original tables. The [V1 evidence policy](https://duplex-atlas.github.io/#evidence-policy) lists open discrepancies, both sources and the current scoring decision. The CSV includes source types, review IDs and reproduced metrics.
+
+Provider and third-party tests qualify on equal terms. The public [OpenMOSS table](https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v1) illustrates both roles in [one experiment](https://duplex-atlas.github.io/?run=moss-fdb1#explore). A submission records who supplied a result. We mark overlapping teams and unconfirmed operators separately. A second publication alone cannot earn the independent reproduction badge. A verified rerun covers a particular metric and adds zero points.
+
+[V2 is a proposal](ROADMAP.md) to evaluate public model versions on private, held-out tasks. It has no scores. V1 continues to use public evidence only.
+
 ### Submitting a model or a benchmark
 
 [Get listed](https://duplex-atlas.github.io/#get-listed) explains how public measurements qualify. Anyone can use the [public review form](https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new?template=public-evidence.yml). Disclose who ran the test, the release or API identifier, protocol, settings, failures and original table. Declare affiliations and mark unreported conditions. Both open weights and hosted APIs qualify. Special setups and unresolved identities remain in [Records](https://duplex-atlas.github.io/#records). Contributions, sponsorship and submission volume have no effect on rank.
@@ -163,6 +171,7 @@ Version `2026.12.12.4` indexes 5,999 numeric observations in 217 runs across 81 
 Use Node.js 24 for a read-only check. The browser test requires Chrome or Edge. The first command also works without the browser flag.
 
 ```sh
+node scripts/audit-provenance.cjs --json
 node scripts/check-release.cjs --browser
 node scripts/test-pages.cjs https://duplex-atlas.github.io/
 ```

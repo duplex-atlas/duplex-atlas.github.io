@@ -17,6 +17,8 @@ body:
         - Add measurements for a listed model / 为已收录模型补测
         - Add or update a benchmark / 新榜单或评测更新
         - Correct a result, identity or rank / 结果、身份或名次纠错
+        - Review an independent reproduction / 申请独立复现认证
+        - Review conflicting values for the same test / 同一测试结果冲突复核
     validations:
       required: true
   - type: input
@@ -38,7 +40,7 @@ body:
     attributes:
       label: Who produced the measurement? / 测评方
       options:
-        - Independent evaluator / 独立测评方
+        - Third-party evaluator / 第三方测评方
         - Model provider / 模型提供方
         - Joint evaluation / 联合测评
         - Not disclosed or not applicable / 未披露或不适用
@@ -63,6 +65,12 @@ body:
     attributes:
       label: Reproduction and checks / 复现和核验
       description: Link public code, a versioned configuration, independent repeats or other checks. Explain test-set exposure, benchmark-specific routing and how runs were selected. If unknown, state what cannot be checked. Public material only.
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Evidence for a reproduction or discrepancy / 复现或差异依据
+      description: Link both original tables and name the operators, run IDs and metric. For a rerun, provide public evidence of matching configurations, independent execution, the tolerance set before testing and both values. For a discrepancy, explain whether the results refer to the same observation.
+      placeholder: 仅使用公开链接。注明两份报告的测试方、模型版本、指标、配置、分母、两次结果及事先约定的允许偏差。若为数值差异，请说明两份记录是否指同一次测量。
   - type: checkboxes
     id: disclosure
     attributes:

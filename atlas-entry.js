@@ -86,7 +86,8 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       }
       const reason=line.dataset.source==="performance"?t("Measured performance","直接表现分来源"):
         line.dataset.source==="estimate"?t("Estimate input","推算输入"):t("Other evidence or setting","其他证据或配置");
-      publisher.append(node("small",reason));
+      const origin=globalThis.atlasEvidenceView.studyLabel(g.leader,c.study);
+      publisher.append(node("small",origin ? reason+" · "+origin : reason));
       const alt=box("div","withdrawal-result");
       const label=c.rank?(c.tied?t("Tied ","并列 "):"")+"#"+c.rank:t("Unranked","无排名");
       alt.append(node("strong",c.rank?fixed(c.score)+" · "+label:label));
@@ -115,7 +116,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     }
     const caveat=box("p","source-caution",t("These scenarios test sensitivity. They have no effect on the live ranking. Estimates can use training studies beyond the measured source count.",
       "以上为假设情境，实际榜单保持不变。推算可能另用参照报告，未计入直接实测来源数。"));
-    body.append(disclaimer,caveat);
+    body.append(disclaimer,caveat,link(t("Test sources and open reviews →","查看来源规则和专项复核 →"),"#evidence-policy"));
     return x;
   }
   function details(g){
