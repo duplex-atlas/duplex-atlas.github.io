@@ -222,10 +222,153 @@
     }
     return section;
   }
+  // These examples explain the registered protocols. Use the current record's
+  // own evidence and original units, never a preferred score or a sibling setup.
+  const creditExamples = {
+    tools: [
+      {run:"moss-fdb3", metrics:["mossToolSuccess","toolf1","args","mossSemanticSuccess"],
+        why:t("OpenMOSS reports tool success and semantic success separately. Strict FDB Pass@1 requires every expected call, correct arguments and no extra calls. The report does not confirm all three checks.",
+          "OpenMOSS 分开报告了工具调用成功率和语义任务成功率。FDB 严格 Pass@1 要求一次完成全部调用、参数正确且没有多余调用。原报告未确认是否同时执行这三项检查。")},
+      {run:"moss-tau", metrics:["mossTauPass"],
+        why:t("This is the original τ-Voice task test. Atlas scores the v2 protocol. There is no validated conversion between these results.",
+          "这是原版 τ-Voice 的任务实测。主榜的端到端任务采用 v2，目前没有经过验证的跨版本换算。")},
+      {run:"amphion-tau-voice", metrics:["amphTauOverall","amphTauAir","amphTauRetail","amphTauTel"],
+        why:t("The original English τ-Voice test pools tasks across three domains. Atlas uses τ-Voice v2 for this behavior. The task sets, judges and aggregation differ.",
+          "原版英语 τ-Voice 将三个领域的任务合并统计。主榜的端到端任务采用 τ-Voice v2，任务集、裁判和汇总方式都有差异。")}
+    ],
+    dialogue: [
+      {run:"ledger-memory", metrics:["ledgerLatest","ledgerStale"],
+        why:t("This test asks whether the model recalls a corrected fact. InteractionBench also tests constraints, missing information and false premises. One type of question cannot supply its full grounding score.",
+          "这组题考查能否记住更正后的事实。InteractionBench 还考查遵守限制、识别未提供的信息和错误前提。只测最新值无法还原整套上下文得分。")},
+      {run:"hallufdb-en-content", metrics:["hallContent","hallNHR","hallACC"],
+        why:t("HalluFDB pairs misleading questions with controls. Its content score measures factual reliability. Atlas scores conversation grounding and spoken delivery of a tool result separately.",
+          "HalluFDB 将诱导性问题与对照题配对，内容分衡量回答的事实可靠性。主榜分开考查能否基于对话上下文作答，以及能否用语音交付工具结果。")},
+      {run:"amphion-spoken-qa", metrics:["amphVbAlpaca","amphVbCommon","amphOabLlama","amphOabWeb"],
+        why:t("These are spoken question-answering tests. They do not establish how well the model tracks earlier turns or reports the result of a tool call.",
+          "这些是语音问答题，无法单独判定模型能否利用前文回答追问、准确播报工具返回的结果。")},
+      {run:"duplex-mpe-explicit", metrics:["mpeConditionalAnswer"],
+        why:t("This accuracy counts only requests that elicited speech in a group conversation. The scoring panel uses a different question set and denominator.",
+          "多人对话中的这项正确率只统计模型已开口回答的请求，与主榜上下文问答的题集和分母不同。")}
+    ],
+    control: [
+      {family:"f10", metrics:["f10BcFreq","f10BcJsd"],
+        why:t("Frequency counts how often the model acknowledges a speaker. JSD measures how its timing distribution differs from the reference. Neither gives the share of opportunities with an appropriate acknowledgment.",
+          "频率统计模型多久附和一次，JSD 衡量附和时机的分布与参照相差多远。主榜需要的是在应该附和的机会中，有多少次适时附和。")},
+      {family:"duplexMpe", metrics:["mpeSilence"],
+        why:t("Staying quiet when someone else is addressed tests who should respond. The scored silence test asks the model explicitly to remain silent.",
+          "别人被点名时保持安静考查能否识别说话对象。主榜的静默项考查能否遵守明确的静默指令。")}
+    ]
+  };
+  function addReportStanding(card, run, model, ids, number) {
+    const standings=ids.map(id=>atlasConditions.reportStanding(data,run,model,id)).filter(Boolean);
+    if(!standings.length)return;
+    const detail=el("details","report-standing"), summary=el("summary");
+    detail.append(summary);
+    if(standings.length>1){
+      const label=el("label","report-switch",t("Rank by","按指标排序"));
+      const select=el("select");
+      for(const {metricId} of standings)select.add(new Option(data.metrics[metricId].label,metricId));
+      select.addEventListener("change",()=>show(standings[select.selectedIndex]));
+      label.append(select);detail.append(label);
+    }
+    const note=run.id==="amphion-tau-voice"?t("Full English set of 278 tasks (50 airline, 114 retail, 114 telecom). The 100-task API subset is excluded.",
+      "完整英语卷含航空 50 题、零售 114 题、电信 114 题，共 278 题。排除 100 题 API 子集。"):
+      run.id==="ledger-memory"?t("All 2,188 questions about updated facts count, including unanswered items.",
+        "均按全部 2,188 道最新值问题计算，含未回答的题目。"):
+      run.id==="hallufdb-en-content"?t("The full English table includes systems without a confirmed release. One Moshi control was excluded after transcription failed.",
+        "按完整英语原表排序，含未确认具体版本的系统。Moshi 有一道对照题因转写失败被排除。"):
+        t("OpenMOSS comparison. Exact API versions and settings are not fully disclosed. Positions apply only to this report.",
+          "按 OpenMOSS 原表排序。部分 API 版本和设置未披露，名次仅供本报告内参考。");
+    const scope=el("p","report-scope"),list=el("ol","report-peers");
+    function show({metricId,peers,current,tied}){
+      const metric=data.metrics[metricId];
+      detail.dataset.metric=metricId;
+      const place=(tied?t("Tied ","并列 "):"")+"#"+current.rank+" / "+peers.length;
+      summary.replaceChildren(el("strong","",place)," ",t("in this test","表内名次")," · ",metric.label);
+      const direction=metric.direction==="down"?t("↓ Lower is better","↓ 越低越好"):t("↑ Higher is better","↑ 越高越好");
+      scope.textContent=direction+" · "+note;
+      list.setAttribute("aria-label",run.name+" · "+metric.label);
+      list.replaceChildren();
+      for(const peer of peers){
+        const item=el("li");
+        item.value=peer.rank;
+        if(peer.selected)item.setAttribute("aria-current","true");
+        item.append(el("span","peer-rank","#"+peer.rank),el("span","",peer.name),
+          el("strong","",number(peer.value,metric)));
+        list.append(item);
+      }
+    }
+    show(standings[0]);
+    detail.append(scope,list);
+    card.append(detail);
+  }
+  function creditPreviews(ability, key) {
+    const examples=[];
+    for(const example of creditExamples[key]||[]){
+      const entry=ability.measuredEvidence.find(item=>
+        (example.run?example.run===item.runId:runs.get(item.runId)?.family===example.family) &&
+        example.metrics.includes(item.metricId));
+      if(entry)examples.push({...example,run:runs.get(entry.runId)});
+      if(examples.length===2)break;
+    }
+    return examples;
+  }
+  function creditPanel(row, key, {metricLink, number, creditResultLink}) {
+    const a=row.abilities[key], evidence=a.measuredEvidence;
+    const credit=a.score.toFixed(1), points=a.coverageCredit.toFixed(2);
+    const block=el("section","credit-panel");
+    block.dataset.axis=key;
+    block.append(el("h3","",t("Test results outside the Atlas score","实测结果与计分范围")),
+      el("p","credit-explainer",t(
+        "These tests earn "+credit+" credit points once (+"+points+" overall). Their results stay on the original scales. No performance value enters the composite or radar.",
+        "本项已获 "+credit+" 分实测背书，给综合分加 "+points+" 分。下列成绩按原始口径展示，暂不计入主榜表现分，雷达图留空。")));
+    function add(run, ids, why){
+      const test=run.rows.find(w=>w.model===row.model.id);
+      if(!test)return;
+      const recorded=ids.filter(id=>Number.isFinite(test.values[run.metrics.indexOf(id)]));
+      if(!recorded.length)return;
+      const card=el("article","credit-source");
+      card.dataset.run=run.id;
+      const heading=el("h4");
+      const citationId=run.metricSources?.[recorded[0]]||run.citation;
+      heading.append(citation(run.short,data.sources[citationId].url));
+      const fact=audit.reading(run.id,row.model.id,recorded[0]);
+      if(fact)heading.append(el("small","",roleName(fact)));
+      const values=el("dl","credit-values");
+      for(const id of recorded){
+        const metric=data.metrics[id], term=el("div"), raw=test.values[run.metrics.indexOf(id)];
+        const link=el("a","",number(raw,metric));
+        const url=new URL(metricLink(run.id,id,row.model.id));
+        url.searchParams.set("highlight",row.model.id);
+        link.href=url.href;
+        link.title=metric.definition;
+        link.setAttribute("aria-label",run.short+" · "+metric.label+" · "+link.textContent);
+        const dd=el("dd");dd.append(link);
+        term.append(el("dt","",metric.label)," ",dd);values.append(term," ");
+      }
+      card.append(heading,values);
+      addReportStanding(card,run,row.model.id,recorded,number);
+      card.append(el("p","",why));
+      block.append(card);
+    }
+    const previews=creditPreviews(a,key);
+    for(const example of previews)add(example.run,example.metrics,example.why);
+    if(!previews.length){
+      const sample=evidence[0];
+      if(sample.supplement)block.append(creditResultLink(sample,row.model.id));
+      else {
+        const run=runs.get(sample.runId);
+        add(run,evidence.filter(x=>x.runId===run.id).map(x=>x.metricId).slice(0,3),run.caveat||run.method);
+      }
+    }
+    block.append(el("p","credit-targets",t("Scored behaviors · ","计分行为 · ")+
+      a.scenarios.map(s=>t(...s.label)).join(t(" · ","、"))));
+    return block;
+  }
   function studyLabel(row,key) {
     const records=audit.describe(row).evidence.filter(x=>x.role!=="secondary" && (x.origin||x).study===key);
     return join(records.map(roleName));
   }
   policy();
-  globalThis.atlasEvidenceView={roles,roleName,sources,button,rowNote,panel,studyLabel};
+  globalThis.atlasEvidenceView={roles,roleName,sources,button,rowNote,panel,studyLabel,creditPreviews,creditPanel};
 })();

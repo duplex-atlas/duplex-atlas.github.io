@@ -39,6 +39,10 @@ The current leaders are **Gemini 3.1 Flash Live Preview** (38.6), **Qwen Audio 3
 
 **Radar** compares six voice abilities and optionally includes multimodal and affect as the seventh. Every axis uses the 0–100 ability points from the table, including the evidence component. The dashed line is the arithmetic mean of series with a performance input on that axis. Each series contributes one overall representative before filtering, using the selected evidence and repeat policies. Measured zeros count. Gaps and credit-only values stay open. Hollow markers include estimates. The table shows the number of contributing series per axis.
 
+**A test can support a comparison within its own report.** Open the [MiniCPM-o 4.5 and MOSS-Live radar](https://duplex-atlas.github.io/?versus=mini,mossLive&vsView=radar#leaderboard), select **5.0 credit**, then expand the test ranking. The six tables cover 15 metrics from DuplexLedger, HalluFDB, AmphionLive’s original τ-Voice evaluation and OpenMOSS’s FDB v1, FDB v3 and τ-Voice results. These views preserve the original units and metric directions. A descriptive frequency has no rank.
+
+Places count tested configurations in that panel. Ties share the same place and the next place counts all better results. The 278-task AmphionLive panel excludes the 100-task subset. The English HalluFDB content table retains all ten systems, including names that cannot be linked to a release. OpenMOSS does not fully specify the API settings of comparison systems, so those places apply only to its report. Local places and measurements add no Atlas performance points. Each tested ability earns 5/7 composite points once.
+
 **Relative scale** uses `50 + 20 × (points − mean) / population standard deviation`, inspired by [LLM Bench](https://llmbench.app/methodology.html). Atlas requires at least four series and positive spread. Otherwise the table keeps the original points and the axis is left open. Only the drawing clips values to 0–100. Neither view changes the seven-ability rank. **Latency** is a separate reference in seconds at the right edge of the main table. Raw seconds contribute zero points.
 
 ### V1 evidence and V2 plans

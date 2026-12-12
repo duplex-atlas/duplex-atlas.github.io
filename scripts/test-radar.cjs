@@ -72,4 +72,38 @@ for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
   assert.equal(record.measuredAxisCount,4);assert.equal(record.inputs.length,0);
   near(record.coverageCredit,20/7);near(record.score,record.coverageCredit);
 }
-console.log("Verified radar references, unbounded values, missing scores, and the ten IndicFDB assignments under four ranking policies.");
+// Report places describe a fixed published panel, including configurations
+// without an Atlas identity. They must never be used for the radar's mean.
+{
+  const run=id=>d.runs.find(r=>r.id===id);
+  const place=(id,model,metric)=>atlasConditions.reportStanding(d,run(id),model,metric);
+  for(const [id,model,metric,value,rank,count,tied] of [
+    ["ledger-memory","mini","ledgerLatest",4.3,4,5,false],
+    ["ledger-memory","mini","ledgerStale",0.59,2,5,false],
+    ["hallufdb-en-content","mini","hallContent",41.8,5,10,false],
+    ["amphion-tau-voice","mini","amphTauOverall",10.1,9,11,false],
+    ["amphion-tau-voice","mini","amphTauTel",0,9,11,true],
+    ["moss-fdb1","mossLive","f10BcJsd",0.8873,2,6,false],
+    ["moss-fdb3","mossLive","mossToolSuccess",51,1,6,true],
+    ["moss-fdb3","mossLive","args",72.17,2,6,false],
+    ["moss-tau","mossLive","mossTauPass",57.93,2,6,false]
+  ]){
+    const s=place(id,model,metric);
+    assert.deepEqual([s.current.value,s.current.rank,s.peers.length,s.tied],[value,rank,count,tied],id+"/"+metric);
+    assert.equal(s.peers.filter(p=>p.selected).length,1);
+  }
+  assert.deepEqual(place("moss-fdb3","mossLive").peers.map(p=>p.rank),[1,1,3,4,5,6]);
+  assert.equal(place("moss-fdb1","mossLive","f10BcFreq"),null,"frequency is descriptive");
+  assert.equal(place("amphion-tau-voice","qAudio31Plus"),null);
+  assert.equal(place("amphion-tau-voice","mini").peers.some(p=>p.name.includes("Qwen")),false);
+  assert.equal(atlasConditions.compare(run("amphion-tau-voice"),"amphTauOverall","mini","pers").status,"matched");
+  assert.equal(atlasConditions.compare(run("amphion-tau-voice"),"amphTauOverall","mini","qAudio31Plus").status,"different");
+  const fixture=structuredClone(run("ledger-memory"));
+  const mini=fixture.rows.find(w=>w.model==="mini");
+  mini.values[fixture.metrics.indexOf("ledgerLatest")]=99;
+  assert.equal(atlasConditions.reportStanding(d,fixture,"mini"),null,"wrong source cell");
+  assert.equal(atlasConditions.reportStanding(d,fixture,"lychee","ledgerLatest")?.peers.length,5);
+  mini.citedFromRun="reprint";
+  assert.equal(atlasConditions.reportStanding(d,fixture,"mini","ledgerStale"),null);
+}
+console.log("Verified radar references, missing scores, within-report ranks and the ten IndicFDB assignments under four ranking policies.");

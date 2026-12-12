@@ -108,6 +108,50 @@ async function main() {
       }
       return result;
     }
+    async function checkReportPlaces(prefix,lang){
+      await nav(prefix+"?versus=mini,mossLive&vsView=radar#leaderboard",lang,"#leaderboard");
+      const radar="#release-comparison[open] .profile-table ";
+      const info="#board-evidence[open] .credit-panel";
+      await poll(()=>has(radar+".credit-reading"),"open credit evidence from radar");
+      let total=0,target;
+      for(const [model,key] of [["mini","dialogue"],["mini","tools"],["mossLive","control"],["mossLive","tools"]]){
+        const label=".credit-reading[data-model='"+model+"'][data-key='"+key+"']";
+        assert.equal(await count("#board-results [data-group-rank] "+label),1);
+        await click(radar+label);
+        assert.equal(await count(info+"[data-axis="+key+"]"),1);
+        assert.ok((await read(info+" .credit-explainer")).includes("0.71"));
+        const panels=await ev("Array.from(document.querySelectorAll('.credit-panel .report-standing'),p=>p.closest('article').dataset.run)");
+        for(const id of panels){
+          const run=db.runs.find(r=>r.id===id);
+          const panel=info+" article[data-run='"+id+"']";
+          const details=panel+" .report-standing";
+          await click(details+">summary");
+          const choices=await ev("Array.from(document.querySelectorAll("+JSON.stringify(details+" option")+"),o=>o.value)");
+          const metrics=run.metrics.filter(m=>atlasConditions.reportStanding(db,run,model,m));
+          if(metrics.length>1)assert.deepEqual([...choices].sort(),[...metrics].sort());
+          for(const metric of metrics){
+            if(choices.length)await set(details+" select",metric);
+            const standing=atlasConditions.reportStanding(db,run,model,metric);
+            assert.equal(await count(details+" li"),standing.peers.length);
+            assert.equal(await read(details+" [aria-current=true] .peer-rank"),"#"+standing.current.rank);
+            const link=panel+" .credit-values a[href*='metric="+metric+"&']";
+            const url=new URL(await ev("document.querySelector("+JSON.stringify(link)+").href"));
+            assert.equal(url.searchParams.get("highlight"),model);
+            assert.equal(url.searchParams.get("run"),id);
+            if(metric==="mossToolSuccess")target=url.href;
+            total++;
+          }
+          assert.ok(await ev("(()=>{const d=document.querySelector('#board-evidence');return d.scrollWidth<=d.clientWidth+1})()"));
+        }
+        await click("#board-evidence .board-close");
+      }
+      assert.equal(total,15);
+      await nav(target,lang,"#explore");
+      assert.equal(await ev("document.querySelector('#metric').value"),"mossToolSuccess");
+      assert.ok((await read(".finder-target")).includes("MOSS-Live"));
+      console.log(lang+": verified source standings and links for "+total+" measurements.");
+    }
+
     async function checkProfiles(prefix,lang){
       const groups=groupAtlasVariants(local,local),keys=engine.boardScoreAxes;
       const ref=atlasRadarStats(groups,keys);
@@ -1123,6 +1167,7 @@ async function main() {
         if(replay?.review)assert.ok(note.includes(replay.fresh.prediction.toFixed(2))&&note.includes(String(row.directRank)));
         await click("#board-evidence .board-close");
       }
+      await checkReportPlaces(prefix,lang);
       await checkProfiles(prefix,lang);
       await checkProvenance(prefix,lang);
       await checkEntry(prefix,lang);

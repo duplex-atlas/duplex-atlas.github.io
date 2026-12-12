@@ -21,7 +21,7 @@ globalThis.atlasRadarValue = function atlasRadarValue(value, stats, relative) {
 };
 
 globalThis.createAtlasRadar = function createAtlasRadar(api){
-  const {el,action,t,atlasRows,ranking,displayName,dimensions,inspect,state}=api;
+  const {el,action,t,atlasRows,ranking,displayName,dimensions,inspect,creditButton,state}=api;
   const cache=new WeakMap();
   const axisNames={
     interrupt:t("Interrupt","真实打断"),continuation:t("Resist false stops","抗误打断"),
@@ -36,7 +36,7 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
     extensions:t("Multimodal|& affect","多模态|与情感")
   };
   const names=[t("Model A","模型 A"),t("Model B","模型 B")];
-  const status={credit:t("Credit only","仅背书"),missing:t("No score","暂无分数"),
+  const status={missing:t("No score","暂无分数"),
     estimate:t("Includes estimate","含推算"),measured:t("Measured","实测")};
   const axisState=a=>!Number.isFinite(a.score)?"missing":!a.inputs.length?"credit":
     a.inputs.some(input=>input.kind==="estimated")?"estimate":"measured";
@@ -203,13 +203,14 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
           const a=r.abilities[key],td=tr.insertCell(),kind=axisState(a),value=atlasRadarValue(a.score,ref,useRelative);
           td.dataset.state=kind;
           if(kind==="missing")td.append(el("span","",t("N/A","缺测")));
+          else if(kind==="credit")td.append(creditButton(r,key));
           else{
-            const x=kind==="credit"?t("Credit only","仅背书"):(kind==="estimate"?"≈":"")+fmt(value);
+            const x=(kind==="estimate"?"≈":"")+fmt(value);
             const b=inspect(r.model,"atlas-ability",key,x);
             b.title=dimensions[key]+" · "+status[kind]+" · "+fmt(a.score)+" / 100";
             b.setAttribute("aria-label",x+" · "+names[j]+" · "+displayName(r.model)+" · "+b.title);
             td.append(b);
-            if(kind==="credit"||useRelative)td.append(el("small","",fmt(a.score)+t(" pts"," 分")));
+            if(useRelative)td.append(el("small","",fmt(a.score)+t(" pts"," 分")));
             else if(kind==="estimate")td.append(el("small","",status.estimate));
           }
         });
@@ -221,7 +222,7 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
       if(relative)hints.push(t("Mean 50 · 20 per standard deviation. Small figures show original points.","均值为 50，每个标准差为 20。小字为原始分。"));
       if(selected.some(s=>s.values.some(x=>x!=null&&(x>100||x<0))))hints.push(t("Out-of-range points sit on the chart boundary. Read the table for exact values.","超出 0–100 的点画在边界，详见表格实际值。"));
       if(relative&&keys.some(k=>!stats[k].scalable))hints.push(t("A scale needs four series and nonzero spread.","少于 4 个系列或无差异的轴不折算。"));
-      if(selected.some(s=>s.values.some(x=>x===null)))hints.push(t("Gaps have no plottable value. Credit alone is not a performance result.","未能绘制的轴留空。仅有背书不能代表表现。"));
+      if(selected.some(s=>s.values.some(x=>x===null)))hints.push(t("Gaps have no Atlas performance score. Select credit to see measurements and scoring criteria.","留空表示没有主榜表现分。点背书分可查看原始实测和计分条件。"));
       if(selected.some(s=>s.estimated.some(Boolean)))hints.push(t("Hollow markers include estimates.","空心点含推算。"));
       hints.push(t("n = series with performance results. Chart settings do not change ranks.","n 为有表现输入的参照系列数。图表设置不影响排名。"));
       note.textContent=hints.join(" ");

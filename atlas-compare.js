@@ -236,8 +236,9 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       line(dimensions[axis],(cell,r)=>{
         const a=r.abilities[axis];
         if(!Number.isFinite(a.score)){cell.append("—",el("small","",t("No score","暂无分数")));return;}
+        if(!a.inputs.length){cell.append(api.creditButton(r,axis));return;}
         const estimated=a.inputs.some(i=>i.kind==="estimated");
-        const label=estimated?t("Includes estimate","含推算"):a.inputs.length?t("Measured","实测"):t("Evidence only","仅背书");
+        const label=estimated?t("Includes estimate","含推算"):t("Measured","实测");
         cell.append(inspect(r.model,"atlas-ability",axis,scoreText(a.score,estimated)),el("small","",label+" · "+a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")));
         const meter=el("span","versus-meter");
         meter.style.setProperty("--share",Math.max(0,Math.min(100,a.score))+"%");

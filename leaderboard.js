@@ -252,9 +252,9 @@
   const dialog = find("board-evidence");
   const accessGroup = root.querySelector(".board-access");
   const calculations = find("board-calculations");
-  const profileChart=createAtlasRadar({el,action,t,atlasRows,ranking,displayName,dimensions,inspect,state});
+  const profileChart=createAtlasRadar({el,action,t,atlasRows,ranking,displayName,dimensions,inspect,creditButton,state});
   const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,profileChart,
-    metricLink,recordDetails,inspect,number,timings:shownTimings,scoreText,data,runs,showEvidence});
+    metricLink,recordDetails,inspect,creditButton,number,timings:shownTimings,scoreText,data,runs,showEvidence});
   for (const [key, name] of Object.entries(accessNames)) {
     const button = action(name, "");
     button.id = "board-access-" + key;
@@ -600,6 +600,29 @@
       meter, el("small", "board-coverage-key", labels.join(" · ")));
     return summary;
   }
+  // Keep test credit visible without drawing a performance bar or radar point.
+  function creditButton(row, key) {
+    const a = row.abilities[key];
+    const count = new Set(a.measuredEvidence.map(e => e.runId || e.supplement?.sourceUrl)).size;
+    const value = scoreText(a.score, false);
+    const label = t(value + " credit", "背书 " + value);
+    const button = inspect(row.model, "atlas-ability", key, label);
+    button.classList.add("credit-reading");
+    const results = t(count + (count === 1 ? " test" : " tests"), count + " 组实测");
+    const places = originUI.creditPreviews(a, key).flatMap(({run}) => {
+      const result = atlasConditions.reportStanding(data, run, row.model.id);
+      if (!result) return [];
+      const metric = data.metrics[result.metricId];
+      return [run.short + " · " + metric.label + " " + number(result.current.value, metric) +
+        " · " + (result.tied ? t("Tied ", "并列 ") : "") + "#" + result.current.rank + "/" + result.peers.length];
+    });
+    const more = places.length ? t("Test ranks", "表内名次") : results;
+    button.append(" ", el("span", "credit-count", more + " ›"));
+    button.title = places.length ? places.join(" · ") : t("View the original results and why they earn test credit only.",
+      "查看原始实测和未计入主榜表现分的原因。");
+    button.setAttribute("aria-label", [displayName(row.model), dimensions[key], label, results, button.title].join(" · "));
+    return button;
+  }
   function creditResultLink(item, modelId) {
     if (item.supplement) {
       const result = item.supplement;
@@ -791,14 +814,17 @@
         } else if (Number.isFinite(ability?.score)) {
           const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
           cell.dataset.status = estimated ? "estimated" : "derived";
-          const value = scoreText(ability.score, estimated);
-          const button = inspect(model, "atlas-ability", key, value);
-          button.setAttribute("aria-label", [displayName(model), dimensions[key], value, ...ability.inputs.map(inputName)].join(" · "));
-          const meter = el("span","ability-meter");
-          meter.setAttribute("aria-hidden","true");
-          meter.style.setProperty("--share",Math.max(0,Math.min(100,ability.score))+"%");
           cell.dataset.evidence = !ability.inputs.length ? "credit" : estimated ? "estimated" : "observed";
-          cell.append(button,meter);
+          if (!ability.inputs.length) cell.append(creditButton(row, key));
+          else {
+            const value = scoreText(ability.score, estimated);
+            const button = inspect(model, "atlas-ability", key, value);
+            button.setAttribute("aria-label", [displayName(model), dimensions[key], value, ...ability.inputs.map(inputName)].join(" · "));
+            const meter = el("span","ability-meter");
+            meter.setAttribute("aria-hidden","true");
+            meter.style.setProperty("--share",Math.max(0,Math.min(100,ability.score))+"%");
+            cell.append(button,meter);
+          }
         } else if (model.evidence[key]?.length) {
           cell.dataset.status = "raw-only";
           cell.append(inspect(model, "atlas-ability", key, statusText["raw-only"]));
@@ -814,9 +840,8 @@
         }
         if (ability.scenarios.length) {
           cell.dataset.directlyTested = String(ability.measuredEvidence.length > 0);
-          if (Number.isFinite(ability.score)) {
-            const status = ability.inputs.length === 0 ? t("Credit only", "仅背书") :
-              ability.inputs.some(v=>v.kind==="estimated") ? t("Includes estimate", "含推算") : t("Measured", "实测");
+          if (ability.inputs.length && Number.isFinite(ability.score)) {
+            const status = ability.inputs.some(v=>v.kind==="estimated") ? t("Includes estimate", "含推算") : t("Measured", "实测");
             cell.append(el("small", "board-scenario-count", status));
           }
         }
@@ -1242,7 +1267,7 @@
   // must never promote a better-scoring setting from another experiment.
   const evidenceNames={
     all:t("All","全部"), measured:t("Measured score","实测表现分"),
-    estimated:t("Includes estimates","含推算"), credit:t("Credit only","仅背书"),
+    estimated:t("Includes estimates","含推算"), credit:t("Tested, no Atlas performance score","有实测，未计表现分"),
     missing:t("No score","暂无分数")
   };
   function activeAbility(){
@@ -2177,7 +2202,10 @@
     const credit = estimateFormat.format(directCreditBudget / ranking.boardScoreAxes.length);
     const reportNames = [...new Set(evidence.map(item => item.supplement?.title || runs.get(item.runId).short))];
     const awarded = Number.isFinite(row.score) ? "+" + credit + t(" points", " 分") : t("Unranked", "未入榜");
-    detail.append(el("summary", "", t("Directly tested · ", "实测背书 · ") + awarded + " · " + reportNames.join(t(", ", "、"))));
+    const names = reportNames.length > 3
+      ? t(reportNames.length + " panels", reportNames.length + " 组实验")
+      : reportNames.join(t(", ", "、"));
+    detail.append(el("summary", "", t("Test credit · ", "实测背书 · ") + awarded + " · " + names));
     const list = el("ul", "board-sensitivity-list");
     for (const item of evidence) {
       const entry = el("li");
@@ -2234,7 +2262,9 @@
   function addAtlasAbility(container, model, key) {
     const row = atlasRows().get(boardId(model));
     const ability = row.abilities[key];
-    if (Number.isFinite(ability?.score)) {
+    if (evidenceFor(ability) === "credit") {
+      container.append(originUI.creditPanel(row, key, {metricLink, number, creditResultLink}));
+    } else if (Number.isFinite(ability?.score)) {
       const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
       container.append(el("p", "board-computed", scoreText(ability.score, estimated) + " / 100"),
         el("p", "board-intro", inputCounts(ability.inputs.length - estimated, estimated) + " · " +
@@ -2292,7 +2322,7 @@
       const ability=inspect(row.model,"atlas-ability",axis,axis==="control"?t("Initiative & control","主动交互与控制"):dimensions[axis]);
       const estimated=a.inputs.some(v=>v.kind==="estimated");
       const note= !a.inputs.length ?
-        a.measuredEvidence.length?t("Credit only","仅背书"):t("No score","暂无可比分") :
+        a.measuredEvidence.length?t("Test credit only","仅计实测背书"):t("No score","暂无可比分") :
         a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")+(estimated?t(" · estimate"," · 含推算"):"");
       label.append(ability,el("small",estimated?"ledger-estimate":"",note));tr.append(label);
       const performance=a.inputs.length?a.performancePoints:null;

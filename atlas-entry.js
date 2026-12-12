@@ -205,7 +205,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       cell.dataset.key=key;
       cell.dataset.proof=ability.inputs.length?"score":ability.measuredEvidence.length?"credit":"missing";
       const v=ability.inputs.length?(ability.inputs.some(i=>i.kind==="estimated")?"≈ ":"")+fixed(ability.score):
-        ability.measuredEvidence.length?t("Credit only","仅背书"):t("No score","缺测");
+        ability.measuredEvidence.length?t(fixed(ability.score)+" credit","背书 "+fixed(ability.score)):t("No score","缺测");
       cell.append(node("span",labels[key]),node("strong",v));
       grid.append(cell);
     }

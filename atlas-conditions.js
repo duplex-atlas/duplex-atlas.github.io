@@ -399,6 +399,43 @@ globalThis.atlasConditions = (() => {
     const row = findRow(run,model);
     return !!row && Number.isFinite(row.values[run.metrics.indexOf(metric)]);
   }
+  // A rank within one reviewed original table is a descriptive result. It is
+  // never an Atlas input. Use the full source field, including unresolved names.
+  const panelMetrics = {
+    "ledger-memory":["ledgerLatest","ledgerStale"],
+    "hallufdb-en-content":["hallContent","hallNHR","hallACC"],
+    "amphion-tau-voice":["amphTauOverall","amphTauAir","amphTauRetail","amphTauTel"],
+    "moss-fdb3":["mossToolSuccess","toolf1","args","mossSemanticSuccess"],
+    "moss-tau":["mossTauPass"], "moss-fdb1":["f10BcJsd"]
+  };
+  function reportStanding(data, run, model, metricId=panelMetrics[run.id]?.[0]) {
+    const subject=findRow(run,model);
+    if(!metricId || !panelMetrics[run.id]?.includes(metricId) || !subject || subject.citedFromRun)return null;
+    const table=data.publishedTables.find(p=>p.id===run.publishedTable);
+    const direction=data.metrics[metricId]?.direction;
+    if(!table || !["up","down"].includes(direction))return null;
+    let rows=table.rows, name=subject.sourceTableName, column=run.sourceTableScores?.[metricId];
+    if(run.id==="amphion-tau-voice"){
+      // The API subset has 100 tasks. Only the open-weight systems ran all 278.
+      const original={qAudio31Plus:"Qwen-Audio-3.1-RT Plus",pers:"PersonaPlex-7B",nem11:"VoiceChat-11B"};
+      name=original[model]||data.models[model]?.name;
+      column=({amphTauOverall:"Overall pass@1 (%)",amphTauAir:"Airline (%)",amphTauRetail:"Retail (%)",amphTauTel:"Telecom (%)"})[metricId];
+      const tasks=table.columns.findIndex(c=>c[0]==="Tasks");
+      if(tasks<0 || !/^278\D/.test(subject.cohort||""))return null;
+      rows=rows.filter(r=>r[tasks]===278);
+    }
+    const index=table.columns.findIndex(c=>c[0]===column);
+    if(!name || index<1 || rows.length<2 || rows.some(r=>!r[0]||!Number.isFinite(r[index])) ||
+        new Set(rows.map(r=>r[0])).size!==rows.length)return null;
+    const peers=rows.map(r=>({name:r[0],value:r[index],selected:r[0]===name}));
+    const current=peers.find(p=>p.selected);
+    if(!current || current.value!==subject.values[run.metrics.indexOf(metricId)])return null;
+    peers.sort((a,b)=>direction==="down"?a.value-b.value:b.value-a.value);
+    for(const [i,p] of peers.entries()){
+      p.rank=i>0 && peers[i-1].value===p.value ? peers[i-1].rank : i+1;
+    }
+    return {metricId,peers,current,tied:peers.filter(p=>p.rank===current.rank).length>1};
+  }
   function compare(run, metric, a, b, zh = false) {
     const say = (s,en,cn) => verdict(s,en,cn,zh);
     if (!hasMeasurement(run,metric,a) || !hasMeasurement(run,metric,b)) return say("insufficient","Both rows need a reported value for this measure.","两行均需有该指标的原始数值。");
@@ -426,6 +463,17 @@ globalThis.atlasConditions = (() => {
       if (pa === pb && pa === "h100") return say("conditional","Both use one H100, the same audio and stream-time clock. Precision, runtime and response selection still affect interpretation.","同为单张 H100、相同音频与流时钟，推理精度、软件栈和纳入的回复仍影响解读。");
       return say("insufficient","The source does not establish a matched inference environment or a controlled service path for this endpoint.","原文资料不足以核实该指标在相同推理环境或受控服务路径下测得。");
     }
+    if(run.id==="amphion-tau-voice"){
+      const left=findRow(run,a).cohort, right=findRow(run,b).cohort;
+      if(!left||!right)return say("insufficient","Task cohort unknown.","未确认任务子集。");
+      if(left!==right)return say("different","The 100-task subset and the full 278-task test cover different cases.",
+        "100 题子集与完整 278 题所用的任务不同。");
+      if(/^278\D/.test(left))return say("matched","Both systems ran the same 278 English tasks with direct domain tools and the same caller and judge.",
+        "两者均在同一套 278 道英语任务上直接调用领域工具，使用相同的模拟用户和裁判。");
+    }
+    if(run.id==="ledger-memory" && ["ledgerLatest","ledgerStale"].includes(metric))return say("matched",
+      "Both rates use all 2,188 questions about revised facts, including unanswered items.",
+      "两者均以全部 2,188 道最新值问题为分母，包括未回答的题目。");
     if (run.family === "indic") {
       if(metric==="indicAnswer")return say("conditional","The relevance judge evaluates successful replies only. The sets of replies may differ.","仅成功应答进入相关性评分，两边纳入的回答集合可能不同。");
       return say("conditional","Both systems use this language’s VAD rubric. Session parameters and effective sample counts are not fully documented.","同一语言使用相同语音活动评分规则，实际会话参数和每个系统的有效样本数未完全披露。");
@@ -468,6 +516,6 @@ globalThis.atlasConditions = (() => {
     if (isTimeMetric(ma)) return say("insufficient","The reports share a metric name. A common clock, deployment path, workload and hardware or validated endpoint-specific calibration have not been established.","两份报告使用同名指标。共同的时钟、部署路径、工作负载、硬件或针对该端点验证过的标定关系尚未核实。");
     return say("conditional","The protocol and measure agree across reports. Verify the tested samples, effective denominators, judge and system setup before comparing values.","两份报告的协议与指标相同。比较时还需核实测试样本、实际分母、裁判与受测系统设置。");
   }
-  return {describe,compare,compareAcross,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency,actLanguages,
+  return {describe,compare,compareAcross,reportStanding,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency,actLanguages,
     displayUnit,displayValue,formatSeconds};
 })();
