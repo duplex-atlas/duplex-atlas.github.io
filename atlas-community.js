@@ -131,6 +131,52 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       audit.performance.map(r=>[modelName(r.id),rank(r.rank)+" · "+score(r.score),rank(r.directRank)+" · "+score(r.direct),rank(r.bounds.best)+" – "+rank(r.bounds.worst)]),
       t("Estimate sensitivity","推算敏感性")));
     impact.append(link(t("View measured-only ranking →","查看仅实测排名 →"),"?basis=measured#leaderboard"));
+    const replication=audit.followUps?.find(r=>r.bridge==="transferCandorFromSynthetic");
+    if(replication?.attempted){
+      const r=replication, a=r.fresh;
+      const check=heading(t("Do the estimates hold up on newly added papers?","补录论文后，推算还可靠吗？"),
+        t("We replayed the pause rule frozen in "+r.reference+" on "+r.attempted+" more configurations. Each study has one vote, shared equally among its model lineages. We dropped related anchors before each prediction and abstained on "+r.abstentions+". These are retrospective tests.",
+        "把 "+r.reference+" 版的停顿推算公式原样用于补录的 "+r.attempted+" 套配置。论文等权，论文内各模型谱系等权。预测前剔除同源参照，另有 "+r.abstentions+" 套未能给出预测。这是对已发表研究的回测。"));
+      check.id="replication-results";
+      const status=node("p",!a.n?t("No supported predictions in this group.","本组没有可用预测。"):a.gain<0?
+        t("Error rose by "+number(-a.gain)+" percentage points versus copying the synthetic result on these additions. Treat the estimated ranks with caution.",
+          "在补录样本上，推算比直接沿用合成停顿读数多错 "+number(-a.gain)+" 个百分点。查看含推算的名次时请留意这个风险。"):
+        t("On the additions the estimated error was "+number(a.prediction)+" points. The copy baseline had "+number(a.copy)+" points of error.",
+          "补录样本上的推算误差为 "+number(a.prediction)+" 个百分点，直接沿用原值的误差为 "+number(a.copy)+" 个百分点。"));
+      status.className="evidence-notice";
+      const columns=[t("Study set","研究范围"),t("Tests","配置"),t("Estimate","推算"),t("Copy","沿用原值"),t("Mean","训练均值")];
+      const describe=(label,s)=>[label,s.n,number(s.prediction),number(s.copy),number(s.trainingMean)];
+      check.append(status,dataGrid(columns,[
+        describe(t("Original checks","原验证集"),r.previous),
+        describe(t("Later additions","新增验证集"),a),
+        ...(r.perBatch.length>1?r.perBatch.map(b=>describe("↳ "+b.revision,b)):[]),
+        describe(t("Combined","合并"),r.combined)
+      ],t("Mean absolute error in percentage points · lower is better","平均绝对误差，单位为百分点，越低越好")));
+      const detail=node("details");
+      detail.className="method-fits";
+      const papers={"arxiv:2609.29217":"AdaptDuplex","arxiv:2610.12214":"DiffuPlex · Listen & Speak","arxiv:2610.12201":"SteerablePlex"};
+      detail.append(node("summary",t("Inspect each new study and the uncertainty","查看每篇论文及误差的不确定性")),
+        dataGrid(columns,r.perStudy.map(x=>describe(link(papers[x.study]||x.study,x.url),x)),t("New papers · percentage points","新增论文 · 百分点")));
+      if(r.freshCI&&a.studies>1){
+        const spansZero=r.freshCI[0]<=0&&r.freshCI[1]>=0;
+        const better=r.perStudy.filter(x=>x.gain>0).length, tied=r.perStudy.filter(x=>x.gain===0).length;
+        detail.append(node("p",t(
+          "Compared with copying, estimates improved on "+better+" studies, tied on "+tied+" and did worse on "+(a.studies-better-tied)+". The study bootstrap gives a 95% interval of "+r.freshCI.map(number).join(" to ")+" points for the reduction in error."+(spansZero?" This range includes zero.":""),
+          "相对直接沿用原值，推算在 "+better+" 份研究中更准，"+tied+" 份持平，"+(a.studies-better-tied)+" 份误差更高。误差降幅按研究重采样的 95% 区间为 "+r.freshCI.map(number).join(" 至 ")+" 个百分点。"+(spansZero?"区间跨过零。":""))));
+      }
+      if(r.overlap&&r.overlap.priorModel.n)detail.append(dataGrid(columns,[
+        describe(t("Prior model","此前测过的模型"),r.overlap.priorModel),
+        describe(t("New model","新模型"),r.overlap.unseenModel),
+        describe(t("New lineage","新谱系"),r.overlap.unseenLineage)
+      ],t("Overlap with the original validation group. New lineages are a subset of new models.",
+        "与原验证集的重合情况。新谱系是新模型的一部分。")));
+      const wins=r.additions.filter(x=>x.after<x.before).length;
+      detail.append(node("p",t("Under provider grouping the error was "+number(r.byProvider.prediction)+" points versus "+number(r.byProvider.copy)+" for copying. Adding one publication to training at a time reduced error on other studies in "+wins+" of "+r.additions.length+" trials.",
+        "按厂商分组时，推算与沿用原值的误差分别为 "+number(r.byProvider.prediction)+" 和 "+number(r.byProvider.copy)+" 个百分点。尝试逐篇补入训练参照，在 "+r.additions.length+" 次试验中，有 "+wins+" 次降低了其余研究的误差。")),
+        link(t("Study design & findings","研究设计与结论"),reportBase+"research/replication-study.md"),
+        document.createTextNode(" · "),link(t("Inspect the replication data →","查看复核数据 →"),results+"-sensitivity.json"));
+      check.append(detail);
+    }
     const choice=heading(t("How do weights change the ranking?","能力权重会如何影响排名？"),
       t("Try changing one weight. Atlas rescales all seven abilities to 100 points and reselects each series’ best tested configuration. The published ranking stays unchanged.",
         "选择一项调整。试算会将权重重新分配至满分 100 分，为每个系列重选综合分最高的实测配置。主榜保持原样。"));
@@ -202,7 +248,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       audit.shocks.map(r=>[link(r.title,r.url),r.top.map(modelName).join(" / ")]),t("Leader sensitivity","榜首稳定性")));
     source.append(node("p",t("Reversing the priority of comparable tests changes "+s.affectedByRouteOrder+" release scores and "+s.rerankedByRouteOrder+" ranks. Averaging eligible repeat measurements instead of taking the latest changes "+audit.repeatChanges+" ranks.",
       "把同一行为的实测来源优先顺序全部反转，会改变 "+s.affectedByRouteOrder+" 个系列的分数和 "+s.rerankedByRouteOrder+" 个名次。把同口径复测改为各报告等权平均，会改变 "+audit.repeatChanges+" 个名次。")));
-    const fit=heading(t("Predicting premature speech during a pause","推算用户停顿时的抢话率"),
+    const fit=heading(t("Original pause validation","初始验证集的停顿推算"),
       t("On "+e.n+" reported settings from "+e.studies+" external study groups, we held out related model families and predicted the Candor rate from synthetic pauses. Each study has the same weight. Within a study, each model lineage has the same weight.",
         "用合成停顿结果预测 Candor 自然对话的停顿抢话率。在 "+e.studies+" 组外部研究的 "+e.n+" 个配置上，剔除与被测模型同谱系的参照，再进行预测。各研究等权，研究内各模型谱系等权。"));
     fit.append(facts([[number(e.mae),t("Estimate MAE · pp","推算平均绝对误差 · 百分点")],

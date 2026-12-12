@@ -204,12 +204,56 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       }
       overlap.append(both);
     }
+    // A common protocol alone is insufficient for a head-to-head. Preserve
+    // raw reports separately and never align timing, estimates or averages.
+    const direct=selected.map((r,i)=>{
+      const eligible=new Set(r.inputs.filter(x=>x.kind==="observed" && x.metricId===x.sourceMetricId)
+        .map(x=>[x.family,x.metricId].join("/")));
+      const map=new Map();
+      for(const observation of byEndpoint[i].values()){
+        const {run,reading,metric}=observation;
+        const key=[run.family,reading.metricId].join("/");
+        if(!eligible.has(key)||metric.unit!=="%")continue;
+        if(!map.has(key))map.set(key,[]);
+        map.get(key).push(observation);
+      }
+      return map;
+    });
+    const disjoint=[...direct[0]].filter(([key,l])=>{
+      const r=direct[1].get(key);
+      return r && !l.some(a=>r.some(b=>a.run.id===b.run.id));
+    });
+    const separate=el("details","versus-details versus-separate");
+    if(disjoint.length){
+      separate.append(el("summary","",t("Same metric in different reports","相同指标，来自不同报告")+" · "+disjoint.length),
+        el("p","versus-note",t("Each link opens a raw measurement. The protocol and percentage are shared, but the model setups and test dates can differ. No head-to-head winner is inferred.",
+          "每个链接打开一项原始实测。双方使用同一评测指标，但配置与时间可能不同，不能据此认定同场胜负。")));
+      separate.open=!common.length;
+      const grid=el("table","versus-table");
+      grid.append(table.tHead.cloneNode(true));
+      const items=grid.createTBody();
+      for(const [key,obs] of disjoint){
+        const tr=items.insertRow(),title=el("th","",obs[0].metric.label);
+        title.scope="row";tr.append(title);
+        for(const [i,r] of selected.entries()){
+          const cell=tr.insertCell();
+          for(const {reading,run,metric} of direct[i].get(key)){
+            const value=link(number(reading.value,metric),metricLink(run.id,reading.metricId,r.model.id));
+            value.title=metric.definition;
+            cell.append(value,el("small","",run.name));
+          }
+        }
+      }
+      separate.append(grid);
+    }
     const sameClock=clocks.every(Boolean) && clocks[0].runId===clocks[1].runId &&
       clocks[0].metricId===clocks[1].metricId && clocks[0].cohort && clocks[0].cohort===clocks[1].cohort;
     if(clocks.every(Boolean) && !sameClock)body.append(el("p","versus-notice",
       t("The two timing values lack a verified common clock and deployment. Leave them out of speed comparisons.",
         "这两个延迟值未确认使用相同的计时和部署条件，不能直接比较快慢。")));
-    body.append(table,overlap,details);
+    body.append(table,overlap);
+    if(disjoint.length)body.append(separate);
+    body.append(details);
     if(!modal.open)modal.showModal();
     body.scrollTop=0;
   }

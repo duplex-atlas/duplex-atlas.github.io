@@ -13,4 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: python3 scripts/test-discovery.py
       - run: node scripts/check-release.cjs --parent HEAD^ --browser

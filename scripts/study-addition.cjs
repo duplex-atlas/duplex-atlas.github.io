@@ -8,13 +8,15 @@ function median(xs){
   const a=xs.slice().sort((x,y)=>x-y);
   return avg([a[(a.length-1)>>1],a[a.length>>1]]);
 }
-function predict(train,x){
+function evaluate(train,x){
   const rows=train.map(a=>({...a,d:Math.abs(a.source-x)})).sort((a,b)=>a.d-b.d);
-  if(rows.length<3||!rows.some(a=>a.source<=x)||!rows.some(a=>a.source>=x))return null;
+  if(new Set(rows.map(a=>a.family ?? a.lineage)).size<3)return {reason:"too few independent lineages"};
+  if(!rows.some(a=>a.source<=x)||!rows.some(a=>a.source>=x))return {reason:"out of support"};
   const local=rows.filter(a=>a.d<=rows[2].d+1e-9);
   const y=x+median(local.map(a=>a.target-a.source));
-  return y>=0 && y<=100?y:null;
+  return y>=0 && y<=100 ? {prediction:y,neighbors:local.map(a=>a.modelId??a.model)} : {reason:"outside 0–100"};
 }
+const predict=(train,x)=>evaluate(train,x).prediction??null;
 function studyAdditions(diagnostic){
   const {anchors,external}=diagnostic;
   if(!external?.tests.length || external.studies<2)return [];
@@ -48,4 +50,4 @@ function studyAdditions(diagnostic){
       folds:folds.map(f=>({...f,before:round(f.before),after:round(f.after),trainingMean:round(f.trainingMean)}))};
   });
 }
-module.exports={studyAdditions};
+module.exports={studyAdditions,evaluate};

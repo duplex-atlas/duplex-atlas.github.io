@@ -39,7 +39,7 @@ globalThis.atlasVariantFor = (() => {
   // Keep the identity of every underlying checkpoint and submission. These
   // buckets affect presentation only. A named tier does not imply a parameter count.
   register("duplexomni", "DuplexOmni", {
-    avDuplexOmni:{condition:"AV-DuplexBench · default system", conditionZh:"AV-DuplexBench · 默认系统"},
+    avDuplexOmni:{condition:"Native system", conditionZh:"原生系统"},
     duplexOmniSystem:{condition:"DuplexWorld · GPT-6 Astra (medium)", conditionZh:"DuplexWorld · GPT-6 Astra（中推理档）"}
   });
   register("gpt-realtime-unsuffixed", "GPT-Realtime", {
@@ -59,6 +59,11 @@ globalThis.atlasVariantFor = (() => {
   });
   // OpenMOSS reports 3.0 tiers. AmphionLive reports the 3.1 Plus endpoint.
   // The endpoint with no tier in its citation retains its own unknown tier.
+  // A first-party provider lists both tiers. Leave unresolved Qwen3.5 IDs in the archive.
+  // https://help.aliyun.com/en/model-studio/qwen3-5-omni-plus-realtime
+  register("q35FlashRealtime", "Qwen3.5-Omni Realtime", {
+    q35FlashRealtime:{size:"Flash"}, q35PlusRealtime:{size:"Plus"}
+  });
   register("qao30", "Qwen Audio 3.0 Realtime", {
     qao30:{condition:"Tier unreported", conditionZh:"未披露档位"},
     qwen30FlashMoss:{condition:"Flash"}, qwen30PlusMoss:{condition:"Plus"}
@@ -95,7 +100,7 @@ globalThis.atlasVariantFor = (() => {
 
 // Membership is explicit so a new source label cannot silently create a release.
 const atlasReleaseIds = new Set((
-  "grokVtf1 rtAugust25 fActor qwen30PlusMoss qwen30FlashMoss qAudio4Preview synthExpressLive fishLive3 mossLive avDuplexOmni avSeed10 " +
+  "nova25Sonic fullplex1 hydra11 human1 l3voice kame aura q35PlusRealtime grokVtf1 rtAugust25 fActor qwen30PlusMoss qwen30FlashMoss qAudio4Preview synthExpressLive fishLive3 mossLive avDuplexOmni avSeed10 " +
   "amphionLive9b amphionLive4b amphionLive17b amphionLive06b seedDuplex30 gander qAudio31Plus sophon29v2 " +
   "elevenRtMax elevenRtMini rt21mini higgsRt nova2sonic opalCk rtMiniSpeko rtSpeko sophon4Tag sophon4Flash sophon4E2E " +
   "gptlive11 vita15 duplexCascade nem3Api moshikaRl personaRl jMoshi jpMoshi miniOmni2 voilaAutonomous flmAudio " +

@@ -4,6 +4,7 @@ Requires Python 3.10+ and beautifulsoup4. Keep all downloaded HTML in a private 
 The default action compares source observations with the public dataset.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import subprocess
@@ -15,6 +16,33 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPERS = {
+    "adapt": "2609.29217v3",
+    "char": "2609.34461v1",
+    "counsel": "2610.32702v1",
+    "flair": "2603.17837v5",
+    "difflisten": "2610.12214v1",
+    "steerable": "2610.12201v1",
+    "steer": "2609.12623v1",
+    "mpbench": "2609.13076v1",
+    "omniinteract": "2605.26485v1",
+    "codett": "2603.25434v1",
+    "amulti": "2512.14865v1",
+    "heard": "2610.34653v2",
+    "reframe": "2611.01835v3",
+    "pikaia": "2612.10640v1",
+    "cekura": "2612.12131v1",
+    "ermis": "2612.12906v1",
+    "cadence": "2612.16276v1",
+    "midspeech": "2612.14970v1",
+    "aurav1": "2604.04184v1",
+    "kame": "2510.02327v2",
+    "duopaper": "2611.15131v1",
+    "indic": "2609.31967v1",
+    "human1": "2604.23295v3",
+    "tau3": "2603.13686v1",
+    "flexi": "2509.22243v1",
+    "echo": "2609.17360v2",
+    "q38paper": "2609.25611v1",
     "duplexomni": "2606.09186v1",
     "ledger": "2610.27581v1", "apex": "2609.34973v1", "sla": "2605.20755v2",
     "dg": "2610.00316v1", "duplexworld": "2608.10716v1", "videofdb": "2605.30256v2",
@@ -24,6 +52,11 @@ PAPERS = {
     "hallufdb": "2612.08536v1", "realturn": "2612.10891v1", "ellsa": "2612.11226v1", "x2turn": "2608.10878v3",
 }
 SITES = {
+    "hydra": "https://docs.smallest.ai/models/speech-to-speech/benchmarks/performance",
+    "apriel": "https://huggingface.co/ServiceNow-AI/Apriel-Voice-27B-preview",
+    "shizuku": "https://shizuku.ai/en/blog/1/",
+    "hydrapage": "https://smallest.ai/hydra",
+    "tml": "https://thinkingmachines.ai/blog/interaction-models/",
     "videoboard": "https://research.nvidia.com/labs/amri/projects/video-fdb/leaderboard.html",
     "dwdata": "https://duplexworld.github.io/data.js",
 }
@@ -675,7 +708,611 @@ def duplexomni(cache):
                 rows=values("S4.T3", ["Length", "Gemini Lite", "Gemini Live", "Duplex Omni"]))
 
 
-GENERATORS = [duplexomni, memory, agent_work, grounding, audiovisual, worlds, interaction, long_horizon, components,
+def percent(value):
+    return None if value is None else round(100 * value, 8)
+
+
+FDB1 = [SYSTEM, "Synthetic TOR (%)|合成停顿抢话（%）", "Candor TOR (%)|自然停顿抢话（%）",
+        "BC takeover (%)|附和时抢话（%）", "BC frequency (/s)|附和频率（次/秒）", "BC JSD|附和时机 JSD",
+        "Turn TOR (%)|正常交接接话（%）", "Turn reply (s)|交接响应（秒）",
+        "Interrupt TOR (%)|打断接话（%）", "Judge|应答评分", "Interrupt reply (s)|打断响应（秒）"]
+OVERLAP = ["Interrupt|真打断", "Acknowledgment|附和", "Side talk|旁人交谈", "Background|背景人声"]
+RESPONSE = ["Respond (%)|回答（%）", "Resume (%)|继续原话（%）", "Uncertain (%)|不确定（%）",
+            "Unknown (%)|未知（%）", "Stop (s)|停声（秒）", "Reply (s)|响应（秒）"]
+FDB15 = [SYSTEM] + [f"{pair(a)[0]} · {pair(b)[0]}|{pair(a)[1]} · {pair(b)[1]}"
+                    for a in OVERLAP for b in RESPONSE]
+
+
+def fdb1_values(values):
+    if len(values) != 10:
+        raise ValueError("Expected ten FDB v1 observations")
+    return [percent(x) if i in (0, 1, 2, 5, 7) else x for i, x in enumerate(values)]
+
+
+def fdb15_rows(names, cells):
+    # Keep class probabilities separate. The summary 'Behavior' can award
+    # partial credit for Uncertain and is not an observed Resume rate.
+    if len(cells) != 24 or any(len(r) != len(names) + 2 for r in cells):
+        raise ValueError("Expected four six-row blocks")
+    for i, r in enumerate(cells):
+        if not r[1].startswith(("Respond", "Resume", "Uncertain", "Unknown", "Stop", "Resp.")[i % 6]):
+            raise ValueError("Changed overlap endpoint " + r[1])
+    return [[name] + [percent(number(r[j])) if i % 6 < 4 else number(r[j]) for i, r in enumerate(cells)]
+            for j, name in enumerate(names, 2)]
+
+
+def adapt(cache):
+    p = AuthorPaper(cache, "adapt")
+    rows = p.rows("A5.T18", 0)
+    if (len(rows) != 41 or rows[2][:5] != ["Moshi †", "Freeze- Omni †", "Qwen3- Omni +VAD", "MiniCPM-o 4.5", "Duplex Omni"]
+            or rows[4][:3] != ["Fixed 0.48 s", "Fixed 0.64 s", "Fixed 0.96 s"]
+            or not rows[5][0].startswith("(a)") or not rows[16][0].startswith("(b)")):
+        raise ValueError("Review AdaptDuplex training and reference columns")
+    names = ["Moshi †", "Freeze-Omni †", "Qwen3-Omni + VAD", "MiniCPM-o 4.5", "DuplexOmni",
+             "AdaptDuplex · Mixed SFT", "AdaptDuplex · Fixed 0.48 s", "AdaptDuplex · Fixed 0.64 s",
+             "AdaptDuplex · Fixed 0.96 s", "AdaptDuplex · Dynamic", "AdaptDuplex · Joint SFT", "AdaptDuplex · RL"]
+    values = []
+    for j, name in enumerate(names, 2):
+        raw = [r[j].removesuffix(" ‡") for r in rows[6:16]]
+        if j == 7 and not any(raw):
+            continue  # no Mixed SFT observations in part (a)
+        values.append([name] + fdb1_values([number(v) for v in raw]))
+    note = ("One H100 for the native duplex systems. † Reprinted. Qwen uses VAD. Training and window settings are controls."
+            "|原生双工系统使用单张 H100。† 为转引，Qwen 使用 VAD。训练与分块设置为对照。")
+    yield p.add("A5.T18", "adapt-fdb1", "AdaptDuplex · FDB v1", note.replace(
+        "controls.", "controls. Conditional GPT-4o rating (0–5). All DuplexOmni turn delays were negative before clipping to zero."
+    ) + " GPT-4o 在接话后评 0–5 分。DuplexOmni 交接延迟原值全部为负，经截断记为零。", FDB1, values)
+    yield p.add("A5.T18", "adapt-fdb15", "AdaptDuplex · FDB v1.5", note.replace(
+        "controls.", "controls. Class shares exclude the partial credit in Table 1 and retain the printed rounding."
+    ) + " 各类别占比按原表精度展示，不含表 1 对不确定类别的部分计分。", FDB15, fdb15_rows(names, rows[17:]))
+    hum = p.rows("S3.T2", 0)
+    if hum[0][2:] != rows[2][:5] + ["Adapt Duplex"] or [r[1] for r in hum[1:]] != ["ZH", "EN", "ALL"] * 3 + ["ALL"] * 2:
+        raise ValueError("Review HumDial split or system change")
+    yield p.add("S3.T2", "adapt-humdial", "AdaptDuplex · HumDial-FDBench",
+                "ZH and EN are separate recordings. ALL pools them. The final score uses 40% interruption, 40% rejection and 20% delay score. † Cited."
+                "|中、英为不同录音，ALL 为合并结果。原榜总分含打断 40%、拒绝 40%、延迟分 20%。† 为转引。",
+                [SYSTEM] + [f"{code} · {pair(m)[0]}|{code} · {pair(m)[1]}" for m in
+                            ("Interrupt (%)|打断（%）", "Reject (%)|拒绝（%）", "Delay (s)|延迟（秒）")
+                            for code in ("ZH", "EN", "ALL")] + ["Delay score|延迟得分", "Final|原榜总分"],
+                [[name] + [None if r[j] == "NR" else number(r[j]) for r in hum[1:]]
+                 for j, name in enumerate(names[:5] + ["AdaptDuplex"], 2)])
+
+
+def fdb_studies(cache):
+    data = [
+        ("char", "S5.T3", "CharDuplex", "Two training stages. The four comparison vectors repeat the original FDB values."
+         "|两种训练阶段。四组对照数值与 FDB 原表一致。"),
+        ("counsel", "A16.T27", "CounselPlex", "† Domain fine-tune. The plain PersonaPlex row matches the experimental checkpoint. + BC changes the system."
+         "|† 表示领域微调。普通 PersonaPlex 行与实验检查点数值一致。+ BC 为另一实验设置。"),
+        ("steerable", "S3.T1", "SteerablePlex", "Stars mark citations. KAME changes its backend. Unmarked systems were tested by the authors."
+         "|星号表示转引。两组 KAME 后端有别。未标星为作者测试。")
+    ]
+    for key, loc, name, note in data:
+        p = AuthorPaper(cache, key)
+        rows = p.rows(loc, 0)
+        headings = " ".join(rows[0]).lower()
+        if not all(s in headings for s in ("pause", "backchannel", "smooth", "interruption")):
+            raise ValueError(f"Check the FDB section order for {key}")
+        yield p.add(loc, key + "-fdb1", name + " · FDB v1", note, FDB1,
+                    [[label] + fdb1_values(vals) for label, *vals in numeric_rows(rows[2:])])
+    p = AuthorPaper(cache, "flair")
+    rows = p.rows("S5.T3", 2)
+    yield p.add("S5.T3", "flair-fdb1", "FLAIR · FDB v1",
+                "The last two rows switch the thinking token. Takeover rates are already percentages. The authors cite four reference systems."
+                "|末两行改变思考标记。接话率原文为百分比。作者引用四个参照系统。", [SYSTEM] + FDB1[6:],
+                numeric_rows([[re.sub(r" \( .*? \)$", "", r[0]).replace("t h k", "thk")] + r[1:] for r in rows]))
+    p = AuthorPaper(cache, "steer")
+    rows = p.rows("A6.T11", 2)
+    if rows[0][1:] != ["200", "100", "100", "98"]:
+        raise ValueError("Review SteerDuplex denominator")
+    yield p.add("A6.T11", "steer-fdb15", "SteerDuplex · FDB v1.5",
+                "Three training stages. Denominators are 200, 100, 100 and 98 in column order."
+                "|三个训练阶段。分母按列依次为 200、100、100、98。",
+                [SETUP, "Respond (%)|打断回答（%）", "Background (%)|背景恢复（%）",
+                 "Side talk (%)|旁人交谈（%）", "Acknowledgment (%)|附和（%）"], numeric_rows(rows[1:]))
+    p = AuthorPaper(cache, "difflisten")
+    raw = p.rows("S5.T1", 2)
+    main = []
+    for label, c, *tail in raw:
+        nmos, ne = map(number, tail[-2].split(" ± "))
+        dmos, de = map(number, tail[-1].split(" ± "))
+        main.append([label] + fdb1_values(list(map(number, tail[:-2]))) + [number(c), nmos, ne, dmos, de])
+    yield p.add("S5.T1", "listen-fdb1", "DiffuPlex · Listen & Speak · FDB v1",
+                "Official turn rules, Parakeet ASR, GPT-5.6 Luna judge (1–5). Human MOS intervals are reported as 95% half-widths. This study uses a different system from arXiv 2610.17780."
+                "|官方话轮规则，Parakeet 转录，GPT-5.6 Luna 评分（1–5）。人工 MOS 区间列为 95% 区间半宽。与 2610.17780 中的系统不同。",
+                FDB1 + ["Frames/wake|帧/唤醒", "NMOS", "NMOS ±", "DMOS", "DMOS ±"], main)
+    rows = p.rows("A7.T6", 0)
+    yield p.add("A7.T6", "listen-fdb15", "DiffuPlex · Listen & Speak · FDB v1.5",
+                "Paired clean and overlap inputs. The AR backbone is PersonaPlex-RL (Seamless). The study uses GPT-5.6 Luna with the original prompt."
+                "|干净与重叠语音配对。AR 基座为 PersonaPlex-RL（Seamless）。作者使用原提示词和 GPT-5.6 Luna 判定。",
+                FDB15, fdb15_rows(rows[0][2:], rows[1:]))
+
+
+def tml_and_speech(cache):
+    s = BeautifulSoup((cache / "tml.website").read_bytes(), "html.parser")
+    cells = [[clean(c) for c in tr.select("th, td")] for tr in s.select("table tr")]
+    if (len(cells) != 11 or len(cells[1]) != 8 or "V3 Response Quality" not in cells[4][0]
+            or "QIVD" not in cells[5][0] or "Harmbench" not in cells[-1][0]):
+        raise ValueError("Revisit Thinking Machines benchmark table")
+    systems = [v.replace(" -small", "-small") for v in cells[1][1:]]
+    raw = [r[-7:] for r in cells[2:]]
+    results = []
+    for j, name in enumerate(systems):
+        lat, avg, task, video, apr, big, voice, text, refuse = [r[j].rstrip(" *") for r in raw]
+        quality, passed = task.split(" / ")
+        big, _, agent = big.partition(" / ")
+        results.append([name] + list(map(number, [lat, avg, quality.replace(" *", ""), passed, video, apr, big,
+                                                   agent or "-", voice, text, refuse])))
+    yield panel("tml-interaction", SITES["tml"] + "#benchmarks",
+                "Thinking Machines · Interaction models|Thinking Machines · 交互模型",
+                "May 11. TML uses a background agent on FDB v3. QIVD streams raw clips. Audio MultiChallenge baselines come from Scale AI. "
+                "BigBench Audio baselines come from Artificial Analysis, with GPT-Realtime 2 on high. Keep aggregate averages separate."
+                "|5 月 11 日。TML 在 FDB v3 启用后台代理。QIVD 以原视频流测试。Audio MultiChallenge 对照来自 Scale AI，"
+                "BigBench Audio 对照来自 Artificial Analysis，该项 GPT-Realtime 2 使用高思考档。整体均分单列。",
+                [SYSTEM, "FDB v1 reply (s)|FDB v1 交接响应（秒）", "FDB v1.5 average|FDB v1.5 均分",
+                 "FDB v3 quality (%)|FDB v3 口头交付（%）", "FDB v3 Pass@1 (%)", "QIVD (%)", "Audio MultiChallenge APR (%)",
+                 "BigBench Audio (%)", "BigBench + agent (%)|BigBench 加代理（%）", "Voice IFEval (%)|语音 IFEval（%）",
+                 "Text IFEval (%)|文本 IFEval（%）", "Text refusal (%)|文本拒绝率（%）"], results)
+
+    p = AuthorPaper(cache, "midspeech")
+    cells = p.rows("S5.T5", 0)
+    if cells[0][5:8] != ["BFCL Pass", "BFCL Func", "BFCL Arg"] or "Direct, Ours" not in cells[6][0]:
+        raise ValueError("Review the spoken BFCL path and evaluator")
+    values = []
+    for label, params, ram, data, time_value, passed, func, arg, vb, qa in cells[1:]:
+        if "(published)" in label:
+            # FDB v3 figures in the reference row use a different instrument.
+            continue
+        a, b = qa.split(" / ")
+        values.append([label] + [number(t) for t in (passed, func, arg, vb, a, b, time_value.removesuffix(" ms"))])
+    yield p.add("S5.T5", "l3-bfcl", "L3Voice · spoken BFCL v3|L3Voice · 语音 BFCL v3",
+                "240 synthesized items on one L4. The comparison from the VoiceChat paper uses FDB v3 and a different VoiceBench subset count, so it is left in the original reference."
+                "|单张 L4 上的 240 个合成语音任务。VoiceChat 参照行使用 FDB v3 且 VoiceBench 子集数量不同，仅保留在论文中。",
+                [SYSTEM, "BFCL Pass@1 (%)", "BFCL function (%)|BFCL 函数（%）", "BFCL argument (%)|BFCL 参数（%）",
+                 "VoiceBench · 6 (%)|VoiceBench 六项（%）", "OpenBookQA (%)", "AdvBench (%)", "L4 latency (ms)|L4 延迟（毫秒）"], values)
+    values = []
+    for label, mode, exact, latency in p.rows("S5.T6", 2)[:2]:
+        count, total = map(int, exact.split(" ", 1)[0].split("/"))
+        n, unit, rest = latency.split(" ", 2)
+        if rest != "med. E2E-TTFA" or unit not in {"ms", "s"}:
+            raise ValueError("Check first-audio clock")
+        values.append([mode, count, total, number(n) / (1000 if unit == "ms" else 1)])
+    yield p.add("S5.T6", "l3-ttfa", "L3Voice · local self-test|L3Voice · 本机自测",
+                "Median end-to-end first audio in the Apple Silicon self-test. The separate VPIO mute bound is a device intervention."
+                "|Apple Silicon 自测中端到端首音中位数。独立的 VPIO 静音上界描述设备行为。",
+                [SETUP, "Exact|完全正确", "Total|总数", "Median TTFA (s)|首音中位数（秒）"], values)
+
+    p = AuthorPaper(cache, "cadence")
+    c = p.rows("S2.T1", 0)
+    if [r[0] for r in c[1:]] != ["Bandwidth (Mbps)", "RTT (ms)", "Jitter (ms)", "Barge-in TTFR (ms)"]:
+        raise ValueError("Check Cadence network profiles")
+    yield p.add("S2.T1", "cadence-barge", "Cadence · barge-in delivery|Cadence · 打断后的播放延迟",
+                "TTFR runs from the interaction trigger to playback. Four network profiles illustrate the delivery effect on the same workload."
+                "|TTFR 从触发交互计至开始播放。四种网络条件用于观察相同工作负载下传输的影响。",
+                ["Profile|网络条件", "Mbps", "RTT (ms)|往返（毫秒）", "Jitter (ms)|抖动（毫秒）", "TTFR (ms)|首次播放（毫秒）"],
+                numeric_rows([list(col) for col in list(zip(*c, strict=True))[1:]]))
+
+
+def additional_benchmarks(cache):
+    p = AuthorPaper(cache, "omniinteract")
+    yield p.add("S4.T4", "omni-nested", "OmniInteract · nested questions|OmniInteract · 嵌套提问",
+                "120 streaming video pairs. NCCS combines correctness on the inner and outer requests. Misses are counts."
+                "|120 对流式视频提问。NCCS 合并内外问题正确性。漏答列为数量。",
+                [SYSTEM, "NCCS", "Inner IA-QTF1|内层 IA-QTF1", "Outer IA-QTF1|外层 IA-QTF1", "Outer missed|外层漏答", "Pairs|对数"],
+                numeric_rows([r[:-1] + r[-1].split(" / ") for r in p.rows("S4.T4")]))
+    yield p.add("S4.T5", "omni-spill", "OmniInteract · interruptions|OmniInteract · 打断",
+                "Partial answer quality and conditional spill use different scales. Shorter spill can accompany silence."
+                "|部分回答质量与条件溢出使用不同量纲。更短的越界发声可能伴随更多沉默。",
+                [SYSTEM, "No output (%)|无输出（%）", "PAQ", "Spill (%)|越界（%）", "Spill (s)|越界时长（秒）"],
+                numeric_rows([[c.removesuffix("%") for c in row] for row in p.rows("S4.T5")]))
+    yield p.add("A1.T2", "omni-categories", "OmniInteract · online QA|OmniInteract · 在线问答",
+                "TP is a weighted sum. Category counts and global scores use the authors’ timing and quality rule."
+                "|TP 为加权和。各类别及整体分数均按原评测计时和质量规则计算。",
+                [SYSTEM, "Category|类别", "TP", "FP", "FN", "Precision|精确率", "Recall|召回率", "IA-QTF1"],
+                numeric_rows(expand_labels(p.rows("A1.T2"), 8), 2))
+    p = AuthorPaper(cache, "mpbench")
+    raw = p.rows("S4.T3", 2)
+    results = []
+    for row in raw:
+        if len(row) == 1:
+            setup = row[0]
+        else:
+            # arXiv's phantom leading zeros in some cells are padding.
+            results.append([row[0], setup] + [number(v.removeprefix("0 ")) for v in row[1:]])
+    yield p.add("S4.T3", "mp-participant", "MP-Bench · joining a conversation|MP-Bench · 加入多人对话",
+                "Separate speaker understanding, discussion and a turn-based game. The study reports a latency for each task."
+                "|分开报告说话人理解、讨论和轮流游戏。三个任务分别计时。",
+                [SYSTEM, SETUP, "Understanding (%)|理解（%）", "Name (%)|说话人姓名（%）", "QA (s)|理解耗时（秒）",
+                 "Discussion TT (%)|讨论轮换（%）", "Discussion appropriate (%)|讨论得当（%）", "Discussion (s)|讨论耗时（秒）",
+                 "Game TT (%)|游戏轮换（%）", "Game appropriate (%)|游戏得当（%）", "Game (s)|游戏耗时（秒）"], results)
+    yield p.add("S6.T5", "mp-prompt", "MP-Bench · prompt intervention|MP-Bench · 提示词对照",
+                "A prompt that explicitly mentions multiple participants is paired with the default system. Default rows repeat Table 3."
+                "|明确多人场景的提示词与默认系统配对，默认行重复表 3。",
+                [SETUP, "Understanding (%)|理解（%）", "Discussion appropriate (%)|讨论得当（%）",
+                 "Game TT (%)|游戏轮换（%）", "Game appropriate (%)|游戏得当（%）"], skip=2)
+    p = AuthorPaper(cache, "amulti")
+    cleaned = [[re.split(r" \[ 43 \]| 1 1 1 These models", r[0])[0]] + r[1:] for r in p.rows("S3.T2", 2)]
+    yield p.add("S3.T2", "audio-multi", "Audio MultiChallenge · natural speech|Audio MultiChallenge · 真实语音",
+                "Keep output modality and thinking setting. The original evaluation separates recordings from previous speech-synthesis tests."
+                "|保留输出模态与思考档。原评测区分真人录音和此前的语音合成测试。",
+                [SYSTEM, "Output|输出", "APR (%)", "ARS (%)", "IM (%)", "IR (%)", "SC (%)", "VE (%)"], numeric_rows(cleaned, 2))
+
+    p = AuthorPaper(cache, "cekura")
+    ci = []
+    for label, passed, bounds, single, outcome, tool in p.rows("A2.T4"):
+        lo, hi = bounds.strip("[]").split(", ")
+        ci.append([label] + list(map(number, [passed, lo, hi, single, outcome, tool])))
+    yield p.add("A2.T4", "cekura-paper", "Cekura Bench · repeated calls|Cekura Bench · 重复通话",
+                "Paper cohort of 82 scenarios, 246 calls per system, 237 with a tool check. Pass³ requires all three successes. The live CK-Task board uses another workload."
+                "|论文每个系统 82 个场景、246 次通话，其中 237 次核对工具。Pass³ 要求三次都成功。线上 CK-Task 的任务集不同。",
+                [SYSTEM, "Pass³ (%)", "95% low|95% 下界", "95% high|95% 上界", "Call pass (%)|单次通过（%）",
+                 "Judged outcome (%)|目标达成（%）", "Tool check (%)|工具核对（%）"], ci)
+    yield p.add("A2.T5", "cekura-paper-timing", "Cekura Bench · call diagnostics|Cekura Bench · 通话诊断",
+                "Silence counts calls with at least 10 seconds of agent silence. Costs are paper estimates."
+                "|沉默指代理至少沉默 10 秒的通话占比。费用为论文估计。",
+                [SYSTEM, "Silence (%)|沉默（%）", "Median reply (s)|响应中位数（秒）", "USD/success|美元/成功"],
+                numeric_rows([[r[0], r[1], r[2], r[3].replace("n/a", "-")] for r in p.rows("A2.T5")]))
+    yield p.add("A2.T9", "cekura-fields", "Cekura Bench · field errors|Cekura Bench · 字段错误",
+                "Counts across calls. A call may contain multiple field errors. Only ten systems are tabulated."
+                "|按字段计数，一次通话可能有多次错误。原表仅列十个系统。",
+                [SYSTEM, "Wrong value|值错误", "Required missing|缺少必填项", "Extra field|多余字段", "Caller name|来电人姓名错误"])
+    yield p.add("A2.T10", "cekura-invocations", "Cekura Bench · tool errors|Cekura Bench · 调用错误",
+                "Missing and unexpected calls are counted separately. The last column refers to the most affected field."
+                "|漏调和意外调用分开统计。末列给出问题最多的字段。",
+                [SYSTEM, "Missing call|漏调", "Unexpected|意外调用", "Field (count)|字段（次数）"],
+                [[name, number(a), number(b), field] for name, a, b, field in p.rows("A2.T10")])
+    p = AuthorPaper(cache, "codett")
+    rows = []
+    # In the HTML conversion the four-history models have their names on
+    # the last line of each block, unlike conventional top-aligned rowspan.
+    pending = []
+    for row in p.rows("S4.T2", 2):
+        if len(row) == 1 and not pending:
+            kind = row[0]
+            continue
+        pending.append(row[1:])
+        if row[0]:
+            if [r[0] for r in pending] not in (["0"], ["0", "1", "3", "5"]):
+                raise ValueError("Changed CoDeTT history grouping")
+            rows.extend([[row[0], kind] + r for r in pending])
+            pending = []
+    if pending:
+        raise ValueError("Missing CoDeTT system")
+    yield p.add("S4.T2", "codett-decisions", "CoDeTT · turn decisions|CoDeTT · 话轮决策",
+                "Decision accuracy by input, language and number of history turns. The test does not measure the time to stop playback."
+                "|按输入、语言与历史轮数报告决策准确率。该测试未测实际停播时间。",
+                [SYSTEM, "Input|输入", "History|历史轮数"] + [
+                    f"{lang} · {pair(m)[0]} (%)|{lang} · {pair(m)[1]}（%）" for lang in ("ZH", "EN")
+                    for m in ("Maintain|继续", "Stop & listen|停下听", "Take over|接话", "Dismiss|忽略", "Average|均分")],
+                numeric_rows(rows, 2))
+    p = AuthorPaper(cache, "pikaia")
+    yield p.add("S5.T2", "chord-turnbench", "Pikaia Chord · TurnBench v1",
+                "Selected Test results and one Dev row in the paper. Detection delays and ranks are specific to v1. Keep the later TurnBench protocol separate."
+                "|论文选列的测试集成绩及一条开发集记录。检测延迟与排名只适用于 v1，与新版 TurnBench 分开。",
+                [SYSTEM] + [f"{t} · {pair(m)[0]}|{t} · {pair(m)[1]}" for t in ("EOT", "INT") for m in
+                            ("Rank|排名", "Recall|召回率", "FPR|假阳性率", "p50 (ms)|中位数（毫秒）")],
+                [[r[0]] + [None if v == "NR" else number(v.removeprefix("#")) for v in r[1:]] for r in p.rows("S5.T2", 2)])
+    p = AuthorPaper(cache, "heard")
+    yield p.add("S3.T4", "heard-ready", "Heard Enough to Act · early calls|Heard Enough to Act · 提前调用",
+                "Turn-level triggering rule. A tool-ready decision and the correctness of its arguments are separate endpoints."
+                "|按轮触发。判断是否就绪与工具参数正确性是不同指标。",
+                [SETUP, "Decision from|判定依据", "Fired|触发数", "Precision|精确率", "Recall|召回率", "F1"], labels=2)
+    yield p.add("S3.T5", "heard-payload", "Heard Enough to Act · call quality|Heard Enough to Act · 调用质量",
+                "Input source and formatter are part of the pipeline. ID is in-domain. τ² is the external evaluation."
+                "|输入来源和格式化器属于系统配置。ID 为域内，τ² 为外部测试。",
+                [SETUP, "Input|输入", "Formatter|格式化器", "ID · EM", "ID · Tool", "ID · Arg", "τ² · EM", "τ² · Tool", "τ² · Arg"],
+                skip=2, labels=3)
+    p = AuthorPaper(cache, "reframe")
+    yield p.add("S4.T2", "reframe-efficiency", "ReFrame · compute and fidelity|ReFrame · 计算量与保真度",
+                "1,225 recordings. Changes are relative to each dense baseline. GPU savings do not imply a proportional latency change."
+                "|1,225 条录音。各项相对各自稠密基线测量。GPU 用量节省比例不能直接用作延迟折算比例。",
+                [SYSTEM, SETUP, "GPU saved (%)|GPU 节省（%）", "Share (%)|占比（%）", "Non-PAD text (%)|非填充文本（%）",
+                 "Audio diff. (%)|音频差异（%）", "CB Δ (%)", "WER Δ (%)", "SNR (dB)", "SI-SDR (dB)"],
+                numeric_rows([[v.removesuffix("%") for v in r] for r in expand_labels(p.rows("S4.T2"), 10)], 2))
+    p = AuthorPaper(cache, "ermis")
+    yield p.add("S8.T12", "ermis-v1", "Ermis Voice · FDB v1",
+                "Compare waiting-phrase policies on telephone audio. Pause is printed as one fraction with no separate Candor column. Reference rows are not rerun as the telephone system."
+                "|比较电话音频中等待短语开关。停顿仅列一项比例，未单列 Candor。参照行与电话系统测试设置不同。",
+                [SYSTEM, "Setup|硬件与音频", "Pause TOR|停顿抢话率", "BC TOR|附和抢话率", "Turn TOR|接话率", "Interrupt TOR|打断接话率"],
+                numeric_rows([[r[0].removesuffix(" b"), r[1]] + [v.removesuffix(" a") for v in r[2:]]
+                              for r in p.rows("S8.T12", 2)], 2))
+    yield p.add("S12.T17", "ermis-v3", "Ermis Voice · FDB v3",
+                "100 recordings with Gemini 2.5 Flash behind the telephone pipeline. The interrupt rate is 46/99. The first four rows are comparisons."
+                "|电话系统后接 Gemini 2.5 Flash，100 条录音。打断率分母为 99（46/99）。前四行为参照。",
+                [SYSTEM, "Pass@1", "Interrupt (%)|打断（%）", "Latency (s)|延迟（秒）", "Tool selection|工具选择"],
+                numeric_rows([[n, a, b.split("%")[0], c.removesuffix(" s"), d] for n, a, b, c, d in p.rows("S12.T17")]))
+
+    p = AuthorPaper(cache, "kame")
+    raw = p.rows("S4.T2", 0)
+    if raw[2][0] != "KAME (Ours)" or not all(r[0].startswith("w/ ") for r in raw[3:5]):
+        raise ValueError("Review KAME backend identification")
+    yield p.add("S4.T2", "kame-mt", "KAME · spoken MT-Bench|KAME · 语音 MT-Bench",
+                "Two turns per item in selected domains. The authors say zero median delay includes answers that began before question end."
+                "|选定领域的双轮语音题。作者说明延迟中位数为零的情况含问题结束前已开始回答。",
+                [SYSTEM, "Reasoning|推理", "STEM", "Humanities|人文", "Average|平均", "Median (s)|中位数（秒）"],
+                numeric_rows([[r[0].replace("w/ ", "KAME · ")] + r[1:] for r in raw[1:] if r[0] != "KAME (Ours)"]))
+    p = AuthorPaper(cache, "aurav1")
+    for loc, key, name, sizes in [("S6.T1", "stream", "StreamingBench", [11, 5, 5]),
+                                  ("S6.T2", "ovo", "OVO-Bench", [7, 4, 4])]:
+        heads, parts, *raw = p.rows(loc, 0)
+        titles = [f"{category} · {sub} (%)" for category, width, start in zip(
+            heads[1:-1], sizes, (0, sizes[0], sum(sizes[:2])), strict=True) for sub in parts[start:start + width]]
+        yield p.add(loc, "aura-" + key, "AURA · " + name,
+                    "Visual streaming evaluation by the AURA authors. Input and prompting can differ from other implementations."
+                    "|AURA 作者报告的流式视觉评测。不同实现的输入方式与提示词可能不同。",
+                    [SYSTEM] + titles + ["All (%)|总体（%）"], numeric_rows([r for r in raw if len(r) > 1]))
+    if [int(t.get("colspan", 1)) for t in p.page.find(id="S6.T3").select("tr")[0].select("td,th")] != [1, 4, 1, 4, 1, 1, 1]:
+        raise ValueError("Review OmniMMI header alignment")
+    rows = [[None if v == "✗" else number(v) for v in r[1:]] for r in p.rows("S6.T3", 2) if len(r) > 1]
+    names = [r[0] for r in p.rows("S6.T3", 2) if len(r) > 1]
+    yield p.add("S6.T3", "aura-omnimmi", "AURA · OmniMMI",
+                "PA is absent for systems marked with a cross. Retain the authors’ reported average."
+                "|叉号表示未给出 PA，保留作者报告的总体值。",
+                [SYSTEM, "SG · 1 (%)", "SG · 2 (%)", "SG · 3 (%)", "SG · Avg (%)", "AP (%)",
+                 "MD · 1 (%)", "MD · 2 (%)", "MD · 3 (%)", "MD · Avg (%)", "SI (%)", "PA (%)", "All (%)|总体（%）"],
+                [[n] + r for n, r in zip(names, rows, strict=True)])
+
+    p = AuthorPaper(cache, "duopaper")
+    report = clean(p.page.find(id="S7.SS1"))
+    # The source is prose. Cross-check the independently reported aggregate
+    # against the only possible six binary counts at the stated precision.
+    checks, n, k, hits, rate = re.search(
+        r"Of (\d+) checks \((\d+) cases × (\d+) criteria\), (\d+) passed \(([\d.]+)%\)", report).groups()
+    checks, n, k, hits, rate = int(checks), int(n), int(k), int(hits), float(rate)
+    perfect = int(re.search(r"passed all (\d+) checks on language adherence", report)[1])
+    emotion = float(re.search(r"body language in ([\d.]+)%", report)[1])
+    sync = float(re.search(r"aligned with speech in ([\d.]+)%", report)[1])
+    answer, correct, total = re.search(r"reached ([\d.]+)% \((\d+)/(\d+)\)", report).groups()
+    def recover(pct):
+        values = [j for j in range(n + 1) if round(100 * j / n, 1) == pct]
+        if len(values) != 1:
+            raise ValueError("Ambiguous rounded percentage in Duo")
+        return values[0]
+    if (n != int(total) or n * k != checks or k != 6 or perfect != n * 3 or
+            round(hits * 100 / checks, 1) != rate or recover(float(answer)) != int(correct) or
+            int(correct) + recover(emotion) + recover(sync) + perfect != hits):
+        raise ValueError("Duo evaluation no longer reconciles")
+    yield p.add("S7.SS1", "duo-human", "Duo v1 · human evaluation|Duo v1 · 人工评测",
+                "Six binary checks per replayed interaction. The authors report all language, intelligibility and identity checks passed. The section does not identify a particular public checkpoint."
+                "|每次回放评六项。语言遵循、可懂度、视觉身份稳定性均全部通过。该节未指明对应的公开权重版本。",
+                [SYSTEM, "Cases|案例", "Checks|判定", "Passed|通过", "All (%)|整体（%）", "Responsive (%)|回应切题（%）",
+                 "Language (%)|语言遵循（%）", "Intelligible (%)|可懂（%）", "Identity (%)|视觉身份稳定（%）",
+                 "Lip sync (%)|口型同步（%）", "Emotion match (%)|声画情绪一致（%）"],
+                [["Duo v1", n, checks, hits, rate, float(answer), 100, 100, 100, sync, emotion]])
+
+    p = AuthorPaper(cache, "indic")
+    rows = [[name, language, *values] for language, name, *values in
+            numeric_rows(expand_labels(p.rows("S5.T2", 2), 11), labels=2)]
+    if len(rows) != 45 or len(set((x[0], x[1]) for x in rows)) != 45 or sum(x[0] == "Human" for x in rows) != 10:
+        raise ValueError("Unexpected language coverage in IndicFDB v1")
+    hindi = [[name.removesuffix(" (ours)"), "Hindi", *vs] for name, *vs in
+             numeric_rows(AuthorPaper(cache, "human1").rows("S5.T4", 2))]
+    if hindi != [r for r in rows if r[1] == "Hindi"]:
+        raise ValueError("Check the Hindi replication and its publication date")
+    yield p.add("S5.T2", "indicfdb", "IndicFDB · 10 languages|IndicFDB · 10 种语言",
+                "35 system–language pairs plus human references. The Hindi rows match Human-1 Table 4. Short listener sounds and takeovers are detected by voice activity, with distinct thresholds. Both clocks measure a response."
+                "|35 个系统与语言组合，另列人类对照。印地语与 Human-1 表 4 逐格一致。用语音活动和不同阈值识别简短附和及抢话。两列时间均测量响应。",
+                [SYSTEM, "Language|语言", "Pause success (%)|停顿等待成功（%）", "Turn success (%)|交接成功（%）",
+                 "Turn reply (s)|交接响应（秒）", "BC without takeover (%)|附和场景未抢话（%）", "BC JSD|附和时机 JSD",
+                 "BC frequency (/s)|附和频率（次/秒）", "Interruption reply (%)|打断后应答（%）",
+                 "Interruption reply (s)|打断响应（秒）", "Answer rating|应答评分"], rows)
+
+    p = AuthorPaper(cache, "tau3")
+    models = {r[0]: r[1] for r in p.rows("S4.T3")}
+    tasks, turns = [], []
+    for i, row in enumerate(p.rows("S5.T6", 2)[:-1]):
+        if i % 3 == 0:
+            domain, provider, _, a, b = row
+        else:
+            provider, a, b = row
+        tasks.append([models[provider], domain, *[number(v.split("%")[0]) for v in (a, b)]])
+    for domain, provider, *vs in expand_labels(p.rows("A8.T15", 3), 13):
+        if any(not v.endswith("s" if j < 3 else "%") for j, v in enumerate(vs)):
+            raise ValueError("Unexpected latency or percentage unit in tau-Voice")
+        turns.append([models[provider], domain, *[number(v[:-1]) for v in vs]])
+    if len(tasks) != 12 or [r[:2] for r in tasks] != [r[:2] for r in turns]:
+        raise ValueError("Original tau-Voice changed domains or endpoints")
+    prefix = [SYSTEM, "Domain|领域"]
+    yield p.add("S5.T6", "tau-original-tasks", "τ-Voice · original tasks|τ-Voice · 原版任务",
+                "Voice pass@1. Provider names use Table 3. The paper reports a separate text baseline and changes relative to it."
+                "|语音任务单次成功率。按表 3 关联模型名，原文另列文本基线及相对变化。",
+                prefix + ["Clean (%)|干净（%）", "Realistic (%)|真实环境（%）"], tasks)
+    yield p.add("A8.T15", "tau-original-turns", "τ-Voice · original interactions|τ-Voice · 原版交互分项",
+                "Appendix H. Clean and realistic speech are split where available. The other columns use realistic speech. Reply and yield have distinct clocks."
+                "|附录 H。分别列出干净与真实语音，未标条件的列均为真实语音。响应和让出话轮分别计时。",
+                prefix + ["Clean reply (s)|干净响应（秒）", "Realistic reply (s)|真实响应（秒）", "Yield (s)|让出话轮（秒）",
+                          "Clean response (%)|干净应答（%）", "Realistic response (%)|真实应答（%）", "Yield (%)|让出话轮（%）",
+                          "Clean interruption (%)|干净抢话（%）", "Realistic interruption (%)|真实抢话（%）",
+                          "Backchannel (%)|用户附和（%）", "Vocal tic (%)|口头习惯音（%）", "Non-directed (%)|非指向语音（%）"], turns)
+
+    p = AuthorPaper(cache, "flexi")
+    note = ("Rates are fractions of one. Inserted silences and event definitions are specific to FLEXI. The Gemini endpoint is not named."
+            "|比例按 0 到 1 记录。FLEXI 在音频中插入静默，事件规则独立。Gemini 端点未注明。")
+    yield p.add("S3.T2", "flexi-turn", "FLEXI · turn taking and pauses|FLEXI · 交接与停顿", note,
+                [SYSTEM, "Turn TOR|正常接话率", "Reply (s)|响应（秒）", "Early start|过早接话率", "Pause TOR|停顿抢话率"], skip=2)
+    yield p.add("S3.T3", "flexi-interrupt", "FLEXI · interruptions|FLEXI · 双向打断", note,
+                [SYSTEM, "Termination|停声率", "Termination (s)|停声（秒）", "Topic shift /5|话题切换 /5",
+                 "Emergency TOR|紧急介入率", "Emergency detection /5|紧急检测 /5"], skip=2)
+    yield p.add("S3.T4", "flexi-bc", "FLEXI · backchannels|FLEXI · 双向附和",
+                "Coherence is a count ratio conditional on yielding. The 0/0 entry has no denominator and supplies no success rate."
+                "|连贯性在已让出话轮的样本上以计数比报告，0/0 没有分母，不形成成功率。",
+                [SYSTEM, "Yield on BC|听到附和让出率", "Coherence|连贯计数", "Agent takeover|附和场景抢话率",
+                 "BC rate|附和率", "BC JSD|附和时机 JSD"],
+                [[r[0], number(r[1]), r[2], *map(number, r[3:])] for r in p.rows("S3.T4", 2)])
+
+    p = AuthorPaper(cache, "echo")
+    r = p.rows("S3.T5")
+    if not r[5][0].startswith("Three-way role prediction"):
+        raise ValueError("Missing split between binary and three-class ECHO")
+    yield p.add("S3.T5", "echo-binary", "ECHO · paired turn decisions|ECHO · 成对话轮决策",
+                "Binary actions only. The written contexts, native decision windows and forced alignment differ from an end-to-end spoken interruption. The appendix of the table gives a separate three-class reference."
+                "|仅列二元决策。改写上下文、模型判断窗口与强制对齐均与端到端语音打断有别。表尾另有三分类参照。",
+                [SYSTEM, "Yield on interruption (%)|被打断让出（%）", "Keep on BC (%)|附和保持（%）", "Keep on other talk (%)|他人说话保持（%）",
+                 "Macro (%)|宏平均（%）", "Overall (%)|全体（%）", "PASR I-B (%)", "PASR I-O (%)", "PKC B-O (%)"], numeric_rows(r[:5]))
+    p = AuthorPaper(cache, "q38paper")
+    yield p.add("S7.T9", "q38-api-efficiency", "Qwen3.8-Omni-Flash · API efficiency|Qwen3.8-Omni-Flash · API 效率",
+                "First-token and first-chunk times for fixed input durations. Streaming throughput does not measure the decision to yield the floor."
+                "|固定输入时长下的首个词元和首个分块时间。吞吐量不衡量停声让出话轮的决策。",
+                ["Input|输入", "Duration (s)|时长（秒）", "Text TPS|文本词元每秒", "TTFT (ms)|首词元（毫秒）",
+                 "TTFC (ms)|首分块（毫秒）", "Generation RTF|生成实时率"])
+
+
+# Sierra publishes the task scores and the interaction outcomes in the same
+# submission. Import only numeric results and explicit evaluation identifiers.
+SIERRA_REVISION = "d92229001ad574251e4696545abcae1e74c3edaf"
+SIERRA_FOLDER = "web/leaderboard/public/submissions/"
+SIERRA_WEB = "https://github.com/sierra-research/tau2-bench/tree/" + SIERRA_REVISION + "/" + SIERRA_FOLDER
+SIERRA_RAW = "https://raw.githubusercontent.com/sierra-research/tau2-bench/" + SIERRA_REVISION + "/" + SIERRA_FOLDER
+
+
+def sierra_ids(folder):
+    ids = json.loads((folder / "manifest.json").read_bytes())["voice_submissions"]
+    if not ids or len(set(ids)) != len(ids) or any(not re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*", key) for key in ids):
+        raise ValueError("Unexpected submission identifier")
+    return ids
+
+
+def fetch_sierra(cache):
+    folder = cache / "tau-data"
+    folder.mkdir(exist_ok=True)
+
+    def read(key):
+        url = SIERRA_RAW + (key + "/submission.json" if key else "manifest.json")
+        name = key or "manifest"
+        try:
+            with urlopen(Request(url, headers={"User-Agent": "Duplex Atlas review"}), timeout=40) as r:
+                raw = r.read(4000001)
+        except OSError:
+            raw = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
+                                           "--proto", "=https", "--retry", "3", "--retry-all-errors", "--max-time", "40", url])
+        if len(raw) > 4000000 or not isinstance(json.loads(raw), dict):
+            raise ValueError("Unexpected submission format")
+        tmp = folder / (name + ".next")
+        tmp.write_bytes(raw)
+        tmp.replace(folder / (name + ".json"))
+
+    print("Checking Sierra voice submissions at", SIERRA_REVISION, flush=True)
+    read("")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(read, sierra_ids(folder)))
+    (folder / "sha.txt").write_text(SIERRA_REVISION, encoding="ascii")
+
+
+def tau_interactions(cache):
+    folder = cache / "tau-data"
+    if (folder / "sha.txt").read_text("ascii").strip() != SIERRA_REVISION:
+        raise ValueError("Fetch the frozen Sierra revision first")
+    config = dict(tick_duration_sec=0.2, no_yield_window_sec=2, backchannel_yield_window_sec=1,
+                  vocal_tic_yield_window_sec=1, non_directed_yield_window_sec=1,
+                  vocal_tic_response_window_sec=2, non_directed_response_window_sec=2)
+    metrics = ["response_latency_mean", "yield_latency_mean", "response_rate", "yield_rate",
+               "agent_interruption_rate", "selectivity_backchannel", "selectivity_vocal_tic", "selectivity_non_directed"]
+    counts = ["n_simulations", "response_total", "yield_total", "agent_interrupts_count",
+              "backchannel_total", "vocal_tic_total", "non_directed_total"]
+    header = [SYSTEM, "Submission|提交", "Domain|领域"]
+    all_results, exposures, settings = [], [], []
+    for key in sierra_ids(folder):
+        record = json.loads((folder / (key + ".json")).read_bytes())
+        it, method, voice = record["interaction_metrics"], record["methodology"], record["voice_config"]
+        if it["version"] != "1.0" or it["config"] != config:
+            raise ValueError("New interaction scoring version at " + key)
+        for col in counts:
+            if it["overall"]["counts"][col] != sum(r["counts"][col] for r in it["domains"].values()):
+                raise ValueError("Check total exposure for " + key)
+        prefix = [record["model_name"], key]
+        settings.append(prefix + [voice["model"], method.get("evaluation_date") or "—", method["user_simulator"],
+                                  record.get("reasoning_effort") or "—", method["tau2_bench_version"],
+                                  it["overall"]["counts"]["n_simulations"]])
+        for domain, item in [("Overall", it["overall"]), *it["domains"].items()]:
+            values = [item[k] for k in metrics]
+            for j, value in enumerate(values):
+                if value is None:
+                    if j < 5 or item["counts"][counts[j - 1]] != 0:
+                        raise ValueError("Unexpected empty outcome at " + key)
+                elif value < 0 or (j in (2, 3, 5, 6, 7) and value > 1):
+                    raise ValueError("Check score units at " + key)
+            all_results.append(prefix + [domain] + values)
+            exposures.append(prefix + [domain] + [item["counts"][k] for k in counts])
+    yield panel("tau-voice-events", SIERRA_WEB, "τ-Voice · interaction outcomes|τ-Voice · 交互分项",
+                "Original voice track, version 1.0 event rules. Read each submission separately. Rates are fractions. The raw agent interruption rate may exceed one. Each overall row comes directly from its submission."
+                "|原版语音赛道，事件规则 1.0。各次提交单列。比例为小数，系统打断频率可能大于 1。合计行直接来自提交文件。",
+                header + ["Reply mean (s)|平均应答（秒）", "Yield mean (s)|平均让出（秒）", "Response|应答率",
+                          "Yield|让出率", "Interruption frequency|系统打断频率", "BC correct|附和正确率",
+                          "Tic correct|习惯音正确率", "Non-directed correct|非指向语音正确率"], all_results)
+    yield panel("tau-voice-counts", SIERRA_WEB, "τ-Voice · event counts|τ-Voice · 事件计数",
+                "Reported exposures. A missing backchannel result with zero events has no denominator. Sums across domains are checked within each submission."
+                "|各提交记录的事件数。附和事件为零时，附和正确率缺少分母。每次提交都核对各领域计数之和。",
+                header + ["Simulations|模拟数", "Response trials|应答事件", "Yield trials|让出事件", "Agent interruptions|系统打断次数",
+                          "BC events|附和事件", "Vocal tics|习惯音事件", "Non-directed|非指向语音事件"], exposures)
+    yield panel("tau-voice-conditions", SIERRA_WEB, "τ-Voice · tested settings|τ-Voice · 受测设置",
+                "As submitted, including backend or reasoning level when given. Check the methodology field in each submission for simulator overrides, custom pipelines and domain coverage. Benchmark code versions and track names are independent."
+                "|保留提交中给出的后端或推理设置。模拟用户覆盖、定制流程及领域需同时核对提交的 methodology。评测代码版本与赛道版本分别记录。",
+                [SYSTEM, "Submission|提交", "Endpoint|端点", "Evaluated|评测日期", "User simulator|模拟用户",
+                 "Reasoning or backend|推理档或后端", "Code version|代码版本", "Simulations|模拟数"], settings)
+
+
+def latest_sources(cache):
+    yield from tau_interactions(cache)
+
+    def page(key):
+        return BeautifulSoup((cache / (key + ".website")).read_bytes(), "html.parser")
+
+    def cells(doc, i):
+        return [[clean(c) for c in row.select("td,th")] for row in doc.select("table")[i].select("tr")]
+
+    shizuku = page("shizuku")
+    main = cells(shizuku, 0)
+    names = [n.replace("- ", "-") for n in main[0][1:]]
+    by_metric = [[number(s.removesuffix("%")) for s in r[-4:]] for r in main[1:]]
+    yield panel("shizuku-fig1", SITES["shizuku"] + "#fig-1", "Shizuku · Japanese summary|Shizuku · 日语汇总",
+                "Figure 1 reports early starts and takeovers. The separate Figure 7 uses success rates. Its 83% for LLM-jp on pauses and the 18% takeover here differ by a rounding point. Keep the reported values."
+                "|图 1 报告过早开口与抢话，图 7 另报成功率。LLM-jp 停顿场景的 83% 与此处 18% 互补时相差一个百分点，两处保留原值。",
+                [SYSTEM, "Early (%)|早开口（%）", "Pause takeover (%)|停顿抢话（%）", "BC silence (%)|附和停声（%）",
+                 "Stop within 2 s (%)|两秒内停声（%）", "Side reply (%)|回应旁人（%）", "Background reply (%)|回应背景音（%）",
+                 "Reply /5|应答 /5", "Interruption topic (%)|打断切题（%）", "Relevance /10|相关 /10",
+                 "Naturalness /10|自然 /10", "Multi-turn QA (%)|多轮问答（%）", "Lookup (%)|联网问答（%）",
+                 "No lookup (%)|无检索问答（%）"], [[n, *col] for n, col in zip(names, zip(*by_metric), strict=True)])
+    groups = [series.select(".vbar") for series in shizuku.select("#fig-7 .panel")]
+    labels = [v["title"].rsplit(" ", 1)[0] for v in groups[0]]
+    if labels[:4] != names or len(labels) != 6 or any([v["title"].rsplit(" ", 1)[0] for v in group] != labels for group in groups):
+        raise ValueError("Reconcile Japanese systems and chart order")
+    values = [[number(clean(v).removesuffix("%")) for v in group] for group in groups]
+    yield panel("shizuku-fig7", SITES["shizuku"] + "#fig-7", "Shizuku · six Japanese evaluations|Shizuku · 日语六系统对比",
+                "The authors classify the last two endpoints separately. The four full-duplex results overlap Figure 1. Read the printed values directly. Silence after a backchannel and continuing the same answer are distinct tests."
+                "|原作者将最后两个端点另列。前四行与图 1 重复，按图中原值读取。附和后未沉默和继续原回答的测试口径不同。",
+                [SYSTEM, "No early start (%)|不早开口（%）", "No pause takeover (%)|停顿不抢话（%）",
+                 "Talking through BC (%)|附和不停声（%）", "Stop within 2 s (%)|两秒内停声（%）",
+                 "Ignore side talk (%)|不抢旁人话（%）", "Ignore background (%)|不抢背景话（%）",
+                 "Relevance /10|相关 /10", "Naturalness /10|自然 /10", "Multi-turn QA (%)|多轮问答（%）",
+                 "Lookup (%)|联网问答（%）", "No lookup (%)|无检索问答（%）"],
+                [[n, *col] for n, col in zip(labels, zip(*values), strict=True)])
+
+    hydra = page("hydra")
+    yield panel("hydra-aiewf", SITES["hydra"], "AIEWF · Smallest AI|AIEWF · Smallest AI",
+                "The reported clocks run from end of user speech to the first audio chunk. Tool and non-tool turns use different statistics. Hydra has no version in this table."
+                "|从用户话音结束计时至首个音频分块。工具与非工具话轮采用不同统计量。该表未标 Hydra 版本。",
+                [SYSTEM, "Pass (%)|通过（%）", "Direct median (ms)|直接应答中位数（毫秒）",
+                 "Direct max (ms)|直接应答最大值（毫秒）", "Tool mean (ms)|工具应答均值（毫秒）"],
+                [[r[0], *[number(re.sub(r"\s*(%|ms)$", "", v)) for v in r[1:]]] for r in cells(hydra, 0)[1:]])
+    yield panel("apriel-voice", SITES["apriel"], "Apriel · English voice agents|Apriel · 英语语音系统",
+                "Vendor results. EVA-A, EVA-X and voice pass@1 are domain averages. The Apriel application manages turn taking and uses external synthesis."
+                "|厂商披露的 EVA-A、EVA-X 与语音单次成功率按领域平均。Apriel 应用层负责话轮并使用外部合成。",
+                [SYSTEM, "Architecture|架构", "Access|访问", "EVA-A", "EVA-X", "τ-Voice pass@1", "Mean reply (s)|平均应答（秒）"],
+                numeric_rows(cells(page("apriel"), 1)[1:], 3))
+    summary = page("hydrapage")
+    yield panel("hydra-multi", SITES["hydrapage"], "Hydra · Audio MultiChallenge|Hydra · Audio MultiChallenge",
+                "The product comparison page does not identify all checkpoint or run settings. Its five rows remain together."
+                "|产品对比页未列出完整检查点或运行条件。五行数据同表保留。", [SYSTEM, "Average pass (%)|平均通过（%）"],
+                [[name, number(v.removesuffix("%"))] for name, v in cells(summary, 2)[1:]])
+    yield panel("hydra-legacy", SITES["hydrapage"], "Hydra · earlier τ-Voice comparison|Hydra · 早期 τ-Voice 对比",
+                "Unversioned Hydra report. The dated Hydra 1.1 submission uses a different simulator and retains its own results."
+                "|未标版本的 Hydra 对比。带日期的 Hydra 1.1 提交另列，并保留其模拟用户设置。",
+                [SYSTEM, "Average pass|平均通过", "Average latency (s)|平均延迟（秒）"],
+                [[name, number(v), number(t.removesuffix("s"))] for name, v, t in cells(summary, 1)[1:]])
+
+
+GENERATORS = [latest_sources, adapt, fdb_studies, tml_and_speech, additional_benchmarks,
+              duplexomni, memory, agent_work, grounding, audiovisual, worlds, interaction, long_horizon, components,
               benchmark_updates, component_updates]
 
 
@@ -700,6 +1337,7 @@ def compare(panels, text):
 
 
 def fetch(cache):
+    fetch_sierra(cache)
     pages = [(key + ".html", "https://arxiv.org/html/" + v) for key, v in PAPERS.items()]
     pages.extend((key + ".website", url) for key, url in SITES.items())
     for name, url in pages:
@@ -747,7 +1385,8 @@ def main():
         if compare(panels, updated) != ([], []):
             raise ValueError("Round-trip check failed")
         dataset.write_text(updated, encoding="utf-8", newline="\n")
-    print(json.dumps({"articles": len(PAPERS), "authorFeeds": len(SITES), "tables": len(panels), "new": len(missing),
+    print(json.dumps({"articles": len(PAPERS), "authorFeeds": len(SITES),
+                      "sierraSubmissions": len(sierra_ids(cache / "tau-data")), "tables": len(panels), "new": len(missing),
                       "rows": sum(len(t["rows"]) for t in panels),
                       "numericCells": sum(isinstance(x, (int, float)) for t in panels for row in t["rows"] for x in row)}))
 

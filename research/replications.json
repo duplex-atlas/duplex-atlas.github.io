@@ -1,0 +1,26 @@
+[
+  {
+    "reference": "2026.12.12.2",
+    "bridge": "transferCandorFromSynthetic",
+    "metrics": ["pauseSynTOR", "pauseCandorTOR"],
+    "historicalAliases": {
+      "kyutai-fdb1/PersonaPlex": "pers",
+      "kyutai-fdb1/PersonaPlex + RL (Seamless)": "personaRl"
+    },
+    "exclusions": [],
+    "batches": [
+      {
+        "revision": "2026.12.12.3",
+        "runs": {
+          "f10-adapt": ["mini", "avDuplexOmni"],
+          "f10-listen": ["mosko", "pers", "personaRl"],
+          "f10-steerable": ["raonChat", "pers"],
+          "f10-kame-nano": ["kame"],
+          "f10-kame-gemma": ["kame"]
+        },
+        "evidence": ["adaptSetup", "listenProtocol", "listenVersions", "steerablefdb1Table", "kameWeights"],
+        "note": "These are retrospective additions to coverage. Retain the release settings within each paper, including both different KAME backends. The raw measurement determines support, independently of prediction error."
+      }
+    ]
+  }
+]

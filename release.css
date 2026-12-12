@@ -371,6 +371,8 @@ html {scroll-padding-top:4.5rem}
 }
 .method-fits{padding:.75rem 1rem;border:1px solid #cad4eb;border-radius:.65rem;background:white}
 .method-fits summary{color:#293e86;cursor:pointer;font-weight:620}
+.evidence-notice{padding:.75rem 1rem;border-inline-start:.25rem solid #a3530a;background:#fff4d7;color:#643405;border-radius:.3rem;font-weight:560;line-height:1.58}
+.method-fits[open] summary{margin-bottom:1rem}
 #published-use:not(:empty):not([hidden]){display:flex;align-items:baseline;gap:.25rem 1rem;flex-wrap:wrap;background:#e8eefb;padding:.7rem .9rem;margin:.85rem 0;border-radius:.65rem;font-size:.93rem;color:#27395c}
 #published-use>a{font-weight:570}
 #published-use strong{color:#203f88}
@@ -436,4 +438,22 @@ html {scroll-padding-top:4.5rem}
   .weight-table th .mobile-weight-score{display:block;font-size:.74rem;white-space:nowrap;font-weight:450;font-variant-numeric:tabular-nums;margin-top:.16rem}
   .community-page .weight-table:lang(en) thead th:first-child{width:38%}
   .community-page .weight-table:lang(en) thead th:nth-child(2){width:26%}
+}
+
+/* Use the same heading hierarchy in the scenario and release views. */
+.scenario-head{background:linear-gradient(117deg,#101833,#202048 52%,#0c263c);border-color:#72d6cf}
+#scenario-question,html:lang(zh-CN) #scenario-question{font-family:var(--sans);font-size:clamp(1.65rem,3.3vw,2.65rem);line-height:1.17;font-weight:700}
+#scenario-question{letter-spacing:-.032em}
+#report-table td .numeric{font-variant-numeric:tabular-nums;white-space:nowrap}
+#report-table td .numeric[title]{cursor:help}
+@media(max-width:620px){
+  #replication-results>.insight-table table{min-width:0;width:100%;table-layout:fixed}
+  #replication-results>.insight-table :is(th,td){font-size:clamp(.72rem,3.34vw,.84rem);min-width:0;overflow-wrap:anywhere;padding:.62rem .25rem}
+  #replication-results>.insight-table :is(td,th+th){text-align:center}
+  #replication-results>.insight-table th:first-child{width:25%;padding-left:.48rem}
+  #replication-results>.insight-table :nth-child(2){width:14%}
+  #replication-results>.insight-table :nth-child(3){width:22%}
+  #replication-results>.insight-table :nth-child(4){width:18%}
+  #replication-results>.insight-table tbody td{white-space:nowrap}
+  #replication-results>.insight-table thead th{font-weight:620}
 }

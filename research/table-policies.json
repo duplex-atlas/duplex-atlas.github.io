@@ -42,7 +42,10 @@
       "duplexjev-listening",
       "duplexjev-stress",
       "turnbench-v2-eot",
-      "turnbench-v2-int"
+      "turnbench-v2-int",
+      "codett-decisions",
+      "chord-turnbench",
+      "echo-binary"
     ]
   },
   {
@@ -75,7 +78,11 @@
       "d2-chunk-compute",
       "d2-encoder-ablation",
       "d2-control-weights",
-      "d2-speech-quality"
+      "d2-speech-quality",
+      "heard-ready",
+      "heard-payload",
+      "ermis-v1",
+      "ermis-v3"
     ]
   },
   {
@@ -172,7 +179,18 @@
       "humdial-window-variants",
       "humdial-yield-by-event",
       "humdial-valid-trials",
-      "humdial-silence-content"
+      "humdial-silence-content",
+      "kame-mt",
+      "aura-omnimmi",
+      "audio-multi",
+      "duo-human",
+      "shizuku-fig1",
+      "hydra-aiewf",
+      "apriel-voice",
+      "hydra-multi",
+      "hydra-legacy",
+      "tau-voice-counts",
+      "tau-voice-conditions"
     ]
   },
   {
@@ -205,7 +223,15 @@
       "rightnow-reasoning",
       "rightnow-tokens",
       "rightnow-streams",
-      "rightnow-offline"
+      "rightnow-offline",
+      "char-fdb1",
+      "counsel-fdb1",
+      "flair-fdb1",
+      "steer-fdb15",
+      "mp-prompt",
+      "cekura-fields",
+      "cekura-invocations",
+      "reframe-efficiency"
     ]
   },
   {
@@ -222,7 +248,10 @@
       "minicpm-l20x-seedtts",
       "minicpm-l20x-profiles",
       "minicpm-l20x-quality",
-      "minicpm-l20x-replay"
+      "minicpm-l20x-replay",
+      "cadence-barge",
+      "cekura-paper-timing",
+      "q38-api-efficiency"
     ]
   },
   {
@@ -250,7 +279,6 @@
       "video-fdb-paper-perception",
       "video-fdb-generation",
       "video-fdb-paper-generation",
-      "soniqo-slurp",
       "soniqo-style",
       "soniqo-style-en5",
       "streamingbench-overall",
@@ -344,8 +372,7 @@
       "platin-listening-speaking",
       "aa-speech",
       "tau-v2",
-      "tau-domains",
-      "tau-voice"
+      "tau-domains"
     ]
   }
 ]

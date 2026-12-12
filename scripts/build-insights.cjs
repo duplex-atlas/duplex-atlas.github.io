@@ -33,6 +33,13 @@ const insight={panelUse,panelNotes,revision:d.revision,previous:prior?.id||null,
   newTables:snapshot.data.sourceTables-(before?.data.sourceTables||0),newRuns:snapshot.data.protocols-(before?.data.protocols||0),
   changes,masking:suite.masking.summary,alternatives:suite.alternatives.comparisons,performance:scores.map(s=>({id:s.release,score:s.mixedScore,rank:s.mixedRank,direct:s.measuredScore,directRank:s.measuredRank,
     bounds:suite.policy.bounds.find(v=>v.id===s.release)})),shocks,screen:scan.counts,
+  followUps:suite.followUps.map(f=>({
+    bridge:f.bridge,reference:f.reference,review:f.reviewNeeded,attempted:f.attempted,
+    previous:f.previous,fresh:f.fresh,combined:f.combined,byProvider:f.byProvider,overlap:f.overlap,
+    abstentions:f.abstentions.length,perStudy:f.perStudy,perBatch:f.perBatch,
+    latest:f.latest,freshCI:f.uncertainty?.bootstrap?.percentile95,pooledCI:f.pooledUncertainty?.bootstrap?.percentile95,
+    additions:f.additions.map(a=>({study:a.addedStudy,url:a.source,before:a.beforeMae,after:a.afterMae,n:a.common}))
+  })),
   repeatChanges:suite.policy.mean.changedRanks,
   controls:suite.stress.filter(t=>["amphion-fdb1","f10-raon"].includes(t.id)).map(t=>({
     id:t.id,url:t.source,n:t.supported,missing:t.abstentions.length,...t.mae})),

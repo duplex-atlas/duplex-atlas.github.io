@@ -196,7 +196,14 @@ async function main() {
       await click("[data-group-rank='2'] [data-compare-record]");
       await click(".versus-bar .versus-primary");
       assert.ok(await has("#release-comparison[open]"));await widthOK();
-      await click(".versus-common summary");assert.ok(await count(".versus-common tbody tr")>0);
+      await click(".versus-common summary");
+      const firstTwo=visible.slice(0,2).map(g=>engine.atlasBoard().find(r=>r.id===g.id));
+      const original=firstTwo.map(r=>new Set(Object.values(r.model.evidence).flat().filter(x=>
+        !db.runs.find(t=>t.id===x.runId)?.rows.find(a=>a.model===r.model.id)?.citedFromRun
+      ).map(x=>x.runId+"/"+x.metricId)));
+      const joint=[...original[0]].filter(k=>original[1].has(k));
+      assert.equal(await count(".versus-common tbody tr"),joint.length);
+      if(!joint.length)assert.ok((await read(".versus-common .versus-note")).length>12);
       const url=await ev("document.querySelector('.versus-url').value");
       await click("#release-comparison [data-inspect='atlas-score']");assert.ok(await has("#board-evidence[open]"));
       await click("#board-evidence .board-close");await click("#release-comparison .board-close");
@@ -204,6 +211,25 @@ async function main() {
       await poll(()=>has("#release-comparison[open]"),"shared comparison");
       assert.ok((await read("#release-comparison")).includes(db.revision));
       await click("#release-comparison .board-close");await click(".versus-reset");
+      // Cover both a genuine co-test and matching protocol labels in
+      // different reports, regardless of which releases now lead.
+      for(const [a,b,selector] of [["gem31","rt21",".versus-common"],["gem31","qaudio",".versus-separate"]]){
+        await click("[data-compare-record='"+a+"']");
+        await click("[data-compare-record='"+b+"']");
+        await click(".versus-bar .versus-primary");
+        assert.ok(await count(selector+" tbody tr")>0);
+        assert.ok(await count(selector+" tbody a")>=2);
+        await widthOK();
+        await click("#release-comparison .board-close");await click(".versus-reset");
+      }
+      for(const row of atlasInsights.performance){
+        const record=expected.board.find(r=>r.release===row.id).record;
+        await click("[data-model='"+record+"'] [data-inspect='atlas-score']");
+        const note=await read("#board-evidence .evidence-notice");
+        const replay=atlasInsights.followUps.find(f=>f.bridge==="transferCandorFromSynthetic");
+        if(replay?.review)assert.ok(note.includes(replay.fresh.prediction.toFixed(2))&&note.includes(String(row.directRank)));
+        await click("#board-evidence .board-close");
+      }
       await nav(prefix+"#records",lang,"#records");
       await widthOK();assert.equal(await count("#record-list tr"),Object.entries(expected.data.counts)
         .reduce((n,[k,v])=>n+(k==="release"?0:v),0));
@@ -220,7 +246,19 @@ async function main() {
       await input("#published-search","HalluFDB");
       assert.ok(await count("#published-select option")>=3);
       await nav(prefix+"#reliability",lang,"#reliability");await widthOK();
-      assert.equal(await count("#reliability-body .method-fits tbody tr"),atlasInsights.alternatives.length);
+      assert.equal(await count("#reliability-body section:not(#replication-results) .method-fits tbody tr"),atlasInsights.alternatives.length);
+      const follow=atlasInsights.followUps.find(t=>t.bridge==="transferCandorFromSynthetic");
+      if(follow?.attempted){
+        assert.equal(await count("#replication-results .method-fits tbody tr"),follow.perStudy.length+(follow.overlap?.priorModel.n?3:0));
+        if(follow.overlap?.priorModel.n&&follow.overlap.unseenModel.n)
+          assert.ok((await read("#replication-results")).includes(follow.overlap.unseenModel.prediction.toFixed(2)));
+        const widths=await ev("Array.from(document.querySelectorAll('#replication-results > .insight-table'), t=>[t.scrollWidth,t.clientWidth])");
+        assert.ok(widths.length && widths.every(([sw,cw])=>sw<=cw+1),"replication summary should fit the viewport");
+        const text=await read("#replication-results");
+        for(const cohort of [follow.fresh,follow.previous,follow.combined])
+          for(const key of ["prediction","copy","trainingMean"])if(Number.isFinite(cohort[key]))
+            assert.ok(text.includes(cohort[key].toFixed(2)));
+      }
       assert.ok((await read("#reliability-body")).includes(atlasInsights.external.mae.toFixed(2)));
       assert.ok((await read("#reliability-body")).includes(String(atlasInsights.masking.masks)));
       const policies=require(path.join(root,"research/releases/"+db.revision+"-sensitivity.json")).weights;
@@ -233,6 +271,15 @@ async function main() {
       await click(".weight-reset");
       assert.equal(await ev("document.querySelector('#weight-level').value"),"5");
       await widthOK();
+      if(follow?.attempted){
+        const anchor="#replication-results",inView=async()=>poll(()=>ev("(()=>{const t=document.querySelector('#replication-results');return t&&t.offsetWidth>0&&Math.abs(t.getBoundingClientRect().top)<135;})()"),"replication deep link");
+        await nav(prefix+anchor,lang,anchor);
+        await inView();
+        await switchLang(lang==="en"?"zh-CN":"en",anchor);
+        await inView();
+        await switchLang(lang,anchor);
+        await inView();
+      }
       await nav(prefix+"#news",lang,"#news");await widthOK();
       assert.ok((await read("#release-news li")).includes(expected.revision));
       await click("#release-diff summary");

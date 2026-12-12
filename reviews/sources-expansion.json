@@ -1,0 +1,281 @@
+[
+  {
+    "family": [
+      "f10",
+      "f15",
+      "humdialChallenge"
+    ],
+    "name": "AdaptDuplex",
+    "channels": [
+      "https://arxiv.org/abs/2609.29217",
+      "https://adaptduplex.github.io/"
+    ],
+    "finding": "Official FDB scoring on one H100 per native model. Check first appearance by metric, including v2 for the detailed Resume shares.",
+    "limits": "The reported conditional delay of zero for DuplexOmni reflects clipping. Do not duplicate the referenced controls or promote training settings."
+  },
+  {
+    "family": [
+      "f10"
+    ],
+    "name": "SteerablePlex and KAME",
+    "channels": [
+      "https://arxiv.org/abs/2610.12201",
+      "https://arxiv.org/abs/2510.02327",
+      "https://github.com/SakanaAI/kame",
+      "https://huggingface.co/SakanaAI/kame"
+    ],
+    "finding": "The paper separates its own FDB runs. KAME with two distinct knowledge backends belongs to one frontend release.",
+    "limits": "Do not combine backend results into one configuration. Author MT-Bench results refer to two other backends."
+  },
+  {
+    "family": [
+      "f10",
+      "f15Luna"
+    ],
+    "name": "DiffuPlex, Listen and Speak",
+    "channels": [
+      "https://arxiv.org/abs/2610.12214",
+      "https://diffuplex.github.io/"
+    ],
+    "finding": "Check Appendix E and Table 18 for the baseline identities. Keep the original takeover rule and separate the changed relevance judge.",
+    "limits": "Distinct from arXiv 2610.17780. The second evaluation uses a paired overlap protocol and a different behavior judge."
+  },
+  {
+    "family": [
+      "f10",
+      "f15"
+    ],
+    "name": "FDB secondary comparison tables",
+    "channels": [
+      "https://arxiv.org/abs/2609.34461",
+      "https://arxiv.org/abs/2603.17837",
+      "https://arxiv.org/abs/2609.12623",
+      "https://arxiv.org/abs/2610.32702",
+      "https://github.com/Utkarsh4430/SteerDuplex"
+    ],
+    "finding": "Check for a released checkpoint corresponding to each paper result. Identify new independent measurements before importing.",
+    "limits": "A cited row, fine-tune or change of prompting cannot act as a new independent observation of the original model."
+  },
+  {
+    "family": [
+      "f3",
+      "qivd"
+    ],
+    "name": "Interaction models",
+    "channels": [
+      "https://thinkingmachines.ai/blog/interaction-models/",
+      "https://help.aliyun.com/en/model-studio/qwen3-5-omni-plus-realtime"
+    ],
+    "finding": "Check May 11 settings, FDB 3 results and streamed QIVD. Inspect the agent and thinking flags separately.",
+    "limits": "No disaggregation of a single FDB 1.5 average. No second vote for a duplicated chart pair. The research preview stays in the report."
+  },
+  {
+    "family": [
+      "spokenBFCL",
+      "l3VoiceBench",
+      "l3Local"
+    ],
+    "name": "L3Voice",
+    "channels": [
+      "https://arxiv.org/abs/2612.14970",
+      "https://huggingface.co/aswincsekar/L3Voice-4B",
+      "https://github.com/aswincsekar/l3-voice"
+    ],
+    "finding": "Check the public bridge checkpoint against the exact direct and self-echo rows. Spoken BFCL includes four sets of 60.",
+    "limits": "Never mix the L4 evaluation and the local first-audio clock. The VoiceChat reference does not use the same task denominator."
+  },
+  {
+    "family": [
+      "omniInteract",
+      "vislive"
+    ],
+    "name": "OmniInteract and AURA",
+    "channels": [
+      "https://arxiv.org/abs/2605.26485",
+      "https://arxiv.org/abs/2604.04184",
+      "https://github.com/Lucky-Lance/OmniInteract",
+      "https://huggingface.co/aurateam/AURA",
+      "https://github.com/aurateam2026/AURA"
+    ],
+    "finding": "Native streaming pipeline, video and audio. Check both the nested pairs and the category-level QA counts.",
+    "limits": "AURA wrapped by an external VAD and unrelated products sharing the same name are outside this deployment."
+  },
+  {
+    "family": [
+      "mpBench"
+    ],
+    "name": "MP-Bench",
+    "channels": [
+      "https://arxiv.org/abs/2609.13076"
+    ],
+    "finding": "Evaluate group speech understanding, discussion and the separate turn-based game. Review the prompt control separately.",
+    "limits": "The main table reports overall accuracy. Do not substitute it for balanced accuracy on a different corpus."
+  },
+  {
+    "family": [
+      "ckPaper"
+    ],
+    "name": "Cekura Bench paper",
+    "channels": [
+      "https://arxiv.org/abs/2612.12131",
+      "https://github.com/cekura-ai/cekura-bench",
+      "https://huggingface.co/datasets/cekura/s2s-agent-bench"
+    ],
+    "finding": "82 scenarios. Read Tables 12 and 13 before matching deployments. Check which systems have separate error counts.",
+    "limits": "Separate the live CK-Task and research cohorts. Pass cubed requires three successes."
+  },
+  {
+    "family": [],
+    "name": "Turn and voice-agent diagnostics",
+    "channels": [
+      "https://arxiv.org/abs/2512.14865",
+      "https://arxiv.org/abs/2603.25434",
+      "https://arxiv.org/abs/2611.01835",
+      "https://arxiv.org/abs/2612.12906",
+      "https://arxiv.org/abs/2610.34653",
+      "https://arxiv.org/abs/2612.16276",
+      "https://arxiv.org/abs/2612.10640",
+      "https://github.com/Ermisai/ermis-voice-bench"
+    ],
+    "finding": "Track updated task protocols, component studies and adapted pipelines for new primary measurements.",
+    "limits": "Keep detection, compute reduction, playback, tool readiness and recorded dialogue outcomes on their native units."
+  },
+  {
+    "family": [],
+    "name": "Duo v1 human checks",
+    "channels": [
+      "https://arxiv.org/abs/2611.15131",
+      "https://duo-v1.github.io/",
+      "https://github.com/inclusionAI/Duo",
+      "https://huggingface.co/collections/inclusionAI/duo-v1"
+    ],
+    "finding": "The human evaluation gives six checks on 30 interactions. Look for a certified mapping to a released checkpoint.",
+    "limits": "The v1 publication does not bind the 168 of 180 result to the 1.2 causal base or a particular distilled checkpoint."
+  },
+  {
+    "family": [],
+    "name": "Situated communication and discovery feeds",
+    "channels": [
+      "https://arxiv.org/abs/2612.11378",
+      "https://hs-yn.github.io/SitCom",
+      "https://huggingface.co/datasets/Fullduplex-ai/catalog"
+    ],
+    "finding": "Review primary papers and model cards for candidates returned by the discovery script.",
+    "limits": "The external catalogue supplies leads only. No copied scores or automatic model admission."
+  },
+  {
+    "family": [
+      "indic"
+    ],
+    "name": "IndicFDB and Human-1",
+    "channels": [
+      "https://arxiv.org/abs/2609.31967",
+      "https://arxiv.org/abs/2604.23295",
+      "https://3bk47sbkf7b.github.io/indicfdb/",
+      "https://huggingface.co/VoiceArena/Human-1",
+      "https://ai.joshtalks.com/research/human-1"
+    ],
+    "finding": "Record language-specific results and check the Hindi values against Human-1. The paper identifies the four hosted model IDs.",
+    "limits": "Unequal languages and voice-activity scoring prevent substitution for English FDB. The Hindi duplicate is checked but not added twice."
+  },
+  {
+    "family": [
+      "tauOriginal"
+    ],
+    "name": "Original τ-Voice",
+    "channels": [
+      "https://arxiv.org/abs/2603.13686",
+      "https://github.com/sierra-research/tau2-bench"
+    ],
+    "finding": "Keep Table 6 and Table 15 by domain. Table 3 binds the endpoints. Follow the official repository for version changes.",
+    "limits": "Do not reuse v1 tasks as v2 scores. The Table 8 clock averages reply and yield."
+  },
+  {
+    "family": [
+      "flexi"
+    ],
+    "name": "FLEXI",
+    "channels": [
+      "https://arxiv.org/abs/2509.22243",
+      "https://github.com/ChristineCHEN274/FLEXI"
+    ],
+    "finding": "Tables 2 to 4 cover handoffs, bidirectional interruptions and acknowledgments. Revisit the exact Gemini endpoint if disclosed.",
+    "limits": "Inserted silences, event definitions and judge scales differ from other protocols. A 0/0 resumption count has no success rate."
+  },
+  {
+    "family": [],
+    "name": "ECHO and Qwen3.8 API diagnostics",
+    "channels": [
+      "https://arxiv.org/abs/2609.17360",
+      "https://arxiv.org/abs/2609.25611"
+    ],
+    "finding": "Watch paired floor decisions and separate first-token and first-chunk timings.",
+    "limits": "Controlled contexts, teaching signals and fixed inputs cannot certify end-to-end playback or match audio precision."
+  },
+  {
+    "family": [
+      "tauOriginal"
+    ],
+    "name": "Sierra original interaction files",
+    "channels": [
+      "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/public/submissions",
+      "https://taubench.com/",
+      "https://docs.resia.ai/concepts/fullplex",
+      "https://www.19pine.ai/voice/api"
+    ],
+    "finding": "Read interaction_metrics and counts in each original voice submission. Compare declared simulator, domain set, overrides, reasoning and backend to the exact deployment.",
+    "limits": "Sierra 2026-03-03 results overlap the original publication. Avoid promoting custom pipelines, specialist banking tests, agent overrides, early access or unreleased checkpoints. Pine submissions describe ASR, a language model, synthesis and an interaction controller."
+  },
+  {
+    "family": [
+      "tauOriginal"
+    ],
+    "name": "Smallest AI Hydra",
+    "channels": [
+      "https://docs.smallest.ai/model-cards/speech-to-speech/hydra",
+      "https://docs.smallest.ai/models/speech-to-speech/benchmarks/performance",
+      "https://smallest.ai/hydra"
+    ],
+    "finding": "Hydra 1.1 is an API release with a dated Sierra submission. Keep the earlier unversioned Hydra and AIEWF results separate.",
+    "limits": "Steering and response clocks depend on client and simulator conditions. Do not pool unversioned and numbered measurements."
+  },
+  {
+    "family": [
+      "slurpVoice"
+    ],
+    "name": "Amazon Nova 2.5 Sonic and Soniqo",
+    "channels": [
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-5-sonic.html",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/results/tool-calling",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/results/tool-calling/nova-sonic-pilot-v2-1000.json"
+    ],
+    "finding": "Soniqo names the exact bidirectional Bedrock endpoint and region. Verify the pilot split, false activation denominators and headset or far-field selection.",
+    "limits": "Only tools receive direct evidence. The client hardware cannot establish service inference precision."
+  },
+  {
+    "family": [
+      "jpConversation"
+    ],
+    "name": "Shizuku Japanese conversation",
+    "channels": [
+      "https://shizuku.ai/en/blog/1/",
+      "https://shizuku.ai/blog/1/",
+      "https://nu-dialogue.github.io/j-moshi"
+    ],
+    "finding": "Compare Figures 1 and 7 before indexing a repeat. Preserve task direction and the one-point difference between complementary LLM-jp pause results.",
+    "limits": "Shizuku remains in the source table pending a verifiable release. GPT-Live has no stated reasoning backend. The last two rows have different playback logging."
+  },
+  {
+    "family": [],
+    "name": "Release or application boundary",
+    "channels": [
+      "https://huggingface.co/ServiceNow-AI/Apriel-Voice-27B-preview",
+      "https://www.tavus.io/griffin",
+      "https://www.salesforce.com/blog/launa-omni/",
+      "https://livekit.com/benchmarks/eot-bench",
+      "https://huggingface.co/adventists-ai/DuplexJev-4B"
+    ],
+    "finding": "Check whether a named checkpoint has its own full-duplex interface and whether behavior is measured on it.",
+    "limits": "Apriel uses external synthesis and application turn management. Griffin-Lite is a limited test preview. Launa v1 and Launa-Omni need a confirmed mapping. End-of-turn detectors and listening heads are component comparisons."
+  }
+]

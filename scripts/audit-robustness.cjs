@@ -38,7 +38,8 @@ function groupedEstimates(cases,unit){
   const flip=distribution(2,(value,_i,j)=>j?value:-value);
   const p=flip.values.filter(x=>Math.abs(x)>=Math.abs(point)-1e-10).length/flip.values.length;
   const omit=perBlock.map((v,i)=>({id:v.id,gain:round(avg(deltas.filter((_,j)=>i!==j)))}));
-  return {unit,blocks:perBlock.length,better:deltas.filter(v=>v>0).length,learned:round(avg(perBlock.map(v=>v.learned))),
+  return {unit,blocks:perBlock.length,better:deltas.filter(v=>v>1e-9).length,tied:deltas.filter(v=>Math.abs(v)<=1e-9).length,
+    learned:round(avg(perBlock.map(v=>v.learned))),
     copy:round(avg(perBlock.map(v=>v.copy))),targetMean:round(avg(perBlock.map(v=>v.targetMean))),gain:round(point),
     bootstrap:{exact:bootstrap.exact,draws:bootstrap.values.length,percentile95:[0.025,0.975].map(p=>round(bootstrap.values[Math.floor(p*(bootstrap.values.length-1))]))},
     signFlip:{exact:flip.exact,draws:flip.values.length,twoSidedP:round(p)},leaveOneBlockOut:omit,
@@ -176,7 +177,7 @@ const uncertainty={byStudy:groupedEstimates(audits.tests,"study"),byLineage:grou
 assert.ok(Math.abs(uncertainty.byStudy.learned-audits.mae)<1e-5);
 // Prespecify alternatives and use exactly the same study and lineage splits.
 // Do not tune the live estimator on this retrospective comparison.
-function benchmarkAlternatives(){
+function benchmarkAlternatives(population=audits.tests){
   function fitted(test,removed=null){
     const train=anchors.filter(a=>a.family!==test.lineage && a.modelId!==test.model &&
       (!removed || (protocol.original(a.sourceRunId,a.modelId,armSpec.source.metricId).study!==removed &&
@@ -195,12 +196,12 @@ function benchmarkAlternatives(){
       Number.isFinite(v) && v>=0 && v<=100?v:null]));
   }
   const armSpec=d.transferSpecs.find(a=>a.id===arm.id);
-  const tests=audits.tests.map(t=>{
+  const tests=population.map(t=>{
     const estimates=fitted(t);
     assert.ok(estimates && Math.abs(estimates.localMedian-t.prediction)<1e-8);
     return {study:t.study,model:t.model,lineage:t.lineage,target:t.target,...estimates};
   });
-  const methods=Object.keys(fitted(audits.tests[0]));
+  const methods=Object.keys(fitted(population[0]));
   const common=tests.filter(row=>methods.every(k=>Number.isFinite(row[k])));
   const comparisons=methods.map(method=>{
     const supported=tests.filter(row=>Number.isFinite(row[method]));
@@ -211,7 +212,7 @@ function benchmarkAlternatives(){
   const papers=new Set(anchors.flatMap(a=>[protocol.original(a.sourceRunId,a.modelId,armSpec.source.metricId).study,
     protocol.original(a.targetRunId,a.modelId,armSpec.target.metricId).study]));
   const leaveTrainingStudyOut=[...papers].map(removed=>{
-    const matched=audits.tests.map(t=>({...t,after:fitted(t,removed)?.localMedian})).filter(t=>Number.isFinite(t.after));
+    const matched=population.map(t=>({...t,after:fitted(t,removed)?.localMedian})).filter(t=>Number.isFinite(t.after));
     return {removed,common:matched.length,before:round(protocol.macro(matched,"prediction")),after:round(protocol.macro(matched,"after")),
       copy:round(protocol.macro(matched,"source"))};
   });
@@ -221,7 +222,7 @@ function benchmarkAlternatives(){
     ["exclude-both",t=>!t.study.includes("github:daniellin94144/") && t.study!=="arxiv:2606.11167"],
     ["unseen-lineages",t=>!anchors.some(a=>a.family===t.lineage)]
   ].map(([restriction,keep])=>{
-    const sample=audits.tests.filter(keep);
+    const sample=population.filter(keep);
     return {restriction,studies:new Set(sample.map(t=>t.study)).size,n:sample.length,...errors(sample)};
   });
   return {tests,common:common.length,comparisons,leaveTrainingStudyOut,overlapChecks};
@@ -284,6 +285,20 @@ function weights(){
 const masking=selectiveReporting();
 assert.equal(masking.summary.fixedGains,0);
 const alternatives=benchmarkAlternatives();
-const output={revision:d.revision,protocol:"source-sensitivity-v1",summary,uncertainty,alternatives,stress,masking,policy,weights:weights(),influence};
+const followUps=require("./replicate-transfer.cjs").replications(d);
+for(const next of followUps) {
+  if(!next.tests.length || next.bridge!==arm.id)continue;
+  // Re-evaluate the already specified methods. This supplemental test
+  // uses exactly the original anchors, never a fit to the new cases.
+  const current=anchors.map(a=>[a.modelId,a.family,a.source,a.target]);
+  const ref=require("../research/releases/"+next.reference+".json").approvals.find(t=>t.id===next.bridge);
+  const frozen=ref.anchors.map(a=>[a.id,a.lineage,a.x,a.y]);
+  if(JSON.stringify(current)===JSON.stringify(frozen))next.alternatives=benchmarkAlternatives(next.tests);
+  next.uncertainty=groupedEstimates(next.tests,"study");
+  next.lineageUncertainty=groupedEstimates(next.tests,"lineage");
+  next.pooledUncertainty=groupedEstimates([...ref.external.tests,...next.tests],"study");
+  next.pooledLineageUncertainty=groupedEstimates([...ref.external.tests,...next.tests],"lineage");
+}
+const output={revision:d.revision,protocol:"source-sensitivity-v2",summary,uncertainty,alternatives,followUps,stress,masking,policy,weights:weights(),influence};
 require("./release-files.cjs").publishOrVerify(d.revision,"-sensitivity",output);
 console.log(JSON.stringify(summary));

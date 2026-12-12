@@ -1679,6 +1679,18 @@
       url.searchParams.set("basis","measured");
       url.hash = "leaderboard";
       container.append(link(t("Measured-only score · ", "仅实测得分 · ") + value, url.href));
+      const check=globalThis.atlasInsights?.followUps?.find(x=>x.bridge==="transferCandorFromSynthetic");
+      if(check?.review && row.inputs.some(i=>i.estimateId===check.bridge)) {
+        const direct=globalThis.atlasInsights.performance.find(x=>x.id===atlasVariantFor(model).id);
+        const note=el("p","evidence-notice",!check.fresh?.n?
+          t("No new comparable test was in range for this estimate.","本轮没有处于推算范围内的新同口径样本。"):t(
+          "The frozen pause estimate had "+check.fresh.prediction.toFixed(2)+" points of error on later additions, versus "+check.fresh.copy.toFixed(2)+" for copying.",
+          "补录样本上的停顿推算误差为 "+check.fresh.prediction.toFixed(2)+" 个百分点，直接沿用原值为 "+check.fresh.copy.toFixed(2)+" 个百分点。"));
+        if(direct)note.append(t(" Default ranks with and without estimates are #"+direct.rank+" and #"+direct.directRank+". ",
+          "默认口径下，全榜计入推算为第 "+direct.rank+" 名，仅实测为第 "+direct.directRank+" 名。"));
+        note.append(link(t("See validation →","查看验证 →"),"#replication-results"));
+        container.append(note);
+      }
     }
   }
 

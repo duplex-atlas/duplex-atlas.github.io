@@ -6,26 +6,26 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 ## Read the leaderboard
 
-**Release 2026.12.12.2** · 65 ranked series · 166 eligible configurations · 283 source tables · 102 archived research records
+**Release 2026.12.12.3** · 72 ranked series · 179 scored configurations · 336 source tables · 103 research records
 
 | Start here | What you can inspect |
 | --- | --- |
 | [Main ranking](https://duplex-atlas.github.io/) | Filter open weights or hosted APIs, sort a column in either direction and expand a series to see sizes, reasoning settings and partial studies. |
-| [Compare two releases](https://duplex-atlas.github.io/?versus=gem31,mini&basis=mixed&repeats=latest&revision=2026.12.12.2#leaderboard) | Check two rows to compare ability scores, gaps in coverage and shared reports. The link preserves the selected records and scoring choices. |
+| [Compare two releases](https://duplex-atlas.github.io/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.12.3#leaderboard) | Check two rows to compare ability scores and coverage. Separate tables show common runs and matching metrics from different reports. The link preserves the selected records and scoring choices. |
 | [Measured only](https://duplex-atlas.github.io/?basis=measured#leaderboard) · [With estimates](https://duplex-atlas.github.io/?coverage=estimated#leaderboard) | Separate observed performance, predictions, unknown tests and one-time evidence credit. |
 | [Reliability](https://duplex-atlas.github.io/#reliability) | Change a weight, compare new ranks and inspect the effects of omitting a behavior or a publication. |
 | [Original tables](https://duplex-atlas.github.io/#published) · [Research archive](https://duplex-atlas.github.io/#records) | Find original values, protocol notes, baselines, sweeps and special evaluator setups. |
-| [News](https://duplex-atlas.github.io/#news) · [Rank changes](reviews/2026.12.12.2-rank-changes.csv) | Trace each series across the release, including entries that moved under another name. |
+| [News](https://duplex-atlas.github.io/#news) · [Rank changes](reviews/2026.12.12.3-rank-changes.csv) | Trace each series across the release, including entries that moved under another name. |
 
-A named release appears once. Atlas selects the highest full-precision **complete configuration score** among eligible records. Every cell in that row belongs to that configuration. Expand 32 series with multiple eligible records to inspect the alternatives. Different numbered releases keep separate ranks. Filters preserve global ranks and may surface a different matching configuration. An untested profile gets no rank. The board has 46 series with performance inputs and [19 with direct evidence only](https://duplex-atlas.github.io/?coverage=credit#leaderboard).
+A named release appears once. Atlas selects the highest full-precision **complete configuration score** among eligible records. Every cell in that row belongs to that configuration. Expand 35 series with multiple eligible records to inspect the alternatives. Different numbered releases keep separate ranks. Filters preserve global ranks and may surface a different matching configuration. An untested profile gets no rank. The board has 48 series with performance inputs and [24 with direct evidence only](https://duplex-atlas.github.io/?coverage=credit#leaderboard).
 
-The current leaders are **Gemini 3.1 Flash Live Preview** (38.6), **MiniCPM-o 4.5** (35.7) and **Qwen Audio 3.1 Realtime** (33.7). The score measures public evidence under the selected rubric. A missing result is unknown and cannot earn performance points. The totals should be read alongside the tests and coverage.
+The current leaders are **Gemini 3.1 Flash Live Preview** (38.6), **Qwen Audio 3.1 Realtime** (33.7) and **GPT-Realtime-2.1** (31.5). The score measures public evidence under the selected rubric. A missing result is unknown and cannot earn performance points. The totals should be read alongside the tests and coverage.
 
 ## What changed on December 12
 
-Eight entries now appear under their same-generation series. Grok Voice Think Fast 1.0 entered the ranking from a historical [DuplexWorld report](https://duplexworld.github.io/leaderboard.html). Fifty continuing series changed rank while keeping their representative scores. This release adds 86 public source tables and 21 evaluation runs, including the updated [VideoFDB leaderboard](https://research.nvidia.com/labs/amri/projects/video-fdb/leaderboard.html) and [HalluFDB](https://arxiv.org/html/2612.08536v1#S4). [Public audit](reviews/2026.12.12.2.md) · [Earlier releases](reviews/)
+This release adds 53 source tables and 51 runs. Human-1, KAME, AURA, L3Voice-4B, Hydra 1.1, Fullplex 1 and Amazon Nova 2.5 Sonic join the board. Expand Qwen3.5-Omni Realtime to see Flash and Plus separately. Among returning series, 53 changed rank and 16 changed score. With [AdaptDuplex Table 18](https://arxiv.org/html/2609.29217v3#A5.T18), MiniCPM-o 4.5 ranks fifth using the latest reports and third with equal report weights. DuplexOmni rises to 28th. [Release audit](reviews/2026.12.12.3.md) · [Earlier releases](reviews/)
 
-**How reliable is a prediction?** A registered synthetic-to-natural pause estimate affects only Lychee-FD and BayLing-Duplex on the main board. On 20 retrospective settings from six external study groups, its mean absolute error was 6.10 percentage points against 10.91 for copying. None of six study additions reduced error. No later direct measurement has yet confirmed the frozen forecasts. [Study and limitations](research/validation-study.md) · [Data](research/releases/2026.12.12.2.json) · [Policy and source sensitivity](research/releases/2026.12.12.2-sensitivity.json)
+**How reliable is the estimate?** Only Lychee-FD and BayLing-Duplex use it in the ranking. Across three newly indexed papers, the frozen pause rule predicted eight of nine configurations. Its mean absolute error was 10.50 percentage points versus 9.37 for copying. One case was outside support. Combining these with the original 20 checks gave 7.56 versus 10.40. The additions did not improve the reference pool. Existing estimates carry a warning and await later direct tests. [Original study](research/validation-study.md) · [Replication](research/replication-study.md) · [Data](research/releases/2026.12.12.3.json) · [Sensitivity](research/releases/2026.12.12.3-sensitivity.json)
 
 ## What the Atlas score covers
 
@@ -65,7 +65,7 @@ Sierra’s six-language Tau Voice v2 release reports 79.9% for GPT Live 1 at med
 A total marked **≈** includes one or more estimates. Each row lists its measured and estimated inputs. Open the score to see the weight, source and formula for each. A measured target takes priority. The measurement used to infer that target is counted only once. Moving to **Measured only** recalculates the ranking with the same fixed weights. [Method and validation](https://duplex-atlas.github.io/#transfer-method)
 
 - **Lychee-FD on Candor.** Its published synthetic pause takeover rate is 10%. Of seven shared models, the three closest on synthetic speech increased by 7.2, 9.7 and 10.2 percentage points on Candor. Adding the median change gives **19.7%**. Lower is better. The seven-model holdout error averaged **6.61 points** and reached 21.6. Copying each source score gave an average error of 7.49 points. This estimate assumes the recommended FDB pause scorer. [Inspect the estimate](https://duplex-atlas.github.io/?axis=turn&measure=transferCandorFromSynthetic#leaderboard)
-- **BayLing-Duplex on Candor.** Its measured 72.2% success on synthetic pauses gives 27.8% takeover. The predicted natural-pause takeover rate is **37.5%**. Removing predictions moves BayLing from 32nd to 37th and Lychee-FD from 14th to 16th. [D2 Table 1](https://arxiv.org/html/2610.17124v1#S4.T1)
+- **BayLing-Duplex on Candor.** Its measured 72.2% success on synthetic pauses gives 27.8% takeover. The predicted natural-pause takeover rate is **37.5%**. Removing predictions moves BayLing from 34th to 38th and Lychee-FD from 14th to 17th. [D2 Table 1](https://arxiv.org/html/2610.17124v1#S4.T1)
 - **Grok Voice 3.0 and Gemini 3.8 Live on FDB v3 single-step tasks.** Both scored 96.67% on Joi single-tool cases. The shared model, GPT-Realtime-1.5, scored 100% on Joi and 75% on FDB single-step, giving **about 72%** for each. With only one reference, both predictions remain exploratory and add zero ranking points. [Inspect the two exploratory estimates](https://duplex-atlas.github.io/?axis=tools&measure=transferFdbEasyFromJoiSingle#leaderboard)
 
 Register each supported pair in `transferSpecs` with its datasets, metrics, raw source tables, model versions and limitations. The site computes predictions from observations and suppresses one when a target measurement becomes available. [Cross-dataset calculation](./atlas-transfer.js)
@@ -122,7 +122,7 @@ Donations are closed. After activating [GitHub Sponsors](https://docs.github.com
 
 ## Data and maintenance
 
-Version `2026.12.12.2` indexes 5,120 numeric observations in 166 runs across 68 scenario families. The 283 source tables overlap the run data. Monday and Thursday reviews check revisions, official sites, submission feeds, model cards and repository changes. The [operating protocol](research/protocol.md) covers discovery, admission decisions, external checks, frozen forecasts, release preparation and online verification. [Source registries](reviews/) · [Dialogue and component additions](reviews/sources-dialogue-studies.json) · [Transfer decisions](research/candidate-decisions.json) · [Screening log](research/releases/2026.12.12.2-screen.json)
+Version `2026.12.12.3` indexes 5,999 numeric observations in 217 runs across 81 scenario families. The 336 source tables overlap the run data. Monday and Thursday reviews check revisions, official sites, submission feeds, model cards and repository changes. The [operating protocol](research/protocol.md) covers discovery, admission decisions, external checks, frozen forecasts, release preparation and online verification. [Source registries](reviews/) · [New study channels](reviews/sources-expansion.json) · [Transfer decisions](research/candidate-decisions.json) · [Screening log](research/releases/2026.12.12.3-screen.json)
 
 Use Node.js 24 for a read-only check. The browser test requires Chrome or Edge. The first command also works without the browser flag.
 
@@ -130,6 +130,8 @@ Use Node.js 24 for a read-only check. The browser test requires Chrome or Edge. 
 node scripts/check-release.cjs --browser
 node scripts/test-pages.cjs https://duplex-atlas.github.io/
 ```
+
+Start the weekly review with the [discovery script](scripts/discover-public.py) and the 359 registered channels. Run `node scripts/replicate-transfer.cjs` to apply the frozen comparison rule to newly indexed pairs. Keep all downloaded material outside the checkout.
 
 Use `node scripts/review-intake.cjs` when adding a model. For a new benchmark, inspect `node scripts/scan-overlaps.cjs --json` and review the sources and scope before scoring. The [estimation skill](.agents/skills/duplex-atlas-estimates/SKILL.md) covers compatible predictions and later measurements. The [scoring skill](.agents/skills/duplex-atlas-scoring/SKILL.md) covers direct tests, eligibility, fixed weights and the separate FDB score. Both site editions use the same [data](atlas-data.js), [ranking logic](atlas-ranking.js) and source URLs. Update [Chinese text](atlas-zh.js) with each English change.
 

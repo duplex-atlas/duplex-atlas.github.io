@@ -12,6 +12,7 @@
   const modelIds = Object.keys(models);
   const runById = new Map(runs.map(run => [run.id, run]));
   const format = new Intl.NumberFormat(language, {maximumFractionDigits: 4});
+  const shortSeconds = new Intl.NumberFormat(language, {maximumFractionDigits: 3});
   const threeDecimals = new Intl.NumberFormat(language, {minimumFractionDigits: 3, maximumFractionDigits: 3});
   const query = new URLSearchParams(location.search);
   let pairMode = query.get("pairMode") === "reports" ? "reports" : "shared";
@@ -113,7 +114,11 @@
 
   function measure(value, metric) {
     if (value === null) return missing;
-    if (conditions.displayUnit(metric.unit) === "s") return conditions.formatSeconds(value, metric.unit) + " s";
+    if (conditions.displayUnit(metric.unit) === "s") {
+      const seconds=conditions.displayValue(value,metric.unit);
+      return (seconds!==0 && Math.abs(seconds)<.001 ? conditions.formatSeconds(value,metric.unit) : shortSeconds.format(seconds))+" s";
+    }
+    if (metric.unit==="/1") return format.format(value);
     const separator = metric.unit === "%" ? "" : " ";
     return format.format(value) + separator + metric.unit;
   }
@@ -199,12 +204,12 @@
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
 
   const toggleNav=byId("nav-toggle"), nav=byId("site-nav");
@@ -246,7 +251,7 @@
     if (byId(target)?.tagName === "DETAILS") byId(target).open = true;
     syncLanguageLink();
     if (scroll) {
-      if (innerAnchors.includes(target)) byId(target).scrollIntoView({behavior:"instant"});
+      if (innerAnchors.includes(target)) (byId(target) || byId(page)).scrollIntoView({behavior:"instant"});
       else window.scrollTo({top:0, behavior:"instant"});
     }
   }
@@ -306,7 +311,13 @@
   }
 
   function numberCell(value, metric) {
-    return element("span", value === null ? "missing" : "numeric", measure(value, metric));
+    const n=element("span", value === null ? "missing" : "numeric", measure(value, metric));
+    if (Number.isFinite(value)) {
+      const isTime=conditions.displayUnit(metric.unit)==="s";
+      const original=isTime?conditions.formatSeconds(value,metric.unit)+" s":String(value)+(metric.unit==="/1"?"":metric.unit==="%"?"%":" "+metric.unit);
+      if (original!==n.textContent) n.title=label("Source value","原始数值")+" · "+original;
+    }
+    return n;
   }
 
   const publishedSelect = byId("published-select");
@@ -1135,6 +1146,9 @@
   }
   renderChart(); renderCompare(); renderLibrary();
   if (innerAnchors.includes(location.hash.slice(1))) {
-    requestAnimationFrame(() => showPage(true));
+    // Later deferred scripts supply dynamic sections such as the replication audit.
+    const restoreAnchor=()=>requestAnimationFrame(()=>showPage(true));
+    if(document.readyState==="complete") restoreAnchor();
+    else window.addEventListener("DOMContentLoaded",restoreAnchor,{once:true});
   }
 })();

@@ -31,33 +31,6 @@
     "run": "f10-d2",
     "metric": "d2PauseSuccess",
     "observations": {
-      "mini": 91.2
-    },
-    "sources": [
-      "d2Fdb"
-    ],
-    "decision": "withhold",
-    "reason": "No row-specific attribution of a new MiniCPM-o rerun or configuration in the D2 baseline table. Keep the observation in the source report."
-  },
-  {
-    "bridge": "transferCandorFromSynthetic",
-    "run": "f10-diffuplex-raon",
-    "metric": "pauseSynTOR",
-    "observations": {
-      "raonChat": 21.2
-    },
-    "sources": [
-      "dfPause",
-      "raonPause"
-    ],
-    "decision": "withhold",
-    "reason": "The cited Candor value conflicts with Raon Table 6 and the adapted threshold differs. Keep the native Raon score. Do not synthesize an original-protocol result."
-  },
-  {
-    "bridge": "transferCandorFromSynthetic",
-    "run": "f10-d2",
-    "metric": "d2PauseSuccess",
-    "observations": {
       "d2Q80": 21.3,
       "d2Q160": 19,
       "d2Q320": 25.5,

@@ -38,6 +38,7 @@ for(const name of ["duplex-atlas-scoring/scripts/audit-scores","duplex-atlas-est
 run("audit-native-behaviors");
 run("review-intake","--check");
 run("test-intake");
+run("test-replication");
 run("scan-overlaps",prepare?"--write":"--check");
 for(const script of ["audit-release","audit-robustness","build-insights"])run(script,...(prepare?["--write"]:[]));
 if(prepare)run("compare-releases",prepare,"--write");
