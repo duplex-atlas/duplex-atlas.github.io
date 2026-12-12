@@ -2,7 +2,12 @@
   {
     "family": [
       "amphionLive",
-      "amphionT4"
+      "amphionT4",
+      "amphionFdb1",
+      "amphionFdb15",
+      "amphSpokenQA",
+      "amphTau",
+      "amphDelegation"
     ],
     "name": "AmphionLive · duplex behavior, spoken QA and voice agent evaluations",
     "channels": [
@@ -43,7 +48,11 @@
     "limits": "Separate the 29B release, fixed gate, clause streaming and 32B v1. The December 8 VoiceBench submission repeats three paper results. The public weight, model-card and launch channels identify different artifacts. Emotion-tag frequency and the DuplexJev component’s paralinguistic result have separate scopes."
   },
   {
-    "family": ["rightNowTurn", "rightNowBba", "rightNowResults"],
+    "family": [
+      "rightNowTurn",
+      "rightNowBba",
+      "rightNowResults"
+    ],
     "name": "RightNow AI · Duplex v0 end-to-end replays and controller diagnostics",
     "channels": [
       "https://huggingface.co/RightNowAI/duplex-v0/blob/main/RESULTS.md",
@@ -60,7 +69,8 @@
       "sophonFlashCard",
       "sophon32FamilyCard",
       "haruWeights",
-      "voiceSovAlias"
+      "voiceSovAlias",
+      "sophonFlashServing"
     ],
     "name": "Adventists AI · Sophon-Realtime submissions, benchmarks and model cards; VoiceBench entry corrections",
     "channels": [

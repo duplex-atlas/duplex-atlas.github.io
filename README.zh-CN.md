@@ -4,17 +4,23 @@
 
 Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果。中英文首页均展示 Atlas 综合榜，网站默认语言为英文。[Atlas 综合榜](https://duplex-atlas.github.io/zh/) · [FDB 独立榜](https://duplex-atlas.github.io/zh/?board=fdb#leaderboard) · [七项能力实测矩阵](https://duplex-atlas.github.io/zh/?board=capabilities#leaderboard) · [场景评测](https://duplex-atlas.github.io/zh/#explore) · [英文首页](https://duplex-atlas.github.io/)
 
-## 主榜中的模型、配置与单项评测
+## 发布模型排行榜
 
-主榜为每个已收录且有可比总分的模型版本分配一个名次。同一版本的单项评测、报告、后端、部署、尺寸和思考档位可以展开查看。在当前数据中，**207 条有分数的记录对应 90 个模型条目**，其中 35 个可展开。
+默认主榜有 **72 个发布模型系列**，来自 146 条符合条件且有分数的配置，30 个系列可展开。代表行采用一条完整配置，尺寸、思考档位和可归属的单项评测均可查阅。明确区分的发布版本保留各自的排名。
 
-每个模型以所选计分方式下最高的配置综合分参排。能力分和延迟沿用该配置的实测条件。展开后可查看各条记录测了哪些能力、配置分数与名次，以及原始来源。筛选特定报告时，行内会标注当前匹配的配置及得分，模型名次仍取全榜。分数保留一位小数后相同的模型并列。
+研究区可检索 93 条记录，包含研究专用后端、参数扫描、评测组装系统、版本未明的记录和基线。模型资料库及作者原表保留底层证据，发布审计列出了分组改动原因与所有名次变化。 [研究记录](https://duplex-atlas.github.io/zh/#records) · [榜单动态](https://duplex-atlas.github.io/zh/#news) · [排名变动](./reviews/2026.12.12.1-rank-changes.csv)
 
-例如 GPT-Live-1 的 18 条记录归为一行，GPT-Live-1.1 另有一行。AmphionLive-1.0 的 17 条记录包括独立前端的四个尺寸和带后端的专项测试。Qwen3-Omni-D2 与 LLaMA-Omni 2-D2 分别展示各自实测的分块时长。无日期的 GPT-Realtime 评测按原文服务名归集，展开后保留各报告披露的快照信息。[查看 GPT-Live](https://duplex-atlas.github.io/zh/?q=GPT-Live-1#leaderboard) · [查看 AmphionLive](https://duplex-atlas.github.io/zh/?q=AmphionLive#leaderboard) · [D2 原表](https://arxiv.org/html/2610.17124v1#S4.T1)
+## 新模型与新评测如何入榜
+
+每周一、周四核查作者渠道，对照原表并确认受测部署。优先采用匹配的实测。新增跨榜推算需有共同模型、可对齐的行为定义与独立研究验证。每版保留弃权、分研究误差、纯实测排名和预测登记，本版冻结了 8 项等待后续实测的预测。 [验证协议](./research/protocol.md) · [版本化结果](./research/releases/2026.12.12.1.json)
+
+## 访问统计与捐赠
+
+支持页提供中英文共用的访问计数、关闭计数和来源纠错入口。暂未开通收款。开通自己控制的 GitHub Sponsors 或其他公开收款主页后，核对其 HTTPS 链接，将其填入 atlas-community.js 的 atlasSupport.donationUrl，发布并检查两种语言的按钮。 [支持项目](https://duplex-atlas.github.io/zh/#support) · [GitHub Sponsors](https://docs.github.com/en/sponsors/receiving-sponsorships-through-github-sponsors/setting-up-github-sponsors-for-your-personal-account)
 
 ## 12 月 11 日主榜复核
 
-复核七项能力后，主榜现有 **207 个受测配置**。补录 OpenMOSS 对照、BRIDGE 与 Dong 的分行为实测，以及 Gander 和 Kyutai 的独立配置。每项推算标明来源与验证误差。HalluFDB 分开列打断行为与停声延迟，只有单一案例的已播内容回忆保留定性说明。[分数及完整名次变动](./reviews/2026.12.11.2.md) · [HalluFDB 原表](https://duplex-atlas.github.io/zh/?sourceTable=hallufdb-en-behavior#published) · [打断回放口径](https://duplex-atlas.github.io/zh/#hallu-interruption)
+上一个版本复核七项能力后，曾为以下配置计分： **207 个受测配置**。补录 OpenMOSS 对照、BRIDGE 与 Dong 的分行为实测，以及 Gander 和 Kyutai 的独立配置。每项推算标明来源与验证误差。HalluFDB 分开列打断行为与停声延迟，只有单一案例的已播内容回忆保留定性说明。[分数及完整名次变动](./reviews/2026.12.11.2.md) · [HalluFDB 原表](https://duplex-atlas.github.io/zh/?sourceTable=hallufdb-en-behavior#published) · [打断回放口径](https://duplex-atlas.github.io/zh/#hallu-interruption)
 
 ## 12 月 10 日公开评测更新
 
@@ -98,7 +104,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-模型库收录 109 个模型版本（59 个开放权重、50 个托管 API）及 26 个研究或人类基线。210 个模型或配置中有 207 个具备可比总分，默认主榜归为 90 个模型条目。4 个模型版本具备完整的 FDB 三项综合分。
+模型库含 110 个具名模型资料和 26 个研究或人类基线。4 个模型版本具备配套的 FDB 三项综合分。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -128,7 +134,7 @@ Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任
 
 仓库内有两项维护技能，均附可直接运行的只读 Node.js 核查脚本。用 `$duplex-atlas-estimates` 判断一项缺失结果能否从共同模型推算，并核对回测误差。用 `$duplex-atlas-scoring` 从原始实测追溯各行为的权重、Atlas 名次和独立的 FDB 分数。两项技能都附了公开算例和复算命令。[缺项估算](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [评分与排名](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-`2026.12.11.2` 的 144 张场景表共索引 4,881 个数值，含九个按原表计数与舍入精度唯一还原的联合成功率。194 张作者原表保留同场配置，部分与场景表重叠。另有 13 项跨数据集估计（含探索性估计）和 15 项协议内计算。[本版复核](./reviews/2026.12.11.2.md) · [数据文件](./atlas-data.js)
+版本 `2026.12.12.1` 收录 145 张场景表的 4,887 个数值，以及 197 张作者原表。两种视图的部分测量重叠。 [本版复核](./reviews/2026.12.12.1.md) · [数据文件](./atlas-data.js)
 
 维护时只收录能追溯到公开原始来源的评测结果。先在 `sources` 登记论文表格或官方报告，再在 `runs` 记录受测版本、实验条件和指标。每行 `values` 按该组 `metrics` 的顺序填写，缺失项用 `null`。同一协议的不同复测分别建组，并在更新时同步维护 `asOf`、`revision` 和 `changes`。中文版从 [atlas-zh.js](./atlas-zh.js) 读取译文，与英文版共用数值和来源链接。
 

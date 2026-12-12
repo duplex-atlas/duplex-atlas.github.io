@@ -329,6 +329,7 @@
       "qa3": {"name":"Qwen-Audio-3.1 · FDB v3（表 11）"}
     },
     "models": {
+      "fActor":{"scope":"全双工语音","feature":"支持以提示词控制对话行为。DSB-IFEval 给出了模型名称，未披露权重哈希。","input":"语音与条件提示词","output":"语音"},
       "seedOpenMoss": {"name":"Doubao SeedDuplex（OpenMOSS 报告）","scope":"托管语音系统","feature":"OpenMOSS 在六张对照表中以此名称报告成绩。作者未披露端点快照、推理档位或后端。","input":"语音","output":"语音"},
       "qwen30PlusMoss": {"name":"Qwen Audio 3.0 Plus","scope":"托管语音系统","feature":"OpenMOSS 在六张对照表中以此名称报告成绩。作者未披露端点快照、推理档位或后端。","input":"语音","output":"语音"},
       "qwen30FlashMoss": {"name":"Qwen Audio 3.0 Flash","scope":"托管语音系统","feature":"OpenMOSS 在六张对照表中以此名称报告成绩。作者未披露端点快照、推理档位或后端。","input":"语音","output":"语音"},
@@ -891,6 +892,7 @@
       }
     },
     "metrics": {
+      "dsbFloorL2":{"label":"DSB-IFEval · 仅角色条件的话轮执行率","definition":"表 3a L2 列，依据角色设定执行多种话轮行为的比例。"},
       "daAffirmativeI": {"label":"肯定型听者附和","definition":"在全部肯定型试次中，用户仍在说话时发出真实简短附和、且功能符合要求的比例。"},
       "bridgeAffirmativeJoint": {"label":"肯定型附和 · 联合成功率","definition":"BRIDGE B1 条件下原始模型的实测。分母为全部 200 次，须在规定窗口简短附和且表达正确的肯定功能。"},
       "bridgeShiftJoint": {"label":"转向用户提出的新话题 · 联合成功率","definition":"BRIDGE 表 9–12 中 R6 的 Base J。以该模型的适用配对试次为分母，每个试次须同时通过即时行为和后续语义判定。"},
@@ -1394,6 +1396,7 @@
       "tau": {"label":"Tau Voice v2 任务完成率","definition":"语音客服代理完成来电者任务的公开成绩。各份报告标明受测版本和已披露的设置。"}
     },
     "runs": {
+      "dsb-persona-floor":{"name":"DSB-IFEval · 角色隐含的话轮行为","short":"DSB-IFEval · L2","title":"系统能否执行角色隐含的话轮行为？","method":"表 3a 的 L2 列汇总多种话轮行为。","caveat":"提供交互控制实测背书。混合动作未映射到单一表现分。"},
       "kyutai-fdb1": {"tier":"扩展评测","short":"FDB v1 · Kyutai 与 Gradium","name":"FDB v1 · Kyutai 与 Gradium","title":"Seamless 发布版权重如何处理句中停顿与话尾？","method":"作者按 FDB v1 官方流程评测默认样本。Moshi 输入前置三秒静音。PersonaPlex 使用标准文本提示和三秒女性声音提示。","caveat":"作者修正了附和评分器中的音频重采样问题。原表标有三行转引对照。ASPIRin 语义打分为 1–5，作者自测行采用 0–5。论文披露了训练硬件。","sample":"英语 FDB v1 录音，含合成停顿与 Candor 自然停顿两组。"},
       "kyutai-fdb2": {"tier":"扩展评测","short":"FDB v2 · Kyutai 与 Gradium","name":"FDB v2 · Kyutai 与 Gradium","title":"Seamless 发布版在快速多轮对话中表现如何？","method":"GPT-Realtime 按快速节奏开展最长 60 秒的实时对话，Gemini 2.5 Flash 对四类任务按 1–5 分评级。","caveat":"考官发声期间，作者暂停向考官发送受测模型的音频。两类模型使用不同提示。分数对应本论文的考官设置。","sample":"英语日常对话、纠错、实体跟踪和安全四类任务。"},
       "dong-affirmative-listener": {"name":"DuplexAct · 听者的肯定型附和","short":"DuplexAct · 肯定附和","title":"听者能在用户持续说话时简短附和吗？","method":"采用表 16 肯定型条件下的即时成功率，评审确认用户说话期间发出的简短附和及其肯定功能。","sample":"每个模型 200 个肯定型试次，采用该报告八项动作表记录的配置。","caveat":"不确定型反馈和附和后的后续表现各有独立的成功标准与分母。实测为零保留。"},
@@ -2205,6 +2208,7 @@
       }
     },
     "changes": {
+      "2026.12.12.1":"主榜区分发布模型与研究配置，补收 DSB-IFEval，并公布新增研究的留出验证结果。",
       "2026.12.11.2": "复核主榜各项行为实测、报告中不同部署的成绩和共同模型推算。本次更新记录列出所有名次变动。",
       "2026.12.10.3": "补入流式工具调用、任务中的追问、实时视听任务及语音代理评测更新。原表区分后端、评分器与运行条件。",
       "2026.12.10.2":"复核四种打断与续讲行为以及两种 CANDOR 话轮行为。符合定义的 AmphionLive 和 Raon 实测可填入对应计分项，每项只取一份结果。跨口径核查列出遮住共同模型成绩后再预测的误差。",

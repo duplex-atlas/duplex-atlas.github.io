@@ -1,6 +1,9 @@
 [
   {
-    "family": ["miniMeld", "miniAffectControl"],
+    "family": [
+      "miniMeld",
+      "miniAffectControl"
+    ],
     "name": "OpenBMB · MiniCPM-o 4.5 speech understanding and synthesis",
     "channels": [
       "https://arxiv.org/abs/2604.27393",
@@ -10,7 +13,9 @@
     "limits": "Keep each native score with its protocol. The report does not give the MELD averaging rule or the generation scorer."
   },
   {
-    "family": ["esdEmotionBaseline"],
+    "family": [
+      "esdEmotionBaseline"
+    ],
     "name": "Zhao et al. · Neuron-Level Emotion Control",
     "channels": [
       "https://aclanthology.org/2026.findings-aacl.97/",
@@ -22,12 +27,24 @@
   {
     "name": "Cekura · CK-EQ",
     "family": [
-      "cekura-eq-tone"
+      "cekura-eq-tone",
+      "ckEQ"
     ],
     "channels": [
       "https://benchmarks.cekura.ai/speech-to-speech/eq"
     ],
     "finding": "Read the current page and its deployed source bundle. Seven evaluated systems include one cascade; the 52 tone-only trials are distributed across models and require the per-configuration denominator.",
     "limits": "Separate words naming an emotion, tone alone, fit and expressiveness."
+  },
+  {
+    "family": [
+      "streamingbenchER"
+    ],
+    "name": "StreamingBench · emotion recognition",
+    "channels": [
+      "https://streamingbench.github.io/"
+    ],
+    "finding": "The author leaderboard provides the streaming emotion-recognition column.",
+    "limits": "Retain the input mode, benchmark task and reported scorer before considering transfer to another emotion test."
   }
 ]

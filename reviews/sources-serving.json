@@ -2,7 +2,8 @@
   {
     "family": [
       "vislive",
-      "visoff"
+      "visoff",
+      "venusOfflineTools"
     ],
     "name": "Realtime-Venus · audiovisual evaluation",
     "channels": [

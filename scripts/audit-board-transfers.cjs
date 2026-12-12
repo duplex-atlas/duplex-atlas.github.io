@@ -59,6 +59,9 @@ const expected = {lychee:19.7,bayling:37.5,d2Q80:78.2,d2Q160:80.5,d2Q320:74.0,
   d2Q640:50.4,d2Q1040:48.1,d2L100:35.2,d2L200:31.5,d2L400:40.3,d2L800:38.9};
 for (const [model,reference] of Object.entries(expected)) {
   const row=predictions.find(p=>p.model===model);
+  const nativeTarget=data.runs.some(run=>run.family==="f10" && run.metrics.includes("pauseCandorTOR") &&
+    Number.isFinite(run.rows.find(r=>r.model===model)?.values[run.metrics.indexOf("pauseCandorTOR")]));
+  if (nativeTarget) { assert.ok(!row,"Direct target must retire the estimate for "+model); continue; }
   assert.ok(row && Math.abs(row.target-reference)<1e-7,"Review changed evidence for "+model);
   assert.equal(row.rankEligible,!["d2Q80","d2Q160","d2Q320"].includes(model),"Review local holdouts for "+model);
 }

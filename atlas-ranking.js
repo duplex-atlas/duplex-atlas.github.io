@@ -364,7 +364,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
       cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"],
       spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
-    control: {duplexMpe:["mpeSilence"],
+    control: {dsbIFEval:["dsbFloorL2"], duplexMpe:["mpeSilence"],
       f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},

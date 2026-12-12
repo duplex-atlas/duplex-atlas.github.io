@@ -12,6 +12,7 @@
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./leaderboard.css">
+  <link rel="stylesheet" href="./release.css">
   <script src="./atlas-data.js" defer></script>
   <script src="./atlas-conditions.js" defer></script>
   <script src="./atlas-ranking.js" defer></script>
@@ -21,13 +22,14 @@
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas.js" defer></script>
   <script src="./atlas-families.js" defer></script>
+  <script src="./atlas-community.js" defer></script>
   <script src="./leaderboard.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#published">Source tables</a><a href="#library">Model library</a><a href="#methodology">Methodology</a></nav>
+  <nav aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#published">Source tables</a><a href="#library">Model library</a><a href="#methodology">Methodology</a><a href="#records">Research records</a><a href="#news">Release news</a><a href="#support">Support</a></nav>
   <a id="language-switch" lang="zh-CN" hreflang="zh-CN" href="./zh/index.html">中文</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
@@ -39,7 +41,7 @@
       <p class="board-intro">Earn up to 95 points on 22 behaviors and 5 for direct evidence across seven abilities. Open any model’s score for its results and sources.</p>
       <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">How scoring works</a><a href="?basis=measured#leaderboard">Measured only</a><a href="?sourceTable=turnbench-v2-eot#published">Turn-prediction components</a></div>
     </div>
-    <div class="voiceprint" aria-hidden="true"></div>
+    <div id="release-stats" class="release-stats"></div>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
   <noscript><div class="wrap">Enable JavaScript to sort the leaderboard, or <a href="./atlas-data.js">open the public dataset</a>.</div></noscript>
@@ -106,6 +108,7 @@
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
   <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#gateway-method">Voice gateway replay</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
+    <p>The main table ranks each release family by its best eligible measured setup. Source-specific backends, parameter sweeps and unresolved versions are searchable in the research records. <a href="#records">Research records</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">Validation protocol and results</a></p>
     <h2>What goes into the Atlas composite?</h2>
     <p>Seven equally weighted abilities contribute to the Atlas score, including multimodal and affect. The leaderboard shows latency separately in seconds under the tested conditions.</p>
     <p><strong>5 points for abilities tested.</strong> Each of the seven abilities earns 5/7 points (about 0.71) once the model has a traceable direct result from any accepted test of that ability. Even a measured zero earns this credit. The other 95 points depend on performance. More reports measuring the same ability provide more evidence and keep the same credit. Open an ability to see its qualifying measurements and original reports.</p>
@@ -122,7 +125,7 @@
     </dl></details>
     <p>Atlas recognizes original measurements by benchmark protocol, metric, model version and ability. A published test can establish that an ability was measured even when its scale or task differs from the fixed performance tests. A transfer can contribute estimated performance. Its original source can independently qualify as a direct test of the ability. Models with compatible evidence enter one ranking. Ties at one decimal share a rank. <a href="?basis=measured#leaderboard">Measured-only ranking</a></p>
     <p id="repeat-method"><strong>How are repeated tests scored?</strong> For comparable measurements of the same tested version, protocol and metric, Atlas defaults to the latest publicly reported independent evaluation. The mean option gives each independent report equal weight. A reprinted result counts once. Runs over several seeds within a paper use the authors’ summary. Score details show the observations, dates and source tables. FDB tool success and spoken-response quality still use the uniquely matched report where the board has a complete matching panel. <a href="?repeats=mean#leaderboard">View the mean-based board</a></p>
-    <p id="config-method"><strong>How do partial evaluations affect a model’s rank?</strong> Each release receives one model rank. Atlas scores each tested configuration and ranks the release by its highest configuration score. Expand the model to inspect the measured abilities, backend, original configuration rank and source for each study. GPT-Live-1 has 18 scored records under one model, and GPT-Live-1.1 ranks separately. On CellCog’s delayed questions, both versions delegated 48 of 60. On Platin’s phone test they repeated 24 and 31 of 60 dictated details correctly. <a href="?q=GPT-Live-1#leaderboard">View GPT-Live configurations</a> · <a href="https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/">CellCog results</a> · <a href="https://platindigital.net/en/blog/gpt-live-1-1/">Platin results</a></p>
+    <p id="config-method"><strong>How do partial evaluations affect a model’s rank?</strong> Each release receives the rank of its highest eligible configuration. Expand its reports or open Research records for evaluator backends and unresolved versions. GPT-Live-1 and GPT-Live-1.1 retain separate ranks. On CellCog’s delayed questions, both versions delegated 48 of 60. On Platin’s phone test they repeated 24 and 31 of 60 dictated details correctly. <a href="?q=GPT-Live-1#leaderboard">View GPT-Live configurations</a> · <a href="https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/">CellCog results</a> · <a href="https://platindigital.net/en/blog/gpt-live-1-1/">Platin results</a></p>
     <details class="index-input-list"><summary>What else matters for a voice model?</summary><p>MultiTalkBench tests who said what in a longer, multi-speaker conversation. InteractionBench also tests whispering and responses to quiet or loud speech. These tasks use a benchmark-specific judge scale or combine listening and speaking in one published number. Inspect them in their original units. The current composite does not establish multilingual parity, speech naturalness, robustness across acoustic noise levels, or stability over long sessions. <a href="?run=mtalk&amp;metric=mtWho#explore">Speaker attribution</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">Conversation results by language</a> · <a href="?run=interaction&amp;metric=whisper#explore">Whisper and volume tasks</a></p></details>
     <p><strong>BayLing-Duplex.</strong> Its authors measured whether it stopped within two seconds, then judged the answer to the new question on a 1–5 scale. Both measurements support interruption handling. HumDial separately measured false stops on listener backchannels. The source tables retain the original thresholds and units. The D2 evaluation also supplies the FDB v1.0 completed-turn takeover percentage used for turn-taking performance. <a href="?q=BayLing#leaderboard">BayLing’s score breakdown</a> · <a href="?run=bayling-instruct&amp;metric=bayQ2Quality#explore">Authors’ measurements</a> · <a href="https://arxiv.org/html/2610.35581v4#S5.T2">HumDial results</a> · <a href="https://arxiv.org/html/2610.17124v1#S4.T1">D2 results</a></p>
     <h3>How alternate overlap tests enter the score</h3>
@@ -248,6 +251,12 @@
   <p>Datasets, code and model weights can have separate licenses. Follow the source links for the full protocol, license terms and other metrics.</p></div>
   <div><h2>Updates</h2><p class="snapshot">As of <time id="asof"></time>, the atlas covers <strong id="bench-count">—</strong> core protocols, <strong id="model-count">—</strong> model versions and baselines, and <strong id="score-count">—</strong> reported values.</p><div id="changes"></div><a class="plain-link" href="./atlas-data.js">View the dataset ↗</a></div>
 </section>
-</div></main>
+</div><section id="records" class="community-page" data-page="records" hidden><h1>Research records</h1>
+<p>Inspect release records, research baselines and study-specific setups. Every entry links back to its evidence.</p><div class="community-controls"><label>Record type<select id="record-track"><option value="research">All research records</option><option value="all">All records</option></select></label><label>Model or configuration<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>Reported model and setup</th><th>Classification</th><th>Evidence</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
+<section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><ol class="release-feed" id="release-news"></ol></section>
+<section id="support" class="community-page" data-page="support" hidden><h1>Support Duplex Atlas</h1><div class="support-sections"><section><h2>Contribute evidence</h2><p>Send the source table, tested release, protocol and any missing conditions. Corrections to model identities are welcome.</p><a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new">Submit evidence or a correction ↗</a></section>
+<section><h2>Donations</h2><p id="funding-state">Donations are currently closed. A verified payment link will appear here when available.</p></section>
+<section><h2>Site visits</h2><p>Hits counts eligible document loads across both languages. Reloads can count again. The badge shows today and all time. Privacy signals and disabled counting exclude visits.</p><img id="traffic-badge" alt="Today / total page loads" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">Counter details ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>
+</main>
 <footer><div class="wrap footline"><a class="wordmark" href="#leaderboard"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>Full-duplex speech benchmarks</span><a id="back-to-top" href="#leaderboard">Back to top ↑</a></div></footer>
 </body></html>

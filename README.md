@@ -4,17 +4,23 @@ English · [简体中文](./README.zh-CN.md)
 
 Duplex Atlas compares full-duplex speech model versions using measurements from public research papers and vendor reports. The English homepage opens on the Atlas composite leaderboard. [Atlas leaderboard](https://duplex-atlas.github.io/) · [FDB leaderboard](https://duplex-atlas.github.io/?board=fdb#leaderboard) · [Raw capability matrix](https://duplex-atlas.github.io/?board=capabilities#leaderboard) · [Scenario benchmarks](https://duplex-atlas.github.io/#explore) · [中文版](https://duplex-atlas.github.io/zh/)
 
-## Model ranks, configurations and partial evaluations
+## Release rankings
 
-Each ranked model release has one place on the main board. Expand a model to see individual studies, partial evaluations, backends, deployments, sizes and reasoning settings. The current **207 scored records correspond to 90 model entries**, of which 35 can be expanded.
+The default table now contains **72 release families**. Their 146 scored eligible records include 30 expandable families. Each parent represents one actual configuration. Sizes, reasoning modes and matched partial reports stay inspectable. Distinct named versions retain their own ranks.
 
-A model ranks by its highest configuration composite on the selected scoring basis. Its summary uses that configuration’s ability scores and latency. Each expanded record retains its tested abilities, configuration score and rank, and original sources. Filtering to a particular report shows the matching configuration’s score and preserves the model’s global rank. Model scores that round to the same tenth share a rank.
+The searchable archive contains 93 research records, including study-specific backends, parameter sweeps, evaluator pipelines, unresolved versions and baselines. The library and original source tables preserve the underlying evidence. The release audit gives the reason for cohort changes and every rank before and after. [Research records](https://duplex-atlas.github.io/#records) · [Release news](https://duplex-atlas.github.io/#news) · [Rank changes](./reviews/2026.12.12.1-rank-changes.csv)
 
-For example, GPT-Live-1 has 18 records under one entry. GPT-Live-1.1 has its own entry. AmphionLive-1.0 groups 17 records across four standalone sizes and backend-specific studies. Qwen3-Omni-D2 and LLaMA-Omni 2-D2 each group the chunk durations tested for their respective backbone. Undated GPT-Realtime evaluations share the service name used by the authors and retain each report’s snapshot information. [Browse GPT-Live](https://duplex-atlas.github.io/?q=GPT-Live-1#leaderboard) · [Browse AmphionLive](https://duplex-atlas.github.io/?q=AmphionLive#leaderboard) · [D2 source table](https://arxiv.org/html/2610.17124v1#S4.T1)
+## Adding a model or benchmark
+
+On Mondays and Thursdays, review author channels, reconcile the raw table and resolve the tested deployment. Registered direct evidence takes precedence. New cross-benchmark estimates need matched shared models, a behavioral contract and out-of-study validation. The release stores abstentions, per-study errors, a measured-only comparison and eight frozen predictions awaiting future observations. [Validation protocol](./research/protocol.md) · [Versioned results](./research/releases/2026.12.12.1.json)
+
+## Visits and support
+
+The support page shows a shared page-load counter for both languages, an opt-out and a source-correction link. Donations are closed. To enable them, activate a GitHub Sponsors or equivalent public profile under your control, confirm its public HTTPS URL and set it as atlasSupport.donationUrl in atlas-community.js. Publish and verify the button in both languages. [Support](https://duplex-atlas.github.io/#support) · [GitHub Sponsors](https://docs.github.com/en/sponsors/receiving-sponsorships-through-github-sponsors/setting-up-github-sponsors-for-your-personal-account)
 
 ## December 11 leaderboard audit
 
-The board now ranks **207 tested configurations** after a review across seven abilities. OpenMOSS comparators, BRIDGE and Dong condition-level results, and distinct Gander and Kyutai configurations are linked to their measurements. Estimates show their validation errors. HalluFDB lists interruption behavior and stop time separately, with a qualitative recall example. [Score audit and all rank changes](./reviews/2026.12.11.2.md) · [HalluFDB results](https://duplex-atlas.github.io/?sourceTable=hallufdb-en-behavior#published) · [Interruption replay](https://duplex-atlas.github.io/#hallu-interruption)
+The previous release scored **207 tested configurations** after a review across seven abilities. OpenMOSS comparators, BRIDGE and Dong condition-level results, and distinct Gander and Kyutai configurations are linked to their measurements. Estimates show their validation errors. HalluFDB lists interruption behavior and stop time separately, with a qualitative recall example. [Score audit and all rank changes](./reviews/2026.12.11.2.md) · [HalluFDB results](https://duplex-atlas.github.io/?sourceTable=hallufdb-en-behavior#published) · [Interruption replay](https://duplex-atlas.github.io/#hallu-interruption)
 
 ## December 10 benchmark update
 
@@ -98,7 +104,7 @@ Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 Daily-Omni qu
 
 **FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
-The library covers 109 model versions (59 open weights and 50 hosted APIs) and 26 research or human baselines. Of 210 model or configuration entries, 207 have a comparable score and appear under 90 model entries on the default board. 4 model versions have complete matched FDB three-part scores.
+The library contains 110 named model profiles and 26 research or human baselines. Four model versions have complete matched FDB three-part scores.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -128,7 +134,7 @@ The Monday and Thursday update checks the DuplexAct-Bench authors’ results pag
 
 Two repository skills document the calculations and include read-only Node.js audits. Use `$duplex-atlas-estimates` to decide whether a missing result can be inferred and inspect its held-out errors. Use `$duplex-atlas-scoring` to trace a model from the original measurements through its behavior weights, Atlas rank and separate FDB score. Each skill includes a worked example and a command to reproduce it. [Missing-result estimates](./.agents/skills/duplex-atlas-estimates/SKILL.md) · [Scores and rankings](./.agents/skills/duplex-atlas-scoring/SKILL.md)
 
-Release `2026.12.11.2` indexes 4,881 numeric scenario values across 144 scenario tables, including nine joint rates uniquely recovered from published counts and rounding. The 194 original tables include overlapping results and retain the reported configurations. There are 13 cross-dataset estimates (including exploratory values) and 15 within-protocol calculations. [Release audit](./reviews/2026.12.11.2.md) · [Dataset](./atlas-data.js)
+Release `2026.12.12.1` indexes 4,887 numeric observations in 145 scenario tables and 197 original source tables. Some measurements appear in both views. [Release review](./reviews/2026.12.12.1.md) · [Dataset](./atlas-data.js)
 
 Add results only when they can be traced to a public primary source. Register the paper's table or the official report in `sources`. In `runs`, record the tested model version, conditions and metrics. Enter each row's `values` in the same order as its experiment's `metrics`, using `null` for a missing value. Keep independent evaluations of the same protocol in separate runs. When revising the data, update `asOf`, `revision` and `changes`.
 

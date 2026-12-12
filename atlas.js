@@ -192,7 +192,7 @@
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"

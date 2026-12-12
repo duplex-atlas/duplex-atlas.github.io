@@ -12,6 +12,7 @@
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../leaderboard.css">
+  <link rel="stylesheet" href="../release.css">
   <script src="../atlas-data.js" defer></script>
   <script src="../atlas-zh.js" defer></script>
   <script src="../atlas-conditions.js" defer></script>
@@ -22,13 +23,14 @@
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas.js" defer></script>
   <script src="../atlas-families.js" defer></script>
+  <script src="../atlas-community.js" defer></script>
   <script src="../leaderboard.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#published">作者原表</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a></nav>
+  <nav aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#published">作者原表</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a><a href="#records">研究记录</a><a href="#news">榜单动态</a><a href="#support">支持项目</a></nav>
   <a id="language-switch" lang="en" hreflang="en" href="../index.html">English</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
@@ -40,7 +42,7 @@
       <p class="board-intro">22 个行为合计 95 分表现分，七项能力的直接实测背书共占 5 分。点开模型总分可查成绩和原始报告。</p>
       <div class="mast-actions"><a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分规则与算例</a><a href="?basis=measured#leaderboard">只看实测</a><a href="?sourceTable=turnbench-v2-eot#published">话轮预测组件对比</a></div>
     </div>
-    <div class="voiceprint" aria-hidden="true"></div>
+    <div id="release-stats" class="release-stats"></div>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
   <noscript><div class="wrap">请启用 JavaScript 查看排行榜，或 <a href="../atlas-data.js">打开公开数据文件</a>。</div></noscript>
@@ -107,6 +109,7 @@
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
   <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#gateway-method">语音网关回放</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
+    <p>主榜按每个发布系列中符合条件的配置选代表行。专用后端、参数扫描和版本未辨明的结果可在研究记录中查阅。 <a href="#records">研究记录</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">验证协议与实证结果</a></p>
     <h2>Atlas 综合分怎么算？</h2>
     <p>Atlas 综合分衡量七项等权能力，包括多模态与情感能力。交互延迟另列为秒数，并注明测试条件。</p>
     <p><strong>5 分看哪些能力已有实测背书。</strong>七项能力各占 5/7 分。只要有一项认可测试的原始结果能对上受测模型和该能力，这项能力就拿满约 0.71 分。实测为零也获得这份背书。其余 95 分取决于表现。另一份报告再测这项能力，只补充证据。点开能力分可查看认可的测项和报告出处。</p>
@@ -123,7 +126,7 @@
     </dl></details>
     <p>本站按评测协议、测项、模型版本和受测能力认定实测。某份报告即使使用不同任务或不同量表，只要其认可测项直接衡量该能力，也能给予能力背书。跨数据集推算可贡献表现分；它依据的原始实测若符合认定规则，也可独立背书该能力。有相容证据的模型进入统一排名，按一位小数同分并列。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
     <p id="repeat-method"><strong>多份实测如何计分？</strong> 同一受测版本、协议和指标有多份可比实测时，默认采用最近一次公开的独立评测。「按报告取平均」给每份独立评测相同权重。同一批结果的转引只计一次。一份报告内的不同随机种子沿用作者的汇总值。分数详情列出原表、日期和各次读数。FDB 工具通过率与回答质量有唯一配套报告时，仍使用该报告完成配套比较。<a href="?repeats=mean#leaderboard">查看平均值榜</a></p>
-    <p id="config-method"><strong>单项评测如何计入模型排名？</strong> 同一发布版本只占一个模型名次。Atlas 先按受测配置分别计算综合分，以最高配置分对模型排名。展开后可查看各报告的实测能力、后端、原始配置名次和来源。GPT-Live-1 的 18 条记录同属一个模型，GPT-Live-1.1 单独排名。比较两代时还可看同题实测，CellCog 的延迟提问中，两代都成功转交 48/60 个问题。Platin 的电话测试中，两代正确复述听写信息分别为 24/60 和 31/60。 <a href="?q=GPT-Live-1#leaderboard">查看各受测配置</a> · <a href="https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/">CellCog 原始结果</a> · <a href="https://platindigital.net/en/blog/gpt-live-1-1/">Platin 原始结果</a></p>
+    <p id="config-method"><strong>单项评测如何计入模型排名？</strong> 同一发布系列取符合条件的最高配置分，只占一个名次。展开可查看参排记录，研究专用后端和版本待确认的结果在研究区按来源查阅。GPT-Live-1 和 GPT-Live-1.1 分别排名。比较两代时还可看同题实测，CellCog 的延迟提问中，两代都成功转交 48/60 个问题。Platin 的电话测试中，两代正确复述听写信息分别为 24/60 和 31/60。 <a href="?q=GPT-Live-1#leaderboard">查看各受测配置</a> · <a href="https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/">CellCog 原始结果</a> · <a href="https://platindigital.net/en/blog/gpt-live-1-1/">Platin 原始结果</a></p>
     <details class="index-input-list"><summary>评估语音模型还需要看什么？</summary><p>MultiTalkBench 在较长的多人对话中测模型能否分清谁说了什么。InteractionBench 另有耳语输出及对不同音量的响应测试。这些结果采用专门的裁判量表，或把听和说汇成同一个分数，适合查看原单位和题目构成。主榜目前也不足以评价多语种表现是否一致、音色是否自然、不同噪声强度下是否稳健，以及长时间运行会否退化。<a href="?run=mtalk&amp;metric=mtWho#explore">说话人归因</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">分语言的对话结果</a> · <a href="?run=interaction&amp;metric=whisper#explore">耳语和音量测试</a></p></details>
     <p><strong>百聆 BayLing-Duplex。</strong>作者先测模型能否在两秒内停声，再用 1–5 分评价它对打断者新问题的回答。这两项都为打断处理能力提供背书。HumDial 则单独测量听者附和时的误停率。各表保留原判定窗口与单位。D2 团队还测了 FDB v1.0 自然话轮结束后的接话率，这项百分比直接计入话轮表现分。<a href="?q=BayLing#leaderboard">百聆得分明细</a> · <a href="?run=bayling-instruct&amp;metric=bayQ2Quality#explore">作者实测</a> · <a href="https://arxiv.org/html/2610.35581v4#S5.T2">HumDial 结果</a> · <a href="https://arxiv.org/html/2610.17124v1#S4.T1">D2 结果</a></p>
     <h3>同一行为有两套评测时怎样计分？</h3>
@@ -249,6 +252,12 @@
   <p>数据集、代码与模型权重可能分别授权。各条目保留原始链接，可查完整协议、许可与表中其余维度。</p></div>
   <div><h2>更新记录</h2><p class="snapshot">截至 <time id="asof"></time>，共收录 <strong id="bench-count">—</strong> 个核心协议、<strong id="model-count">—</strong> 个模型版本与基线，以及 <strong id="score-count">—</strong> 项公开实测数值。</p><div id="changes"></div><a class="plain-link" href="../atlas-data.js">查看站点数据文件 ↗</a></div>
 </section>
-</div></main>
+</div><section id="records" class="community-page" data-page="records" hidden><h1>研究记录</h1>
+<p>查阅发布模型、研究基线和特定配置的原始来源。</p><div class="community-controls"><label>记录类型<select id="record-track"><option value="research">全部研究记录</option><option value="all">全部记录</option></select></label><label>模型或配置<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>原报告的模型与设置</th><th>分类</th><th>来源</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
+<section id="news" class="community-page" data-page="news" hidden><h1>榜单动态</h1><ol class="release-feed" id="release-news"></ol></section>
+<section id="support" class="community-page" data-page="support" hidden><h1>支持 Duplex Atlas</h1><div class="support-sections"><section><h2>贡献评测</h2><p>欢迎提交来源表、被测模型版本、评测口径和缺失的条件，也欢迎纠正模型身份。</p><a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new">提交评测或纠错 ↗</a></section>
+<section><h2>捐赠</h2><p id="funding-state">暂未开通收款。开通后将在这里提供经核实的官方链接。</p></section>
+<section><h2>网站访问统计</h2><p>Hits 合计中英文页面的加载次数。刷新可重复计数，徽章依次显示今日与累计值。浏览器隐私信号或关闭计数会排除该次访问。</p><img id="traffic-badge" alt="今日及累计页面加载次数" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">计数详情 ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>
+</main>
 <footer><div class="wrap footline"><a class="wordmark" href="#leaderboard"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a><span>全双工语音评测图谱</span><a id="back-to-top" href="#leaderboard">回到顶部 ↑</a></div></footer>
 </body></html>

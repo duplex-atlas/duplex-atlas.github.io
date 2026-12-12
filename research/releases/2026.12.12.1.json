@@ -1,0 +1,3116 @@
+{
+  "revision": "2026.12.12.1",
+  "date": "2026-12-12",
+  "forecasts": [
+    {
+      "id": "transferCandorFromSynthetic/lychee/f10-diffuplex",
+      "model": "lychee",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-diffuplex",
+      "sourceValue": 10,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 19.7,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17780v1#S5.T2"
+    },
+    {
+      "id": "transferCandorFromSynthetic/bayling/f10-d2",
+      "model": "bayling",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 27.8,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 37.5,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    },
+    {
+      "id": "transferCandorFromSynthetic/d2Q640/f10-d2",
+      "model": "d2Q640",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 44.9,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 50.4,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    },
+    {
+      "id": "transferCandorFromSynthetic/d2Q1040/f10-d2",
+      "model": "d2Q1040",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 38.4,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 48.099999999999994,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    },
+    {
+      "id": "transferCandorFromSynthetic/d2L100/f10-d2",
+      "model": "d2L100",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 25.5,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 35.2,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    },
+    {
+      "id": "transferCandorFromSynthetic/d2L200/f10-d2",
+      "model": "d2L200",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 21.8,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 31.5,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    },
+    {
+      "id": "transferCandorFromSynthetic/d2L400/f10-d2",
+      "model": "d2L400",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 30.6,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 40.3,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    },
+    {
+      "id": "transferCandorFromSynthetic/d2L800/f10-d2",
+      "model": "d2L800",
+      "bridge": "transferCandorFromSynthetic",
+      "sourceRun": "f10-d2",
+      "sourceValue": 29.2,
+      "targetMetric": "pauseCandorTOR",
+      "targetFamilies": [
+        "f10"
+      ],
+      "value": 38.9,
+      "trainingMean": 34.87142857142857,
+      "sourceUrl": "https://arxiv.org/html/2610.17124v1#S4.T1"
+    }
+  ],
+  "protocol": "study-addition-v1",
+  "data": {
+    "registeredModels": 136,
+    "protocols": 145,
+    "sourceTables": 197,
+    "groups": 72,
+    "counts": {
+      "release": 149,
+      "unidentified": 9,
+      "condition": 40,
+      "wrapper": 9,
+      "sweep": 9,
+      "baseline": 26
+    }
+  },
+  "board": [
+    {
+      "release": "gemini-3-1-flash-live-preview",
+      "rank": 1,
+      "score": 38.5717,
+      "record": "gem31",
+      "members": 5
+    },
+    {
+      "release": "mini",
+      "rank": 2,
+      "score": 35.7311,
+      "record": "mini",
+      "members": 3
+    },
+    {
+      "release": "qaudio",
+      "rank": 3,
+      "score": 33.7303,
+      "record": "qaudio",
+      "members": 1
+    },
+    {
+      "release": "rt21",
+      "rank": 4,
+      "score": 31.51,
+      "record": "rt21",
+      "members": 6
+    },
+    {
+      "release": "rt2",
+      "rank": 5,
+      "score": 30.9883,
+      "record": "rt2",
+      "members": 2
+    },
+    {
+      "release": "qao30",
+      "rank": 6,
+      "score": 29.7475,
+      "record": "qao30",
+      "members": 2
+    },
+    {
+      "release": "mossLive",
+      "rank": 7,
+      "score": 28.5231,
+      "record": "mossLive",
+      "members": 2
+    },
+    {
+      "release": "pers",
+      "rank": 8,
+      "score": 27.7267,
+      "record": "pers",
+      "members": 1
+    },
+    {
+      "release": "step",
+      "rank": 9,
+      "score": 26.8691,
+      "record": "step",
+      "members": 2
+    },
+    {
+      "release": "seed",
+      "rank": 10,
+      "score": 26.4079,
+      "record": "seed",
+      "members": 1
+    },
+    {
+      "release": "gander",
+      "rank": 11,
+      "score": 26.1918,
+      "record": "gander",
+      "members": 2
+    },
+    {
+      "release": "gptlive",
+      "rank": 12,
+      "score": 26.0337,
+      "record": "gptlive-openmoss",
+      "members": 9
+    },
+    {
+      "release": "realtime-venus",
+      "rank": 12,
+      "score": 26.0235,
+      "record": "va",
+      "members": 4
+    },
+    {
+      "release": "lychee",
+      "rank": 14,
+      "score": 22.8184,
+      "record": "lychee",
+      "members": 1
+    },
+    {
+      "release": "qwen30FlashMoss",
+      "rank": 15,
+      "score": 22.6985,
+      "record": "qwen30FlashMoss",
+      "members": 1
+    },
+    {
+      "release": "qwen30PlusMoss",
+      "rank": 16,
+      "score": 22.4729,
+      "record": "qwen30PlusMoss",
+      "members": 1
+    },
+    {
+      "release": "freeze",
+      "rank": 17,
+      "score": 22.0371,
+      "record": "freeze",
+      "members": 1
+    },
+    {
+      "release": "nem11",
+      "rank": 18,
+      "score": 20.6986,
+      "record": "nem11",
+      "members": 2
+    },
+    {
+      "release": "amphion-live-1-0",
+      "rank": 19,
+      "score": 20.6045,
+      "record": "amphionLive9b",
+      "members": 4
+    },
+    {
+      "release": "seedDuplex30",
+      "rank": 20,
+      "score": 19.7423,
+      "record": "seedDuplex30",
+      "members": 1
+    },
+    {
+      "release": "qAudio31Plus",
+      "rank": 21,
+      "score": 19.1677,
+      "record": "qAudio31Plus",
+      "members": 1
+    },
+    {
+      "release": "gem20",
+      "rank": 22,
+      "score": 18.79,
+      "record": "gem20",
+      "members": 1
+    },
+    {
+      "release": "raonChat",
+      "rank": 23,
+      "score": 18.3503,
+      "record": "raonChat",
+      "members": 1
+    },
+    {
+      "release": "moshiRag",
+      "rank": 24,
+      "score": 17.365,
+      "record": "moshiRag",
+      "members": 2
+    },
+    {
+      "release": "gemini-3-8-live",
+      "rank": 25,
+      "score": 16.9417,
+      "record": "gem38",
+      "members": 13
+    },
+    {
+      "release": "gem25",
+      "rank": 26,
+      "score": 16.12,
+      "record": "gem25",
+      "members": 1
+    },
+    {
+      "release": "sonic",
+      "rank": 27,
+      "score": 15.9952,
+      "record": "sonic",
+      "members": 1
+    },
+    {
+      "release": "rt15",
+      "rank": 28,
+      "score": 15.314,
+      "record": "rt15",
+      "members": 1
+    },
+    {
+      "release": "kyutai-moshi",
+      "rank": 29,
+      "score": 14.5552,
+      "record": "moska",
+      "members": 3
+    },
+    {
+      "release": "awaken",
+      "rank": 30,
+      "score": 13.66,
+      "record": "awaken",
+      "members": 1
+    },
+    {
+      "release": "vita15",
+      "rank": 31,
+      "score": 11.6134,
+      "record": "vita15",
+      "members": 1
+    },
+    {
+      "release": "gpt4o",
+      "rank": 32,
+      "score": 10.1595,
+      "record": "gpt4o",
+      "members": 1
+    },
+    {
+      "release": "q35FlashRealtime",
+      "rank": 33,
+      "score": 9.8682,
+      "record": "q35FlashRealtime",
+      "members": 1
+    },
+    {
+      "release": "flmAudio",
+      "rank": 34,
+      "score": 8.8399,
+      "record": "flmAudio",
+      "members": 1
+    },
+    {
+      "release": "bayling",
+      "rank": 35,
+      "score": 8.2629,
+      "record": "bayling",
+      "members": 1
+    },
+    {
+      "release": "lfm3fd",
+      "rank": 36,
+      "score": 7.2566,
+      "record": "lfm3fd",
+      "members": 1
+    },
+    {
+      "release": "personaRl",
+      "rank": 36,
+      "score": 7.2516,
+      "record": "personaRl",
+      "members": 1
+    },
+    {
+      "release": "gpt-realtime-unsuffixed",
+      "rank": 38,
+      "score": 7.2457,
+      "record": "rtFdb2025",
+      "members": 3
+    },
+    {
+      "release": "ultra",
+      "rank": 39,
+      "score": 6.9946,
+      "record": "ultra",
+      "members": 1
+    },
+    {
+      "release": "moshikaRl",
+      "rank": 40,
+      "score": 6.915,
+      "record": "moshikaRl",
+      "members": 1
+    },
+    {
+      "release": "grok3",
+      "rank": 41,
+      "score": 5.7478,
+      "record": "grok3",
+      "members": 6
+    },
+    {
+      "release": "sophon29v2",
+      "rank": 42,
+      "score": 5.4846,
+      "record": "sophon29v2",
+      "members": 2
+    },
+    {
+      "release": "grokThink2",
+      "rank": 43,
+      "score": 4.5654,
+      "record": "grokThink2",
+      "members": 3
+    },
+    {
+      "release": "gem4",
+      "rank": 44,
+      "score": 4.1293,
+      "record": "gem4",
+      "members": 3
+    },
+    {
+      "release": "avaZero",
+      "rank": 45,
+      "score": 3.6763,
+      "record": "avaZero",
+      "members": 1
+    },
+    {
+      "release": "phonic11",
+      "rank": 45,
+      "score": 3.6763,
+      "record": "phonic11",
+      "members": 4
+    },
+    {
+      "release": "duplexCascade",
+      "rank": 47,
+      "score": 3.5714,
+      "record": "duplexCascade",
+      "members": 1
+    },
+    {
+      "release": "phonic1",
+      "rank": 48,
+      "score": 3.5371,
+      "record": "phonic1",
+      "members": 2
+    },
+    {
+      "release": "avSeed10",
+      "rank": 49,
+      "score": 2.8571,
+      "record": "avSeed10",
+      "members": 1
+    },
+    {
+      "release": "duplexomni",
+      "rank": 49,
+      "score": 2.8571,
+      "record": "avDuplexOmni",
+      "members": 1
+    },
+    {
+      "release": "nem3Api",
+      "rank": 49,
+      "score": 2.8571,
+      "record": "nem3Api",
+      "members": 1
+    },
+    {
+      "release": "q38",
+      "rank": 49,
+      "score": 2.8571,
+      "record": "q38-avduplex",
+      "members": 1
+    },
+    {
+      "release": "voilaAutonomous",
+      "rank": 53,
+      "score": 2.2786,
+      "record": "voilaAutonomous",
+      "members": 1
+    },
+    {
+      "release": "haru4",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "haru4",
+      "members": 1
+    },
+    {
+      "release": "higgsRt",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "higgsRt-ck-turn",
+      "members": 2
+    },
+    {
+      "release": "miniOmni2",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "miniOmni2",
+      "members": 1
+    },
+    {
+      "release": "nova2sonic",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "nova2sonic-ck-turn",
+      "members": 2
+    },
+    {
+      "release": "opalCk",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "opalCk-ck-turn",
+      "members": 2
+    },
+    {
+      "release": "rt21mini",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "rt21mini-ck-turn",
+      "members": 3
+    },
+    {
+      "release": "sophon-realtime-flash",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "sophon4Flash",
+      "members": 2
+    },
+    {
+      "release": "synthExpressLive",
+      "rank": 54,
+      "score": 2.1429,
+      "record": "synthExpressLive-ck-turn",
+      "members": 1
+    },
+    {
+      "release": "elevenRtMax",
+      "rank": 62,
+      "score": 1.4286,
+      "record": "elevenRtMax-ck-task",
+      "members": 2
+    },
+    {
+      "release": "elevenRtMini",
+      "rank": 62,
+      "score": 1.4286,
+      "record": "elevenRtMini-ck-task",
+      "members": 3
+    },
+    {
+      "release": "jMoshi",
+      "rank": 62,
+      "score": 1.4286,
+      "record": "jMoshi",
+      "members": 1
+    },
+    {
+      "release": "jpMoshi",
+      "rank": 62,
+      "score": 1.4286,
+      "record": "jpMoshi",
+      "members": 1
+    },
+    {
+      "release": "sophon4E2E",
+      "rank": 62,
+      "score": 1.4286,
+      "record": "sophon4E2E",
+      "members": 1
+    },
+    {
+      "release": "sophon4Tag",
+      "rank": 62,
+      "score": 1.4286,
+      "record": "sophon4Tag",
+      "members": 1
+    },
+    {
+      "release": "fActor",
+      "rank": 68,
+      "score": 0.7143,
+      "record": "fActor",
+      "members": 1
+    },
+    {
+      "release": "fishLive3",
+      "rank": 68,
+      "score": 0.7143,
+      "record": "fishLive3-speko-dec04",
+      "members": 1
+    },
+    {
+      "release": "gptlive11",
+      "rank": 68,
+      "score": 0.7143,
+      "record": "gptlive11-ck-eq",
+      "members": 4
+    },
+    {
+      "release": "rightNowV0",
+      "rank": 68,
+      "score": 0.7143,
+      "record": "rightNowV0",
+      "members": 1
+    },
+    {
+      "release": "rtMiniSpeko",
+      "rank": 68,
+      "score": 0.7143,
+      "record": "rtMiniSpeko",
+      "members": 1
+    }
+  ],
+  "configurationSensitivity": [
+    {
+      "release": "gemini-3-1-flash-live-preview",
+      "mixedRank": 1,
+      "measuredRank": 1,
+      "mixedScore": 38.5717,
+      "measuredScore": 38.5717,
+      "lowestObservedConfiguration": "gem31-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 37.8574,
+      "records": 5
+    },
+    {
+      "release": "mini",
+      "mixedRank": 2,
+      "measuredRank": 2,
+      "mixedScore": 35.7311,
+      "measuredScore": 35.7311,
+      "lowestObservedConfiguration": "mini-shen-executable-tools",
+      "lowestScore": 0.7143,
+      "span": 35.0169,
+      "records": 3
+    },
+    {
+      "release": "qaudio",
+      "mixedRank": 3,
+      "measuredRank": 3,
+      "mixedScore": 33.7303,
+      "measuredScore": 33.7303,
+      "lowestObservedConfiguration": "qaudio",
+      "lowestScore": 33.7303,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "rt21",
+      "mixedRank": 4,
+      "measuredRank": 4,
+      "mixedScore": 31.51,
+      "measuredScore": 31.51,
+      "lowestObservedConfiguration": "rt21-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 30.7957,
+      "records": 6
+    },
+    {
+      "release": "rt2",
+      "mixedRank": 5,
+      "measuredRank": 5,
+      "mixedScore": 30.9883,
+      "measuredScore": 30.9883,
+      "lowestObservedConfiguration": "rt2-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 30.274,
+      "records": 2
+    },
+    {
+      "release": "qao30",
+      "mixedRank": 6,
+      "measuredRank": 6,
+      "mixedScore": 29.7475,
+      "measuredScore": 29.7475,
+      "lowestObservedConfiguration": "qao30-shen-executable-tools",
+      "lowestScore": 0.7143,
+      "span": 29.0333,
+      "records": 2
+    },
+    {
+      "release": "mossLive",
+      "mixedRank": 7,
+      "measuredRank": 7,
+      "mixedScore": 28.5231,
+      "measuredScore": 28.5231,
+      "lowestObservedConfiguration": "mossLive-avduplex",
+      "lowestScore": 2.8571,
+      "span": 25.666,
+      "records": 2
+    },
+    {
+      "release": "pers",
+      "mixedRank": 8,
+      "measuredRank": 8,
+      "mixedScore": 27.7267,
+      "measuredScore": 27.7267,
+      "lowestObservedConfiguration": "pers",
+      "lowestScore": 27.7267,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "step",
+      "mixedRank": 9,
+      "measuredRank": 9,
+      "mixedScore": 26.8691,
+      "measuredScore": 26.8691,
+      "lowestObservedConfiguration": "step-dsb-ifeval",
+      "lowestScore": 0.7143,
+      "span": 26.1548,
+      "records": 2
+    },
+    {
+      "release": "seed",
+      "mixedRank": 10,
+      "measuredRank": 10,
+      "mixedScore": 26.4079,
+      "measuredScore": 26.4079,
+      "lowestObservedConfiguration": "seed",
+      "lowestScore": 26.4079,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "gander",
+      "mixedRank": 11,
+      "measuredRank": 11,
+      "mixedScore": 26.1918,
+      "measuredScore": 26.1918,
+      "lowestObservedConfiguration": "gander-shen-executable-tools",
+      "lowestScore": 0.7143,
+      "span": 25.4775,
+      "records": 2
+    },
+    {
+      "release": "gptlive",
+      "mixedRank": 12,
+      "measuredRank": 12,
+      "mixedScore": 26.0337,
+      "measuredScore": 26.0337,
+      "lowestObservedConfiguration": "gptlive-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 25.3195,
+      "records": 9
+    },
+    {
+      "release": "realtime-venus",
+      "mixedRank": 12,
+      "measuredRank": 12,
+      "mixedScore": 26.0235,
+      "measuredScore": 26.0235,
+      "lowestObservedConfiguration": "vo-shen-executable-tools",
+      "lowestScore": 0.7143,
+      "span": 25.3092,
+      "records": 4
+    },
+    {
+      "release": "lychee",
+      "mixedRank": 14,
+      "measuredRank": 18,
+      "mixedScore": 22.8184,
+      "measuredScore": 20.6389,
+      "lowestObservedConfiguration": "lychee",
+      "lowestScore": 22.8184,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "qwen30FlashMoss",
+      "mixedRank": 15,
+      "measuredRank": 14,
+      "mixedScore": 22.6985,
+      "measuredScore": 22.6985,
+      "lowestObservedConfiguration": "qwen30FlashMoss",
+      "lowestScore": 22.6985,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "qwen30PlusMoss",
+      "mixedRank": 16,
+      "measuredRank": 15,
+      "mixedScore": 22.4729,
+      "measuredScore": 22.4729,
+      "lowestObservedConfiguration": "qwen30PlusMoss",
+      "lowestScore": 22.4729,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "freeze",
+      "mixedRank": 17,
+      "measuredRank": 16,
+      "mixedScore": 22.0371,
+      "measuredScore": 22.0371,
+      "lowestObservedConfiguration": "freeze",
+      "lowestScore": 22.0371,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "nem11",
+      "mixedRank": 18,
+      "measuredRank": 17,
+      "mixedScore": 20.6986,
+      "measuredScore": 20.6986,
+      "lowestObservedConfiguration": "nem11-shen-executable-tools",
+      "lowestScore": 0.7143,
+      "span": 19.9843,
+      "records": 2
+    },
+    {
+      "release": "amphion-live-1-0",
+      "mixedRank": 19,
+      "measuredRank": 18,
+      "mixedScore": 20.6045,
+      "measuredScore": 20.6045,
+      "lowestObservedConfiguration": "amphionLive06b",
+      "lowestScore": 16.9022,
+      "span": 3.7023,
+      "records": 4
+    },
+    {
+      "release": "seedDuplex30",
+      "mixedRank": 20,
+      "measuredRank": 20,
+      "mixedScore": 19.7423,
+      "measuredScore": 19.7423,
+      "lowestObservedConfiguration": "seedDuplex30",
+      "lowestScore": 19.7423,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "qAudio31Plus",
+      "mixedRank": 21,
+      "measuredRank": 21,
+      "mixedScore": 19.1677,
+      "measuredScore": 19.1677,
+      "lowestObservedConfiguration": "qAudio31Plus",
+      "lowestScore": 19.1677,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "gem20",
+      "mixedRank": 22,
+      "measuredRank": 22,
+      "mixedScore": 18.79,
+      "measuredScore": 18.79,
+      "lowestObservedConfiguration": "gem20",
+      "lowestScore": 18.79,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "raonChat",
+      "mixedRank": 23,
+      "measuredRank": 23,
+      "mixedScore": 18.3503,
+      "measuredScore": 18.3503,
+      "lowestObservedConfiguration": "raonChat",
+      "lowestScore": 18.3503,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "moshiRag",
+      "mixedRank": 24,
+      "measuredRank": 24,
+      "mixedScore": 17.365,
+      "measuredScore": 17.365,
+      "lowestObservedConfiguration": "moshiRag-shen-executable-tools",
+      "lowestScore": 0.7143,
+      "span": 16.6507,
+      "records": 2
+    },
+    {
+      "release": "gemini-3-8-live",
+      "mixedRank": 25,
+      "measuredRank": 25,
+      "mixedScore": 16.9417,
+      "measuredScore": 16.9417,
+      "lowestObservedConfiguration": "gem38Extended-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 16.2274,
+      "records": 13
+    },
+    {
+      "release": "gem25",
+      "mixedRank": 26,
+      "measuredRank": 26,
+      "mixedScore": 16.12,
+      "measuredScore": 16.12,
+      "lowestObservedConfiguration": "gem25",
+      "lowestScore": 16.12,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "sonic",
+      "mixedRank": 27,
+      "measuredRank": 27,
+      "mixedScore": 15.9952,
+      "measuredScore": 15.9952,
+      "lowestObservedConfiguration": "sonic",
+      "lowestScore": 15.9952,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "rt15",
+      "mixedRank": 28,
+      "measuredRank": 28,
+      "mixedScore": 15.314,
+      "measuredScore": 15.314,
+      "lowestObservedConfiguration": "rt15",
+      "lowestScore": 15.314,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "kyutai-moshi",
+      "mixedRank": 29,
+      "measuredRank": 29,
+      "mixedScore": 14.5552,
+      "measuredScore": 14.5552,
+      "lowestObservedConfiguration": "moshikaBayling",
+      "lowestScore": 2.1429,
+      "span": 12.4124,
+      "records": 3
+    },
+    {
+      "release": "awaken",
+      "mixedRank": 30,
+      "measuredRank": 30,
+      "mixedScore": 13.66,
+      "measuredScore": 13.66,
+      "lowestObservedConfiguration": "awaken",
+      "lowestScore": 13.66,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "vita15",
+      "mixedRank": 31,
+      "measuredRank": 31,
+      "mixedScore": 11.6134,
+      "measuredScore": 11.6134,
+      "lowestObservedConfiguration": "vita15",
+      "lowestScore": 11.6134,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "gpt4o",
+      "mixedRank": 32,
+      "measuredRank": 32,
+      "mixedScore": 10.1595,
+      "measuredScore": 10.1595,
+      "lowestObservedConfiguration": "gpt4o",
+      "lowestScore": 10.1595,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "q35FlashRealtime",
+      "mixedRank": 33,
+      "measuredRank": 33,
+      "mixedScore": 9.8682,
+      "measuredScore": 9.8682,
+      "lowestObservedConfiguration": "q35FlashRealtime",
+      "lowestScore": 9.8682,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "flmAudio",
+      "mixedRank": 34,
+      "measuredRank": 34,
+      "mixedScore": 8.8399,
+      "measuredScore": 8.8399,
+      "lowestObservedConfiguration": "flmAudio",
+      "lowestScore": 8.8399,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "bayling",
+      "mixedRank": 35,
+      "measuredRank": 40,
+      "mixedScore": 8.2629,
+      "measuredScore": 6.5664,
+      "lowestObservedConfiguration": "bayling",
+      "lowestScore": 8.2629,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "lfm3fd",
+      "mixedRank": 36,
+      "measuredRank": 35,
+      "mixedScore": 7.2566,
+      "measuredScore": 7.2566,
+      "lowestObservedConfiguration": "lfm3fd",
+      "lowestScore": 7.2566,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "personaRl",
+      "mixedRank": 36,
+      "measuredRank": 35,
+      "mixedScore": 7.2516,
+      "measuredScore": 7.2516,
+      "lowestObservedConfiguration": "personaRl",
+      "lowestScore": 7.2516,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "gpt-realtime-unsuffixed",
+      "mixedRank": 38,
+      "measuredRank": 37,
+      "mixedScore": 7.2457,
+      "measuredScore": 7.2457,
+      "lowestObservedConfiguration": "rtSpeko",
+      "lowestScore": 0.7143,
+      "span": 6.5314,
+      "records": 3
+    },
+    {
+      "release": "ultra",
+      "mixedRank": 39,
+      "measuredRank": 38,
+      "mixedScore": 6.9946,
+      "measuredScore": 6.9946,
+      "lowestObservedConfiguration": "ultra",
+      "lowestScore": 6.9946,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "moshikaRl",
+      "mixedRank": 40,
+      "measuredRank": 39,
+      "mixedScore": 6.915,
+      "measuredScore": 6.915,
+      "lowestObservedConfiguration": "moshikaRl",
+      "lowestScore": 6.915,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "grok3",
+      "mixedRank": 41,
+      "measuredRank": 41,
+      "mixedScore": 5.7478,
+      "measuredScore": 5.7478,
+      "lowestObservedConfiguration": "grok3-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 5.0335,
+      "records": 6
+    },
+    {
+      "release": "sophon29v2",
+      "mixedRank": 42,
+      "measuredRank": 42,
+      "mixedScore": 5.4846,
+      "measuredScore": 5.4846,
+      "lowestObservedConfiguration": "sophon29v2-earlier-gateway",
+      "lowestScore": 2.3768,
+      "span": 3.1078,
+      "records": 2
+    },
+    {
+      "release": "grokThink2",
+      "mixedRank": 43,
+      "measuredRank": 43,
+      "mixedScore": 4.5654,
+      "measuredScore": 4.5654,
+      "lowestObservedConfiguration": "grokThink2-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 3.8511,
+      "records": 3
+    },
+    {
+      "release": "gem4",
+      "mixedRank": 44,
+      "measuredRank": 44,
+      "mixedScore": 4.1293,
+      "measuredScore": 4.1293,
+      "lowestObservedConfiguration": "gem4-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 3.415,
+      "records": 3
+    },
+    {
+      "release": "avaZero",
+      "mixedRank": 45,
+      "measuredRank": 45,
+      "mixedScore": 3.6763,
+      "measuredScore": 3.6763,
+      "lowestObservedConfiguration": "avaZero",
+      "lowestScore": 3.6763,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "phonic11",
+      "mixedRank": 45,
+      "measuredRank": 45,
+      "mixedScore": 3.6763,
+      "measuredScore": 3.6763,
+      "lowestObservedConfiguration": "phonic11-ck-eq",
+      "lowestScore": 0.7143,
+      "span": 2.962,
+      "records": 4
+    },
+    {
+      "release": "duplexCascade",
+      "mixedRank": 47,
+      "measuredRank": 47,
+      "mixedScore": 3.5714,
+      "measuredScore": 3.5714,
+      "lowestObservedConfiguration": "duplexCascade",
+      "lowestScore": 3.5714,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "phonic1",
+      "mixedRank": 48,
+      "measuredRank": 48,
+      "mixedScore": 3.5371,
+      "measuredScore": 3.5371,
+      "lowestObservedConfiguration": "phonic1-ck-task",
+      "lowestScore": 1.4286,
+      "span": 2.1086,
+      "records": 2
+    },
+    {
+      "release": "duplexomni",
+      "mixedRank": 49,
+      "measuredRank": 49,
+      "mixedScore": 2.8571,
+      "measuredScore": 2.8571,
+      "lowestObservedConfiguration": "avDuplexOmni",
+      "lowestScore": 2.8571,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "avSeed10",
+      "mixedRank": 49,
+      "measuredRank": 49,
+      "mixedScore": 2.8571,
+      "measuredScore": 2.8571,
+      "lowestObservedConfiguration": "avSeed10",
+      "lowestScore": 2.8571,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "nem3Api",
+      "mixedRank": 49,
+      "measuredRank": 49,
+      "mixedScore": 2.8571,
+      "measuredScore": 2.8571,
+      "lowestObservedConfiguration": "nem3Api",
+      "lowestScore": 2.8571,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "q38",
+      "mixedRank": 49,
+      "measuredRank": 49,
+      "mixedScore": 2.8571,
+      "measuredScore": 2.8571,
+      "lowestObservedConfiguration": "q38-avduplex",
+      "lowestScore": 2.8571,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "voilaAutonomous",
+      "mixedRank": 53,
+      "measuredRank": 53,
+      "mixedScore": 2.2786,
+      "measuredScore": 2.2786,
+      "lowestObservedConfiguration": "voilaAutonomous",
+      "lowestScore": 2.2786,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "haru4",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "haru4",
+      "lowestScore": 2.1429,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "higgsRt",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "higgsRt",
+      "lowestScore": 1.4286,
+      "span": 0.7143,
+      "records": 2
+    },
+    {
+      "release": "miniOmni2",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "miniOmni2",
+      "lowestScore": 2.1429,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "nova2sonic",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "nova2sonic",
+      "lowestScore": 1.4286,
+      "span": 0.7143,
+      "records": 2
+    },
+    {
+      "release": "opalCk",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "opalCk",
+      "lowestScore": 1.4286,
+      "span": 0.7143,
+      "records": 2
+    },
+    {
+      "release": "rt21mini",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "rt21mini-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 1.4286,
+      "records": 3
+    },
+    {
+      "release": "sophon-realtime-flash",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "sophon32Flash",
+      "lowestScore": 0.7143,
+      "span": 1.4286,
+      "records": 2
+    },
+    {
+      "release": "synthExpressLive",
+      "mixedRank": 54,
+      "measuredRank": 54,
+      "mixedScore": 2.1429,
+      "measuredScore": 2.1429,
+      "lowestObservedConfiguration": "synthExpressLive-ck-turn",
+      "lowestScore": 2.1429,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "elevenRtMax",
+      "mixedRank": 62,
+      "measuredRank": 62,
+      "mixedScore": 1.4286,
+      "measuredScore": 1.4286,
+      "lowestObservedConfiguration": "elevenRtMax-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 0.7143,
+      "records": 2
+    },
+    {
+      "release": "elevenRtMini",
+      "mixedRank": 62,
+      "measuredRank": 62,
+      "mixedScore": 1.4286,
+      "measuredScore": 1.4286,
+      "lowestObservedConfiguration": "elevenRtMini-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 0.7143,
+      "records": 3
+    },
+    {
+      "release": "jMoshi",
+      "mixedRank": 62,
+      "measuredRank": 62,
+      "mixedScore": 1.4286,
+      "measuredScore": 1.4286,
+      "lowestObservedConfiguration": "jMoshi",
+      "lowestScore": 1.4286,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "jpMoshi",
+      "mixedRank": 62,
+      "measuredRank": 62,
+      "mixedScore": 1.4286,
+      "measuredScore": 1.4286,
+      "lowestObservedConfiguration": "jpMoshi",
+      "lowestScore": 1.4286,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "sophon4E2E",
+      "mixedRank": 62,
+      "measuredRank": 62,
+      "mixedScore": 1.4286,
+      "measuredScore": 1.4286,
+      "lowestObservedConfiguration": "sophon4E2E",
+      "lowestScore": 1.4286,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "sophon4Tag",
+      "mixedRank": 62,
+      "measuredRank": 62,
+      "mixedScore": 1.4286,
+      "measuredScore": 1.4286,
+      "lowestObservedConfiguration": "sophon4Tag",
+      "lowestScore": 1.4286,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "fActor",
+      "mixedRank": 68,
+      "measuredRank": 68,
+      "mixedScore": 0.7143,
+      "measuredScore": 0.7143,
+      "lowestObservedConfiguration": "fActor",
+      "lowestScore": 0.7143,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "fishLive3",
+      "mixedRank": 68,
+      "measuredRank": 68,
+      "mixedScore": 0.7143,
+      "measuredScore": 0.7143,
+      "lowestObservedConfiguration": "fishLive3-speko-dec04",
+      "lowestScore": 0.7143,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "gptlive11",
+      "mixedRank": 68,
+      "measuredRank": 68,
+      "mixedScore": 0.7143,
+      "measuredScore": 0.7143,
+      "lowestObservedConfiguration": "gptlive11-speko-tasks",
+      "lowestScore": 0.7143,
+      "span": 0,
+      "records": 4
+    },
+    {
+      "release": "rightNowV0",
+      "mixedRank": 68,
+      "measuredRank": 68,
+      "mixedScore": 0.7143,
+      "measuredScore": 0.7143,
+      "lowestObservedConfiguration": "rightNowV0",
+      "lowestScore": 0.7143,
+      "span": 0,
+      "records": 1
+    },
+    {
+      "release": "rtMiniSpeko",
+      "mixedRank": 68,
+      "measuredRank": 68,
+      "mixedScore": 0.7143,
+      "measuredScore": 0.7143,
+      "lowestObservedConfiguration": "rtMiniSpeko",
+      "lowestScore": 0.7143,
+      "span": 0,
+      "records": 1
+    }
+  ],
+  "calibration": {
+    "anchors": [
+      {
+        "id": "freeze",
+        "study": "f10-original",
+        "line": "VITA-MLLM",
+        "x": 64.2,
+        "y": 48.1
+      },
+      {
+        "id": "mos",
+        "study": "f10-original",
+        "line": "Moshi-derived",
+        "x": 98.5,
+        "y": 98
+      },
+      {
+        "id": "nem11",
+        "study": "f10-diffuplex",
+        "line": "NVIDIA",
+        "x": 15.3,
+        "y": 25.5
+      },
+      {
+        "id": "gem20",
+        "study": "f10-original",
+        "line": "Google",
+        "x": 25.5,
+        "y": 31
+      },
+      {
+        "id": "awaken",
+        "study": "f10-awaken",
+        "line": "Qwen",
+        "x": 17,
+        "y": 26.7
+      },
+      {
+        "id": "lfm3fd",
+        "study": "f10-lfm3",
+        "line": "MAdel121",
+        "x": 4.4,
+        "y": 11.6
+      },
+      {
+        "id": "sophon29v2",
+        "study": "sophon-29b-fdb1",
+        "line": "Adventists AI",
+        "x": 0,
+        "y": 3.2
+      }
+    ],
+    "leaveOneOut": {
+      "n": 7,
+      "mae": 6.614285714285715,
+      "copy": 7.485714285714287,
+      "targetMean": 25.452380952380945,
+      "providerMae": 6.614285714285715,
+      "worst": 21.6
+    },
+    "external": {
+      "tested": 10,
+      "mae": 4.029,
+      "copy": 9.689,
+      "improved": 9,
+      "cases": [
+        {
+          "run": "f10-author-results",
+          "model": "rtFdb2025",
+          "source": 1,
+          "target": 12,
+          "predicted": 8.2,
+          "error": 3.8000000000000007,
+          "copyError": 11,
+          "url": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md#-evaluation-results"
+        },
+        {
+          "run": "f10-author-results",
+          "model": "gem31Min",
+          "source": 2.2,
+          "target": 15.3,
+          "predicted": 9.399999999999999,
+          "error": 5.900000000000002,
+          "copyError": 13.100000000000001,
+          "url": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md#-evaluation-results"
+        },
+        {
+          "run": "f10-author-results",
+          "model": "gem31High",
+          "source": 0.7,
+          "target": 10.2,
+          "predicted": 7.8999999999999995,
+          "error": 2.3,
+          "copyError": 9.5,
+          "url": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md#-evaluation-results"
+        },
+        {
+          "run": "f10-qwen",
+          "model": "rt2",
+          "source": 1.46,
+          "target": 3.7,
+          "predicted": 8.66,
+          "error": 4.96,
+          "copyError": 2.24,
+          "url": "https://arxiv.org/html/2609.25176v1#S6.T10"
+        },
+        {
+          "run": "f10-qwen",
+          "model": "seed",
+          "source": 5.11,
+          "target": 12.96,
+          "predicted": 12.309999999999999,
+          "error": 0.6500000000000021,
+          "copyError": 7.8500000000000005,
+          "url": "https://arxiv.org/html/2609.25176v1#S6.T10"
+        },
+        {
+          "run": "f10-qwen",
+          "model": "qao30",
+          "source": 0.73,
+          "target": 11,
+          "predicted": 7.93,
+          "error": 3.0700000000000003,
+          "copyError": 10.27,
+          "url": "https://arxiv.org/html/2609.25176v1#S6.T10"
+        },
+        {
+          "run": "f10-qwen",
+          "model": "qaudio",
+          "source": 0.73,
+          "target": 5.09,
+          "predicted": 7.93,
+          "error": 2.84,
+          "copyError": 4.359999999999999,
+          "url": "https://arxiv.org/html/2609.25176v1#S6.T10"
+        },
+        {
+          "run": "f10-personaplex-release",
+          "model": "pers",
+          "source": 35.8,
+          "target": 43.1,
+          "predicted": 45.5,
+          "error": 2.3999999999999986,
+          "copyError": 7.300000000000004,
+          "url": "https://research.nvidia.com/labs/adlr/files/personaplex/personaplex_preprint.pdf"
+        },
+        {
+          "run": "f10-moshirag",
+          "model": "moshiRag",
+          "source": 32,
+          "target": 56,
+          "predicted": 41.7,
+          "error": 14.299999999999997,
+          "copyError": 24,
+          "url": "https://arxiv.org/html/2604.12928v3#S5.T2"
+        },
+        {
+          "run": "moss-fdb1",
+          "model": "mossLive",
+          "source": 2.92,
+          "target": 10.19,
+          "predicted": 10.12,
+          "error": 0.07000000000000028,
+          "copyError": 7.27,
+          "url": "https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v1"
+        }
+      ]
+    },
+    "externalKyutai": {
+      "tested": 6,
+      "mae": 7.150000000000001,
+      "copy": 8.45,
+      "cases": [
+        {
+          "model": "Moshi",
+          "source": 44.5,
+          "target": 52.800000000000004,
+          "predicted": 50,
+          "error": 2.8000000000000043,
+          "copyError": 8.300000000000004,
+          "url": "https://arxiv.org/html/2606.11167v1#S5.T1"
+        },
+        {
+          "model": "Moshi + RL (Fisher)",
+          "source": 22.6,
+          "target": 41.699999999999996,
+          "predicted": 32.3,
+          "error": 9.399999999999999,
+          "copyError": 19.099999999999994,
+          "url": "https://arxiv.org/html/2606.11167v1#S5.T1"
+        },
+        {
+          "model": "Moshi + RL (Seamless)",
+          "source": 30.7,
+          "target": 46.300000000000004,
+          "predicted": 40.4,
+          "error": 5.900000000000006,
+          "copyError": 15.600000000000005,
+          "url": "https://arxiv.org/html/2606.11167v1#S5.T1"
+        },
+        {
+          "model": "PersonaPlex",
+          "source": 48.199999999999996,
+          "target": 44.4,
+          "predicted": 53.699999999999996,
+          "error": 9.299999999999997,
+          "copyError": 3.799999999999997,
+          "url": "https://arxiv.org/html/2606.11167v1#S5.T1"
+        },
+        {
+          "model": "PersonaPlex + RL (Fisher)",
+          "source": 32.800000000000004,
+          "target": 36.1,
+          "predicted": 42.5,
+          "error": 6.399999999999999,
+          "copyError": 3.299999999999997,
+          "url": "https://arxiv.org/html/2606.11167v1#S5.T1"
+        },
+        {
+          "model": "PersonaPlex + RL (Seamless)",
+          "source": 35,
+          "target": 35.6,
+          "predicted": 44.7,
+          "error": 9.100000000000001,
+          "copyError": 0.6000000000000014,
+          "url": "https://arxiv.org/html/2606.11167v1#S5.T1"
+        }
+      ]
+    }
+  },
+  "studyAdditions": [
+    {
+      "addedStudy": "f10-author-results",
+      "source": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md#-evaluation-results",
+      "addedRepresentatives": [
+        "rtFdb2025",
+        "gem31Min"
+      ],
+      "tested": 13,
+      "common": 13,
+      "supportedBefore": 13,
+      "supportedAfter": 13,
+      "beforeMae": 5.355,
+      "afterMae": 6.3023,
+      "copyMae": 10.5643,
+      "meanMae": 24.1277,
+      "folds": [
+        {
+          "study": "f10-qwen",
+          "model": "rt2",
+          "lineage": "OpenAI",
+          "source": 1.46,
+          "target": 3.7,
+          "before": 8.66,
+          "after": 8.66,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1.46,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "seed",
+          "lineage": "ByteDance Seed",
+          "source": 5.11,
+          "target": 12.96,
+          "before": 12.31,
+          "after": 16.11,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 5.11,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qao30",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 11,
+          "before": 7.93,
+          "after": 11.73,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qaudio",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 5.09,
+          "before": 7.93,
+          "after": 11.73,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-personaplex-release",
+          "model": "pers",
+          "lineage": "Moshi-derived",
+          "source": 35.8,
+          "target": 43.1,
+          "before": 45.5,
+          "after": 45.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35.8,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "f10-moshirag",
+          "model": "moshiRag",
+          "lineage": "Moshi-derived",
+          "source": 32,
+          "target": 56,
+          "before": 41.7,
+          "after": 41.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "moss-fdb1",
+          "model": "mossLive",
+          "lineage": "OpenMOSS",
+          "source": 2.92,
+          "target": 10.19,
+          "before": 10.12,
+          "after": 13.92,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.92,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi",
+          "lineage": "Moshi-derived",
+          "source": 44.5,
+          "target": 52.800000000000004,
+          "before": 50,
+          "after": 50,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 44.5,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 22.6,
+          "target": 41.699999999999996,
+          "before": 32.3,
+          "after": 32.3,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 22.6,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 30.7,
+          "target": 46.300000000000004,
+          "before": 40.4,
+          "after": 40.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 30.7,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex",
+          "lineage": "Moshi-derived",
+          "source": 48.199999999999996,
+          "target": 44.4,
+          "before": 53.7,
+          "after": 53.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 48.199999999999996,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 32.800000000000004,
+          "target": 36.1,
+          "before": 42.5,
+          "after": 42.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32.800000000000004,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 35,
+          "target": 35.6,
+          "before": 44.7,
+          "after": 44.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35,
+          "trainingMean": 24.35
+        }
+      ]
+    },
+    {
+      "addedStudy": "f10-qwen",
+      "source": "https://arxiv.org/html/2609.25176v1#S6.T10",
+      "addedRepresentatives": [
+        "rt2",
+        "seed",
+        "qao30"
+      ],
+      "tested": 12,
+      "common": 12,
+      "supportedBefore": 12,
+      "supportedAfter": 12,
+      "beforeMae": 5.574,
+      "afterMae": 5.911,
+      "copyMae": 11.634,
+      "meanMae": 23.2734,
+      "folds": [
+        {
+          "study": "f10-author-results",
+          "model": "rtFdb2025",
+          "lineage": "OpenAI",
+          "source": 1,
+          "target": 12,
+          "before": 8.2,
+          "after": 8.2,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31Min",
+          "lineage": "Google",
+          "source": 2.2,
+          "target": 15.3,
+          "before": 9.4,
+          "after": 7.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.2,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31High",
+          "lineage": "Google",
+          "source": 0.7,
+          "target": 10.2,
+          "before": 7.9,
+          "after": 3.9,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.7,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-personaplex-release",
+          "model": "pers",
+          "lineage": "Moshi-derived",
+          "source": 35.8,
+          "target": 43.1,
+          "before": 45.5,
+          "after": 45.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35.8,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "f10-moshirag",
+          "model": "moshiRag",
+          "lineage": "Moshi-derived",
+          "source": 32,
+          "target": 56,
+          "before": 41.7,
+          "after": 41.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "moss-fdb1",
+          "model": "mossLive",
+          "lineage": "OpenMOSS",
+          "source": 2.92,
+          "target": 10.19,
+          "before": 10.12,
+          "after": 10.445,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.92,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi",
+          "lineage": "Moshi-derived",
+          "source": 44.5,
+          "target": 52.800000000000004,
+          "before": 50,
+          "after": 50,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 44.5,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 22.6,
+          "target": 41.699999999999996,
+          "before": 32.3,
+          "after": 32.3,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 22.6,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 30.7,
+          "target": 46.300000000000004,
+          "before": 40.4,
+          "after": 40.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 30.7,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex",
+          "lineage": "Moshi-derived",
+          "source": 48.199999999999996,
+          "target": 44.4,
+          "before": 53.7,
+          "after": 53.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 48.199999999999996,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 32.800000000000004,
+          "target": 36.1,
+          "before": 42.5,
+          "after": 42.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32.800000000000004,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 35,
+          "target": 35.6,
+          "before": 44.7,
+          "after": 44.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35,
+          "trainingMean": 24.35
+        }
+      ]
+    },
+    {
+      "addedStudy": "f10-personaplex-release",
+      "source": "https://research.nvidia.com/labs/adlr/files/personaplex/personaplex_preprint.pdf",
+      "addedRepresentatives": [
+        "pers"
+      ],
+      "tested": 15,
+      "common": 15,
+      "supportedBefore": 15,
+      "supportedAfter": 15,
+      "beforeMae": 5.665,
+      "afterMae": 5.665,
+      "copyMae": 11.3343,
+      "meanMae": 24.9415,
+      "folds": [
+        {
+          "study": "f10-author-results",
+          "model": "rtFdb2025",
+          "lineage": "OpenAI",
+          "source": 1,
+          "target": 12,
+          "before": 8.2,
+          "after": 8.2,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31Min",
+          "lineage": "Google",
+          "source": 2.2,
+          "target": 15.3,
+          "before": 9.4,
+          "after": 9.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.2,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31High",
+          "lineage": "Google",
+          "source": 0.7,
+          "target": 10.2,
+          "before": 7.9,
+          "after": 7.9,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.7,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-qwen",
+          "model": "rt2",
+          "lineage": "OpenAI",
+          "source": 1.46,
+          "target": 3.7,
+          "before": 8.66,
+          "after": 8.66,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1.46,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "seed",
+          "lineage": "ByteDance Seed",
+          "source": 5.11,
+          "target": 12.96,
+          "before": 12.31,
+          "after": 12.31,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 5.11,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qao30",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 11,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qaudio",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 5.09,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-moshirag",
+          "model": "moshiRag",
+          "lineage": "Moshi-derived",
+          "source": 32,
+          "target": 56,
+          "before": 41.7,
+          "after": 41.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "moss-fdb1",
+          "model": "mossLive",
+          "lineage": "OpenMOSS",
+          "source": 2.92,
+          "target": 10.19,
+          "before": 10.12,
+          "after": 10.12,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.92,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi",
+          "lineage": "Moshi-derived",
+          "source": 44.5,
+          "target": 52.800000000000004,
+          "before": 50,
+          "after": 50,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 44.5,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 22.6,
+          "target": 41.699999999999996,
+          "before": 32.3,
+          "after": 32.3,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 22.6,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 30.7,
+          "target": 46.300000000000004,
+          "before": 40.4,
+          "after": 40.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 30.7,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex",
+          "lineage": "Moshi-derived",
+          "source": 48.199999999999996,
+          "target": 44.4,
+          "before": 53.7,
+          "after": 53.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 48.199999999999996,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 32.800000000000004,
+          "target": 36.1,
+          "before": 42.5,
+          "after": 42.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32.800000000000004,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 35,
+          "target": 35.6,
+          "before": 44.7,
+          "after": 44.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35,
+          "trainingMean": 24.35
+        }
+      ]
+    },
+    {
+      "addedStudy": "f10-moshirag",
+      "source": "https://arxiv.org/html/2604.12928v3#S5.T2",
+      "addedRepresentatives": [
+        "moshiRag"
+      ],
+      "tested": 15,
+      "common": 15,
+      "supportedBefore": 15,
+      "supportedAfter": 15,
+      "beforeMae": 3.285,
+      "afterMae": 3.285,
+      "copyMae": 7.9943,
+      "meanMae": 22.3615,
+      "folds": [
+        {
+          "study": "f10-author-results",
+          "model": "rtFdb2025",
+          "lineage": "OpenAI",
+          "source": 1,
+          "target": 12,
+          "before": 8.2,
+          "after": 8.2,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31Min",
+          "lineage": "Google",
+          "source": 2.2,
+          "target": 15.3,
+          "before": 9.4,
+          "after": 9.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.2,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31High",
+          "lineage": "Google",
+          "source": 0.7,
+          "target": 10.2,
+          "before": 7.9,
+          "after": 7.9,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.7,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-qwen",
+          "model": "rt2",
+          "lineage": "OpenAI",
+          "source": 1.46,
+          "target": 3.7,
+          "before": 8.66,
+          "after": 8.66,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1.46,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "seed",
+          "lineage": "ByteDance Seed",
+          "source": 5.11,
+          "target": 12.96,
+          "before": 12.31,
+          "after": 12.31,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 5.11,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qao30",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 11,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qaudio",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 5.09,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-personaplex-release",
+          "model": "pers",
+          "lineage": "Moshi-derived",
+          "source": 35.8,
+          "target": 43.1,
+          "before": 45.5,
+          "after": 45.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35.8,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "moss-fdb1",
+          "model": "mossLive",
+          "lineage": "OpenMOSS",
+          "source": 2.92,
+          "target": 10.19,
+          "before": 10.12,
+          "after": 10.12,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.92,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi",
+          "lineage": "Moshi-derived",
+          "source": 44.5,
+          "target": 52.800000000000004,
+          "before": 50,
+          "after": 50,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 44.5,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 22.6,
+          "target": 41.699999999999996,
+          "before": 32.3,
+          "after": 32.3,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 22.6,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 30.7,
+          "target": 46.300000000000004,
+          "before": 40.4,
+          "after": 40.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 30.7,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex",
+          "lineage": "Moshi-derived",
+          "source": 48.199999999999996,
+          "target": 44.4,
+          "before": 53.7,
+          "after": 53.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 48.199999999999996,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 32.800000000000004,
+          "target": 36.1,
+          "before": 42.5,
+          "after": 42.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32.800000000000004,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 35,
+          "target": 35.6,
+          "before": 44.7,
+          "after": 44.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35,
+          "trainingMean": 24.35
+        }
+      ]
+    },
+    {
+      "addedStudy": "moss-fdb1",
+      "source": "https://github.com/OpenMOSS/MOSS-Live/blob/de618ada5845bb3b2018d4c74ce47d3445cda4b7/README.md#fdb-v1",
+      "addedRepresentatives": [
+        "mossLive"
+      ],
+      "tested": 15,
+      "common": 15,
+      "supportedBefore": 15,
+      "supportedAfter": 15,
+      "beforeMae": 6.131,
+      "afterMae": 6.131,
+      "copyMae": 11.3403,
+      "meanMae": 23.7552,
+      "folds": [
+        {
+          "study": "f10-author-results",
+          "model": "rtFdb2025",
+          "lineage": "OpenAI",
+          "source": 1,
+          "target": 12,
+          "before": 8.2,
+          "after": 8.2,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31Min",
+          "lineage": "Google",
+          "source": 2.2,
+          "target": 15.3,
+          "before": 9.4,
+          "after": 9.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.2,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31High",
+          "lineage": "Google",
+          "source": 0.7,
+          "target": 10.2,
+          "before": 7.9,
+          "after": 7.9,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.7,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-qwen",
+          "model": "rt2",
+          "lineage": "OpenAI",
+          "source": 1.46,
+          "target": 3.7,
+          "before": 8.66,
+          "after": 8.66,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1.46,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "seed",
+          "lineage": "ByteDance Seed",
+          "source": 5.11,
+          "target": 12.96,
+          "before": 12.31,
+          "after": 12.31,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 5.11,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qao30",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 11,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qaudio",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 5.09,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-personaplex-release",
+          "model": "pers",
+          "lineage": "Moshi-derived",
+          "source": 35.8,
+          "target": 43.1,
+          "before": 45.5,
+          "after": 45.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35.8,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "f10-moshirag",
+          "model": "moshiRag",
+          "lineage": "Moshi-derived",
+          "source": 32,
+          "target": 56,
+          "before": 41.7,
+          "after": 41.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi",
+          "lineage": "Moshi-derived",
+          "source": 44.5,
+          "target": 52.800000000000004,
+          "before": 50,
+          "after": 50,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 44.5,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 22.6,
+          "target": 41.699999999999996,
+          "before": 32.3,
+          "after": 32.3,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 22.6,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "Moshi + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 30.7,
+          "target": 46.300000000000004,
+          "before": 40.4,
+          "after": 40.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 30.7,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex",
+          "lineage": "Moshi-derived",
+          "source": 48.199999999999996,
+          "target": 44.4,
+          "before": 53.7,
+          "after": 53.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 48.199999999999996,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Fisher)",
+          "lineage": "Moshi-derived",
+          "source": 32.800000000000004,
+          "target": 36.1,
+          "before": 42.5,
+          "after": 42.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32.800000000000004,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "kyutai-fdb1",
+          "model": "PersonaPlex + RL (Seamless)",
+          "lineage": "Moshi-derived",
+          "source": 35,
+          "target": 35.6,
+          "before": 44.7,
+          "after": 44.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35,
+          "trainingMean": 24.35
+        }
+      ]
+    },
+    {
+      "addedStudy": "kyutai-fdb1",
+      "source": "https://arxiv.org/html/2606.11167v1#S5.T1",
+      "addedRepresentatives": [
+        "PersonaPlex + RL (Seamless)"
+      ],
+      "tested": 10,
+      "common": 10,
+      "supportedBefore": 10,
+      "supportedAfter": 10,
+      "beforeMae": 4.715,
+      "afterMae": 4.715,
+      "copyMae": 11.1043,
+      "meanMae": 24.9982,
+      "folds": [
+        {
+          "study": "f10-author-results",
+          "model": "rtFdb2025",
+          "lineage": "OpenAI",
+          "source": 1,
+          "target": 12,
+          "before": 8.2,
+          "after": 8.2,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31Min",
+          "lineage": "Google",
+          "source": 2.2,
+          "target": 15.3,
+          "before": 9.4,
+          "after": 9.4,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.2,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-author-results",
+          "model": "gem31High",
+          "lineage": "Google",
+          "source": 0.7,
+          "target": 10.2,
+          "before": 7.9,
+          "after": 7.9,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.7,
+          "trainingMean": 35.5167
+        },
+        {
+          "study": "f10-qwen",
+          "model": "rt2",
+          "lineage": "OpenAI",
+          "source": 1.46,
+          "target": 3.7,
+          "before": 8.66,
+          "after": 8.66,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 1.46,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "seed",
+          "lineage": "ByteDance Seed",
+          "source": 5.11,
+          "target": 12.96,
+          "before": 12.31,
+          "after": 12.31,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 5.11,
+          "trainingMean": 34.8714
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qao30",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 11,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-qwen",
+          "model": "qaudio",
+          "lineage": "Qwen",
+          "source": 0.73,
+          "target": 5.09,
+          "before": 7.93,
+          "after": 7.93,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 0.73,
+          "trainingMean": 36.2333
+        },
+        {
+          "study": "f10-personaplex-release",
+          "model": "pers",
+          "lineage": "Moshi-derived",
+          "source": 35.8,
+          "target": 43.1,
+          "before": 45.5,
+          "after": 45.5,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 35.8,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "f10-moshirag",
+          "model": "moshiRag",
+          "lineage": "Moshi-derived",
+          "source": 32,
+          "target": 56,
+          "before": 41.7,
+          "after": 41.7,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 32,
+          "trainingMean": 24.35
+        },
+        {
+          "study": "moss-fdb1",
+          "model": "mossLive",
+          "lineage": "OpenMOSS",
+          "source": 2.92,
+          "target": 10.19,
+          "before": 10.12,
+          "after": 10.12,
+          "supportedBefore": true,
+          "supportedAfter": true,
+          "copy": 2.92,
+          "trainingMean": 34.8714
+        }
+      ]
+    }
+  ],
+  "transferScreens": [
+    {
+      "name": "m3-single / chat internal pause to Candor",
+      "anchors": 4,
+      "decision": "Test prediction of the recorded-pause TOR. Preserve M3’s own event-window result.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 11.1333,
+          "providerMae": 12.5333,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 12.1,
+          "providerMae": 16.4,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "m3-single / m3ChatTurn to FDB turn ending",
+      "anchors": 5,
+      "decision": "BayLing is the explicitly identified D2 rerun. The generic Moshi label does not establish the Moshiko version.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 19.12,
+          "providerMae": 20.7883,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 12.08,
+          "providerMae": 12.58,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "m3-single / m3QaTurn to FDB turn ending",
+      "anchors": 5,
+      "decision": "BayLing is the explicitly identified D2 rerun. The generic Moshi label does not establish the Moshiko version.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 21.78,
+          "providerMae": 23.87,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 15.22,
+          "providerMae": 15.22,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "m3-multi / chat internal pause to Candor",
+      "anchors": 4,
+      "decision": "Test prediction of the recorded-pause TOR. Preserve M3’s own event-window result.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 15.0667,
+          "providerMae": 13.7833,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 16.65,
+          "providerMae": 17.1,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "m3-multi / m3ChatTurn to FDB turn ending",
+      "anchors": 5,
+      "decision": "BayLing is the explicitly identified D2 rerun. The generic Moshi label does not establish the Moshiko version.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 18.85,
+          "providerMae": 20.6667,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 12.06,
+          "providerMae": 12.98,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "m3-multi / m3QaTurn to FDB turn ending",
+      "anchors": 5,
+      "decision": "BayLing is the explicitly identified D2 rerun. The generic Moshi label does not establish the Moshiko version.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 21.01,
+          "providerMae": 23.3317,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 13.58,
+          "providerMae": 16.22,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "tau v1 to multilingual v2",
+      "anchors": 3,
+      "decision": "An English rollout alone does not establish support for the six v2 languages.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 5.5599,
+          "providerMae": 5.5599,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": null,
+          "providerMae": null,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "tau v1 to v2, sensitivity with changed caller",
+      "anchors": 4,
+      "decision": "Phonic 1.1 uses a different v1 user simulator.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 6.248,
+          "providerMae": 7.81,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 8.3731,
+          "providerMae": 8.3398,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "Daily-Omni to WorldSense, released versions",
+      "anchors": 5,
+      "decision": "Both are native routes in the same complete-clip slot. A model with either measurement already has a direct score.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 11.074,
+          "providerMae": 16.611,
+          "passed": false
+        },
+        {
+          "method": "nearest",
+          "modelMae": 7.82,
+          "providerMae": 18.19,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "Daily-Omni to WorldSense, hosted-label sensitivity",
+      "anchors": 7,
+      "decision": "The two hosted labels do not pin a common endpoint snapshot. Omitted Venus rows have unspecified input tracks.",
+      "tests": [
+        {
+          "method": "mean",
+          "modelMae": 9.911,
+          "providerMae": 12.3887,
+          "passed": true
+        },
+        {
+          "method": "nearest",
+          "modelMae": 2.6014,
+          "providerMae": 8.97,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "area": "Interruption",
+      "from": "cekura-turn-primary-clean",
+      "to": "interaction-timing",
+      "sharedNameUpperBound": [
+        "gem31",
+        "gptlive",
+        "rt21"
+      ],
+      "reason": "Stopping within one second does not test whether the response addresses the user’s new request.",
+      "sourceUrls": [
+        "https://benchmarks.cekura.ai/speech-to-speech/turn-bench",
+        "https://arxiv.org/html/2611.02430v1#S5.T5"
+      ]
+    },
+    {
+      "area": "False interruption",
+      "from": "cekura-turn-primary-clean",
+      "to": "interaction-timing",
+      "sharedNameUpperBound": [
+        "gem31",
+        "gptlive",
+        "rt21"
+      ],
+      "reason": "Continuing to emit audio does not score semantic continuation of the original answer.",
+      "sourceUrls": [
+        "https://benchmarks.cekura.ai/speech-to-speech/turn-bench",
+        "https://arxiv.org/html/2611.02430v1#S5.T5"
+      ]
+    },
+    {
+      "area": "Turn-taking",
+      "from": "duplexact-actions",
+      "to": "interaction-timing",
+      "sharedNameUpperBound": [
+        "freeze",
+        "gem31",
+        "rt21"
+      ],
+      "reason": "A correct immediate takeover and the specific word-aligned reply window have different timing and completion criteria.",
+      "sourceUrls": [
+        "https://arxiv.org/html/2610.17738v1#S5.T4",
+        "https://arxiv.org/html/2611.02430v1#S5.T5"
+      ]
+    },
+    {
+      "area": "Dialogue",
+      "from": "asyncvoice-results",
+      "to": "xlive-fdb3",
+      "sharedNameUpperBound": [
+        "xLiveBase",
+        "xLiveDual"
+      ],
+      "reason": "Two same-study X-Live versions share their provider. Leaving it out leaves no training data.",
+      "sourceUrls": [
+        "https://arxiv.org/html/2612.14829v1#S4.T3",
+        "https://arxiv.org/html/2612.14829v1#S4.T1"
+      ]
+    },
+    {
+      "area": "Task execution",
+      "from": "joi-tools",
+      "to": "f3-difficulty",
+      "sharedNameUpperBound": [
+        "rt15"
+      ],
+      "reason": "One exact reference version. FDB additionally penalizes extra calls. Independent error is unknown.",
+      "sourceUrls": [
+        "https://arxiv.org/html/2611.12118v1#S5.T5",
+        "https://arxiv.org/html/2604.04847v1#S5.T4"
+      ]
+    },
+    {
+      "area": "Initiative",
+      "from": "duplex-mpe-explicit",
+      "to": "act",
+      "sharedNameUpperBound": [
+        "mini",
+        "mos",
+        "freeze",
+        "pers"
+      ],
+      "reason": "Silence while a question resolves itself and silence on an explicit instruction have different triggers.",
+      "sourceUrls": [
+        "https://github.com/step-out/Duplex-MPE-Page/blob/bfdba200670c055bc847cfc2e453fdcd59508e17/data.js",
+        "https://arxiv.org/html/2609.39446v1#S2.T2"
+      ]
+    },
+    {
+      "area": "Emotion recognition",
+      "from": "affect-perception",
+      "to": "streamingbench-er-author",
+      "sharedNameUpperBound": [],
+      "reason": "The MELD report leaves the metric unspecified. The target measures accuracy on audiovisual clips.",
+      "sourceUrls": [
+        "https://arxiv.org/html/2604.27393v1#S6.T4",
+        "https://streamingbench.github.io/#leaderboard"
+      ]
+    },
+    {
+      "area": "Emotion generation",
+      "from": "affect-generation",
+      "to": "affect-generation-openbmb",
+      "sharedNameUpperBound": [
+        "mini"
+      ],
+      "reason": "One shared system. The independent classifiers and speaking-style aggregation differ.",
+      "sourceUrls": [
+        "https://aclanthology.org/2026.findings-aacl.97.pdf#page=6",
+        "https://arxiv.org/html/2604.27393v1#S6.T5"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "candidate",
+  "bridge": "transferCandorFromSynthetic",
+  "model": "lychee",
+  "run": "f10-diffuplex",
+  "evidence": "dfPause",
+  "rationale": "Diffuplex Table 2 supplies the synthetic-pause takeover percentage for Lychee-FD. Its Candor endpoint is absent. The source label and incomplete threshold disclosure stay attached."
+}

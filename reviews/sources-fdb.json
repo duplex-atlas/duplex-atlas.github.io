@@ -4,7 +4,8 @@
       "sophon-fdb-v1",
       "sophon-fdb-v3",
       "sophon-29b-fdb1",
-      "sophon-29b-fdb3-official"
+      "sophon-29b-fdb3-official",
+      "sophonFdbV1"
     ],
     "name": "Sophon-Realtime · FDB v1.0 and v3 author evaluations",
     "channels": [
@@ -102,7 +103,8 @@
   {
     "name": "Shen et al. · DuplexAgent-RSI tool evaluation",
     "family": [
-      "shen-tool-systems"
+      "shen-tool-systems",
+      "shenExactTools"
     ],
     "channels": [
       "https://arxiv.org/abs/2610.11299",

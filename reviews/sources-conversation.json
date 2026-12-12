@@ -1,8 +1,23 @@
 [
   {
     "family": [
+      "dsbIFEval"
+    ],
+    "name": "DSB-IFEval",
+    "channels": [
+      "https://dsb-ifeval.github.io/",
+      "https://github.com/dsb-ifeval/dsb-ifeval",
+      "https://huggingface.co/datasets/puneetUMD/DSB-IFEval",
+      "https://arxiv.org/abs/2609.03423"
+    ],
+    "finding": "Tables 3 and 4 preserve 11 systems across three panels.",
+    "limits": "Only unambiguous reported systems enter the L2 floor-control evidence run. IAS mixes actions. PAS grades content."
+  },
+  {
+    "family": [
       "bridge-speaker-base",
-      "bridge-listener-base"
+      "bridge-listener-base",
+      "bridgeListenerBase"
     ],
     "name": "Zhang et al. · BRIDGE on DuplexAct",
     "channels": [
@@ -36,7 +51,8 @@
   },
   {
     "family": [
-      "speko"
+      "speko",
+      "spekoTasks"
     ],
     "name": "Speko · speech-to-speech calls",
     "channels": [
@@ -140,7 +156,8 @@
     "family": [
       "xlive-fdb3",
       "asyncvoice-results",
-      "xlive-branches"
+      "xlive-branches",
+      "asyncVoice"
     ],
     "channels": [
       "https://arxiv.org/abs/2612.14829",
@@ -158,7 +175,8 @@
       "dw-omni-stages",
       "dw-omni-cues",
       "dw-omni-worlds",
-      "dw-omni-skills"
+      "dw-omni-skills",
+      "dwOmni"
     ],
     "channels": [
       "https://arxiv.org/abs/2612.14354",
@@ -172,7 +190,8 @@
   {
     "name": "Cekura · CK-Turn",
     "family": [
-      "cekura-turn-primary-clean"
+      "cekura-turn-primary-clean",
+      "ckTurn"
     ],
     "channels": [
       "https://benchmarks.cekura.ai/speech-to-speech/turn-bench"

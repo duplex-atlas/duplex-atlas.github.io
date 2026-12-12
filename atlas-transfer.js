@@ -105,6 +105,13 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     if (!first || !second) return false;
     const keys = ["revision","backend","endpoint","precision","weightFormat","quantization","quantizationScope",
       ...(spec.configurationKeys || [])];
+    // A missing field cannot establish a cross-report deployment match.
+    // The historical one-anchor sensitivity is explicitly unranked.
+    if (sourceRun.id !== targetRun.id && !spec.allowSingle) {
+      const proof=spec.deploymentProofs?.[modelId];
+      if (!proof || proof.source !== sourceRun.id || proof.target !== targetRun.id ||
+          !data.sources[proof.citation]?.url || !proof.deployment?.trim()) return false;
+    }
     return keys.every(key => !first[key] || !second[key] || first[key] === second[key]);
   }
 

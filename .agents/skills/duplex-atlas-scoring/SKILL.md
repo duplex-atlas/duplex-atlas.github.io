@@ -20,3 +20,7 @@ node .agents/skills/duplex-atlas-scoring/scripts/audit-scores.cjs qaudio
 ```
 
 For a changed rank, report the model version, board and basis, direct and estimated performance points, directly evidenced abilities, their credit, unknown performance-test weight, and the source inputs that explain the change. Keep displayed scores rounded to one decimal and retain full precision for calculations.
+
+## Release intake and prospective validation
+
+Reconcile every new source row and metric with the official table and watch channels. Classify the published model, size, reasoning mode, release identity, evaluator intervention and backend before viewing the resulting rank. Register new identities and scoped runs in the cohort policy. One admissible direct test credits an ability once. Report mixed and measured-only scores, the representative configuration, previous rank and the research archive destination. Run the source inventory and both score audits before the release. Review the versioned snapshot, publish the bilingual release note, then verify the Pages files and rendered ranks. [Release protocol and commands](../../../research/protocol.md) · [Cohort registry](../../../atlas-families.js) · [Intake preview](../../../scripts/review-intake.cjs)

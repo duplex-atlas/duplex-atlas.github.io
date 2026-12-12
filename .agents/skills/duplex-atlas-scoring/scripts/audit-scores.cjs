@@ -536,7 +536,7 @@ function auditExtensionRepeatedPanels() {
 function auditCollapsedBoard(rows) {
   const groupRows = globalThis.groupAtlasVariants;
   const groups = groupRows(rows, rows);
-  const ranked = rows.filter(row => row.rank !== null);
+  const ranked = rows.filter(row => row.rank !== null && atlasRecordTrack(row.model) === "release");
   assert.deepEqual(groups.flatMap(g => g.members.map(r => r.id)).sort(), ranked.map(r => r.id).sort(),
     "each ranked configuration belongs to one model exactly once");
   const modelFor = new Map();
@@ -558,12 +558,12 @@ function auditCollapsedBoard(rows) {
       allRanks.set(row.id, group.rank);
     }
   });
-  for (const versions of [["gptlive", "gptlive11"], ["qao30", "qaudio"], ["va", "vo"],
-    ["d2Q80", "d2L100"], ["moska","mosko"], ["moska","moshikaRl"]]) {
+  for (const versions of [["gptlive", "gptlive11"], ["qao30", "qaudio"],
+     ["moska","moshikaRl"]]) {
     const [a,b] = versions.map(id => modelFor.get(id));
     assert.ok(a && b && a !== b, versions.join(" and ") + " stay separate");
   }
-  for (const aliases of [["rtSpeko","rtFdb2025","rtFdbV2"], ["avDuplexOmni","duplexOmniSystem"],
+  for (const aliases of [["rtSpeko","rtFdb2025","rtFdbV2"], ["va","vo"], ["moska","mosko"], ["sophon4Flash","sophon32Flash"],
     ["moska","moshikaBayling"], ["amphionLive06b","amphionLive9b"], ["gem31Min","gem31High","gem31"]]) {
     const ids = aliases.map(id => modelFor.get(id));
     assert.ok(ids.every(id => id && id === ids[0]), aliases.join(", "));

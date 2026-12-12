@@ -1,0 +1,22 @@
+"use strict";
+const cp=require("node:child_process"),crypto=require("node:crypto"),fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,".."),digest=b=>crypto.createHash("sha256").update(b).digest("hex");
+const sha=cp.execFileSync("git",["rev-parse","HEAD"],{cwd:root,encoding:"utf8"}).trim();
+require("../atlas-data.js");
+const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-ranking.js","atlas-families.js","atlas-transfer.js",
+  "atlas-conditions.js","atlas-estimates.js","atlas-extensions.js","atlas-community.js","atlas.js","leaderboard.js","release.css",
+  "research/releases/"+DUPLEX_ATLAS.revision+".json"];
+async function verify(file){
+  const url=new URL(file,"https://duplex-atlas.github.io/");url.searchParams.set("revision",sha);
+  const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+  if(!response.ok)throw Error(file+" HTTP "+response.status);
+  const actual=Buffer.from(await response.arrayBuffer());
+  const expected=cp.execFileSync("git",["show","HEAD:"+file],{cwd:root,maxBuffer:10000000});
+  if(!expected.equals(actual))throw Error("deployment differs for "+file);
+  if(file==="atlas-data.js" && !actual.equals(fs.readFileSync(path.join(root,file))))throw Error("working atlas-data.js differs from its published bytes");
+  return {file,bytes:actual.length,sha256:digest(actual)};
+}
+(async()=>{
+  const receipts=await Promise.all(files.map(verify));
+  console.log(JSON.stringify({commit:sha,revision:DUPLEX_ATLAS.revision,files:receipts},null,2));
+})().catch(err=>{console.error(err.message);process.exitCode=1;});

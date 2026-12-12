@@ -760,8 +760,8 @@
     const board = atlasRows();
     const rows = list.map(model => board.get(boardId(model)));
     if (state.column === "latency") return latencyTables(rows);
-    const note = t("Each model version ranks once, using its highest configuration score. Expand a model to see its reports, tested settings and individual record ranks. Filtering keeps the global model rank and shows the best matching record.",
-      "每个模型版本按最高配置分排一次。展开可看各份报告、受测条件和每条记录的配置名次。筛选时保留模型全榜名次，显示匹配记录中的最高分。");
+    const note = t("Each release ranks once, using its best eligible configuration. Study-specific setups are in Research records. Expand a model to see its reports, tested settings and individual record ranks. Filtering keeps the global model rank and shows the best matching record.",
+      "每个发布系列按符合条件的最高配置分排一次。研究专用配置在研究记录中查阅。展开可看各份报告、受测条件和每条记录的配置名次。筛选时保留模型全榜名次，显示匹配记录中的最高分。");
     if (state.column) {
       const key = state.column;
       const direction = tableDirection() === "asc" ? 1 : -1;
@@ -1044,7 +1044,7 @@
     const mainBoard = atlas && !withinExperiment ? atlasRows() : null;
     const candidates = mainBoard ? [...boardModels.values()] : ranking.models;
     const list = candidates.filter(model => {
-      if (mainBoard && !mainBoard.get(boardId(model))?.rank) return false;
+      if (mainBoard && (globalThis.atlasRecordTrack(model) !== "release" || !mainBoard.get(boardId(model))?.rank)) return false;
       const variant = mainBoard ? globalThis.atlasVariantFor(model) : null;
       const name = [model.name, model.boardConfig?.label, model.boardConfig?.labelZh, model.profile.provider, ...(model.profile.aliases || []),
         variant?.name, variant?.nameZh, variant?.size, variant?.thinking, variant?.thinkingZh, variant?.condition, variant?.conditionZh].join(" ").normalize("NFKC").toLowerCase();
@@ -1560,6 +1560,8 @@
   function addAtlasComposite(container, model) {
     const row = atlasRows().get(boardId(model));
     const [release] = globalThis.groupAtlasVariants([...atlasRows().values()], [row]);
+    const archiveUrl = new URL(location.href); archiveUrl.search = ""; archiveUrl.searchParams.set("record", globalThis.atlasVariantFor(model).id); archiveUrl.hash = "records";
+    container.append(link(t("All source records for this model", "查看该模型的全部来源记录"), archiveUrl.href));
     const ranks = release ? t("Model rank #", "模型全榜名次 #") + release.rank + " · " +
       t("Configuration rank #", "配置全榜名次 #") + row.rank + " · " : "";
     container.append(el("p", "board-computed", scoreText(row.score, row.estimatedCount) + " / 100"),
@@ -1787,4 +1789,5 @@
   });
   readState();
   update();
+  renderAtlasCommunity(data, ranking, [...atlasRows().values()]);
 })();

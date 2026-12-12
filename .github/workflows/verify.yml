@@ -1,0 +1,18 @@
+name: Verify Atlas release
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  data-and-ranking:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node .agents/skills/duplex-atlas-scoring/scripts/audit-scores.cjs
+      - run: node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs
+      - run: node scripts/audit-native-behaviors.cjs
+      - run: node scripts/test-intake.cjs
+      - run: node scripts/audit-release.cjs
+      - run: node scripts/score-forecasts.cjs > /dev/null
