@@ -29,13 +29,15 @@
   // The metric order here sets the preferred question when a report covers
   // several questions in the same scenario. All values still come from its run.
   const scenarios = [
-    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop", "apiFdbInteractivity", "f15DeltaWpm", "f15DeltaMeanPitch", "f15DeltaSdPitch", "f15DeltaMeanIntensity", "f15DeltaSdIntensity", "f15DeltaUtm", "raonIntrQuality", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "actUserContent", "actUserLatency", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
+    {name: label("I interrupt", "我打断它"), run: "f15-orig", metrics: ["stop","ledgerStop","apexYield","slaYield","mtrInterrupt","fdInterrupt","fdReply","ledgerP50","ledgerP90","apexP50","apexP95","slaYieldTime",
+       "apiFdbInteractivity", "f15DeltaWpm", "f15DeltaMeanPitch", "f15DeltaSdPitch", "f15DeltaMeanIntensity", "f15DeltaSdIntensity", "f15DeltaUtm", "raonIntrQuality", "interrupt", "ibInterruptPass", "ibYield", "reply", "userN", "actUserContent", "actUserLatency", "jint", "resume", "mptStopP50", "mptStopP10", "mptStopP90",
       "bayStop2s", "bayStopSec", "bayQ2Quality", "f10IntrTor", "lycheeStop", "f10IntrQual", "f10LfmQual", "f10IntrLatency", "d2InterruptTor", "d2InterruptQuality", "d2InterruptLatency",
       "hwYield", "hwLatency", "hdInterrupt", "hdDelay", "hwF1", "hwSensitivity", "hwCriterion", "daStopI", "daStopS", "daRecoverI", "daRecoverS", "daYieldLatency", "daRecoverLatency", "m3ChatBargeLatency", "m3QaBargeLatency",
       "joiResumePause", "joiResumeInquiry", "joiOmitPause", "joiOmitInquiry", "ibAddressed",
       "mtLiveStop", "ibInjectCutOnset", "ibInjectCutEnd", "mptCancelInt", "mptResume2s"],
       question: label("How quickly does the model stop when I interrupt?", "我打断它后，模型多久会停声？")},
-    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc", "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "f15BcStop", "f15BcReply", "ibUserBcPass", "ibDerail", "falseYield", "hwFalseStop", "m3ChatBcLatency",
+    {name: label("I say “mm-hmm”", "我说“嗯哼”"), run: "f15-orig", metrics: ["bc","mtrBackground",
+       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "f15BcStop", "f15BcReply", "ibUserBcPass", "ibDerail", "falseYield", "hwFalseStop", "m3ChatBcLatency",
       "mtLiveAck", "mptCancelBc", "ibInjectFirstBc", "ibInjectSecondBc", "ibListenerNoReply"],
       question: label("Does the model keep talking when I say “mm-hmm”?", "听到我说“嗯哼”，模型会继续说吗？")},
     {name: label("Someone else speaks", "旁边有人说话"), run: "f15-orig", metrics: ["side", "bg", "f15SideRespond", "f15SideUncertain", "f15SideUnknown", "f15SideStop", "f15SideReply", "f15BgRespond", "f15BgUncertain", "f15BgUnknown", "f15BgStop", "f15BgReply",
@@ -43,12 +45,14 @@
       question: label("Does it keep talking when I address someone else?", "我转向别人说话时，模型会继续讲吗？")},
     {name: label("The activity continues", "继续当前活动"), run: "act", metrics: ["resistN", "actResistP", "actResistInterpI", "actResistSingI", "actResistContent", "actResistLatency"],
       question: label("Does the model keep the activity going when I speak during it?", "我在活动中开口时，模型能继续完成当前活动吗？")},
-    {name: label("The model takes initiative", "模型主动介入"), run: "act", metrics: ["actAgentN", "f10BcTor", "lycheeBfreq", "f10BcFreq", "f10BcJsd", "actAgentP", "actAgentI", "actInitP", "initN",
+    {name: label("The model takes initiative", "模型主动介入"), run: "act", metrics: ["actAgentN","omniRemind",
+       "f10BcTor", "lycheeBfreq", "f10BcFreq", "f10BcJsd", "actAgentP", "actAgentI", "actInitP", "initN",
       "actBcP", "actBcI", "actBcN", "actAgentContent", "actAgentLatency", "actInitContent", "actInitLatency", "actBcContent", "actBcBas",
       "ibAgentBcPass", "ibFloorTake", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS", "daInterruptOffset",
       "ibSpokenGrammar", "ibSpokenKeyword", "ibSpokenQuiet", "ibMeanAck"],
       question: label("Does the model recognize when it should interrupt me without being told?", "没有显式指令时，模型能判断何时应该打断我吗？")},
-    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass", "raonSmoothTOR", "dfTurnV3", "lycheePtor", "raonSessionTT", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "ibOnsetMs", "ibPausePass", "ibBargeIn", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
+    {name: label("We take turns", "我们轮流说话"), run: "interaction-timing", metrics: ["ibTurnPass","ledgerPause","worldTT","vfTOR","intentEarly","slaNormal","slaHesitation","mtrSmooth","mtrPause","fdEarly",
+       "raonSmoothTOR", "dfTurnV3", "lycheePtor", "raonSessionTT", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "ibOnsetMs", "ibPausePass", "ibBargeIn", "timing", "task", "whisper", "ground", "cohere", "silentP", "silentI", "pauseSynTOR", "pauseCandorTOR", "smoothTOR", "smoothLatency", "f3TakeTurn", "f3Early", "firstAudio",
       "bayTurn3s", "d2TurnLatency", "d2PauseSuccess", "m3ChatTurn", "m3ChatPause", "m3QaTurn", "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3QaTurnLatency",
       "daWaitI", "daWaitS", "daIgnoreI", "daIgnoreS", "daTakeI", "daTakeS", "daHoldI", "daHoldS", "hwReopen", "hwSpeech",
       "mtLiveOnset", "ibPauseNoReply", "ibTurnResponse", "ibTurnClean", "ibClockAckServer",
@@ -58,14 +62,16 @@
       "ibRulePauseBc", "ibRuleWhisper4", "ibRuleWhisper6", "ibRuleWhisper8", "ibRuleGrammar300",
       "ibRuleGrammar1000", "ibRuleGrammarAny", "ibRuleTimingRules", "ibRuleTimingLenient"],
       question: label("Does the reply start within the turn-taking window?", "模型能在规定的话轮窗口内开始回答吗？")},
-    {name: label("I ask a question", "我提个问题"), run: "bayling-qa", metrics: ["bayLlamaQa", "raonSessionIF", "raonSessionTask", "f2Correction", "f2Entity", "f2Safety", "f2DailyIF", "f2CorrectionIF", "f2EntityIF", "f2SafetyIF", "bayWebQa", "bayReplyQuality",
+    {name: label("I ask a question", "我提个问题"), run: "bayling-qa", metrics: ["bayLlamaQa","hallContent","hallNHR","hallACC","hallUnknown","hallConditional","hallJoint","ledgerLatest","ledgerStale","worldCP","dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5","vfFlow","dgFTED1","dgFTED2","dgFTED3",
+       "raonSessionIF", "raonSessionTask", "f2Correction", "f2Entity", "f2Safety", "f2DailyIF", "f2CorrectionIF", "f2EntityIF", "f2SafetyIF", "bayWebQa", "bayReplyQuality",
       "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
       "d2Alpaca", "d2Common", "d2Wild", "d2Sdqa", "d2Mmsu", "d2Obqa", "d2Bbh", "d2If", "d2Adv", "d2VoiceOverall", "vbAlpaca", "vbCommon", "vbWild", "vbSdqa", "vbMmsu", "vbObqa", "vbBbh", "vbIf", "vbAdv", "vbOverall",
       "ibSpokenLogic", "ibSpokenCountdown", "ibSpokenTotal", "ibProbePass", "ibProbeValid",
       "ibProbeAll", "ibWhisperPass", "ibWhisperNone", "ibVolumePass", "ibVolumeAdapt",
       "ibVolumeNone", "ibAltCount"],
       question: label("How well does the model answer a spoken question?", "模型回答口语问题的表现如何？")},
-    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass", "f3BySpeechFiller", "f3BySpeechPause", "f3BySpeechHesitation", "f3BySpeechFalseStart", "f3BySpeechSelfCorrection", "f3ByDomainEcommerce", "f3ByDomainFinance", "f3ByDomainHousing", "f3ByDomainTravel", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau",
+    {name: label("I give it a task", "我请它办事"), run: "f3-orig", metrics: ["pass","apexPass","apexReliable","apexCorrected","apexOther","worldPass","worldState",
+       "f3BySpeechFiller", "f3BySpeechPause", "f3BySpeechHesitation", "f3BySpeechFalseStart", "f3BySpeechSelfCorrection", "f3ByDomainEcommerce", "f3ByDomainFinance", "f3ByDomainHousing", "f3ByDomainTravel", "joiPassSingle", "joiPassMulti", "joiConcurrent", "respQual", "f3Filler", "f3FirstWord", "f3FirstCall", "f3CompletionLatency", "toolf1", "args", "toolS", "toolM", "annS", "annM", "status", "change", "finish", "omit", "tau",
       "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
       "joiChangeWithdraw", "joiChangeAdd"],
       question: label("Can the model complete the task with the right tool calls?", "模型能用正确的工具完成任务吗？")},
@@ -80,7 +86,8 @@
       "mptYield4", "mptYieldCons", "mptKeep2", "mptKeep3", "mptKeep4",
       "mptKeepCons"],
       question: label("Can the model tell when it is its turn to speak?", "模型能判断什么时候轮到自己说话吗？")},
-    {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream", "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
+    {name: label("I show it a video", "我给它看视频"), run: "vislive", metrics: ["stream","vfGround","omniDescribe",
+       "ovo", "pauc", "probe", "world", "daily", "ovb", "lvo"],
       question: label("Can the model answer questions as the video unfolds?", "模型能边看视频边回答问题吗？")},
     {name: label("It recognizes emotion", "辨认情绪"), run: "affect-perception", metrics: ["meldEmotion", "sbEmotionAcc"],
       question: label("Can the model recognize emotion in speech or audiovisual clips?", "模型能识别语音或音视频片段中的情绪吗？")},
@@ -192,13 +199,25 @@
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
   const innerAnchors = ["compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
+
+  const toggleNav=byId("nav-toggle"), nav=byId("site-nav");
+  function setMenu(open){
+    toggleNav.setAttribute("aria-expanded",String(open));
+    nav.classList.toggle("menu-open",open);
+  }
+  toggleNav.addEventListener("click",()=>setMenu(toggleNav.getAttribute("aria-expanded")!=="true"));
+  nav.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false);});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&toggleNav.getAttribute("aria-expanded")==="true"){setMenu(false);toggleNav.focus();}
+  });
+  document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!toggleNav.contains(e.target))setMenu(false);});
   function showPage(scroll) {
     const hash = location.hash.slice(1);
     const params = new URLSearchParams(location.search);
@@ -308,6 +327,17 @@
       ? localText(pair).replace("(ms)", "(s)").replace(/（(?:毫秒|秒)）/, "（s）") : localText(pair));
     byId("published-note").textContent = localText(report.note);
     byId("published-link").href = report.url;
+    const use=byId("published-use"),insights=globalThis.atlasInsights;
+    const note=insights?.revision===data.revision && insights.panelNotes?.[insights.panelUse?.[report.id]];
+    use.replaceChildren();
+    if(note){
+      use.append(element("strong","",label("Use in Atlas","在 Atlas 中的用途")),element("span","",localText(note)));
+      for(const run of runs.filter(r=>r.publishedTable===report.id)){
+        const entry=element("a","",run.short||run.name);
+        entry.href="?"+new URLSearchParams({run:run.id,metric:run.metrics[0]})+"#explore";
+        use.append(entry);
+      }
+    }
     const matched = report.rows.filter(row => {
       const searchable = row.filter(value => typeof value === "string");
       if (rowMeasureColumns.length && timeUnit(row[0]) === "ms") searchable.push(row[0].replace("(ms)", "(s)"));
@@ -332,19 +362,65 @@
       return value;
     }));
     byId("published-count").textContent = label("Showing ", "显示 ") + matched.length + " / " + report.rows.length;
-    byId("published-grid").replaceChildren(table(headings, entries));
+    const grid=table(headings, entries);
+    byId("published-grid").replaceChildren(grid);
+    const scroll=byId("published-grid").querySelector(".scrolltable");
+    if(scroll){
+      scroll.tabIndex=0;
+      scroll.setAttribute("role","region");
+      scroll.setAttribute("aria-label",localText(report.title));
+    }
     const relatedSources = (report.sourceIds || []).filter(id => sources[id].url !== report.url);
     if (relatedSources.length) byId("published-grid").append(links(relatedSources));
   }
-  publishedSelect.addEventListener("change", () => {
-    publishedFilter.value = "";
-    const url = new URL(location.href);
-    url.search = new URLSearchParams({sourceTable:publishedSelect.value}).toString();
-    url.hash = "published";
-    history.replaceState(null, "", url);
-    syncLanguageLink(url);
+
+  const publishedSearch=byId("published-search"), publishedCount=byId("catalogue-count");
+  const normalized=value=>value.normalize("NFKC").toLowerCase().replace(/[-‐‑–—_]/g," ").replace(/\s+/g," ").trim();
+  const catalogue=published.map(table=>({
+    table,text:normalized([table.id,...table.title,...table.columns.flat(),...table.rows.flat().filter(v=>typeof v==="string")].join(" "))
+  }));
+  function chooseTable(write=true) {
+    if(!publishedSelect.value)return;
+    if(write){
+      const url = new URL(location.href);
+      url.search = new URLSearchParams({sourceTable:publishedSelect.value}).toString();
+      url.hash = "published";
+      history.replaceState(null, "", url);
+      syncLanguageLink(url);
+    }
+    publishedFilter.value="";
     renderPublished();
-  });
+  }
+  function filterTables(){
+    const words=normalized(publishedSearch.value).split(" ");
+    const results=catalogue.filter(item=>words.every(w=>item.text.includes(w)));
+    const previous=publishedSelect.value;
+    publishedSelect.replaceChildren(...results.map(({table})=>new Option(localText(table.title),table.id)));
+    publishedSelect.disabled=publishedFilter.disabled=!results.length;
+    publishedCount.textContent=results.length+" / "+published.length;
+    for(const id of ["published-grid","published-note","published-link","published-count","published-use"])byId(id).hidden=!results.length;
+    if(!results.length){
+      publishedCount.textContent=label("No matching tables","未找到匹配的来源表");
+      return;
+    }
+    if(results.some(item=>item.table.id===previous))publishedSelect.value=previous;
+    chooseTable();
+  }
+  publishedCount.textContent=published.length+" / "+published.length;
+  publishedSearch.addEventListener("input",filterTables);
+  for(const [id,text] of [["ledger-turns","DuplexLedger"],["apex-corrections","APEX-Voice"],["duplexworld-main","DuplexWorld"],
+    ["video-fdb-perception","VideoFDB"],["dsb-dg-context","DSB-DG"],["turnbench-v2-eot","TurnBench"],
+    ["hallufdb-en-content","HalluFDB"],["rocs-mean","RoCS-Turn"],["ellsa-success","ELLSA-Bench"]]){
+    if(!published.some(r=>r.id===id)) continue;
+    const button=element("button","",text);
+    button.type="button";
+    button.addEventListener("click",()=>{
+      publishedSearch.value="";
+      filterTables();publishedSelect.value=id;chooseTable();
+    });
+    byId("source-quick").append(button);
+  }
+  publishedSelect.addEventListener("change",()=>chooseTable());
   publishedFilter.addEventListener("input", renderPublished);
   renderPublished();
 

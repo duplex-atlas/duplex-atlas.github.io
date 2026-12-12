@@ -13,6 +13,8 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
   }
 
   const runMetrics = [
+    ["video-fdb-perception", "vision", ["vfGround"], "video-fdb-perception"],
+    ["omni-streaming", "vision", ["omniDescribe"], "omni-streaming"],
     ["vislive", "vision", ["stream", "ovo", "pauc", "probe"], "venus-vision"],
     ["visoff", "vision", ["world", "daily", "ovb", "lvo"], "venus-vision"],
     ["openbmb-clip-qa", "vision", ["daily", "world"]],
@@ -49,6 +51,8 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
   const audiovisual = ["Audio + video input", "音视频输入"];
   const videoOnly = ["Video-only input", "仅视频输入"];
   const tableSpecs = [
+    {tableId:"duplexomni-main", models:[mini, ["avDuplexOmni","DuplexOmni"]], column:"Daily-Omni (%)",
+      label:accuracy,context:["Streaming · exact input track not specified", "流式评测 · 未指明具体输入轨道"]},
     {tableId:"streamingbench-realtime", models:[vita], column:"Real-Time Visual Understanding (%)", label:accuracy, frames:"Frames"},
     {tableId:"lvomnibench-official", models:[mini], column:"Average", where:{Modality:"A + V"}, label:accuracy, context:audiovisual},
     {tableId:"omnivideobench-official", models:[vita], column:"Overall (%)", frames:"Frames", label:accuracy},

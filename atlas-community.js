@@ -22,6 +22,15 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
     unidentified:t("Unresolved version","版本待确认"), baseline:t("Research baseline","研究基线"),
     pending:t("Awaiting identity review","身份待审")
   };
+  const wave=byId("leaderboard").querySelector(".atlas-wave");
+  for(let i=0;i<76;i++){
+    const bar=node("i");
+    const x=i/75;
+    const envelope=.08+.68*Math.exp(-Math.pow((x-.24)/.1,2))+.92*Math.exp(-Math.pow((x-.6)/.15,2))+.46*Math.exp(-Math.pow((x-.87)/.05,2));
+    bar.style.setProperty("--h",(5+90*envelope*(.3+.7*Math.abs(Math.sin(i*1.83))))+"%");
+    bar.style.setProperty("--wave","hsl("+(258-100*x)+" 86% 75%)");
+    wave.append(bar);
+  }
   const stats = [
     [groups.length,t("ranked releases","个发布模型上榜"),"#leaderboard"],
     [data.publishedTables.length,t("source tables","张来源表"),"#published"],
@@ -62,6 +71,192 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
     recordList();
   }
   recordList(); restoreRecordSearch(); window.addEventListener("hashchange",restoreRecordSearch);
+
+  // This projection is built from the same commit as the data release. Never
+  // combine a cached summary with another revision of the live board.
+  const audit=globalThis.atlasInsights;
+  const research=byId("reliability-body"),news=byId("release-diff");
+  const reportBase="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/";
+  const modelName=id=>(zh && groups.find(g=>g.id===id)?.nameZh)||groups.find(g=>g.id===id)?.name||data.models[id]?.name||id;
+  const score=n=>Number.isFinite(n)?n.toFixed(1):"—";
+  const rank=n=>n?"#"+n:"—";
+  const number=v=>Number.isFinite(v)?v.toFixed(2):"—";
+  function dataGrid(labels,rows,caption){
+    const scroll=node("div");scroll.className="scrolltable insight-table";scroll.tabIndex=0;
+    scroll.setAttribute("role","region");scroll.setAttribute("aria-label",caption);
+    const table=node("table"),head=table.createTHead().insertRow(),body=table.createTBody();
+    for(const name of labels)head.append(Object.assign(node("th",name),{scope:"col"}));
+    for(const values of rows){
+      const row=body.insertRow();
+      for(const [i,value] of values.entries()){
+        const cell=i?node("td"):Object.assign(node("th"),{scope:"row"});
+        cell.append(value instanceof Node?value:document.createTextNode(value));row.append(cell);
+      }
+    }
+    scroll.append(table);return scroll;
+  }
+  function facts(items){
+    const list=node("div");list.className="insight-facts";
+    for(const [headline,tag] of items){const panel=node("div");panel.append(node("strong",headline),node("span",tag));list.append(panel);}
+    return list;
+  }
+  function heading(name,desc){
+    const section=node("section");section.append(node("h2",name),node("p",desc));research.append(section);return section;
+  }
+  if(audit?.revision===data.revision){
+    const {summary:s,external:e,screen}=audit;
+    const paper=reportBase+"research/validation-study.md";
+    const results=reportBase+"research/releases/"+data.revision;
+    const basis=t("Default score · latest comparable measurement · ","默认综合分 · 同口径采用最新实测 · ")+data.revision;
+    const nav=node("p");nav.className="insight-links";
+    nav.append(link(t("Validation study","验证研究"),paper),link(t("Input audit","输入审计"),results+".json"),
+      link(t("Sensitivity results","敏感性结果"),results+"-sensitivity.json"),link(t("Screened pairs","候选映射"),results+"-screen.json"));
+    research.append(node("p",basis),facts([
+      [s.releases-s.coverageOnly+" / "+s.releases,t("Releases with performance points","有表现分的发布系列")],
+      [String(s.affectedByEstimates),t("Scores affected by estimates","受推算影响的综合分")],
+      [s.affectLeader+" / "+s.sourceGroups,t("Source removals that change the leader","逐组移除来源后榜首发生变化")]]),nav);
+    const m=audit.masking;
+    const omit=heading(t("Can a score improve by hiding a weak result?","少报一项弱成绩，分数会更高吗？"),
+      t("For each measured-only representative with two or more scored behaviors, we hid each behavior once. We froze the configuration and evidence credit and disabled substitute tests. This isolates what happens when a score divides by the observed weight.",
+        "选择仅实测榜中至少有两项行为表现分的代表配置，每次去掉一项已测行为。固定配置与实测背书，不补替代测试，单独检验用已测权重做分母的后果。"));
+    omit.append(facts([[String(m.testedReleases),t("Eligible releases","可检验系列")],
+      [m.rewardedMasks+" / "+m.masks,t("Omissions that raise a measured-only average","按已测项加权平均时，缺报后涨分")],
+      [m.fixedGains+" / "+m.masks,t("Omissions that raise the fixed-weight score","按固定权重时，缺报后涨分")]]));
+    omit.append(node("p",t("The observed-weight average rewards at least one omission for "+m.rewardedReleases+" releases. Under fixed weights, hiding a measured zero leaves performance unchanged. New evidence can still lower a score when it replaces an estimate or an earlier measurement.",
+      "按已测项求加权平均时，"+m.rewardedReleases+" 个系列可以通过少报至少一项获得更高分。固定权重下，隐藏零分不会改变表现分。若后续实测替换推算或旧实测，总分仍可能下降。")));
+    const impact=heading(t("Which scores use estimates?","哪些分数用到了推算？"),
+      t("Removing all estimates changes "+s.rerankedByEstimates+" ranks, including releases overtaken by others. The last column varies only the estimated inputs from 0 to 100. These bounds describe sensitivity. Sampling uncertainty is a separate question.",
+        "关闭全部推算后有 "+s.rerankedByEstimates+" 个名次变化，包含被其他模型超过的情况。最后一列仅把已有推算输入在 0 到 100 之间取遍，给出压力测试下可能的名次范围。这个范围不代表统计置信度。"));
+    if(audit.performance.length)impact.append(dataGrid([t("Release","发布系列"),t("Default","默认"),t("Measured only","只用实测"),t("Possible ranks","名次范围")],
+      audit.performance.map(r=>[modelName(r.id),rank(r.rank)+" · "+score(r.score),rank(r.directRank)+" · "+score(r.direct),rank(r.bounds.best)+" – "+rank(r.bounds.worst)]),
+      t("Estimate sensitivity","推算敏感性")));
+    impact.append(link(t("View measured-only ranking →","查看仅实测排名 →"),"?basis=measured#leaderboard"));
+    const choice=heading(t("How do weights change the ranking?","能力权重会如何影响排名？"),
+      t("Try changing one weight. Atlas rescales all seven abilities to 100 points and reselects each series’ best tested configuration. The published ranking stays unchanged.",
+        "选择一项调整。试算会将权重重新分配至满分 100 分，为每个系列重选综合分最高的实测配置。主榜保持原样。"));
+    choice.id="weight-simulator";
+    const form=node("div"),result=node("div");
+    form.className="weight-controls";
+    const setting=node("select"),level=node("select"),description=node("p");
+    setting.id="weight-ability";level.id="weight-level";description.id="weight-outcome";
+    description.setAttribute("role","status");
+    for(const [labelText,select] of [[t("Change one factor","调整项目"),setting],[t("Relative weight or points","相对权重或分值"),level]]){
+      const label=node("label",labelText);label.append(select);form.append(label);
+    }
+    const axes={
+      dialogue:t("Dialogue quality","对话质量"),interrupt:t("Interruption handling","真实打断处理"),
+      continuation:t("False interruption resistance","抗误打断"),turn:t("Turn-taking","话轮切换"),
+      tools:t("Task execution","任务执行"),control:t("Initiative and control","交互主动性与控制"),
+      extensions:t("Multimodal and affect","多模态与情感"),credit:t("Direct evidence budget","实测背书总分")
+    };
+    for(const [key,title] of Object.entries(axes))setting.add(new Option(title,key));
+    const reset=node("button",t("Reset to published weights","恢复主榜权重"));
+    reset.type="button";reset.className="weight-reset";
+    form.append(reset);
+    const before=new Map(groups.map(g=>[g.id,g]));
+    const gridTitle=t("What-if ranking · all series","试算排名 · 全部系列");
+    function updateWeights(){
+      const changed=setting.value,amount=Number(level.value),policy=changed==="credit"?{points:amount}:{axis:changed,multiplier:amount};
+      const projected=atlasWeightScenario(ranking,rows,policy);
+      const moved=projected.filter(g=>before.get(g.id).rank!==g.rank).length;
+      const switched=projected.filter(g=>before.get(g.id).leader.id!==g.leader.id).length;
+      const top=projected.filter(g=>g.rank===1).map(g=>modelName(g.id)).join(" / ");
+      const share=changed==="credit"?t(amount+" points for direct evidence · "+(100-amount)+" for performance",amount+" 分实测背书 · "+(100-amount)+" 分表现"):
+        t(axes[changed]+" now carries "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"% of the total",
+          axes[changed]+"占总分的 "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"%");
+      description.textContent=t(share+". "+moved+" series change rank. "+switched+" change their representative configuration.",
+        share+"。"+moved+" 个系列名次变化，"+switched+" 个系列更换代表配置。");
+      const grid=dataGrid([t("Series","系列"),t("Published","主榜"),t("What-if","试算"),t("Shift","变化"),t("Score","综合分")],
+        projected.map(g=>{
+          const base=before.get(g.id),change=base.rank-g.rank;
+          const delta=node("span",change?(change>0?"↑ ":"↓ ")+Math.abs(change):"—");
+          delta.className=change>0?"rank-up":change<0?"rank-down":"";
+          const name=node("span",modelName(g.id));
+          const scores=score(base.leader.score)+" → "+score(g.leader.score);
+          const line=node("small",scores);line.className="mobile-weight-score";name.append(line);
+          if(base.leader.id!==g.leader.id)name.append(node("small",t("New representative","代表配置已变化")));
+          return [name,rank(base.rank),rank(g.rank),delta,scores];
+        }),gridTitle);
+      grid.classList.add("weight-table");
+      grid.querySelectorAll("tbody tr").forEach((row,i)=>{row.dataset.series=projected[i].id;});
+      const head=node("div");head.className="weight-leader";
+      head.append(node("small",t("WHAT-IF LEADER","试算榜首")),node("strong",top));
+      result.replaceChildren(head,grid);
+    }
+    function changeFactor(){
+      const budget=setting.value==="credit";
+      level.replaceChildren();
+      for(const value of budget?[0,5,10]:[0,0.5,1,2]){
+        const normal=value===(budget?5:1);
+        const label=(budget?value+t(" pts"," 分"):value+"×")+(normal?t(" · published"," · 主榜"):"");
+        level.add(new Option(label,String(value),normal,normal));
+      }
+      updateWeights();
+    }
+    setting.onchange=changeFactor;level.onchange=updateWeights;reset.onclick=changeFactor;
+    choice.append(form,description,result);changeFactor();
+    const source=heading(t("What if one source disappeared?","如果移除一组来源会怎样？"),
+      t("The test removes one publication or project at a time, including repeated citations, and recomputes the direct-only ranking. "+s.affectScore+" groups change at least one score or the set of ranked releases. The table lists every removal that changes first place.",
+        "每次移除一篇论文或一个项目及其重复引用，重新计算仅实测榜。共 "+s.affectScore+" 组来源会改变至少一项分数或上榜范围。下表列出所有会改变榜首的情况。"));
+    if(audit.shocks.length)source.append(dataGrid([t("Removed source","移除来源"),t("New leader","重算榜首")],
+      audit.shocks.map(r=>[link(r.title,r.url),r.top.map(modelName).join(" / ")]),t("Leader sensitivity","榜首稳定性")));
+    source.append(node("p",t("Reversing the priority of comparable tests changes "+s.affectedByRouteOrder+" release scores and "+s.rerankedByRouteOrder+" ranks. Averaging eligible repeat measurements instead of taking the latest changes "+audit.repeatChanges+" ranks.",
+      "把同一行为的实测来源优先顺序全部反转，会改变 "+s.affectedByRouteOrder+" 个系列的分数和 "+s.rerankedByRouteOrder+" 个名次。把同口径复测改为各报告等权平均，会改变 "+audit.repeatChanges+" 个名次。")));
+    const fit=heading(t("Predicting premature speech during a pause","推算用户停顿时的抢话率"),
+      t("On "+e.n+" reported settings from "+e.studies+" external study groups, we held out related model families and predicted the Candor rate from synthetic pauses. Each study has the same weight. Within a study, each model lineage has the same weight.",
+        "用合成停顿结果预测 Candor 自然对话的停顿抢话率。在 "+e.studies+" 组外部研究的 "+e.n+" 个配置上，剔除与被测模型同谱系的参照，再进行预测。各研究等权，研究内各模型谱系等权。"));
+    fit.append(facts([[number(e.mae),t("Estimate MAE · pp","推算平均绝对误差 · 百分点")],
+      [number(e.copy),t("Copy source · pp","照搬来源分 · 百分点")],[number(e.mean),t("Training mean · pp","训练目标均值 · 百分点")]]));
+    fit.append(node("p",t("The largest individual miss was "+number(e.largest)+" percentage points. The observed advantage over copying is "+number(e.gain)+" pp. A study-level bootstrap puts the 95% interval at "+e.interval.map(number).join("–")+" pp. These checks reuse published studies. Future outcomes remain to be tested.",
+      "单次误差最大为 "+number(e.largest)+" 个百分点。相对照搬来源分，平均误差减少 "+number(e.gain)+" 个百分点，按研究重采样的 95% 区间为 "+e.interval.map(number).join(" 至 ")+" 个百分点。这里用已发布的数据回测，仍需未来实测验证。")));
+
+    const moreFits=node("details");moreFits.className="method-fits";
+    const methodNames={source:t("Copy source","照搬来源"),trainingMean:t("Training target mean","训练目标均值"),
+      meanOffset:t("Global mean shift","全局均值偏移"),medianOffset:t("Global median shift","全局中位数偏移"),
+      linear:t("Linear regression","线性回归"),nearest:t("Nearest offset","最近邻偏移"),localMean:t("3 neighbors · mean","3 个近邻 · 均值"),
+      localMedian:t("3 neighbors · median (live)","3 个近邻 · 中位数（现行）"),localFive:t("5 neighbors · median","5 个近邻 · 中位数")};
+    moreFits.append(node("summary",t("Compare prediction methods","查看不同推算方法的误差")),
+      node("p",t("Absolute errors on the same supported cases, in percentage points. Small differences can be noise.",
+        "在各种算法都能预测的同一批样本上比较平均绝对误差，单位为百分点。微小差距可能来自噪声。")),
+      dataGrid([t("Method","方法"),t("Supported","各自可推算"),t("Common-set MAE","共同样本误差")],
+        audit.alternatives.map(a=>[methodNames[a.method]||a.method,a.reported+" / "+e.n,a.commonMae==null?"—":a.commonMae.toFixed(3)]),
+        t("Sensitivity to predictor","换用其他预测方法")));
+    fit.append(moreFits);
+    const controls=heading(t("What happens if we ignore protocol differences?","忽略协议差异会怎样？"),
+      t("These controls test the same mapping on other scoring rules. It loses to copying on the Raon report. Neither report enters the external validation set. Cases outside the training range receive no estimate.",
+      "把同一个换算方法用在评分规则不同的报告上，在 Raon 报告中甚至不如直接照搬。这两份报告只用于压力测试。超出参照范围的样本不作推算。"));
+    const controlNames={"amphion-fdb1":t("AmphionLive · scorer","AmphionLive · 评分器变更"),"f10-raon":t("Raon · threshold","Raon · 阈值变更")};
+    controls.append(dataGrid([t("Protocol","协议"),t("Predicted / total","可推算 / 总数"),t("Estimate MAE","推算误差"),t("Copy MAE","照搬误差"),t("Mean MAE","均值误差")],
+      audit.controls.map(c=>[link(controlNames[c.id]||c.id,c.url),c.n+" / "+(c.n+c.missing),number(c.prediction),number(c.source),number(c.trainingMean)]),t("Protocol shifts · pp","协议变化 · 百分点")));
+    const gains=audit.additions.filter(r=>r.after<r.before).length;
+    const more=heading(t("Does a larger training set help?","加入新报告能提升预测吗？"),
+      t("Add one study at a time and test on the same remaining cases before and after. Lower mean absolute error (MAE) is better. "+gains+" of "+audit.additions.length+" additions reduce this error. A study can still add useful direct measurements.",
+      "每次将一份报告加入训练，前后都在其余报告的同一批样本上验证。平均绝对误差越低越好。"+audit.additions.length+" 次尝试中有 "+gains+" 次减少误差。新增报告仍可提供有用的直接实测。"));
+    const studyNames={"f10-author-results":t("FDB authors","FDB 作者榜"),"f10-qwen":"Qwen","f10-personaplex-release":"PersonaPlex","f10-moshirag":"MoshiRAG","moss-fdb1":"MOSS-Live","kyutai-fdb1":"Kyutai"};
+    more.append(dataGrid([t("Added study","新增报告"),t("Matched cases","可比样本"),t("Before · pp","原误差 · 百分点"),t("After · pp","新误差 · 百分点")],
+      audit.additions.map(a=>[link(studyNames[a.study]||a.study,a.url),String(a.n),number(a.before),number(a.after)]),t("Study addition","逐篇增量验证")));
+    const review=heading(t("Searching for new estimates","还可以推算哪些缺项？"),
+      t("We screened "+screen.screened+" directed pairs with at least four shared lineages, including "+screen.withinStudy+" within a single report. "+screen.missing+" had a missing target and "+screen.apparentWins+" beat both simple baselines in a diagnostic test. A usable prediction also needs matching behavior, comparable settings and separate validation studies.",
+      "在至少有四个共同模型谱系的指标间，筛查了 "+screen.screened+" 个有方向的组合，含 "+screen.withinStudy+" 个同报告组合。"+screen.missing+" 个有缺项，"+screen.apparentWins+" 个在初步回测中超过两种简单基准。计入排名前还需核实行为相同、条件可比，并在独立报告上验证。"));
+    review.append(link(t("Read the decisions for each pair →","查看逐项判定 →"),results+"-screen.json"));
+    if(audit.previous){
+      const grouped=audit.changes.filter(c=>c.group).length,added=audit.changes.filter(c=>c.from===null).length;
+      const moved=audit.changes.filter(c=>c.to && c.from && c.to!==c.from).length;
+      const diff=node("details"),summary=node("summary",t("Inspect rank changes","查看名次变动明细")+" · "+audit.previous+" → "+audit.revision);
+      const title=t("Change log","更新明细");
+      const releaseLink=id=>link(modelName(id),"?q="+encodeURIComponent(modelName(id))+"#leaderboard");
+      news.append(facts([[String(audit.newTables),t("Source tables added, net","净新增来源表")],[String(audit.newRuns),t("Evaluation protocols added, net","净新增评测协议")],[String(moved),t("Releases that changed rank","名次变化的发布系列")]]));
+      diff.append(summary,node("p",t(grouped+" entries grouped into existing series · "+added+" new ranked series. The score column shows the old and new values.",
+        grouped+" 条记录并入现有系列，"+added+" 个系列新上榜。分数列显示前后两版的综合分。")));
+      const ordered=[...audit.changes].sort((a,b)=>Number(!a.group)-Number(!b.group)||Number(!!a.from)-Number(!!b.from)||(a.to||a.from)-(b.to||b.from));
+      diff.append(dataGrid([t("Release","系列"),t("Previous","上版"),t("Current","本版"),t("Score","综合分"),t("Grouped under","并入系列")],
+        ordered.map(c=>[c.to?releaseLink(c.id):c.name,rank(c.from),rank(c.to),score(c.then)+" → "+score(c.now),c.group?releaseLink(c.group):"—"]),title));
+      diff.append(link(t("All releases · CSV","所有系列 · CSV"),reportBase+"reviews/"+audit.revision+"-rank-changes.csv"));news.append(diff);
+    }
+  }else{
+    const status=t("This page needs the matching release. Refresh to load it.","本页与数据的版本不一致，请刷新后查看。");
+    research.append(node("p",status));news.append(node("p",status));
+  }
   for (const change of data.changes) {
     const li=node("li"),time=node("time",change.date);time.dateTime=change.date;
     li.append(time,node("strong",change.id),node("p",change.text));

@@ -2,23 +2,27 @@
 
 // The evidence matrix preserves native measurements. The Atlas index and FDB
 // composite below are distinct calculations over those public results.
-globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data)) {
+globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data), audit = {}) {
   const metricGroups = {
-    interrupt: ["hallInterrupt", "avAudioIsr", "avAudioNqrr", "mossTauYield",
+    interrupt: ["ledgerStop","apexYield","slaYield","mtrInterrupt","fdInterrupt","fdReply",
+      "hallInterrupt", "avAudioIsr", "avAudioNqrr", "mossTauYield",
       "ckTurnYield", "interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
       "joiResumePause", "joiResumeInquiry", "ibAddressed", "bridgeShiftJoint", "daShiftJoint"],
-    continuation: ["avBcFir", "avBcSrr", "avBgFir", "avBgSrr", "mossTauBc", "mossTauTic", "mossTauOther",
+    continuation: ["mtrBackground",
+      "avBcFir", "avBcSrr", "avBgFir", "avBgSrr", "mossTauBc", "mossTauTic", "mossTauOther",
       "ckTurnContinue", "dwSbc", "sophonMmhmTakeover", "bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
       "mtLiveAck", "mtLiveSide", "bridgeAckJoint", "bridgeSideJoint", "bridgeBackgroundJoint"],
-    turn: ["hallOverlap", "hallMultiRespond", "avTurnTtr", "avPauseBir", "mossTurnFluency", "mossTauResponse", "mossTauIntr",
+    turn: ["ledgerPause","worldTT","vfTOR","intentEarly","slaNormal","slaHesitation","mtrSmooth","mtrPause","fdEarly",
+      "hallOverlap", "hallMultiRespond", "avTurnTtr", "avPauseBir", "mossTurnFluency", "mossTauResponse", "mossTauIntr",
       "dwTor2", "ckTurnHold", "ckTurnTake", "mpeFreshOnset", "timing", "f2DailyTT", "f2CorrectionTT", "f2EntityTT", "f2SafetyTT", "raonSessionTT", "raonSmoothTOR", "startBA", "stopBA", "start", "falseStart",
       "ibFloorTake", "ibPausePass", "ibBargeIn", "ibTurnPass", "spekoOvertalk", "spekoEarlyAnswer", "ckTaskTurn", "rnCleanTurn",
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early",
       "amphTimelyTake", "amphNoResponse", "amphEarlyCut", "amphCandorPause", "amphSyntheticPause",
       "bayTurn3s", "d2PauseSuccess", "daWaitI", "daTakeI", "m3ChatTurn", "m3ChatPause", "m3QaTurn"],
-    latency: ["hallOverlapSeconds", "hallStopSeconds", "hallAlertSeconds", "mossToolLatency",
+    latency: ["ledgerP50","ledgerP90","apexP50","apexP95","dgFTED1","dgFTED2","dgFTED3","slaYieldTime",
+      "hallOverlapSeconds", "hallStopSeconds", "hallAlertSeconds", "mossToolLatency",
       "ckTurnReplySec", "ckTurnStopSec", "dwMedian", "avLatency",  "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "stop", "reply", "jint", "firstAudio", "rnAnswerTime", "toolS", "toolM", "annS", "annM",
       "ibOnsetMs", "smoothLatency", "amphTurnWordLatency", "f3CompletionLatency", "f3FirstWord", "f3FirstCall",
       "mptStopP10", "mptStopP50", "mptStopP90", "mptOnsetP10", "mptOnsetP50", "mptOnsetP90",
@@ -26,7 +30,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
       "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency", "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50",
       "mtLiveOnset", "mtLiveStop"],
-    dialogue: ["jarvisNaturalness", "mossMultiInstruction", "mossEntityCorrSafety",
+    dialogue: ["hallContent","hallNHR","hallACC","hallUnknown","hallConditional","hallJoint","ledgerLatest","ledgerStale","worldCP","dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5","vfFlow",
+      "jarvisNaturalness", "mossMultiInstruction", "mossEntityCorrSafety",
       "avQuality", "avFollow", "mpeConditionalAnswer", "task", "f2Entity", "f2Correction", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
       "bayReplyQuality", "bayLlamaQa", "bayWebQa", "daWaitS", "daIgnoreS", "daTakeS", "d2Alpaca", "d2Common", "d2Wild", "vbAlpaca", "vbCommon", "vbWild",
       "m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore",
@@ -39,13 +44,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "mtIntegrate", "mtDisagreement", "mtAwareness", "mtRole", "mtFacilitator",
       "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
       "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
-    tools: ["jarvisTaskElo", "jarvisAirlineSuccess", "mossTauPass",
+    tools: ["apexPass","apexReliable","apexCorrected","apexOther","worldPass","worldState",
+      "jarvisTaskElo", "jarvisAirlineSuccess", "mossTauPass",
       "dwTask", "avTool", "avArgs", "avPass", "shenExactArgs", "shenExactPass", "pass", "toolf1", "args", "status", "change", "finish", "omit", "tau",
       "f3EasyPass", "f3MediumPass", "f3HardPass", "amphTauOverall",
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler",
       "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
       "joiChangeWithdraw", "joiChangeAdd", "cellDirect", "cellEarlyHandoff", "cellLateHandoff", "ckTaskCompletion", "ckTaskHandling", "spekoConfirmedAction"],
-    control: ["hallMultiSilence", "hallWatchSilence", "hallWatchAlert", "mpeSilence", "silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
+    control: ["omniRemind",
+      "hallMultiSilence", "hallWatchSilence", "hallWatchAlert", "mpeSilence", "silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
       "actBcP", "actBcI", "actBcN", "actBcBas", "ibAgentBcPass", "daAffirmativeI", "bridgeAffirmativeJoint", "daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS",
       "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar", "cellAmbientSilent"]
   };
@@ -54,7 +61,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // scope. The main board has an additional independently scored ability.
   const boardCapabilities = [...capabilities, "extensions"];
   const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
-  metricGroups.extensions = ["avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "dwPositive", "dwIgnore",
+  metricGroups.extensions = ["vfGround","omniDescribe",
+      "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "dwPositive", "dwIgnore",
       "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
     "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
   const capabilityFor = new Map();
@@ -261,7 +269,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // Each behavior owns one budget. Distinct required conditions split it;
   // registered native protocols can each observe the same condition.
   const metric = (family, metricId) => ({family, metricId});
-  const nativeRoutes = (...routes) => ({routes});
+  // A sensitivity run may reverse the entire priority list. The public board
+  // always uses the registered order and never selects by the measured value.
+  const nativeRoutes = (...routes) => ({routes:audit.reverseRoutes ? routes.reverse() : routes});
   const scenario = (id, en, zh, ...protocols) => ({id, label:[en, zh], protocols});
   const boardScenarios = {
     interrupt: [
@@ -337,21 +347,25 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
   }
   const additionalEvidence = {
-    interrupt: {avDuplex:["avAudioIsr","avAudioNqrr"], mossTau:["mossTauYield"],
+    interrupt: {duplexLedger:["ledgerStop"], apexVoice:["apexYield"], duplexSLA:["slaYield"], mtrDuplex:["mtrInterrupt"], fdBench:["fdInterrupt","fdReply"],
+      avDuplex:["avAudioIsr","avAudioNqrr"], mossTau:["mossTauYield"],
       ckTurn:["ckTurnYield"],
       act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
       instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual"],
       humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
-    continuation: {avDuplex:["avBcFir","avBcSrr","avBgFir","avBgSrr"], mossTau:["mossTauBc","mossTauTic","mossTauOther"],
+    continuation: {mtrDuplex:["mtrBackground"],
+      avDuplex:["avBcFir","avBcSrr","avBgFir","avBgSrr"], mossTau:["mossTauBc","mossTauTic","mossTauOther"],
       ckTurn:["ckTurnContinue"], dwOmni:["dwSbc"], f10:["sophonMmhmTakeover"],
       act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
       mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {avDuplex:["avTurnTtr","avPauseBir"], mossFdb2:["mossTurnFluency"], mossTau:["mossTauResponse","mossTauIntr"],
+    turn: {duplexLedger:["ledgerPause"], duplexWorld:["worldTT"], videoFDB:["vfTOR"], lateIntent:["intentEarly"], duplexSLA:["slaNormal","slaHesitation"], mtrDuplex:["mtrSmooth","mtrPause"], fdBench:["fdEarly"],
+      avDuplex:["avTurnTtr","avPauseBir"], mossFdb2:["mossTurnFluency"], mossTau:["mossTauResponse","mossTauIntr"],
       ckTurn:["ckTurnHold","ckTurnTake"], duplexMpe:["mpeFreshOnset"], dwOmni:["dwTor2"],
       amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {jarvisBench:["jarvisNaturalness"], mossFdb2:["mossMultiInstruction","mossEntityCorrSafety"],
+    dialogue: {duplexLedger:["ledgerLatest","ledgerStale"], duplexWorld:["worldCP"], dsbDG:["dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5"], videoFDB:["vfFlow"],
+      jarvisBench:["jarvisNaturalness"], mossFdb2:["mossMultiInstruction","mossEntityCorrSafety"],
       duplexMpe:["mpeConditionalAnswer"], asyncVoice:["avQuality","avFollow"],
       f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
       interaction:["cohere"], mtalk:["mtWho"], joi:["omit"], instructS2S:["bayReplyQuality"], spokenQA:["bayLlamaQa", "bayWebQa"],
@@ -359,16 +373,19 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       amphSpokenQA:["amphVbAlpaca", "amphVbCommon", "amphOabLlama", "amphOabWeb"], amphDelegation:["amphReportQuality"],
       voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"], voicebenchOfficial:["vbAlpaca", "vbCommon", "vbWild"],
       duplexActions:["daWaitS", "daIgnoreS", "daTakeS"], m3duplex:["m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"]},
-    tools: {jarvisBench:["jarvisTaskElo","jarvisAirlineSuccess"], mossTau:["mossTauPass"],
+    tools: {apexVoice:["apexPass","apexReliable","apexCorrected","apexOther"], duplexWorld:["worldPass","worldState"],
+      jarvisBench:["jarvisTaskElo","jarvisAirlineSuccess"], mossTau:["mossTauPass"],
       shenExactTools:["toolf1","shenExactArgs","shenExactPass"], asyncVoice:["avTool","avArgs","avPass"], dwOmni:["dwTask"],
       f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
       cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"],
       spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
-    control: {dsbIFEval:["dsbFloorL2"], duplexMpe:["mpeSilence"],
+    control: {omniStreaming:["omniRemind"],
+      dsbIFEval:["dsbFloorL2"], duplexMpe:["mpeSilence"],
       f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
-    extensions: {avDuplex:["avVisualIsr","avVisualNqrr","avVisualFir","avVisualSrr","avVisualPrr","avVisualSprr"],
+    extensions: {videoFDB:["vfGround"], omniStreaming:["omniDescribe"],
+      avDuplex:["avVisualIsr","avVisualNqrr","avVisualFir","avVisualSrr","avVisualPrr","avVisualSprr"],
       ckEQ:["ckEqToneResponse"], dwOmni:["dwPositive","dwIgnore"],
       vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
       miniMeld:["meldEmotion"], miniAffectControl:["esdControl"], esdEmotionBaseline:esdJudges}
@@ -383,7 +400,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // both abilities and never enters either performance grid.
   // HalluFDB reports joint scenario rules. They establish direct participation
   // without filling a semantic-answer, natural-endpoint or initiation slot.
-  for (const [metric, axis] of Object.entries({hallInterrupt:"interrupt", hallOverlap:"turn",
+  for (const [metric, axis] of Object.entries({hallContent:"dialogue",hallNHR:"dialogue",hallACC:"dialogue",hallUnknown:"dialogue",hallConditional:"dialogue",hallJoint:"dialogue",
+    hallInterrupt:"interrupt", hallOverlap:"turn",
     hallMultiRespond:"turn", hallWatchSilence:"control", hallWatchAlert:"control", hallMultiSilence:"control"})) {
     endorsementAxes.set("halluFdb/" + metric, axis);
   }
@@ -457,7 +475,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const audit = transfer?.validation;
     const better = (error, identity, baseline) => [error, identity, baseline].every(Number.isFinite) &&
       error < identity && error < baseline;
-    return transfer?.rankEligible === true && transfer.mode === "multi-anchor" && transfer.anchorCount >= 2 &&
+    return transfer?.rankEligible === true && transfer.external?.passed === true && transfer.mode === "multi-anchor" && transfer.anchorCount >= 2 &&
       audit?.folds?.length === transfer.anchorCount && audit.familyFolds?.length === transfer.anchorCount &&
       better(audit.mae, audit.identityMae, audit.baselineMae) &&
       better(audit.familyMae, audit.familyIdentityMae, audit.familyBaselineMae);
@@ -784,5 +802,5 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
 
   return {models, boardModels, baselines, capabilities, scoreAxes, boardScoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
     atlasBoard, atlasOverlapSensitivity, atlasCreditSensitivity, performanceBudget, directCreditBudget,
-    endorsementAxes, atlasRanked: () => atlasResults.slice()};
+    endorsementAxes, boardScenarios, atlasRanked: () => atlasResults.slice()};
 };

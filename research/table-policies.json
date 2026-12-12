@@ -1,0 +1,351 @@
+[
+  {
+    "code": "linked",
+    "description": [
+      "Selected observations link to the scenario view. Only eligible cells can affect the public rankings.",
+      "部分实测已关联场景。只有符合条件的单元格才可能参与主榜计算。"
+    ],
+    "tables": []
+  },
+  {
+    "code": "turn-components",
+    "description": [
+      "These results concern turn detectors or a specific speech stack. They do not identify the native performance of a released voice model.",
+      "话轮检测器或特定语音链路的结果，不能直接归给发布模型。"
+    ],
+    "tables": [
+      "rocs-chunk",
+      "rocs-mean",
+      "rocs-smooth",
+      "rocs-duplex",
+      "rocs-synth",
+      "rocs-noise",
+      "rocs-medical",
+      "rocs-assistant",
+      "rocs-fdb",
+      "rocs-runtime",
+      "rocs-asr",
+      "rocs-data",
+      "rocs-domain",
+      "x2-fdb",
+      "x2-easyturn",
+      "x2-placement",
+      "x2-delay",
+      "x2-asr",
+      "sid-interrupt",
+      "sid-acoustic",
+      "talking-detect",
+      "talking-predict",
+      "soniqo-turn-dev",
+      "duplexjev-eot",
+      "duplexjev-smart-turn",
+      "duplexjev-listening",
+      "duplexjev-stress",
+      "turnbench-v2-eot",
+      "turnbench-v2-int"
+    ]
+  },
+  {
+    "code": "harness",
+    "description": [
+      "The study uses a task-specific adaptation, evaluator harness or training control. The full system is the unit of evaluation.",
+      "这里评测的是专用微调、评测框架或训练对照组成的完整系统。"
+    ],
+    "tables": [
+      "ellsa-success",
+      "ellsa-modality",
+      "ellsa-indicators",
+      "ellsa-ablation",
+      "ellsa-case",
+      "xlive-gates",
+      "xlive-compute",
+      "xlive-runtime",
+      "xlive-action-errors",
+      "amphion17-t4-navi",
+      "duplex-mpe-sgl-native",
+      "duplex-mpe-sgl-probes",
+      "shen-timing-systems",
+      "aa-arena-harnesses",
+      "amphion-memory-adapter",
+      "amphion-memory-merged",
+      "bayling-sft-weights",
+      "bayling-dpo-weights",
+      "bayling-turn-based-control",
+      "d2-half-duplex-controls",
+      "d2-chunk-compute",
+      "d2-encoder-ablation",
+      "d2-control-weights",
+      "d2-speech-quality"
+    ]
+  },
+  {
+    "code": "paired",
+    "description": [
+      "An outcome depends on both speakers. It cannot be assigned to just one model.",
+      "结果取决于两个对话参与者，无法单独归给其中一个模型。"
+    ],
+    "tables": [
+      "dya-coordination",
+      "dya-channel",
+      "dya-goal"
+    ]
+  },
+  {
+    "code": "followup",
+    "description": [
+      "Time to persistent failure depends on the observation window. Runs with no failure at cutoff require a censored analysis.",
+      "首次持续故障时间受观察时长影响。结束时仍未失败的运行需按删失数据处理。"
+    ],
+    "tables": [
+      "fd-lhb-counts",
+      "fd-lhb-onset"
+    ]
+  },
+  {
+    "code": "context",
+    "description": [
+      "The report varies context, test conditions or sample subsets. These additional views have no separate weight in the headline score.",
+      "报告改变了上下文、评测条件或样本子集。这些分组结果在主榜没有额外权重。"
+    ],
+    "tables": [
+      "late-intent-placement",
+      "duplexworld-enterprise",
+      "duplexworld-path",
+      "duplexworld-caps",
+      "duplexworld-efficiency",
+      "ledger-coverage",
+      "ledger-rejection",
+      "ledger-counts",
+      "apex-gates",
+      "sla-tools",
+      "sla-no-prefill",
+      "dsb-dg-decay",
+      "dsb-dg-refresh",
+      "dsb-dg-hallucination",
+      "dsb-dg-errors",
+      "dsb-dg-refusal",
+      "dsb-dg-difficulty",
+      "dsb-dg-length",
+      "dsb-dg-clock",
+      "dsb-dg-domain",
+      "duplexworld-intervals",
+      "mtr-isolated-latency",
+      "mtr-isolated-frequency",
+      "mtr-combined-success",
+      "mtr-combined-latency",
+      "mtr-combined-frequency",
+      "mtr-instruction",
+      "mtr-refusal",
+      "mtr-quality",
+      "fdbench-noise",
+      "dsb-pas",
+      "dsb-conflicts",
+      "dw-omni-worlds",
+      "dw-omni-skills",
+      "dw-omni-text-vision",
+      "dw-omni-audio-vision",
+      "dw-omni-no-vision",
+      "dw-omni-user-policy",
+      "dw-omni-user-effort",
+      "duplex-mpe-paper-9",
+      "duplex-mpe-paper-10",
+      "duplex-mpe-paper-12",
+      "duplex-mpe-paper-13",
+      "duplex-mpe-paper-14",
+      "duplex-mpe-paper-15",
+      "duplex-mpe-paper-16",
+      "duplex-mpe-paper-17",
+      "duplex-mpe-paper-18",
+      "cekura-turn-overall",
+      "cekura-turn-cut-private",
+      "cekura-turn-eot-public",
+      "cekura-turn-cut-public",
+      "bridge-conditions-9",
+      "bridge-conditions-10",
+      "bridge-conditions-11",
+      "bridge-conditions-12",
+      "bridge-cue-audit",
+      "platin-by-language",
+      "cellcog-meeting-outcomes",
+      "cellcog-handoff-timing",
+      "duplexact-condition-timing",
+      "humdial-window-variants",
+      "humdial-yield-by-event",
+      "humdial-valid-trials",
+      "humdial-silence-content"
+    ]
+  },
+  {
+    "code": "diagnostic",
+    "description": [
+      "Ablations and system diagnostics help interpret the release results. The ranking gives these controls no separate votes.",
+      "消融与系统诊断用来解释实测结果，这些对照不单独参加主榜。"
+    ],
+    "tables": [
+      "duplexomni-ablation",
+      "duplexomni-wer",
+      "sophon29-report-3",
+      "sophon29-report-4",
+      "sophon29-report-6",
+      "sophon29-report-7",
+      "sophon29-report-8",
+      "sophon29-tag-check",
+      "duplexact-release-scope",
+      "avduplex-design",
+      "avduplex-aggregate",
+      "amphion-spoken-rules",
+      "amphion-turn-targets",
+      "amphion-yield-head",
+      "amphion-text-thinker",
+      "amphion-training-ablations",
+      "amphion-asr-initialization",
+      "sophon-flash-tags",
+      "rightnow-controller",
+      "rightnow-frames",
+      "rightnow-reasoning",
+      "rightnow-tokens",
+      "rightnow-streams",
+      "rightnow-offline"
+    ]
+  },
+  {
+    "code": "timing",
+    "description": [
+      "The deployment, precision, timing endpoints and workload must match before comparing speeds. Latency has no Atlas score weight.",
+      "比较速度需核对部署、精度、计时起止点和工作负载。延迟不计入 Atlas 总分。"
+    ],
+    "tables": [
+      "soniqo-style-runtime",
+      "minicpm-a3-turn-serving",
+      "minicpm-a3-turn-quality",
+      "amphion-latency-breakdown",
+      "minicpm-l20x-seedtts",
+      "minicpm-l20x-profiles",
+      "minicpm-l20x-quality",
+      "minicpm-l20x-replay"
+    ]
+  },
+  {
+    "code": "uncertainty",
+    "description": [
+      "Use the published uncertainty and rater results to read the point estimates. They add no further performance points.",
+      "这些区间与评审结果用于解读原始点估计，不额外产生表现分。"
+    ],
+    "tables": [
+      "asyncvoice-raters",
+      "asyncvoice-human-ci",
+      "m3-chat-intervals",
+      "m3-qa-intervals"
+    ]
+  },
+  {
+    "code": "modality",
+    "description": [
+      "These tasks cover one modality, a separate modality combination or an adjacent benchmark. The tested inputs and outputs matter for attribution.",
+      "这里是单模态、其他模态组合或相关任务评测。归属取决于实际测试的输入和输出。"
+    ],
+    "tables": [
+      "omni-description",
+      "omni-reminders",
+      "video-fdb-paper-perception",
+      "video-fdb-generation",
+      "video-fdb-paper-generation",
+      "soniqo-slurp",
+      "soniqo-style",
+      "soniqo-style-en5",
+      "streamingbench-overall",
+      "streamingbench-realtime",
+      "streamingbench-context",
+      "lvomnibench-official",
+      "omnivideobench-official",
+      "dailyomni-v",
+      "dailyomni-a",
+      "dailyomni-vl",
+      "dailyomni-al",
+      "dailyomni-text",
+      "ovobench-table1",
+      "proactivevideo-main",
+      "proactivevideo-duplicates",
+      "omnipro-probe",
+      "omnipro-online",
+      "omnipro-inputs",
+      "sophon-nvv",
+      "venus-vision"
+    ]
+  },
+  {
+    "code": "alternative",
+    "description": [
+      "These results use distinct tasks, scorers, input conditions or judges. A related test can document an ability without filling the fixed performance slot.",
+      "任务、评分器、输入条件或裁判有差异。相关测试可以提供能力证据，不一定填入固定表现项。"
+    ],
+    "tables": [
+      "duplexomni-main",
+      "mmedfd-asr",
+      "venus-tool-v1",
+      "openai-tau3-voice",
+      "openai-tau-banking-voice",
+      "openai-aa-conversational-dynamics",
+      "sophon4-multilingual",
+      "voicebench",
+      "m3-initial-silence",
+      "m3-scoring-comparison",
+      "spoken-qa-moshi",
+      "voicebench-nemotron",
+      "venus-memory"
+    ]
+  },
+  {
+    "code": "selection",
+    "description": [
+      "The report selects the best of multiple attempts and leaves the exact 32B speech build unspecified. Do not infer an individual checkpoint score.",
+      "报告从多次尝试中择优，未指定 32B 的具体语音构建版本。无法推到单个权重版本。"
+    ],
+    "tables": [
+      "sophon-fdb-v3"
+    ]
+  },
+  {
+    "code": "external",
+    "description": [
+      "The source combines checkpoints and experimental training settings. The pause study treats the six related systems as one lineage.",
+      "原表包含不同权重和训练对照。停顿研究将这六个相关系统作为一个谱系处理。"
+    ],
+    "tables": [
+      "kyutai-fdb1",
+      "kyutai-fdb2"
+    ]
+  },
+  {
+    "code": "arena",
+    "description": [
+      "This is a separate arena or vendor index. An overall preference or system index cannot replace individual behavioral rates.",
+      "独立竞技场或厂商指数，整体偏好与系统综合指数无法替代单项行为率。"
+    ],
+    "tables": [
+      "aa-arena-current",
+      "aa-arena-dec07-archived",
+      "cekura-sts-index"
+    ]
+  },
+  {
+    "code": "report",
+    "description": [
+      "The report preserves individual settings and related aggregates. Where Atlas uses a matching observation, it counts it once at its registered endpoint.",
+      "此处保留报告的各配置及相关汇总。符合条件的观测按已登记的指标计一次。"
+    ],
+    "tables": [
+      "cekura-ck-task-managed",
+      "amphion-site-turn",
+      "amphion-site-fdb3",
+      "amphion-site-tau2",
+      "amphion-site-tau",
+      "cekura-live-versions",
+      "platin-listening-speaking",
+      "aa-speech",
+      "tau-v2",
+      "tau-domains",
+      "tau-voice"
+    ]
+  }
+]

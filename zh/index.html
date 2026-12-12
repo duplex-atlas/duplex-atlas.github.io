@@ -21,8 +21,10 @@
   <script src="../atlas-transfer.js" defer></script>
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
+  <script src="../atlas-insights.js" defer></script>
   <script src="../atlas.js" defer></script>
   <script src="../atlas-families.js" defer></script>
+  <script src="../atlas-compare.js" defer></script>
   <script src="../atlas-community.js" defer></script>
   <script src="../leaderboard.js" defer></script>
 </head>
@@ -30,7 +32,8 @@
 <a class="skip" href="#leaderboard">跳至主要内容</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#published">作者原表</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a><a href="#records">研究记录</a><a href="#news">榜单动态</a><a href="#support">支持项目</a></nav>
+  <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单 <span aria-hidden="true">☰</span></button>
+  <nav id="site-nav" aria-label="站内导航"><a href="#leaderboard" aria-current="page">排行榜</a><a href="#explore">场景评测</a><a href="#published">作者原表</a><a href="#library">模型资料</a><a href="#methodology">评分方法</a><a href="#reliability">可靠性</a><a href="#records">研究记录</a><a href="#news">榜单动态</a><a href="#support">支持项目</a></nav>
   <a id="language-switch" lang="en" hreflang="en" href="../index.html">English</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
@@ -38,11 +41,11 @@
 <section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div class="mast-copy"><p class="board-date">公开评测快照 <time id="board-date"></time></p>
-      <h1 id="board-title" class="route-title">全双工模型排行榜</h1>
-      <p class="board-intro">22 个行为合计 95 分表现分，七项能力的直接实测背书共占 5 分。点开模型总分可查成绩和原始报告。</p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">进入场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分规则与算例</a><a href="?basis=measured#leaderboard">只看实测</a><a href="?sourceTable=turnbench-v2-eot#published">话轮预测组件对比</a></div>
+      <h1 id="board-title" class="route-title">全双工语音排行榜</h1>
+      <p class="board-intro">七项能力，表现分最高 95，直接实测背书最高 5。</p>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分方法</a><a href="?basis=measured#leaderboard">只看实测</a><a href="#news">更新动态</a></div>
     </div>
-    <div id="release-stats" class="release-stats"></div>
+    <div class="mast-figures"><div class="atlas-wave" aria-hidden="true"></div><div id="release-stats" class="release-stats"></div></div>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
   <noscript><div class="wrap">请启用 JavaScript 查看排行榜，或 <a href="../atlas-data.js">打开公开数据文件</a>。</div></noscript>
@@ -97,8 +100,9 @@
 <section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
   <div class="section-head"><div><h2 id="published-title">作者原表</h2></div></div>
   <nav class="method-jumps" aria-label="组件对比"><a href="?sourceTable=turnbench-v2-eot#published">TurnBench · 换人还是续说</a><a href="?sourceTable=turnbench-v2-int#published">TurnBench · 打断还是附和</a></nav>
-  <div class="lib-tools"><label>结果表<select id="published-select"></select></label><label>筛选行<input id="published-filter" type="search"></label></div>
-  <p id="published-note"></p><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">查看作者原表</a></p>
+  <div class="lib-tools report-search"><label>查找来源表<input id="published-search" type="search" placeholder="评测、模型或指标"></label><label>结果表 <span id="catalogue-count" role="status"></span><select id="published-select"></select></label><label>筛选表内行<input id="published-filter" type="search" placeholder="模型或配置"></label></div>
+  <div class="source-quick" id="source-quick"></div>
+  <p id="published-note"></p><div id="published-use"></div><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">查看作者原表</a></p>
   <div id="published-grid"></div>
 </section>
 <section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>模型资料</h2><p>查阅各版本解决的问题、输入输出、训练数据、训练方法、权重与使用许可。</p></div></div>
@@ -150,11 +154,11 @@
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
-    <p>跨榜推算需要多个版本相同的共同模型。按模型和厂商分别留出验证时，误差都要低于直接沿用原读数和用训练模型目标均值预测。近邻法还需在候选分数附近通过同样的检验。有同一行为的直接实测时，主榜优先计入实测。<a href="?basis=measured#leaderboard">查看仅实测榜</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.11.2.md">本版逐项审核和名次变化</a></p>
+    <p>跨榜推算需要多个版本相同的共同模型。分别按模型和模型谱系留出验证时，误差都要低于直接沿用原读数和用训练模型目标均值预测。近邻法还需在候选分数附近通过同样的检验。有同一行为的直接实测时，主榜优先计入实测。<a href="?basis=measured#leaderboard">查看仅实测榜</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.12.2.md">本版逐项审核和名次变化</a></p>
     <p><strong>有七个共同模型时。</strong>FDB 用 137 段合成语音和 216 段 Candor 真实对话测试句中停顿，并根据模型在整段音频上的输出转写判定是否抢话。Lychee-FD 在合成语音上报告为 10%。七个参照模型中，合成语音成绩最接近它的三个，换到 Candor 后的抢话率分别高出 10.2、7.2、9.7 个百分点。取中位差，得到 Candor 抢话率估计 <strong>10 + 9.7 = 19.7%</strong>，越低越好。合成语音的列名来自 Diffuplex 表 2。Lychee 原论文写明使用推荐设置，未披露具体评分阈值。<a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">查看七个参照模型</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex 表 2</a></p>
-    <details class="index-input-list"><summary>用已知答案检验停顿抢话率，误差有多大？</summary><p>逐个遮住七个参照模型的 Candor 结果，平均绝对误差为 6.61 个百分点。直接沿用合成语音分数的误差为 7.49，使用其他模型 Candor 均分的误差为 25.45。误差最大的一次为 21.6 个百分点。来源分数最高和最低的两个模型在留出后都超出了其他模型覆盖的范围，仍按公式原样预测并计入回测误差。这七个模型恰好来自七个提供方，因此按提供方留出的结果与逐模型留出相同。</p><p>再把同一公式用于另一篇报告中作者实际测试的全部六种 Moshi 和 PersonaPlex 配置，平均绝对误差为 7.15 个百分点，直接沿用来源分数为 8.45。六次预测中有三次得到改善。这些回测衡量的是其他配置上的误差，Lychee 自身的误差仍待实测。<a href="https://arxiv.org/html/2606.11167v1#S5.T1">Kyutai 表 1</a></p></details>
+    <details class="index-input-list"><summary>用已知答案检验停顿抢话率，误差有多大？</summary><p>逐个遮住七个参照模型的 Candor 结果，平均绝对误差为 6.61 个百分点。直接沿用合成语音分数的误差为 7.49，使用其他模型 Candor 均分的误差为 25.45。误差最大的一次为 21.6 个百分点。来源分数最高和最低的两个模型在留出后都超出了其他模型覆盖的范围，仍按公式原样预测并计入回测误差。七个参照分属七个模型谱系，因此两种留出方式得到相同结果。</p><p>外部验证按报告分组，并剔除被测模型的同谱系参照。外部验证须涵盖至少两组研究和两个模型谱系。所有预先登记的样本都要能预测，平均误差须低于照搬来源值和使用训练目标均值。候选来源分数必须落在校准集和外部验证集共同覆盖的范围里。 <a href="#reliability">查看本版复核与误差</a></p></details>
     <p><strong>只有一个共同模型时。</strong>GPT-Realtime-1.5 在 Joi-Bench 单工具题上通过率为 100%，在 FDB v3 单步题上为 75%，相差 25 个百分点。Grok Voice 3.0 和 Gemini 3.8 Live 都通过了 60 道 Joi 单工具题中的 58 道。按同样的分差推算，两者在 FDB 单步题上的通过率均为 96.67 − 25 ≈ <strong>72%</strong>。这项单参照估计仅供查看，在主榜的表现分为零。参照在 Joi 上已达满分，也限制了它区分高分模型的能力。<a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">查看这两项估计</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 表 4</a></p>
-    <p><strong>怎样检验。</strong>点开数值可查看 A 的来源成绩、共同模型在两边的实测和代入公式。有多个共同模型时，每次遮住一个模型的目标成绩，用其他模型预测它，再检查误差。另一轮会同时移除同一提供方的全部模型。平均绝对误差以百分点计，并与两种简单方法对照，即直接沿用来源分数、取其他模型的目标均分。目标测试已有公开实测时，优先展示实测。</p>
+    <p><strong>怎样检验。</strong>点开数值可查看 A 的来源成绩、共同模型在两边的实测和代入公式。有多个共同模型时，每次遮住一个模型的目标成绩，用其他模型预测它，再检查误差。另一轮会移除整个模型谱系。已知的衍生模型归在一起，谱系不明确时按提供方分组。平均绝对误差以百分点计，并与两种简单方法对照，即直接沿用来源分数、取其他模型的目标均分。目标测试已有公开实测时，优先展示实测。</p>
   </section>
   <section id="estimation-method" class="index-method">
     <h2>如何合并原表中的题组成绩？</h2>
@@ -254,7 +258,8 @@
 </section>
 </div><section id="records" class="community-page" data-page="records" hidden><h1>研究记录</h1>
 <p>查阅发布模型、研究基线和特定配置的原始来源。</p><div class="community-controls"><label>记录类型<select id="record-track"><option value="research">全部研究记录</option><option value="all">全部记录</option></select></label><label>模型或配置<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>原报告的模型与设置</th><th>分类</th><th>来源</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
-<section id="news" class="community-page" data-page="news" hidden><h1>榜单动态</h1><ol class="release-feed" id="release-news"></ol></section>
+<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">排名有多稳定？</h1><div id="reliability-body"></div></section>
+<section id="news" class="community-page" data-page="news" hidden><h1>榜单动态</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
 <section id="support" class="community-page" data-page="support" hidden><h1>支持 Duplex Atlas</h1><div class="support-sections"><section><h2>贡献评测</h2><p>欢迎提交来源表、被测模型版本、评测口径和缺失的条件，也欢迎纠正模型身份。</p><a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new">提交评测或纠错 ↗</a></section>
 <section><h2>捐赠</h2><p id="funding-state">暂未开通收款。开通后将在这里提供经核实的官方链接。</p></section>
 <section><h2>网站访问统计</h2><p>Hits 合计中英文页面的加载次数。刷新可重复计数，徽章依次显示今日与累计值。浏览器隐私信号或关闭计数会排除该次访问。</p><img id="traffic-badge" alt="今日及累计页面加载次数" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">计数详情 ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>

@@ -1,17 +1,83 @@
 "use strict";
 
+// Shared by the browser, intake review and the reproducible study audit.
+// A paper revision, repository commit or table anchor does not create a new study.
+globalThis.atlasTransferProtocol = function atlasTransferProtocol(data) {
+  const runs = new Map(data.runs.map(run => [run.id,run]));
+  function studyKey(url) {
+    const path = (url || "").split(/[?#]/)[0].replace(/\/$/, "");
+    const paper = path.match(/^https:\/\/(?:www\.)?arxiv\.org\/(?:abs|html|pdf)\/(\d+\.\d+)/);
+    const project = path.match(/^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/]+\/[^/]+)/);
+    const hub = path.match(/^https:\/\/huggingface\.co\/((?:datasets\/|spaces\/)?[^/]+\/[^/]+)/);
+    const key = paper ? "arxiv:"+paper[1] : project ? "github:"+project[1].toLowerCase() :
+      hub ? "hf:"+hub[1].toLowerCase() : path;
+    return data.studyAliases?.[key] || key;
+  }
+  const lineage = id => data.transferLineages?.[id] || data.models[id]?.provider || null;
+  function cell(runId, model, metric) {
+    const run = runs.get(runId);
+    if (!run) return null;
+    const rows = run.rows.filter(row => row.model === model);
+    if (rows.length !== 1) return null;
+    const row = rows[0], x = row.values[run.metrics.indexOf(metric)];
+    const citation = run.metricSources?.[metric] || run.citation;
+    const url = data.sources[citation]?.url;
+    if (!Number.isFinite(x) || !url) return null;
+    if (run.sourceTableScores?.[metric]) {
+      const table = data.publishedTables.find(t=>t.id===run.publishedTable);
+      if (!table || table.url !== url) return null;
+      const index = name => table.columns.findIndex(pair=>pair[0]===name);
+      const found = table.rows.filter(r => r[0] === row.sourceTableName &&
+        Object.entries(row.sourceTableConditions || {}).every(([k,v])=>r[index(k)]===v));
+      if (found.length !== 1 || found[0][index(run.sourceTableScores[metric])] !== x) return null;
+    }
+    return {model,runId,metric,value:x,citation,url,study:studyKey(url),copy:row.citedFromRun || null};
+  }
+  function original(runId, model, metric) {
+    let item = cell(runId,model,metric);
+    const seen = new Set();
+    while (item?.copy) {
+      if (seen.has(item.runId)) return null;
+      seen.add(item.runId);
+      const row = runs.get(item.runId).rows.find(r=>r.model===model);
+      // A secondary paper can identify the subset of a more general endpoint.
+      // Preserve both citations. The original value must still agree exactly.
+      const next = cell(item.copy,model,row.citedMetricMap?.[item.metric] || item.metric);
+      if (!next || next.value !== item.value) return null;
+      item = next;
+    }
+    return item;
+  }
+  function macro(tests, metric) {
+    const groupMean = (values, key, fn) => {
+      const blocks = new Map();
+      for (const value of values) {
+        const group = value[key];
+        if (!blocks.has(group)) blocks.set(group,[]);
+        blocks.get(group).push(value);
+      }
+      const scores = [...blocks.values()].map(fn);
+      return scores.reduce((a,b)=>a+b,0)/scores.length;
+    };
+    return tests.length ? groupMean(tests,"study",studies => groupMean(studies,"lineage",lines =>
+      lines.reduce((s,t)=>s+Math.abs(t[metric]-t.target),0)/lines.length)) : null;
+  }
+  return {studyKey,lineage,cell,original,macro};
+};
+
+
 // Transfer specifications are curated pairs of public behavioral endpoints.
 // Only the two original result tables supply observations to the estimator.
 globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data.transferSpecs || []) {
   const runs = new Map(data.runs.map(run => [run.id, run]));
+  const protocol = globalThis.atlasTransferProtocol(data);
   const rows = [], diagnostics = [];
   const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
   const fmt = value => String(Number(value.toFixed(3)));
   const inScale = value => Number.isFinite(value) && value >= 0 && value <= 100;
 
   function observed(run, modelId, metricId) {
-    const row = run.rows.find(item => item.model === modelId);
-    const value = row?.values[run.metrics.indexOf(metricId)];
+    const value = protocol.cell(run.id,modelId,metricId)?.value;
     return inScale(value) ? value : null;
   }
 
@@ -77,24 +143,81 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     return error && error.mae < error.copy && error.mae < error.targetMean;
   }
 
-  function externalRange(spec) {
-    if (!spec.externalChecks) return null;
-    const sourceValues = [];
-    for (const [id,models] of Object.entries(spec.externalChecks.runs)) {
-      const run = runs.get(id);
-      if (!run) continue;
-      for (const model of models) {
-        const source = observed(run,model,spec.source.metricId), target = observed(run,model,spec.target.metricId);
-        if (source !== null && target !== null) sourceValues.push(source);
+  // An external source can publish both measurements together, or publish
+  // two tables for one documented deployment. Never treat copies as new tests.
+  function externalAudit(spec, anchors) {
+    const checks = spec.externalChecks || {}, tests = [], rejected = [];
+    const observedPairs = new Set(), trainingStudies = new Set();
+    const reject = (id, reason) => { rejected.push({id,reason}); };
+    for (const a of anchors) {
+      for (const [id,key] of [[a.sourceRunId,"source"],[a.targetRunId,"target"]]) {
+        const origin = protocol.original(id,a.modelId,spec[key].metricId);
+        if (origin) trainingStudies.add(origin.study);
+        else reject(a.modelId,"training-provenance");
       }
     }
-    const t = spec.externalChecks.table;
-    const table = data.publishedTables.find(item=>item.id===t.id);
-    for (const row of table?.rows || []) {
-      if (t.models.includes(row[0]) && Number.isFinite(row[t.sourceColumn]) && Number.isFinite(row[t.targetColumn]))
-        sourceValues.push(row[t.sourceColumn]*t.scale);
+    function test(id, model, lineage, studies, source, target, urls) {
+      const study = [...new Set(studies)].sort().join(" + ");
+      const record = {id,model,lineage,study,studies:[...new Set(studies)],source,target,urls};
+      if (!study || !lineage || !inScale(source) || !inScale(target) ||
+          studies.some(key=>!key || trainingStudies.has(key))) return reject(id,"overlap-or-incomplete");
+      const key = study + "/" + model;
+      if (observedPairs.has(key)) return reject(id,"duplicate");
+      observedPairs.add(key);
+      const train = anchors.filter(a=>a.family!==lineage);
+      if (new Set(train.map(a=>a.family)).size<3) return reject(id,"few-lineages");
+      if (source<Math.min(...train.map(a=>a.source)) || source>Math.max(...train.map(a=>a.source)))
+        return reject(id,"out-of-support");
+      const estimate = fit(train,source,spec.estimator);
+      if (!estimate || !inScale(source+estimate.offset)) return reject(id,"out-of-scale");
+      tests.push({...record,prediction:source+estimate.offset,trainingMean:mean(train.map(a=>a.target)),
+        trainingCount:train.length,neighbors:estimate.anchors.map(a=>a.modelId)});
     }
-    return sourceValues.length ? {count:sourceValues.length,min:Math.min(...sourceValues),max:Math.max(...sourceValues)} : null;
+    const pairs = [...(checks.pairs||[])];
+    for (const [run,ids] of Object.entries(checks.runs||{})) {
+      for (const model of ids) pairs.push({model,sourceRun:run,targetRun:run});
+    }
+    for (const pair of pairs) {
+      const {model,sourceRun,targetRun} = pair;
+      const source = protocol.cell(sourceRun,model,spec.source.metricId);
+      const target = protocol.cell(targetRun,model,spec.target.metricId);
+      const id = [sourceRun,targetRun,model].join("/");
+      const proof = {...spec,deploymentProofs:{[model]:{source:sourceRun,target:targetRun,
+        citation:pair.setupSource,deployment:pair.deployment}}};
+      if (!isModel(model) || !source || !target || source.copy || target.copy ||
+          anchors.some(a=>a.modelId===model) || !sameConfiguration(runs.get(sourceRun),runs.get(targetRun),model,proof))
+        reject(id,"identity-or-deployment");
+      else test(id,model,protocol.lineage(model),[source.study,target.study],source.value,target.value,[source.url,target.url]);
+    }
+    const t = checks.table;
+    if (t) {
+      const table = data.publishedTables.find(item=>item.id===t.id);
+      for (const model of t.models) {
+        const rows = table?.rows.filter(r=>r[0]===model);
+        const id = t.id+"/"+model;
+        if (rows?.length!==1 || !Number.isFinite(rows[0][t.sourceColumn]) || !Number.isFinite(rows[0][t.targetColumn]))
+          reject(id,"table-row");
+        else test(id,model,t.lineage,[protocol.studyKey(table.url)],rows[0][t.sourceColumn]*t.scale,
+          rows[0][t.targetColumn]*t.scale,[table.url]);
+      }
+    }
+    // Pairs sharing either paper form a single test block, even when the other
+    // endpoint was published separately. Count connected components only once.
+    const blocks = [];
+    for (const item of tests) {
+      const links = blocks.filter(block=>item.studies.some(s=>block.has(s)));
+      const union = new Set([...item.studies,...links.flatMap(b=>[...b])]);
+      for (const block of links) blocks.splice(blocks.indexOf(block),1);
+      blocks.push(union);
+    }
+    for (const item of tests) item.study = [...blocks.find(b=>b.has(item.studies[0]))].sort().join(" + ");
+    const metrics = {mae:protocol.macro(tests,"prediction"),copy:protocol.macro(tests,"source"),
+      targetMean:protocol.macro(tests,"trainingMean")};
+    const values = tests.map(t=>t.source);
+    const range = values.length ? {count:values.length,min:Math.min(...values),max:Math.max(...values)} : null;
+    const lineages = new Set(tests.map(t=>t.lineage)).size;
+    return {...metrics,range,tests,rejected,studies:blocks.length,lineages,
+      passed:!rejected.length && blocks.length>=2 && lineages>=2 && beatsBoth(metrics)};
   }
 
   function sameConfiguration(sourceRun, targetRun, modelId, spec) {
@@ -111,6 +234,8 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
       const proof=spec.deploymentProofs?.[modelId];
       if (!proof || proof.source !== sourceRun.id || proof.target !== targetRun.id ||
           !data.sources[proof.citation]?.url || !proof.deployment?.trim()) return false;
+      if (![sourceRun,targetRun].some(r=>[r.citation,...(r.links||[]),...Object.values(r.metricSources||{}),
+        ...(data.models[modelId]?.sources||[])].includes(proof.citation))) return false;
     }
     return keys.every(key => !first[key] || !second[key] || first[key] === second[key]);
   }
@@ -186,7 +311,8 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
         diagnostic.excludedAnchors.push(modelId);
         continue;
       }
-      const family = spec.anchorFamilies?.[modelId] || data.models[modelId].provider;
+      const family = protocol.lineage(modelId);
+      if (spec.anchorFamilies && spec.anchorFamilies[modelId] !== family) continue;
       if (!family) continue;
       const {a,b} = pair;
       anchors.push({modelId, family, source:a.value, target:b.value, offset:b.value-a.value,
@@ -198,8 +324,12 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
       diagnostic.reason = "estimator";
       continue;
     }
+    if (estimator==="local-median" && new Set(anchors.map(a=>a.family)).size!==anchors.length) {
+      diagnostic.reason="duplicate-lineage";
+      continue;
+    }
     const validation = validate(anchors, estimator);
-    validation.groupLabel = spec.anchorFamilies ? "model-family" : "provider";
+    validation.groupLabel = "model-family";
     diagnostic.validation = validation;
     const single = anchors.length === 1;
     if (!anchors.length || (spec.anchorIds && spec.anchorIds.some(id => !anchors.some(a => a.modelId === id)))) {
@@ -217,7 +347,9 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     }
     const min = Math.min(...anchors.map(anchor => anchor.source));
     const max = Math.max(...anchors.map(anchor => anchor.source));
-    const independentRange = externalRange(spec);
+    const external = single ? null : externalAudit(spec,anchors);
+    diagnostic.external = external;
+    const independentRange = external?.range || null;
     const targetFamilies = new Set(targetTables.map(table => table.family));
     const targetRuns = data.runs.filter(run => targetFamilies.has(run.family) && run.metrics.includes(targetId));
     const candidates = new Set([...models, ...complements.flatMap(({run}) => run.rows.map(row => row.model))]);
@@ -234,6 +366,11 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
       }
       if (sourceResults.length !== 1) continue;
       const {run:sourceRun,value,sourceObservation} = sourceResults[0];
+      const inputMetric=sourceObservation?.metricId || sourceId;
+      if (!protocol.original(sourceRun.id,modelId,inputMetric)) {
+        diagnostic.withheld.push(modelId);
+        continue;
+      }
       const {offset,anchors:neighbors} = fit(anchors, value, estimator);
       const distance = Math.min(...anchors.map(anchor => Math.abs(value-anchor.source)));
       const maxDistance = spec.maxDistance ?? (single ? 0 : Infinity);
@@ -245,11 +382,15 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
       const localValidation = estimator === "local-median" ? {
         model:neighborErrors(validation.folds,neighbors),provider:neighborErrors(validation.familyFolds,neighbors)
       } : null;
-      const rankEligible = !single && validation.mae < validation.identityMae &&
+      // The frozen bridge has one anchor per lineage. A sibling should
+      // first be evaluated with that lineage removed and a new receipt.
+      const rankEligible = !single && external?.passed === true &&
+        !anchors.some(a=>a.family===protocol.lineage(modelId)) &&
+        value >= independentRange.min && value <= independentRange.max && validation.mae < validation.identityMae &&
         validation.familyMae < validation.familyIdentityMae &&
         (!localValidation || (beatsBoth(localValidation.model) && beatsBoth(localValidation.provider)));
       const transfer = {source:{...spec.source,runId:sourceRun.id}, target:{...spec.target,runId:targetTables[0].id}, sourceValue:value, offset,
-        ...(sourceObservation ? {sourceObservation} : {}),rankEligible,localValidation,independentRange,
+        ...(sourceObservation ? {sourceObservation} : {}),rankEligible,localValidation,independentRange,external,
         mode:single ? "single-anchor" : "multi-anchor", estimator, anchors:neighbors,
         calibrationAnchors:anchors, anchorCount:anchors.length, validation};
       const parts = neighbors.map(anchor => "(" + fmt(anchor.target) + " − " + fmt(anchor.source) + ")");

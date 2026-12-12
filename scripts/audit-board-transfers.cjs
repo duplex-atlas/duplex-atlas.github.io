@@ -72,24 +72,29 @@ assert.ok(validation.familyMae<validation.familyIdentityMae && validation.family
 
 // Test the frozen rule on independent pairs. The two settings of the same
 // Gemini endpoint count as two tested configurations, not independent models.
-const heldoutRuns = {
-  "f10-author-results":["rtFdb2025","gem31Min","gem31High"],
-  "f10-qwen":["rt2","seed","qao30","qaudio"],
-  "f10-personaplex-release":["pers"],"f10-moshirag":["moshiRag"],"moss-fdb1":["mossLive"]
-};
+const spec=data.transferSpecs.find(s=>s.id===pause.id);
+const heldoutRuns=spec.externalChecks.runs;
+const lineage=atlasTransferProtocol(data).lineage;
+const holdoutFit=(model,source,line=lineage(model))=>nnMedian(source,pause.anchors.filter(a=>a.family!==line));
 const external = Object.entries(heldoutRuns).flatMap(([run,models])=>models.map(model=>{
   assert.ok(!pause.anchors.some(a=>a.modelId===model),"External result entered training: "+model);
   const source=raw(run,model,"pauseSynTOR"),target=raw(run,model,"pauseCandorTOR");
-  const predicted=nnMedian(source,pause.anchors);
+  const predicted=holdoutFit(model,source);
   return {run,model,source,target,predicted,error:Math.abs(predicted-target),copyError:Math.abs(source-target),
     url:data.sources[runs.get(run).citation].url};
 }));
 const kyutai=tables.get("kyutai-fdb1");
 const externalKyutai=kyutai.rows.filter(r=>!r[0].includes("(cited)")).map(([model,s,t])=>{
-  const source=s*100,target=t*100,predicted=nnMedian(source,pause.anchors);
+  const source=s*100,target=t*100,predicted=holdoutFit(model,source,spec.externalChecks.table.lineage);
   return {model,source,target,predicted,error:Math.abs(predicted-target),copyError:Math.abs(source-target),url:kyutai.url};
 });
-assert.equal(externalKyutai.length,6);
+assert.equal(externalKyutai.length,spec.externalChecks.table.models.length);
+assert.ok(pause.external.passed,"reassess all newly withheld transfers before releasing");
+for(const record of [...external,...externalKyutai]){
+  const test=pause.external.tests.find(t=>t.model===record.model && t.urls.includes(record.url));
+  assert.ok(test && Math.abs(test.prediction-record.predicted)<1e-8, "runtime must agree with blocked validation for "+record.model);
+  assert.ok(!test.neighbors.some(id=>lineage(id)===test.lineage),"held lineage leaked into prediction");
+}
 const support=[...external,...externalKyutai].map(e=>e.source);
 for(const r of rows.filter(r=>r.id===pause.id)){
   assert.equal(r.transfer.independentRange.count,support.length);

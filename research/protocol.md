@@ -1,65 +1,103 @@
-# Validating cross-benchmark estimates in Duplex Atlas
+# Duplex Atlas release protocol
 
-Duplex Atlas measures how much published evidence supports seven full-duplex abilities. The headline score uses a fixed denominator. Missing evidence limits the attainable total. The release score selects one complete eligible configuration. It never combines the best individual cells across sizes, reasoning levels or deployments. A single admissible direct test earns its ability's evidence credit once, including a measured zero. [Score specification](../.agents/skills/duplex-atlas-scoring/references/scoring-rules.md)
+[Research study](validation-study.md) · [Versioned snapshots](releases/) · [Scoring](../.agents/skills/duplex-atlas-scoring/SKILL.md) · [Estimation](../.agents/skills/duplex-atlas-estimates/SKILL.md) · [Previous protocol](https://github.com/duplex-atlas/duplex-atlas.github.io/blob/0d4edf000317bd04caa330882da479779ef9a92e/research/protocol.md)
 
-## Research question
+This is the operating procedure for manual reviews and the Monday and Thursday source checks. It is intended for the existing `duplex-atlas/duplex-atlas.github.io` checkout on `main`. All examples run from that checkout. Use public primary measurements and public metadata. Leave downloaded HTML, caches, correspondence, personal credentials and working notes outside the repository. The source checks read public channels. Only an explicit reviewed Git push publishes a change.
 
-Can a result on one dataset predict a missing measurement of the same behavior on another dataset, and does an additional study improve out-of-study prediction? The observational unit is a model deployment in a study under an identified protocol. A reported number, canonical identity, release family and public rank are distinct units. A frozen release stores the full ranked cohort, representative IDs, direct-only sensitivity, external prediction errors and every study-addition fold. The previous release can be reconstructed from Git. [Reproduction data](releases/2026.12.12.1.json) · [Rank changes](../reviews/2026.12.12.1-rank-changes.csv)
+## 1. Establish the reference
 
-## Admission procedure
-
-1. Inspect author-maintained sites, paper versions, release tags, submissions, datasets and model cards. Reconcile row labels and metric columns against the archived table. Record the retrieval, version, table, units, denominator, direction, scorer, population and conditions. Keep measured zero and missing values distinct. Use the inventory to find missing channel registrations and unlinked tables. A text match only nominates a record for identity review. [Watch registries](../reviews) · [Source inventory](../scripts/source-inventory.cjs)
-2. Identify the release, size, reasoning setting, model snapshot, front end, backend and evaluator intervention that produced the observation. Group documented variants for display only. Published derivatives with their own weights can qualify. An evaluator's VAD wrapper, fixed reply, backend substitution, parameter sweep or unresolved variant has a research record with its source. Registry additions default to pending. A new study of an existing release needs a scoped configuration when conditions differ or compatibility cannot be established. Determine the configuration before consulting its resulting rank. [Identity and configuration policy](../atlas-families.js)
-3. Map each endpoint to a single existing behavior when the test supports that interpretation. Prefer a compatible direct measure. A mixed endpoint can back an ability while its original result remains visible. Keep a mismatched population, action, timing origin, mode or scorer in its own table. For latency, retain checkpoint, precision used in the ability test, quantization, hardware, streaming settings and timing endpoints. Hardware throughput alone cannot calibrate a different end-to-end clock. [Measurement rules](../.agents/skills/duplex-atlas-estimates/references/estimation-rules.md)
-4. For an unmeasured target on a registered bridge, identify a single public source observation on the correct deployment. Run the intake preview and inspect the entire input row, formula, shared anchors, eligible support and holdouts. A direct target overrides prediction, even when it is zero. Neither estimates nor grouped display aliases can serve as anchors. A new bridge requires two endpoint definitions, a common behavioral contract, measured model pairs and separate external tests. Cross-report anchors require affirmative deployment evidence. Labels, shared ability names and an absence of known contradictions cannot establish that match.
-5. Hold out entire models and lineages. Compare with copying the source score and predicting the training target mean. Inspect sample size, range, maximum error, local errors, abstentions and the comparison on common support. For a new benchmark proposal require support on every declared external case, at least two held-out study sources and lower external macro-MAE than both baselines. Register the independent study list before examining its outcomes. Persist the reviewed request in `research/bridges/<id>.json` when promoting a bridge. A passing preview still needs a public release decision, native score-slot mapping and a rank-delta audit. An independently evaluated but incompatible construct stays in the source tables.
-6. On Mondays and Thursdays recheck author channels and new papers. Validate updated tables and direct replacements, regenerate the versioned snapshot, compare the previous published commit and review both languages. Record reasons for inclusion, exclusion and method changes. Verify the Pages dataset and rendered scores after deployment. Publish method-change news when assumptions, holdouts or release identity change. Record failed checks and sources that could not be reached.
-
-## Reproduction
-
-Node 24 runs the checks below without third-party packages. Python 3 can independently compare the DSB-IFEval transcription with the pinned paper.
+Check the branch, remote, status and previous successful Pages deployment. Record its full commit as `PREVIOUS_SHA`. Compare the live dataset with the checked-out deployment before edits. Preserve unrelated changes. The numerical checks use Node.js 24 with no runtime packages. The browser test launches Chrome or Edge in an isolated temporary profile. Override `ATLAS_CHROME` with an executable path if needed.
 
 ```sh
-node scripts/watch-sources.cjs ../atlas-watch-cache.json
-node scripts/source-inventory.cjs > source-inventory.json
-node scripts/review-intake.cjs > candidate-observations.json
-node scripts/review-intake.cjs research/example-intake.json
-node scripts/test-intake.cjs
-node scripts/audit-release.cjs
-node scripts/compare-releases.cjs 5bd4815d8b6a2020506e8dd1abb68abf6831bcef
-python scripts/audit-dsb.py
+git status --short --branch
+git remote -v
+git rev-parse HEAD
+node scripts/verify-pages.cjs
+node scripts/check-release.cjs --browser
 ```
 
-The channel watcher stores hashes and HTTP validators in a private working cache outside the public checkout. A content change triggers a manual table and release review. A failed request retains the last successful fingerprint. The 58 registered scenario families all have mapped author channels. New studies outside the registry still require public discovery. The inventory also lists first-column labels that have no exact profile match. These include components and challenge submissions. Count new releases only after resolving the source identity. For a new revision, use `node scripts/audit-release.cjs --write` and `node scripts/compare-releases.cjs <previous-commit> --write`, then review the generated differences. Versioned snapshots belong to the corresponding revision. Scratch discovery files do not need to be committed.
+## 2. Find new releases, revisions and omitted results
 
-A candidate request names `kind`, `bridge`, `model`, `run`, `evidence` and `rationale`. A new benchmark request uses `kind: "benchmark"`, a new bridge ID, `ability`, `source` and `target` objects with metricId and datasetId, and a contract with behavior, population, denominator, direction, scorer, conditions and lineagePolicy. Each pair names model, sourceRun, targetRun and lineage. Different source and target runs also require setupSource and deployment. Each external test names model, run and lineage. Inputs are registered raw cells. The preview returns the decision, validation details, baseline errors and any withheld cases. [Candidate example](example-intake.json) · [Executable examples and exclusion cases](../scripts/test-intake.cjs)
+Search from just before the last successful review through the new cutoff. On the first run use `asOf`. Include revisions of prior papers and old results newly added to project pages. Search English and Chinese author sites, model cards, repositories, datasets, papers, competition submissions and official release notes. Check full-duplex speech, spoken agents, turn-taking, interruption and backchannel behavior, tool execution, audiovisual interaction and affect. A registered-feed scan alone misses projects launched under new names.
 
-## Study-addition experiment
+```sh
+node scripts/watch-sources.cjs ../atlas-cache/channels.json
+node scripts/watch-sources.cjs ../atlas-cache/channels.json --retry
+node scripts/source-inventory.cjs > ../atlas-cache/inventory.json
+python scripts/sync-reports.py --cache ../atlas-cache/reports --fetch
+python scripts/sync-reports.py --cache ../atlas-cache/reports
+```
 
-The registered FDB bridge predicts the percentage of mid-turn pauses on which a model takes the floor in natural Candor speech, using its percentage on synthetic pauses. The point estimate adds the median target-minus-source offset from the three nearest calibration observations, including ties. A frozen set of seven paired models was available. Ten observations from five follow-up reports and six observations from one Kyutai report provided published external outcomes. Some follow-ups are related systems. Treating all 16 as independent models would overstate the evidence. [Original FDB](https://github.com/DanielLin94144/Full-Duplex-Bench) · [External study inputs](../scripts/audit-board-transfers.cjs)
+Reuse the same external cache path on subsequent runs. The watcher reads every `reviews/sources-*.json`, follows the author channels, and preserves the last successful fingerprint after a failure. Check the first-run baseline, every changed resource and the error list. Require a current author channel for every scenario family. A change in a page fingerprint can come from presentation alone. Inspect the underlying table and its commit history. Retry unavailable channels and record what was missed, the last supported version and any alternative public source. Never infer a zero or a removal from a failed retrieval.
 
-Each experiment adds exactly one report to the frozen training pool and tests on the remaining reports. Exclude the tested lineage from both training pools. Collapse siblings in the added report to a real observation closest to the lineage median source value, breaking ties by ID. Compare the two predictions on identical in-range test observations. Average absolute errors first within lineage, then within study, then across studies. Report support before and after as well as error on the intersection. The protocol, candidate lists and dependence assumptions are visible in the script. [Experiment](../scripts/audit-release.cjs)
+The new parser requires Python 3.10+ and `beautifulsoup4`. It compares the 86 registered panels from 20 versioned papers and two author boards in this release. `--write` inserts missing source panels only and stops on conflicting published values. Verify the diffs before accepting any insertion. Run the applicable additional adapters in [scripts](../scripts), including `audit-duplexact.py`, `audit-fdb.py`, `audit-jarvis.py`, `audit-published.py`, `audit-speech-sources.py` and `audit-dsb.py`. Check the author originals manually for unsupported formats. Never assume that a parsed table is automatically eligible for the ranking.
 
-| Added report | Common test observations | Frozen MAE (pp) | Augmented MAE (pp) |
-| --- | ---: | ---: | ---: |
-| FDB author results | 13 | 5.36 | 6.30 |
-| Qwen report | 12 | 5.57 | 5.91 |
-| PersonaPlex release | 15 | 5.67 | 5.67 |
-| MoshiRAG | 15 | 3.29 | 3.29 |
-| OpenMOSS | 15 | 6.13 | 6.13 |
-| Kyutai | 10 | 4.72 | 4.72 |
+For [DuplexAct-Bench](https://alitaxky.icu/DuplexAct-Bench/#results), check the two author tables, [site history](https://github.com/Alita-xky/DuplexAct-Bench/commits/main/index.html) and [paper revisions](https://arxiv.org/abs/2609.39446). Confirm whether the English-only and bilingual cohorts and denominators have changed. Keep [DuplexAct](https://arxiv.org/abs/2610.17738) separate. Review submission pages for additions even when a paper has no new version.
 
-The fixed calibration has leave-one-model-out MAE of 6.61 percentage points against 7.49 for copying the source and 25.45 for the training target mean. Its largest error is 21.6 points. On the ten follow-up observations the frozen rule scores 4.03 against 9.69 for copying. On the separate six-row Kyutai panel the figures are 7.15 and 8.45. Those two panels use ordinary per-observation means. The study-addition experiment above uses study-balanced, lineage-held-out errors, so its values answer a different question. Adding a study increased error twice and left it unchanged four times. This release retains the frozen calibration. [Fold-level results](releases/2026.12.12.1.json)
+## 3. Resolve measurements and identities before ranking
 
-## Rank sensitivity and limits
+1. Index the original table, its headers, scale, units, direction, population, trial denominator, language, event, timing origin, statistic, evaluator, release, deployment, date and public URL. Preserve aggregate, subgroup, condition, confidence interval and baseline rows as distinct. Record zero as `0` and absence as `null`. Compare all rows and columns with the original. Keep independent reports separate. For a reprint use `citedFromRun` and any `citedMetricMap`. A citation cannot become a second vote.
+2. Review each new model label in [the cohort registry](../atlas-families.js). A newly named identity defaults to pending. Reuse canonical IDs for partial measurements. Group documented sizes, product tiers and reasoning settings within one generation, preserving distinct named versions. An observed configuration never borrows a better cell from a sibling. Scope incompatible or uncertain deployments using `boardConfigurations` with public proof and an explicit `displayTrack`. Keep study-specific interventions, wrappers, sweeps, unresolved releases and research baselines searchable outside the main board. A profile alone creates no rank.
+3. Map an extracted measurement back to its exact row using `publishedTable`, `sourceTableScores`, `sourceTableName` and relevant row conditions when applicable. If the table has no such run, document its use in [table policies](table-policies.json). Review the inventory's first-column unmatched labels as a queue. Labels can refer to tasks or components. Trace a qualifying individual result to the matched deployment. Never promote an entire table by association.
+4. Decide whether a direct outcome fills a defined performance slot, supports one ability without a comparable percentage, or belongs only in a report. Register the corresponding route or evidence mapping. The [rubric](../.agents/skills/duplex-atlas-scoring/references/scoring-rules.md) fixes seven equal abilities, 22 behaviors, 95 points for performance and five for breadth. Preserve the independent matched FDB calculation. Keep latency in seconds on the site with its own clock, workload, hardware and precision. An unmatched timing endpoint stays outside the composite.
+5. Reconcile comparable repeats and the first publication date in `repeatPanels`. Review any switch of the latest measurement. Check the optional mean separately. Flag changed grading rules as separate protocols until the relationship is justified. No source may earn duplicate performance or repeated ability credit.
 
-Removing estimates changes 12 of the 72 displayed ranks, through direct and displaced positions. Only Lychee-FD and BayLing-Duplex change composite score. Lychee moves from 14th to 18th and BayLing from 35th to 40th. Report coverage and ability scores for every representative. Multiple tested configurations give a release more opportunities for a high observed score. The JSON includes the lowest and best observed records, their score span and the measured-only rank. This span also reflects different benchmark coverage. It is not a confidence interval.
+## 4. Triage missing outcomes and new studies
 
-M3, τ-Voice and complete-clip audiovisual comparisons produce distinct transfer screens. A match on a broad ability does not guarantee that endpoints measure the same behavior. The audiovisual sensitivity panel that includes two unspecified hosted snapshots improves on the numerical baselines but fails the deployment-identity check. DSB-IFEval's IAS combines several floor actions, and its PAS grades persona-consistent content. Both remain publicly inspectable. Only the identifiable L2 systems receive tested control credit. [DSB-IFEval](https://dsb-ifeval.github.io/)
+```sh
+node scripts/review-intake.cjs > ../atlas-cache/candidates.json
+node scripts/review-intake.cjs research/example-intake.json
+node scripts/scan-overlaps.cjs --json > ../atlas-cache/overlaps.json
+node scripts/scan-overlaps.cjs --all > ../atlas-cache/endpoints.json
+```
 
-The study-addition results cover one target endpoint, six follow-up reports and a non-randomly measured set of models. Provider and lineage labels only approximate dependence. The historical calibration and screening choices were made with access to published data. A prospective test should freeze this release before evaluating the next independent study and publish all predictions and abstentions before revealing target labels. Evidence for generalization to other abilities, for population-wide model quality and for conference acceptance remains open.
+**A new source cell for a registered prediction.** Copy [the example](example-intake.json) outside the repository. Set `kind` to `candidate`, and fill in `bridge`, `model`, `run`, `evidence` and `rationale`. Use an observed cell and its actual citation. Run the preview against this file. A direct target, including zero, takes precedence. A documented raw complement is allowed if the role and denominator agree. Trace any copied input to an identical original observation. Reject unsupported setups. Record the raw input, source IDs and disposition for every candidate in [candidate decisions](candidate-decisions.json). Update `transferSpecs` explicitly for accepted candidates.
 
+| Disposition | Effect |
+| --- | --- |
+| `rank` | A supported prediction fills an eligible release slot. |
+| `research` | The setup stays in the archive, even when a numerical forecast passes. |
+| `diagnostic` | A labeled comparison can appear in metric details without performance points. |
+| `withhold` | Retain the raw source and the reason for withholding the conversion. |
 
-## Prospective register
+A new candidate, changed input, missing attribution, unsupported score or superseded decision must be reviewed before release. Remove superseded entries from the active register once the direct target and the change have been recorded. The previous release preserves their original decisions.
 
-Eight eligible forecast records are frozen with source run, measured source value, target metric, calibration mean and prediction in the 2026.12.12.1 snapshot. Run `node scripts/score-forecasts.cjs 2026.12.12.1` on later releases. Each new target first appears as pending attribution. To score it, pass a public JSON list as a second argument. Each match requires forecast, targetRun, setupSource, deployment and firstPublicDate. Adjudicate matching and repeat selection without consulting prediction error, retain all unconfirmed candidates and report the fraction matched. Score the frozen prediction, source copy and frozen training mean on the same adjudicated targets. The first release has zero prospective target observations. [Scoring script](../scripts/score-forecasts.cjs)
+**A new benchmark pair.** The overlap scan proposes directed percentage pairs with at least four shared lineages and matching direction. For each new key in the queue, record the rationale in [overlap adjudications](overlap-adjudications.json). Investigate the eligible deployment, label collisions, copies, reporting denominator, scorer, participant, timing and event before using any numerical fit. An apparent screen win carries no automatic ranking privilege.
+
+Use `kind` = `benchmark` and a fresh bridge ID in a [proposal](bridges/transferCandorFromSynthetic.json). Include the two dataset and metric IDs, a calibration source, an ability, rationale and a contract covering behavior, population, denominator, direction, scorer, conditions and lineage policy. Each pair needs a model, lineage, source and target run. A same-run external check can use `run`. Different runs also require `deployment` and a linked `setupSource`. The registered replay supports a reviewed raw-table mapping for cases without model profiles. A new unreviewed proposal cannot choose its own raw column scale.
+
+Declare the independent external cases and exclusions before fitting. Use at least four original paired models from different training lineages. Refit on each model and lineage holdout. Compare the global and local errors with copying and the training target mean. Withhold out-of-range results, overlapping lineages, chained estimates and clipped percentages. Require supported external cases in at least two distinct study blocks and two lineages, no rejected declared case and lower balanced MAE than both baselines. The [estimation rules](../.agents/skills/duplex-atlas-estimates/references/estimation-rules.md) give the exact gates.
+
+The intake preview reports [study additions](../scripts/study-addition.cjs) for applicable proposals. For each external block, offer one real observation per new lineage and compare against the original calibration on the same remaining targets. Keep the tested lineage out of both pools. Inspect coverage, changed predictions, common-case MAE and the worst error. Do not refit production calibration just because an author added a new row. Store the reviewed request in `research/bridges/<id>.json` and implement its matching specification, score slot, regression tests and bilingual explanation. The release audit replays each production request and compares the external observations with the live estimator.
+
+## Prospective confirmations
+
+Run `node scripts/score-forecasts.cjs --all` before and after each update. Each frozen release is a separate cohort. Do not pool the same prediction across releases. A new target starts as a candidate for chronology and deployment review. Adjudicate repeats and deployment independently of residuals. Accept only a new original observation under the same model, protocol, metric and configuration whose first public date is later than the forecast and no later than the current cutoff.
+
+Use a public JSON array in `research/confirmations/<frozen-revision>.json`. Each object contains `forecast` (the exact frozen ID), `targetRun`, `setupSource`, `deployment` and ISO `firstPublicDate`. Add `dateSource` when date evidence differs from the target citation. Sources must be linked by the run or its measured row. Evidence that cannot establish compatibility remains pending. Publish the number registered, matched and awaiting review, plus common-target MAEs of the forecast, original source and frozen training mean. Separate ranked releases and the research-only settings. Keep a missing MAE undefined when nothing matches. Test fixtures live in [test-forecasts.cjs](../scripts/test-forecasts.cjs).
+
+## 5. Prepare a release and check it again
+
+For a data, ranking or evidence-policy change set a new dated `revision`, `asOf` and first `changes` entry. Translate all new content in `atlas-zh.js` and update both HTML pages, READMEs, review and news. Record a method change independently of incoming scores. For a presentation-only change, keep the data revision and run the read-only checks.
+
+```sh
+node scripts/review-intake.cjs --check
+node scripts/check-release.cjs --prepare PREVIOUS_SHA --browser
+node scripts/check-release.cjs --browser
+git diff --check
+```
+
+Replace `PREVIOUS_SHA` with the previous published commit. Preparation writes the unpublished screen, data and validation snapshot, sensitivity results, public summary and rank CSV. It fails on unresolved identities, policies, changed observations or missed adjudications. Review each file. Previously committed snapshots and rank tables are frozen. After editing, repeat preparation while the revision is unpublished and finish with the second, read-only command. CI runs the same read-only tests against the parent commit.
+
+Explain score changes, new and removed entries, merged aliases, changed representatives, displaced ranks and ties separately. Inspect both scoring bases, the latest and mean policies, per-ability weights, exclusions, influential sources and transfer diagnostics. Record substantive changes to validation quality, support, score weights or leader selection in the public review and notify the maintainer. A change in a page hash alone needs no news entry.
+
+## 6. Publish and verify
+
+Stage only the reviewed public changes. Check the staged diff. Push to the existing main branch when authorized. Wait for the verification job and Pages deployment of that commit. From the published checkout run both checks below.
+
+```sh
+node scripts/verify-pages.cjs
+node scripts/test-pages.cjs https://duplex-atlas.github.io/
+```
+
+The first compares deployed bytes with the published Git tree and the local dataset. The browser test compares all ranks and ability scores to local computation and checks desktop and narrow layouts, both languages, sorting, configuration expansion, comparison links, reports, weight scenarios, archive, news and support. Check the live privacy preference and external counter separately from offline testing. Record inaccessible sources and any unverified result explicitly.

@@ -1,0 +1,106 @@
+[
+  {
+    "bridge": "transferCandorFromSynthetic",
+    "run": "f10-diffuplex",
+    "metric": "pauseSynTOR",
+    "observations": {
+      "lychee": 10
+    },
+    "sources": [
+      "dfPause",
+      "lycheePaper"
+    ],
+    "decision": "rank",
+    "reason": "The original Lychee-FD value matches the synthetic subset identified by Diffuplex. Preserve both sources and the uncertainty about the exact detection threshold. One independent observation."
+  },
+  {
+    "bridge": "transferCandorFromSynthetic",
+    "run": "f10-d2",
+    "metric": "d2PauseSuccess",
+    "observations": {
+      "bayling": 72.2
+    },
+    "sources": [
+      "d2Fdb"
+    ],
+    "decision": "rank",
+    "reason": "D2 identifies this BayLing rerun with the official implementation. The published success definition gives the exact complement of synthetic takeover."
+  },
+  {
+    "bridge": "transferCandorFromSynthetic",
+    "run": "f10-d2",
+    "metric": "d2PauseSuccess",
+    "observations": {
+      "mini": 91.2
+    },
+    "sources": [
+      "d2Fdb"
+    ],
+    "decision": "withhold",
+    "reason": "No row-specific attribution of a new MiniCPM-o rerun or configuration in the D2 baseline table. Keep the observation in the source report."
+  },
+  {
+    "bridge": "transferCandorFromSynthetic",
+    "run": "f10-diffuplex-raon",
+    "metric": "pauseSynTOR",
+    "observations": {
+      "raonChat": 21.2
+    },
+    "sources": [
+      "dfPause",
+      "raonPause"
+    ],
+    "decision": "withhold",
+    "reason": "The cited Candor value conflicts with Raon Table 6 and the adapted threshold differs. Keep the native Raon score. Do not synthesize an original-protocol result."
+  },
+  {
+    "bridge": "transferCandorFromSynthetic",
+    "run": "f10-d2",
+    "metric": "d2PauseSuccess",
+    "observations": {
+      "d2Q80": 21.3,
+      "d2Q160": 19,
+      "d2Q320": 25.5,
+      "d2Q640": 55.1,
+      "d2Q1040": 61.6,
+      "d2L100": 74.5,
+      "d2L200": 78.2,
+      "d2L400": 69.4,
+      "d2L800": 70.8
+    },
+    "sources": [
+      "d2Fdb"
+    ],
+    "decision": "research",
+    "reason": "Keep different streaming chunk durations in the research archive even if the numeric prediction is supported."
+  },
+  {
+    "bridge": "transferFdbEasyFromJoiSingle",
+    "run": "joi-tools",
+    "metric": "joiPassSingle",
+    "observations": {
+      "gem38": 96.67,
+      "grok3": 96.67
+    },
+    "sources": [
+      "joitools"
+    ],
+    "decision": "diagnostic",
+    "reason": "A single shared deployment provides no independent error estimate. Show the illustrative conversion only in the protocol view."
+  },
+  {
+    "bridge": "transferFdbEasyFromJoiSingle",
+    "run": "joi-tools",
+    "metric": "joiPassSingle",
+    "observations": {
+      "gptlive": 100,
+      "rt2": 98.33
+    },
+    "sources": [
+      "joitools",
+      "gptFdTools"
+    ],
+    "decision": "withhold",
+    "reason": "A full-suite FDB performance measurement exists. A single-anchor subset conversion provides no additional scoring evidence."
+  }
+]

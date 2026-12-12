@@ -563,7 +563,9 @@ function auditCollapsedBoard(rows) {
     const [a,b] = versions.map(id => modelFor.get(id));
     assert.ok(a && b && a !== b, versions.join(" and ") + " stay separate");
   }
-  for (const aliases of [["rtSpeko","rtFdb2025","rtFdbV2"], ["va","vo"], ["moska","mosko"], ["sophon4Flash","sophon32Flash"],
+  for (const aliases of [["rtSpeko","rtFdb2025","rtFdbV2","rtMiniSpeko"], ["va","vo"], ["moska","mosko"],
+    ["sophon4Flash","sophon32Flash","sophon4Tag","sophon4E2E"], ["elevenRtMax","elevenRtMini"], ["rt21","rt21mini"],
+    ["qao30","qwen30PlusMoss","qwen30FlashMoss"], ["qaudio","qAudio31Plus"],
     ["moska","moshikaBayling"], ["amphionLive06b","amphionLive9b"], ["gem31Min","gem31High","gem31"]]) {
     const ids = aliases.map(id => modelFor.get(id));
     assert.ok(ids.every(id => id && id === ids[0]), aliases.join(", "));

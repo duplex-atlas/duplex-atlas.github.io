@@ -20,8 +20,10 @@
   <script src="./atlas-transfer.js" defer></script>
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
+  <script src="./atlas-insights.js" defer></script>
   <script src="./atlas.js" defer></script>
   <script src="./atlas-families.js" defer></script>
+  <script src="./atlas-compare.js" defer></script>
   <script src="./atlas-community.js" defer></script>
   <script src="./leaderboard.js" defer></script>
 </head>
@@ -29,7 +31,8 @@
 <a class="skip" href="#leaderboard">Skip to main content</a>
 <header class="top"><div class="wrap navline">
   <a class="wordmark" href="#leaderboard" aria-label="Duplex Atlas home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Duplex <b>Atlas</b></a>
-  <nav aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#published">Source tables</a><a href="#library">Model library</a><a href="#methodology">Methodology</a><a href="#records">Research records</a><a href="#news">Release news</a><a href="#support">Support</a></nav>
+  <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true">☰</span></button>
+  <nav id="site-nav" aria-label="Main navigation"><a href="#leaderboard" aria-current="page">Leaderboard</a><a href="#explore">Scenarios</a><a href="#published">Source tables</a><a href="#library">Model library</a><a href="#methodology">Methodology</a><a href="#reliability">Reliability</a><a href="#records">Records</a><a href="#news">News</a><a href="#support">Support</a></nav>
   <a id="language-switch" lang="zh-CN" hreflang="zh-CN" href="./zh/index.html">中文</a>
   <a class="repo" href="https://github.com/duplex-atlas/duplex-atlas.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </div></header>
@@ -37,11 +40,11 @@
 <section id="leaderboard" data-page="leaderboard" aria-labelledby="board-title">
   <div class="board-mast"><div class="wrap board-mast-inner">
     <div class="mast-copy"><p class="board-date">Public benchmark snapshot <time id="board-date"></time></p>
-      <h1 id="board-title" class="route-title">Full-duplex model leaderboard</h1>
-      <p class="board-intro">Earn up to 95 points on 22 behaviors and 5 for direct evidence across seven abilities. Open any model’s score for its results and sources.</p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">How scoring works</a><a href="?basis=measured#leaderboard">Measured only</a><a href="?sourceTable=turnbench-v2-eot#published">Turn-prediction components</a></div>
+      <h1 id="board-title" class="route-title">Full-duplex voice leaderboard</h1>
+      <p class="board-intro"><span>Seven abilities. Up to 95 points for performance and 5 for direct evidence.</span><span class="phone-intro">7 abilities · 95 performance + 5 evidence</span></p>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">Scoring guide</a><a href="?basis=measured#leaderboard">Measured only</a><a href="#news">What’s new</a></div>
     </div>
-    <div id="release-stats" class="release-stats"></div>
+    <div class="mast-figures"><div class="atlas-wave" aria-hidden="true"></div><div id="release-stats" class="release-stats"></div></div>
   </div></div>
   <div id="ranking-board" class="wrap"></div>
   <noscript><div class="wrap">Enable JavaScript to sort the leaderboard, or <a href="./atlas-data.js">open the public dataset</a>.</div></noscript>
@@ -96,8 +99,9 @@
 <section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
   <div class="section-head"><div><h2 id="published-title">Source tables</h2></div></div>
   <nav class="method-jumps" aria-label="Component comparisons"><a href="?sourceTable=turnbench-v2-eot#published">TurnBench · handoff or hold</a><a href="?sourceTable=turnbench-v2-int#published">TurnBench · interruption or backchannel</a></nav>
-  <div class="lib-tools"><label>Results table<select id="published-select"></select></label><label>Filter rows<input id="published-filter" type="search"></label></div>
-  <p id="published-note"></p><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">Open author source</a></p>
+  <div class="lib-tools report-search"><label>Find a table<input id="published-search" type="search" placeholder="Report, model or metric"></label><label>Results table <span id="catalogue-count" role="status"></span><select id="published-select"></select></label><label>Filter rows<input id="published-filter" type="search" placeholder="Model or setting"></label></div>
+  <div class="source-quick" id="source-quick"></div>
+  <p id="published-note"></p><div id="published-use"></div><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">Open author source</a></p>
   <div id="published-grid"></div>
 </section>
 <section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>Model library</h2><p>Explore each version’s capabilities, inputs and outputs, training data and methods, and license terms.</p></div></div>
@@ -149,11 +153,11 @@
   </section>
   <section id="transfer-method" class="index-method">
     <h2>Estimating a score on a second dataset</h2>
-    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each provider, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.11.2.md">Inspect this release’s evidence and rank changes</a></p>
+    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.12.2.md">Inspect this release’s evidence and rank changes</a></p>
     <p><strong>Seven shared models.</strong> FDB scores model speech on 137 synthetic clips and 216 natural Candor clips that contain mid-turn pauses. It detects takeovers from the transcript of each clip. Lychee-FD has a reported 10% synthetic takeover rate. Among seven calibration models, the three closest to 10% on synthetic speech saw their rates change by +10.2, +7.2 and +9.7 percentage points. The middle difference gives <strong>10 + 9.7 = 19.7%</strong> on Candor. Lower is better. The subset label comes from Diffuplex Table 2. Lychee’s own report describes the recommended settings and leaves its exact scoring thresholds unspecified. <a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">Inspect the seven reference models</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex Table 2</a></p>
-    <details class="index-input-list"><summary>How accurate was the pause estimate on known results?</summary><p>Holding out each calibration model gave a mean absolute error of 6.61 points. Copying the synthetic rate gave 7.49, and predicting the other models’ mean Candor rate gave 25.45. The largest miss was 21.6 points. The two extreme source scores stay in this error calculation even though they fall outside the remaining models’ range. The calculation uses the raw predictions before any bounds check. Each model has a different provider here, so holding out a provider repeats the same seven checks.</p><p>In a separate report, applying the fixed rule to all six Moshi and PersonaPlex configurations evaluated by the authors gave an average error of 7.15 points, versus 8.45 for copying. The adjustment improved three of the six predictions. These checks describe other configurations. Lychee’s own prediction error is unknown. <a href="https://arxiv.org/html/2606.11167v1#S5.T1">Kyutai Table 1</a></p></details>
+    <details class="index-input-list"><summary>How accurate was the pause estimate on known results?</summary><p>Holding out each calibration model gave a mean absolute error of 6.61 points. Copying the synthetic rate gave 7.49, and predicting the other models’ mean Candor rate gave 25.45. The largest miss was 21.6 points. The two extreme source scores stay in this error calculation even though they fall outside the remaining models’ range. The calculation uses the raw predictions before any bounds check. Each anchor has a different lineage here, so both holdouts yield the same seven checks.</p><p>Tests on other reports hold out the evaluated lineage. A ranked prediction requires lower error than both baselines across at least two external study groups and two lineages. Every declared external case must be supported. Candidate source rates must fall inside both the calibration and external ranges. <a href="#reliability">See the current tests and errors</a></p></details>
     <p><strong>One shared model.</strong> GPT-Realtime-1.5 passed 100% of Joi-Bench single-tool cases and 75% of FDB v3 single-step cases. Grok Voice 3.0 and Gemini 3.8 Live each passed 58 of 60 Joi cases. Applying the shared model’s 25-point drop gives 96.67 − 25 ≈ <strong>72%</strong> for each on the FDB single-step subset. This single-anchor estimate is displayed for exploration and contributes zero performance points. Its perfect Joi score also limits the comparison near the top of the scale. <a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">Inspect both estimates</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi Table 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB Table 4</a></p>
-    <p><strong>Checking an estimate.</strong> Open the value to inspect A’s source result, the shared models’ measurements and the arithmetic. With multiple model pairs, validation hides each model’s target result in turn. A second check holds out all models from its provider. Average absolute errors are in percentage points. Directly copying the source score and predicting the average target score provide two baselines. A published target result always takes precedence.</p>
+    <p><strong>Checking an estimate.</strong> Open the value to inspect A’s source result, the shared models’ measurements and the arithmetic. With multiple model pairs, validation hides each model’s target result in turn. A second check removes the entire model lineage. Known derivatives stay together. When ancestry is unclear, we group by provider. Average absolute errors are in percentage points. Directly copying the source score and predicting the average target score provide two baselines. A published target result always takes precedence.</p>
   </section>
   <section id="estimation-method" class="index-method">
     <h2>Combining published task groups</h2>
@@ -253,7 +257,8 @@
 </section>
 </div><section id="records" class="community-page" data-page="records" hidden><h1>Research records</h1>
 <p>Inspect release records, research baselines and study-specific setups. Every entry links back to its evidence.</p><div class="community-controls"><label>Record type<select id="record-track"><option value="research">All research records</option><option value="all">All records</option></select></label><label>Model or configuration<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>Reported model and setup</th><th>Classification</th><th>Evidence</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
-<section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><ol class="release-feed" id="release-news"></ol></section>
+<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">How stable is the ranking?</h1><div id="reliability-body"></div></section>
+<section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
 <section id="support" class="community-page" data-page="support" hidden><h1>Support Duplex Atlas</h1><div class="support-sections"><section><h2>Contribute evidence</h2><p>Send the source table, tested release, protocol and any missing conditions. Corrections to model identities are welcome.</p><a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new">Submit evidence or a correction ↗</a></section>
 <section><h2>Donations</h2><p id="funding-state">Donations are currently closed. A verified payment link will appear here when available.</p></section>
 <section><h2>Site visits</h2><p>Hits counts eligible document loads across both languages. Reloads can count again. The badge shows today and all time. Privacy signals and disabled counting exclude visits.</p><img id="traffic-badge" alt="Today / total page loads" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">Counter details ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>

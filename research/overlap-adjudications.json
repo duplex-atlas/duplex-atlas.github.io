@@ -1,0 +1,123 @@
+[
+  {
+    "code": "timing",
+    "reason": "The D2 baseline rows lack independent rerun attribution and the AmphionLive scorer differs. A model name does not resolve either issue.",
+    "pairs": [
+      "amphion-fdb1:amphTimelyTake/f10-d2:smoothTOR",
+      "f10-d2:smoothTOR/amphion-fdb1:amphTimelyTake"
+    ]
+  },
+  {
+    "code": "role",
+    "reason": "A solicited listener cue or agent interruption is a different decision from silence, unsolicited initiative or a natural response.",
+    "pairs": [
+      "duplexact-actions:daBackchannelI,daBackchannelS,daInterruptI,daInterruptS/act:silentP,silentI,initN,actBcN",
+      "act:actAgentI,actAgentN,actAgentP,actInitP/dong-affirmative-listener:daAffirmativeI",
+      "duplexact-actions:daInterruptI,daInterruptS/dong-affirmative-listener:daAffirmativeI",
+      "act:actAgentI,actAgentN,actAgentP/act:silentP,silentI,initN,actBcN",
+      "act:actBcI,actBcP/act:silentP,silentI,initN",
+      "act:actInitP/act:silentP,silentI,actBcN"
+    ]
+  },
+  {
+    "code": "sequence",
+    "reason": "Stopping or continuing a response in isolation omits the joint yield and answer criterion.",
+    "pairs": [
+      "duplexact-actions:daStopI,daStopS,daRecoverI,daRecoverS/act:userN",
+      "f10-d2:d2InterruptTor/amphion-fdb15:interrupt",
+      "f10-raon:f10IntrTor/act:userN",
+      "duplexact-actions:daStopI,daStopS,daRecoverI,daRecoverS/duplexact-actions:daShiftJoint",
+      "f10-raon:f10IntrTor/f15-raon:interrupt",
+      "interaction-timing:ibYield/interaction-timing:ibInterruptPass"
+    ]
+  },
+  {
+    "code": "shift",
+    "reason": "Both can support the new-request behavior. The trials, language mix and follow-up rules differ. No independent paired replication documents the same deployments.",
+    "pairs": [
+      "duplexact-actions:daShiftJoint/act:userN",
+      "act:userN/duplexact-actions:daShiftJoint"
+    ]
+  },
+  {
+    "code": "feedback",
+    "reason": "An affirmative cue on request and an appropriate backchannel in a natural or instructed interaction have different prompts, denominators and scorers.",
+    "pairs": [
+      "dong-affirmative-listener:daAffirmativeI/act:actBcN",
+      "act:actBcI,actBcN/dong-affirmative-listener:daAffirmativeI"
+    ]
+  },
+  {
+    "code": "interference",
+    "reason": "The ACT conditions require continuing or recovering a task. The target separates listener acknowledgment, side conversation and background speech.",
+    "pairs": [
+      "act:actResistInterpI,actResistSingI,resistN,actResistP/f15-raon:bc,side,bg"
+    ]
+  },
+  {
+    "code": "reply",
+    "reason": "The reports use related interruption tasks with different trigger eligibility and judging rules. No independent paired study validates a conversion.",
+    "pairs": [
+      "act:userN/f15-raon:interrupt",
+      "f15-raon:interrupt/act:userN"
+    ]
+  },
+  {
+    "code": "onset",
+    "reason": "A fresh onset within a five-second window requires a clean initial boundary. The other endpoint uses the FDB live test on completed turns.",
+    "pairs": [
+      "duplex-mpe-explicit:mpeFreshOnset/amphion-fdb1:amphTimelyTake",
+      "duplex-mpe-implicit:mpeFreshOnset/amphion-fdb1:amphTimelyTake"
+    ]
+  },
+  {
+    "code": "silence",
+    "reason": "Permitting a brief acknowledgment during required silence does not measure successful affirmative feedback.",
+    "pairs": [
+      "duplex-mpe-explicit:mpeSilence/dong-affirmative-listener:daAffirmativeI",
+      "duplex-mpe-implicit:mpeSilence/dong-affirmative-listener:daAffirmativeI"
+    ]
+  },
+  {
+    "code": "boundary",
+    "reason": "Waiting through a pause and taking a completed turn have opposite trigger conditions.",
+    "pairs": [
+      "f10-d2:d2PauseSuccess/amphion-fdb1:amphTimelyTake",
+      "f10-d2:d2PauseSuccess/f10-d2:smoothTOR",
+      "amphion-fdb1:amphNoResponse,amphEarlyCut/amphion-fdb1:amphCandorPause"
+    ]
+  },
+  {
+    "code": "conditioning",
+    "reason": "Prompted, pre-instructed and spontaneous behavior differ in available cues. An instruction can change the decision itself. No held-out conversion has been validated.",
+    "pairs": [
+      "act:silentI/act:silentP",
+      "act:silentP/act:silentI",
+      "act:actInitP/act:initN",
+      "act:actBcI,actBcP/act:actBcN"
+    ]
+  },
+  {
+    "code": "subset",
+    "reason": "The action-level aggregate contains several functions. A named affirmative subset within the same study overlaps its source trials and cannot validate the aggregate.",
+    "pairs": [
+      "duplexact-actions:daBackchannelI,daBackchannelS/dong-affirmative-listener:daAffirmativeI"
+    ]
+  },
+  {
+    "code": "scorer",
+    "reason": "These paired source and target cells are already observed. The scorer or its thresholds differ from the original FDB bridge. Use the pair as a protocol-shift stress test.",
+    "pairs": [
+      "amphion-fdb1:amphSyntheticPause/amphion-fdb1:amphCandorPause",
+      "f10-raon:raonPauseSynTOR/f10-raon:raonPauseCandorTOR"
+    ]
+  },
+  {
+    "code": "balance",
+    "reason": "The sensitivity to positive events alone cannot determine balanced accuracy. The same table contributes both rates, so the two endpoints also share trials.",
+    "pairs": [
+      "multi:yield/multi:stopBA",
+      "multi:start/multi:startBA"
+    ]
+  }
+]

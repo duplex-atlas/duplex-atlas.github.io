@@ -4,8 +4,13 @@ const root=path.resolve(__dirname,".."),digest=b=>crypto.createHash("sha256").up
 const sha=cp.execFileSync("git",["rev-parse","HEAD"],{cwd:root,encoding:"utf8"}).trim();
 require("../atlas-data.js");
 const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-ranking.js","atlas-families.js","atlas-transfer.js",
-  "atlas-conditions.js","atlas-estimates.js","atlas-extensions.js","atlas-community.js","atlas.js","leaderboard.js","release.css",
-  "research/releases/"+DUPLEX_ATLAS.revision+".json"];
+  "atlas-conditions.js","atlas-estimates.js","atlas-extensions.js","atlas-calibration.js","atlas-community.js","atlas.js",
+  "leaderboard.js","atlas-compare.js","atlas-insights.js","release.css","styles.css","leaderboard.css",
+  ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
+  "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+".md",
+  "research/validation-study.md","research/protocol.md","research/candidate-decisions.json","research/overlap-adjudications.json",
+  "research/table-policies.json","README.md","README.zh-CN.md","duplex-signal.webp",
+  "fonts/source-sans-3-latin.woff2","fonts/source-serif-4-latin.woff2"];
 async function verify(file){
   const url=new URL(file,"https://duplex-atlas.github.io/");url.searchParams.set("revision",sha);
   const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
@@ -17,6 +22,11 @@ async function verify(file){
   return {file,bytes:actual.length,sha256:digest(actual)};
 }
 (async()=>{
+  for(const html of ["index.html","zh/index.html"]){
+    const page=fs.readFileSync(path.join(root,html),"utf8");
+    for(const match of page.matchAll(/(?:src|href)="\.{1,2}\/([\w.-]+\.(?:css|js))"/g))
+      if(!files.includes(match[1]))throw Error("missing deployed asset check: "+match[1]);
+  }
   const receipts=[];
   for(const file of files){
     for(let attempt=1;attempt<=3;attempt++){

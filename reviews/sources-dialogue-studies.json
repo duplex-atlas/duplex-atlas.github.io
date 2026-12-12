@@ -1,0 +1,268 @@
+[
+  {
+    "family": [
+      "duplexLedger"
+    ],
+    "name": "DuplexLedger",
+    "channels": [
+      "https://github.com/lyx-researcher/DuplexLedger",
+      "https://huggingface.co/datasets/dontdef/DuplexLedger",
+      "https://arxiv.org/abs/2610.27581"
+    ],
+    "finding": "Five systems, five panels and question denominators.",
+    "limits": "Stop success within 0.8 s and later factual accuracy have different denominators."
+  },
+  {
+    "family": [
+      "apexVoice"
+    ],
+    "name": "APEX-Voice",
+    "channels": [
+      "https://apex-voice.github.io/",
+      "https://github.com/apex-voice/code",
+      "https://huggingface.co/datasets/puneetUMD/APEX-Voice",
+      "https://arxiv.org/abs/2609.34973"
+    ],
+    "finding": "Workflow, delivery gates and corrections from Tables 2–4.",
+    "limits": "An overlap can trigger yielding without a correct update to the requested fields."
+  },
+  {
+    "family": [
+      "duplexSLA"
+    ],
+    "name": "DuplexSLA",
+    "channels": [
+      "https://github.com/hyzhang24/DuplexSLA",
+      "https://hyzhang24.github.io/DuplexSLA/",
+      "https://arxiv.org/abs/2605.20755"
+    ],
+    "finding": "Three separate tool and prefill panels.",
+    "limits": "Keep server and semantic VAD separate. Verify the release of the proposed weights before promoting the prototype."
+  },
+  {
+    "family": [
+      "dsbDG"
+    ],
+    "name": "DSB-DG",
+    "channels": [
+      "https://dsb-dg.github.io/",
+      "https://github.com/dsb-dg/dsb-dg",
+      "https://huggingface.co/datasets/puneetm/DSB-DG",
+      "https://huggingface.co/fixie-ai/ultravox-v0_6-qwen-3-32b",
+      "https://arxiv.org/abs/2610.00316"
+    ],
+    "finding": "Document grounding, hallucination, refresh, errors and response times in eleven panels.",
+    "limits": "Document injection and the FTED clock are specific to these systems. The official dataset requires authorization. Only public aggregate tables are mirrored."
+  },
+  {
+    "family": [
+      "duplexWorld"
+    ],
+    "name": "DuplexWorld",
+    "channels": [
+      "https://duplexworld.github.io/",
+      "https://duplexworld.github.io/leaderboard.html",
+      "https://duplexworld.github.io/data.js",
+      "https://github.com/duplexworld/duplexworld-benchmark",
+      "https://arxiv.org/abs/2608.10716"
+    ],
+    "finding": "Cross-checked 35 rows and their uncertainty against the official data feed.",
+    "limits": "Keep six voice worlds separate from DuplexWorld-Omni. Intervals and averages are not new trials."
+  },
+  {
+    "family": [
+      "videoFDB"
+    ],
+    "name": "VideoFDB",
+    "channels": [
+      "https://research.nvidia.com/labs/amri/projects/video-fdb/",
+      "https://research.nvidia.com/labs/amri/projects/video-fdb/leaderboard.html",
+      "https://huggingface.co/datasets/nvidia/video-full-duplex-benchmark",
+      "https://arxiv.org/abs/2605.30256"
+    ],
+    "finding": "Versioned perception and generation panels from the author leaderboard alongside the paper controls.",
+    "limits": "A submitted pipeline can contain several models. A signed median is specific to the alignment event."
+  },
+  {
+    "family": [
+      "omniStreaming"
+    ],
+    "name": "Omni-StreamingEval / Omni-DuplexEval",
+    "channels": [
+      "https://github.com/OpenBMB/Omni-DuplexEval",
+      "https://huggingface.co/datasets/Hothan/Omni-DuplexEval",
+      "https://arxiv.org/abs/2605.17360"
+    ],
+    "finding": "Updated title and results in v3, including timed reminders.",
+    "limits": "Do not average a visual description score with the success rate of a reminder."
+  },
+  {
+    "family": [
+      "mtrDuplex"
+    ],
+    "name": "MTR-DuplexBench",
+    "channels": [
+      "https://github.com/ZhangHe0918/MTR-DuplexBench",
+      "https://huggingface.co/datasets/Jeff0918/MTR-DuplexBench",
+      "https://arxiv.org/abs/2511.10262"
+    ],
+    "finding": "Nine panels retain four cumulative turn horizons and separate task settings.",
+    "limits": "Nested horizons share turns. A combined condition cannot stand in for isolated interruption."
+  },
+  {
+    "family": [
+      "lateIntent"
+    ],
+    "name": "LateIntent-Bench",
+    "channels": [
+      "https://arxiv.org/abs/2610.00272"
+    ],
+    "finding": "Sixteen delayed-intent settings.",
+    "limits": "Keep the revelation gap and paired deltas. The gap is an experimental setting."
+  },
+  {
+    "family": [
+      "dyaFDB"
+    ],
+    "name": "DyaFDB",
+    "channels": [
+      "https://arxiv.org/abs/2610.08125"
+    ],
+    "finding": "Three dyadic panels including self-play and partner-conditioned outcomes.",
+    "limits": "The counterpart can affect outcomes. Do not attribute pairwise results to a single independent release."
+  },
+  {
+    "family": [
+      "sidBench"
+    ],
+    "name": "SID-Bench",
+    "channels": [
+      "https://github.com/xkx-hub/SID-bench",
+      "https://arxiv.org/abs/2603.24144"
+    ],
+    "finding": "Interruption detection and control recordings from Tables 2–3.",
+    "limits": "Detector penalty time mixes false positives and missed interruptions. The two tables differ in their model labels."
+  },
+  {
+    "family": [
+      "mmedfd"
+    ],
+    "name": "MMedFD",
+    "channels": [
+      "https://github.com/Kinetics-JOJO/MMedFD",
+      "https://huggingface.co/datasets/HanselZz/MMedFD",
+      "https://arxiv.org/abs/2509.19817"
+    ],
+    "finding": "Role-wise recognition errors with HC-WER confidence intervals.",
+    "limits": "ASR components only."
+  },
+  {
+    "family": [
+      "fdBench"
+    ],
+    "name": "FD-Bench",
+    "channels": [
+      "https://github.com/pengyizhou/FD-Bench",
+      "https://huggingface.co/collections/pengyizhou/fd-bench-audio-68674bd6de6feea91ba3ce37",
+      "https://arxiv.org/abs/2507.19040"
+    ],
+    "finding": "Per-condition breakdown of interruption frequency and noise.",
+    "limits": "The 5-series and 6-series are operating conditions of the same three tested systems."
+  },
+  {
+    "family": [
+      "talkingTurns"
+    ],
+    "name": "Talking Turns",
+    "channels": [
+      "https://arxiv.org/abs/2503.01174"
+    ],
+    "finding": "Event understanding and future prediction accuracy panels.",
+    "limits": "Audio classifiers and cascades are task components."
+  },
+  {
+    "family": [
+      "fdLHB"
+    ],
+    "name": "FD-LHB",
+    "channels": [
+      "https://arxiv.org/abs/2610.32349"
+    ],
+    "finding": "Published run counts and conditional failure onset in two tracks.",
+    "limits": "Right censoring and finite context limits prevent merging onset times into a speed metric."
+  },
+  {
+    "family": [
+      "turnNat"
+    ],
+    "name": "TurnNat",
+    "channels": [
+      "https://github.com/TedZhangHao/turn-taking-naturalness",
+      "https://arxiv.org/abs/2607.01345"
+    ],
+    "finding": "Screened naturalness evaluator.",
+    "limits": "Judge quality does not measure a specific dialogue agent in deployment."
+  },
+  {
+    "family": [
+      "gameTime"
+    ],
+    "name": "Game-Time",
+    "channels": [
+      "https://ga642381.github.io/Game-Time/",
+      "https://huggingface.co/datasets/gametime-benchmark/gametime",
+      "https://arxiv.org/abs/2509.26388"
+    ],
+    "finding": "Screened temporal dynamics evaluation.",
+    "limits": "Keep figures and dataset descriptions out of numeric score extraction until exact reported values and protocol are verified."
+  },
+  {
+    "family": [
+      "rocsTurn"
+    ],
+    "name": "RoCS-Turn",
+    "channels": [
+      "https://arxiv.org/abs/2612.10891"
+    ],
+    "finding": "Chunk states, six event sets, Chinese FDB controller proxies, runtime and ablations.",
+    "limits": "State decisions have different timing endpoints from generated speech. Private voice recordings are outside the release."
+  },
+  {
+    "family": [
+      "x2Turn"
+    ],
+    "name": "X2-Turn",
+    "channels": [
+      "https://arxiv.org/abs/2608.10878",
+      "https://github.com/X-Square-Robot/X2-Turn",
+      "https://huggingface.co/x-square-robot/X2-Turn-4B-0812"
+    ],
+    "finding": "Bilingual FDB stacks, EasyTurn state classification, delay ablations and speech recognition.",
+    "limits": "A turn predictor attached to a response stack is a system condition. VAD increments are not full latency."
+  },
+  {
+    "family": [
+      "ellsa"
+    ],
+    "name": "ELLSA-Bench",
+    "channels": [
+      "https://arxiv.org/abs/2612.11226",
+      "https://huggingface.co/datasets/ZhangRR227/ELLSA-Bench"
+    ],
+    "finding": "Six closed-loop systems in five published result tables.",
+    "limits": "A task-specific fine-tune and five Robo-Harness stacks. No native model attribution."
+  },
+  {
+    "family": [
+      "duplexOmniAuthor"
+    ],
+    "name": "DuplexOmni",
+    "channels": [
+      "https://arxiv.org/abs/2606.09186",
+      "https://github.com/MuyeHuang/DuplexOmni",
+      "https://huggingface.co/MuyeHuang/DuplexOmni"
+    ],
+    "finding": "Author Tables 1–3 report streaming benchmarks, a thinking-layer ablation and word error by length. The released checkpoint includes Thinker and Talker.",
+    "limits": "No per-behavior FDB decomposition or response clock. Streaming Daily-Omni has no row-specific modality. Preserve WER units from each table."
+  }
+]

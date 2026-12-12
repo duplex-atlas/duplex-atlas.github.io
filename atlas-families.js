@@ -7,6 +7,7 @@ globalThis.atlasVariantFor = (() => {
   const profiles = new Map();
   function register(id, name, variants) {
     for (const [modelId, fields] of Object.entries(variants)) {
+      if (profiles.has(modelId)) throw new Error("Duplicate release mapping for " + modelId);
       profiles.set(modelId, {id, name, ...fields});
     }
   }
@@ -35,25 +36,42 @@ globalThis.atlasVariantFor = (() => {
     d2L100:chunk(100), d2L200:chunk(200), d2L400:chunk(400), d2L800:chunk(800)
   });
 
-  // The model profiles retain the underlying AV-DuplexBench / DuplexWorld,
-  // FDB / Speko, and BayLing / InteractionBench source tables respectively.
+  // Keep the identity of every underlying checkpoint and submission. These
+  // buckets affect presentation only. A named tier does not imply a parameter count.
   register("duplexomni", "DuplexOmni", {
     avDuplexOmni:{condition:"AV-DuplexBench · default system", conditionZh:"AV-DuplexBench · 默认系统"},
     duplexOmniSystem:{condition:"DuplexWorld · GPT-6 Astra (medium)", conditionZh:"DuplexWorld · GPT-6 Astra（中推理档）"}
   });
   register("gpt-realtime-unsuffixed", "GPT-Realtime", {
+    rtAugust25:{condition:"DSB-DG · 2025-08-28"},
+    rtMiniSpeko:{size:"Mini", condition:"Speko · undated endpoint", conditionZh:"Speko · 端点快照未披露"},
     rtSpeko:{condition:"Speko · undated endpoint", conditionZh:"Speko · 端点快照未披露"},
     rtFdb2025:{condition:"FDB v1 · snapshot unspecified", conditionZh:"FDB v1 · 快照未披露"},
     rtFdbV2:{condition:"FDB v2 · snapshot unspecified", conditionZh:"FDB v2 · 快照未披露"}
   });
-  register("moshika", "Moshika", {
-    moska:{condition:"InteractionBench · a49141e", conditionZh:"InteractionBench · a49141e"},
-    moshikaBayling:{condition:"BayLing · revision unspecified", conditionZh:"BayLing · 权重修订未披露"}
+  // https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini
+  register("rt21", "GPT-Realtime-2.1", {
+    rt21:{size:"Standard", sizeZh:"标准"}, rt21mini:{size:"Mini"}
+  });
+  // https://elevenlabs.io/docs/help-center/technical/how-do-i-find-the-model-id
+  register("elevenRtMax", "Eleven Realtime v1", {
+    elevenRtMax:{size:"Max"}, elevenRtMini:{size:"Mini"}
+  });
+  // OpenMOSS reports 3.0 tiers. AmphionLive reports the 3.1 Plus endpoint.
+  // The endpoint with no tier in its citation retains its own unknown tier.
+  register("qao30", "Qwen Audio 3.0 Realtime", {
+    qao30:{condition:"Tier unreported", conditionZh:"未披露档位"},
+    qwen30FlashMoss:{condition:"Flash"}, qwen30PlusMoss:{condition:"Plus"}
+  });
+  register("qaudio", "Qwen Audio 3.1 Realtime", {
+    qaudio:{condition:"Tier unreported", conditionZh:"未披露档位"},
+    qAudio31Plus:{condition:"Plus"}
   });
 
   // Release-level presentation only. Distinct weights retain their own observations.
-  register("sophon-realtime-flash", "Sophon-Realtime Flash", {
-    sophon4Flash:{size:"4B"}, sophon32Flash:{size:"32B"}
+  register("sophon-realtime-flash", "Sophon-Realtime", {
+    sophon4Flash:{size:"4B", condition:"Flash"}, sophon32Flash:{size:"32B", condition:"Flash"},
+    sophon4Tag:{size:"4B", condition:"Tag"}, sophon4E2E:{size:"4B", condition:"E2E"}
   });
   register("kyutai-moshi", "Kyutai Moshi", {
     moska:{condition:"Moshika · a49141e"}, mosko:{condition:"Moshiko · 7B"},
@@ -77,7 +95,7 @@ globalThis.atlasVariantFor = (() => {
 
 // Membership is explicit so a new source label cannot silently create a release.
 const atlasReleaseIds = new Set((
-  "fActor qwen30PlusMoss qwen30FlashMoss qAudio4Preview synthExpressLive fishLive3 mossLive avDuplexOmni avSeed10 " +
+  "grokVtf1 rtAugust25 fActor qwen30PlusMoss qwen30FlashMoss qAudio4Preview synthExpressLive fishLive3 mossLive avDuplexOmni avSeed10 " +
   "amphionLive9b amphionLive4b amphionLive17b amphionLive06b seedDuplex30 gander qAudio31Plus sophon29v2 " +
   "elevenRtMax elevenRtMini rt21mini higgsRt nova2sonic opalCk rtMiniSpeko rtSpeko sophon4Tag sophon4Flash sophon4E2E " +
   "gptlive11 vita15 duplexCascade nem3Api moshikaRl personaRl jMoshi jpMoshi miniOmni2 voilaAutonomous flmAudio " +
@@ -142,4 +160,25 @@ globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSort
     if (!group.kinds.length || group.members.some(row => row.model.boardConfig)) group.kinds.push("configuration");
   }
   return visibleSortedRows.filter(row => byRow.get(row.id)?.representative?.id === row.id).map(row => byRow.get(row.id));
+};
+
+// Recompute every underlying record and select one representative per series.
+// This is a what-if analysis. Never mutate the published board or save it as a score.
+globalThis.atlasWeightScenario = function atlasWeightScenario(engine,rows,policy) {
+  const axes=engine.boardScoreAxes;
+  let projection;
+  if(Object.hasOwn(policy,"points")){
+    if(![0,5,10].includes(policy.points))throw Error("Unsupported evidence budget");
+    projection=engine.atlasCreditSensitivity(policy.points,"mixed","latest");
+  }else{
+    const {axis,multiplier}=policy;
+    if(!axes.includes(axis)||![0,0.5,1,2].includes(multiplier))throw Error("Unsupported ability weight");
+    projection=rows.filter(r=>Number.isFinite(r.score)).map(row=>{
+      const item=row.abilities[axis],points=item.performancePoints+item.coverageCredit;
+      const score=(row.score+(multiplier-1)*points)*axes.length/(axes.length+multiplier-1);
+      if(!Number.isFinite(score)||score< -1e-9||score>100+1e-9)throw Error("Invalid sensitivity score");
+      return {id:row.id,model:row.model,score:Math.max(0,score),rank:row.rank};
+    });
+  }
+  return groupAtlasVariants(projection,projection).sort((a,b)=>b.leader.score-a.leader.score||a.id.localeCompare(b.id,"en"));
 };

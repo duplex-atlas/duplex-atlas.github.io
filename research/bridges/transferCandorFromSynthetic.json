@@ -1,0 +1,171 @@
+{
+  "kind": "benchmark",
+  "bridge": "transferCandorFromSynthetic",
+  "evidence": "f10original",
+  "rationale": "Estimate a missing Candor pause takeover percentage using the matching synthetic subset while keeping the deployment fixed.",
+  "ability": "turn",
+  "source": {
+    "runIds": [
+      "f10-diffuplex",
+      "f10-original",
+      "f10-nemotron",
+      "f10-awaken",
+      "f10-lfm3",
+      "sophon-29b-fdb1"
+    ],
+    "metricId": "pauseSynTOR",
+    "datasetId": "fdb-synthetic-pause"
+  },
+  "target": {
+    "runIds": [
+      "f10-diffuplex",
+      "f10-original",
+      "f10-nemotron",
+      "f10-awaken",
+      "f10-lfm3",
+      "sophon-29b-fdb1"
+    ],
+    "metricId": "pauseCandorTOR",
+    "datasetId": "fdb-candor-pause"
+  },
+  "contract": {
+    "behavior": "Premature speech during a within-user-turn pause, measured as a takeover over a full clip.",
+    "population": "Synthetic or recorded Candor pause trials in the original FDB v1 pause protocol.",
+    "denominator": "All trials in the corresponding pause subset for the same deployment.",
+    "direction": "down",
+    "scorer": "Original transcript event threshold. Alternate or unverified thresholds are restricted to sensitivity tests.",
+    "conditions": "Same reported run for both observations. Retain setup, source and checkpoint. Context and scorer differences prohibit pooling.",
+    "lineagePolicy": "First group known checkpoint derivatives, then use a shared provider as a conservative fallback. Count one external block per study and one vote per lineage in that study."
+  },
+  "pairs": [
+    {
+      "model": "freeze",
+      "sourceRun": "f10-original",
+      "targetRun": "f10-original",
+      "lineage": "VITA-MLLM"
+    },
+    {
+      "model": "mos",
+      "sourceRun": "f10-original",
+      "targetRun": "f10-original",
+      "lineage": "Moshi-derived"
+    },
+    {
+      "model": "nem11",
+      "sourceRun": "f10-nemotron",
+      "targetRun": "f10-nemotron",
+      "lineage": "NVIDIA"
+    },
+    {
+      "model": "gem20",
+      "sourceRun": "f10-original",
+      "targetRun": "f10-original",
+      "lineage": "Google DeepMind"
+    },
+    {
+      "model": "awaken",
+      "sourceRun": "f10-awaken",
+      "targetRun": "f10-awaken",
+      "lineage": "Qwen"
+    },
+    {
+      "model": "lfm3fd",
+      "sourceRun": "f10-lfm3",
+      "targetRun": "f10-lfm3",
+      "lineage": "LFM3"
+    },
+    {
+      "model": "sophon29v2",
+      "sourceRun": "sophon-29b-fdb1",
+      "targetRun": "sophon-29b-fdb1",
+      "lineage": "Adventists AI"
+    }
+  ],
+  "external": [
+    {
+      "model": "rtFdb2025",
+      "run": "f10-author-results",
+      "lineage": "OpenAI"
+    },
+    {
+      "model": "gem31Min",
+      "run": "f10-author-results",
+      "lineage": "Google DeepMind"
+    },
+    {
+      "model": "gem31High",
+      "run": "f10-author-results",
+      "lineage": "Google DeepMind"
+    },
+    {
+      "model": "rt2",
+      "run": "f10-qwen",
+      "lineage": "OpenAI"
+    },
+    {
+      "model": "seed",
+      "run": "f10-qwen",
+      "lineage": "ByteDance Seed"
+    },
+    {
+      "model": "qao30",
+      "run": "f10-qwen",
+      "lineage": "Qwen"
+    },
+    {
+      "model": "qaudio",
+      "run": "f10-qwen",
+      "lineage": "Qwen"
+    },
+    {
+      "model": "pers",
+      "run": "f10-personaplex-release",
+      "lineage": "Moshi-derived"
+    },
+    {
+      "model": "moshiRag",
+      "run": "f10-moshirag",
+      "lineage": "Moshi-derived"
+    },
+    {
+      "model": "mossLive",
+      "run": "moss-fdb1",
+      "lineage": "OpenMOSS"
+    },
+    {
+      "model": "rt21",
+      "run": "moss-fdb1",
+      "lineage": "OpenAI"
+    },
+    {
+      "model": "gptlive",
+      "run": "moss-fdb1",
+      "lineage": "OpenAI"
+    },
+    {
+      "model": "qwen30PlusMoss",
+      "run": "moss-fdb1",
+      "lineage": "Qwen"
+    },
+    {
+      "model": "qwen30FlashMoss",
+      "run": "moss-fdb1",
+      "lineage": "Qwen"
+    }
+  ],
+  "externalTable": {
+    "lineage": "Moshi-derived",
+    "id": "kyutai-fdb1",
+    "sourceColumn": 1,
+    "targetColumn": 2,
+    "scale": 100,
+    "models": [
+      "Moshi",
+      "Moshi + RL (Fisher)",
+      "Moshi + RL (Seamless)",
+      "PersonaPlex",
+      "PersonaPlex + RL (Fisher)",
+      "PersonaPlex + RL (Seamless)"
+    ]
+  }
+}
