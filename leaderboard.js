@@ -170,7 +170,7 @@
       <div class="board-access" role="group" aria-label="${t("Model access", "模型开放方式")}"></div>
       <label class="board-search-label"><span class="sr-only">${t("Search models or providers", "搜索模型或团队")}</span><input type="search" id="board-search" placeholder="${t("Find a model or provider", "搜索模型或团队")}"></label>
     </div>
-    <div class="board-options">
+    <details id="board-options-drawer" open><summary>${t("Scoring and sorting options", "评分与排序选项")}</summary><div class="board-options">
       <label id="board-basis-option">${t("Score inputs", "综合分依据")}<select id="board-basis"><option value="mixed">${t("Measured + estimated", "实测＋推算")}</option><option value="measured">${t("Measured only", "仅实测")}</option></select></label>
       <label id="board-repeat-option">${t("Repeat measurements", "同指标复测")}<select id="board-repeat"><option value="latest">${t("Latest report", "最新报告")}</option><option value="mean">${t("Mean across reports", "各报告等权平均")}</option></select></label>
       <label class="board-atlas-option">${t("Compare by", "比较指标")}<select id="board-atlas-sort"></select></label>
@@ -181,8 +181,8 @@
       <label class="board-fdb-option">${t("Rank by", "排名指标")}<select id="board-sort"></select></label>
       <a id="board-score-help" class="board-fdb-option" href="#fdb-method">${scoringHelp}</a>
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
-      <span id="board-count" role="status"></span>
-    </div>
+    </div></details>
+    <div id="board-count" role="status"></div>
     <details id="board-calculations" hidden>
       <summary>${t("Calculated results", "推算结果")}</summary>
       <div id="board-calculated-links" role="navigation" aria-label="${t("Calculated results by measure", "按指标查看推算结果")}"></div>
@@ -1072,8 +1072,8 @@
       const grouped = globalThis.groupAtlasVariants([...mainBoard.values()], shown);
       const count = find("board-count");
       const configurationCount = t(list.length + (list.length === 1 ? " scored record" : " scored records"), list.length + " 条计分记录");
-      count.textContent = t(grouped.length + (grouped.length === 1 ? " model version" : " model versions"),
-        grouped.length + " 个模型版本") + " · " + configurationCount;
+      count.textContent = t(grouped.length + (grouped.length === 1 ? " release family" : " release families"),
+        grouped.length + " 个发布系列") + " · " + configurationCount;
       const filters = [state.q.trim(), state.access === "all" ? "" : accessNames[state.access]].filter(Boolean);
       if (filters.length) {
         const summary = filters.join(" · ");
@@ -1787,6 +1787,14 @@
     readState();
     update();
   });
+  const compactOptions = matchMedia("(max-width: 730px)");
+  const setOptionsLayout = () => {
+    const query = new URLSearchParams(location.search);
+    document.getElementById("board-options-drawer").open = !compactOptions.matches ||
+      ["basis","measure","axis","ability","repeats"].some(key => query.has(key));
+  };
+  setOptionsLayout();
+  compactOptions.addEventListener("change",setOptionsLayout);
   readState();
   update();
   renderAtlasCommunity(data, ranking, [...atlasRows().values()]);
