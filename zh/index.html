@@ -11,8 +11,8 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../leaderboard.css?ui=3">
-  <link rel="stylesheet" href="../release.css?ui=3">
+  <link rel="stylesheet" href="../leaderboard.css?ui=4">
+  <link rel="stylesheet" href="../release.css?ui=4">
   <script src="../atlas-data.js" defer></script>
   <script src="../atlas-zh.js" defer></script>
   <script src="../atlas-conditions.js" defer></script>
@@ -22,11 +22,11 @@
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas-insights.js" defer></script>
-  <script src="../atlas.js?ui=3" defer></script>
-  <script src="../atlas-families.js" defer></script>
-  <script src="../atlas-compare.js?ui=3" defer></script>
-  <script src="../atlas-community.js?ui=3" defer></script>
-  <script src="../leaderboard.js?ui=3" defer></script>
+  <script src="../atlas.js?ui=4" defer></script>
+  <script src="../atlas-families.js?ui=4" defer></script>
+  <script src="../atlas-compare.js?ui=4" defer></script>
+  <script src="../atlas-community.js?ui=4" defer></script>
+  <script src="../leaderboard.js?ui=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -275,7 +275,9 @@
 </section>
 </div><section id="records" class="community-page" data-page="records" hidden><h1>研究记录</h1>
 <p>查阅发布模型、研究基线和特定配置的原始来源。</p><div class="community-controls"><label>记录类型<select id="record-track"><option value="research">全部研究记录</option><option value="all">全部记录</option></select></label><label>模型或配置<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>原报告的模型与设置</th><th>分类</th><th>来源</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
-<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">排名有多稳定？</h1><div id="reliability-body"></div></section>
+<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">排名有多稳定？</h1><div id="reliability-body">
+        <section id="weight-simulator" hidden aria-labelledby="weight-heading"><h2 id="weight-heading">能力权重会如何影响排名？</h2><p></p></section>
+      </div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>榜单动态</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
 <section id="support" class="community-page" data-page="support" hidden><h1>支持 Duplex Atlas</h1><div class="support-sections"><section><h2>贡献评测</h2><p>欢迎提交来源表、被测模型版本、评测口径和缺失的条件，也欢迎纠正模型身份。</p><a id="suggest-evidence" href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new" target="_blank" rel="noopener noreferrer">提交评测或纠错 ↗</a></section>
 <section><h2>捐赠</h2><p id="funding-state">暂未开通收款。开通后将在这里提供经核实的官方链接。</p></section>

@@ -157,7 +157,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
     const results=reportBase+"research/releases/"+data.revision;
     const basis=t("Default score · latest comparable measurement · ","默认综合分 · 同口径采用最新实测 · ")+data.revision;
     const nav=node("p");nav.className="insight-links";
-    nav.append(link(t("Validation study","验证研究"),paper),link(t("Input audit","输入审计"),results+".json"),
+    nav.append(link(t("Try different weights →","试算其他权重 →"),"#weight-simulator"),link(t("Validation study","验证研究"),paper),link(t("Input audit","输入审计"),results+".json"),
       link(t("Sensitivity results","敏感性结果"),results+"-sensitivity.json"),link(t("Screened pairs","候选映射"),results+"-screen.json"));
     research.append(node("p",basis),facts([
       [s.releases-s.coverageOnly+" / "+s.releases,t("Releases with performance points","有表现分的发布系列")],
@@ -225,70 +225,224 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
         document.createTextNode(" · "),link(t("Inspect the replication data →","查看复核数据 →"),results+"-sensitivity.json"));
       check.append(detail);
     }
-    const choice=heading(t("How do weights change the ranking?","能力权重会如何影响排名？"),
-      t("Try changing one weight. Atlas rescales all seven abilities to 100 points and reselects each series’ best tested configuration. The published ranking stays unchanged.",
-        "选择一项调整。试算会将权重重新分配至满分 100 分，为每个系列重选综合分最高的实测配置。主榜保持原样。"));
-    choice.id="weight-simulator";
-    const form=node("div"),result=node("div");
-    form.className="weight-controls";
-    const setting=node("select"),level=node("select"),description=node("p");
-    setting.id="weight-ability";level.id="weight-level";description.id="weight-outcome";
-    description.setAttribute("role","status");
-    for(const [labelText,select] of [[t("Change one factor","调整项目"),setting],[t("Relative weight or points","相对权重或分值"),level]]){
-      const label=node("label",labelText);label.append(select);form.append(label);
-    }
-    const axes={
-      dialogue:t("Dialogue quality","对话质量"),interrupt:t("Interruption handling","真实打断处理"),
-      continuation:t("False interruption resistance","抗误打断"),turn:t("Turn-taking","话轮切换"),
-      tools:t("Task execution","任务执行"),control:t("Initiative and control","交互主动性与控制"),
-      extensions:t("Multimodal and affect","多模态与情感"),credit:t("Direct evidence budget","实测背书总分")
-    };
-    for(const [key,title] of Object.entries(axes))setting.add(new Option(title,key));
-    const reset=node("button",t("Reset to published weights","恢复主榜权重"));
-    reset.type="button";reset.className="weight-reset";
-    form.append(reset);
-    const before=new Map(groups.map(g=>[g.id,g]));
-    const gridTitle=t("What-if ranking · all series","试算排名 · 全部系列");
-    function updateWeights(){
-      const changed=setting.value,amount=Number(level.value),policy=changed==="credit"?{points:amount}:{axis:changed,multiplier:amount};
-      const projected=atlasWeightScenario(ranking,rows,policy);
-      const moved=projected.filter(g=>before.get(g.id).rank!==g.rank).length;
-      const switched=projected.filter(g=>before.get(g.id).leader.id!==g.leader.id).length;
-      const top=projected.filter(g=>g.rank===1).map(g=>modelName(g.id)).join(" / ");
-      const share=changed==="credit"?t(amount+" points for direct evidence · "+(100-amount)+" for performance",amount+" 分实测背书 · "+(100-amount)+" 分表现"):
-        t(axes[changed]+" now carries "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"% of the total",
-          axes[changed]+"占总分的 "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"%");
-      description.textContent=t(share+". "+moved+" series change rank. "+switched+" change their representative configuration.",
-        share+"。"+moved+" 个系列名次变化，"+switched+" 个系列更换代表配置。");
-      const grid=dataGrid([t("Series","系列"),t("Published","主榜"),t("What-if","试算"),t("Shift","变化"),t("Score","综合分")],
-        projected.map(g=>{
-          const base=before.get(g.id),change=base.rank-g.rank;
-          const delta=node("span",change?(change>0?"↑ ":"↓ ")+Math.abs(change):"—");
-          delta.className=change>0?"rank-up":change<0?"rank-down":"";
-          const name=node("span",modelName(g.id));
-          const scores=score(base.leader.score)+" → "+score(g.leader.score);
-          const line=node("small",scores);line.className="mobile-weight-score";name.append(line);
-          if(base.leader.id!==g.leader.id)name.append(node("small",t("New representative","代表配置已变化")));
-          return [name,rank(base.rank),rank(g.rank),delta,scores];
-        }),gridTitle);
-      grid.classList.add("weight-table");
-      grid.querySelectorAll("tbody tr").forEach((row,i)=>{row.dataset.series=projected[i].id;});
-      const head=node("div");head.className="weight-leader";
-      head.append(node("small",t("WHAT-IF LEADER","试算榜首")),node("strong",top));
-      result.replaceChildren(head,grid);
-    }
-    function changeFactor(){
-      const budget=setting.value==="credit";
-      level.replaceChildren();
-      for(const value of budget?[0,5,10]:[0,0.5,1,2]){
-        const normal=value===(budget?5:1);
-        const label=(budget?value+t(" pts"," 分"):value+"×")+(normal?t(" · published"," · 主榜"):"");
-        level.add(new Option(label,String(value),normal,normal));
+    function renderTrial(){
+      const choice=byId("weight-simulator");
+      research.append(choice);
+      choice.hidden=false;
+      const form=node("div"),result=node("div");
+      form.className="weight-controls";
+      const setting=node("select"),level=node("select"),description=node("p");
+      setting.id="weight-ability";level.id="weight-level";description.id="weight-outcome";
+      description.setAttribute("role","status");
+      for(const [labelText,select] of [[t("Change one factor","调整项目"),setting],[t("Relative weight or points","相对权重或分值"),level]]){
+        const label=node("label",labelText);label.append(select);form.append(label);
       }
-      updateWeights();
+      const axes={
+        dialogue:t("Dialogue quality","对话质量"),interrupt:t("Interruption handling","真实打断处理"),
+        continuation:t("False interruption resistance","抗误打断"),turn:t("Turn-taking","话轮切换"),
+        tools:t("Task execution","任务执行"),control:t("Initiative and control","交互主动性与控制"),
+        extensions:t("Multimodal and affect","多模态与情感"),credit:t("Direct evidence budget","实测背书总分")
+      };
+      for(const [key,title] of Object.entries(axes))setting.add(new Option(title,key));
+      const reset=node("button",t("Reset weights","恢复权重"));
+      reset.type="button";reset.className="weight-reset";
+      const copy=node("button",t("Share trial","分享试算"));
+      copy.type="button";copy.id="weight-copy";
+      copy.title=t("Copy a link including the weight, search and trial filters.","复制包含权重、搜索和试算筛选的链接。");
+      const fallback=node("input");fallback.id="weight-url";fallback.type="url";
+      fallback.readOnly=true;fallback.hidden=true;
+      fallback.setAttribute("aria-label",t("Trial link","试算链接"));
+      const feedback=node("span");feedback.id="weight-feedback";feedback.setAttribute("role","status");
+      const tools=node("div");tools.className="weight-actions";tools.append(reset,copy);
+      form.append(tools);
+      const find=node("input"),view=node("select"),clear=node("button",t("Clear filters","清除筛选"));
+      find.type="search";find.id="weight-find";find.placeholder=t("Find a release","搜索发布系列");
+      find.setAttribute("aria-label",find.placeholder);
+      view.id="weight-view";view.setAttribute("aria-label",t("Filter trial results","筛选试算结果"));
+      view.add(new Option(t("All releases","全部系列"),"all"));
+      view.add(new Option(t("Rank changed","名次有变化"),"moved"));
+      view.add(new Option(t("Setting changed","代表配置有变化"),"switched"));
+      clear.type="button";clear.className="board-clear";
+      const filter=node("div");filter.className="weight-filter";
+      const count=node("output");count.id="weight-count";
+      filter.append(find,view,count,clear);
+      const intro=choice.querySelector("p"),detail=node("div");
+      detail.id="weight-detail";detail.hidden=true;
+      let basis,repeats,baseRows,before,pin="",projected=[],grid;
+      const changed=g=>before.get(g.id).leader.id!==g.leader.id;
+      const moved=g=>before.get(g.id).rank!==g.rank;
+      const searchIndex=new Map(groups.map(g=>[g.id,atlasSearch.index([g.name,g.nameZh,...g.members.map(r=>r.model.name)])]));
+      const settingName=model=>[model.name,(zh&&model.boardConfig?.labelZh)||model.boardConfig?.label].filter(Boolean).join(" · ");
+      const trialKeys=["weight","factor","wSeries","wFind","wView"];
+      function saveTrial(){
+        const url=new URL(location.href);
+        const params=new URLSearchParams({weight:setting.value,factor:level.value});
+        if(pin)params.set("wSeries",pin);
+        else if(find.value.trim())params.set("wFind",find.value.trim());
+        if(view.value!=="all")params.set("wView",view.value);
+        const share=new URL(url);
+        share.search=new URLSearchParams({basis,repeats,snapshot:data.revision,...Object.fromEntries(params)});
+        share.hash="weight-simulator";
+        fallback.value=share.href;
+        fallback.hidden=true;feedback.textContent="";
+        for(const key of trialKeys)url.searchParams.delete(key);
+        for(const [key,value] of params)url.searchParams.set(key,value);
+        url.hash=share.hash;
+        try{history.replaceState(history.state,"",url);}
+        catch(error){if(error.name!=="SecurityError")throw error;}
+        window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
+      }
+      copy.onclick=async()=>{
+        saveTrial();
+        try{
+          await navigator.clipboard.writeText(fallback.value);
+          feedback.textContent=t("Trial link copied, including filters.","已复制试算链接，含当前筛选。");
+        }catch{
+          fallback.hidden=false;fallback.focus();fallback.select();
+          feedback.textContent=t("Copy the selected trial link.","链接已选中，可手动复制。");
+        }
+      };
+      function explainTrial(g){
+        const base=before.get(g.id),original=base.leader;
+        const fixed=g.members.find(r=>r.id===original.id);
+        const line=node("div");line.className="weight-detail-top";
+        const heading=node("h3",modelName(g.id));
+        heading.tabIndex=-1;
+        line.append(heading,node("strong",rank(base.rank)+" → "+rank(g.rank)));
+        const facts=node("div");facts.className="weight-comparison";
+        const stages=[
+          [t("Original","原权重"),original],
+          [t("New weights · same setting","新权重 · 原配置"),fixed]
+        ];
+        if(changed(g))stages.push([t("New weights · new setting","新权重 · 新配置"),g.leader]);
+        for(const [label,row] of stages){
+          const tile=node("div");tile.dataset.record=row.id;
+          tile.append(node("small",label),node("strong",score(row.score)),node("span",settingName(row.model)));
+          facts.append(tile);
+        }
+        const caption=node("p");
+        if(changed(g)){
+          caption.textContent=score(fixed.score)===score(g.leader.score)
+            ?t("The settings tie at one decimal. Full scores, then record IDs, determine the displayed setting.",
+              "新旧配置按一位小数显示并列。先按未舍入分数、再按记录 ID 确定代表配置。")
+            :t("The trial rank uses the new representative. The middle value isolates the effect of the weight change.",
+              "试算名次采用新配置。中间一项固定原配置，单独显示权重变化的影响。");
+          const params=new URLSearchParams({versus:original.id+","+g.leader.id,basis,repeats,revision:data.revision});
+          caption.append(" ",link(t("Compare original evidence →","核查两种配置的原始证据 →"),"?"+params+"#leaderboard"));
+        }else{
+          caption.textContent=t("The same setting leads this release under both weights.","两套权重使用同一代表配置。");
+          const params=new URLSearchParams({example:original.id,basis,repeats,revision:data.revision});
+          caption.append(" ",link(t("See original score inputs →","核查原分数输入 →"),"?"+params+"#score-example"));
+        }
+        detail.replaceChildren(line,facts,caption);
+      }
+      function filterTrial(){
+        const matches=atlasSearch.compile(find.value),token=atlasSearch.versionKey(find.value);
+        const exact=/\d/.test(token)?projected.filter(g=>[g.name,g.nameZh].some(name=>name && atlasSearch.versionKey(name)===token)):[];
+        const selected=pin || (exact.length===1 && exact[0].id);
+        const results=projected.filter(g=>(selected?g.id===selected:matches(searchIndex.get(g.id))) &&
+          (view.value==="all" || (view.value==="moved"?moved(g):changed(g))));
+        const shown=new Set(results.map(g=>g.id));
+        for(const row of grid.querySelectorAll("tbody tr"))row.hidden=!shown.has(row.dataset.series);
+        grid.hidden=results.length<2;
+        grid.scrollTop=grid.scrollLeft=0;
+        detail.hidden=results.length>1;
+        if(results.length===1)explainTrial(results[0]);
+        else if(!results.length)detail.replaceChildren(node("p",t("No matching release in this trial. Clear filters to keep the current weights.",
+          "此次试算没有匹配的系列。清除筛选可保留当前权重。")));
+        else detail.replaceChildren();
+        count.textContent=results.length+" / "+projected.length;
+        clear.hidden=!pin&&!find.value&&view.value==="all";
+        result.querySelector(".weight-leader").hidden=!!(pin||find.value||view.value!=="all");
+      }
+      function chooseSeries(id){
+        pin=id;find.value=modelName(id);view.value="all";
+        filterTrial();saveTrial();
+        detail.querySelector("h3").focus({preventScroll:true});
+        detail.scrollIntoView({behavior:"instant",block:"nearest"});
+      }
+      function drawWeights(){
+        const axis=setting.value,amount=Number(level.value);
+        const policy=axis==="credit"?{points:amount,basis,repeats}:{axis,multiplier:amount};
+        projected=atlasWeightScenario(ranking,baseRows,policy);
+        const movedCount=projected.filter(moved).length,switchCount=projected.filter(changed).length;
+        const top=projected.filter(g=>g.rank===1).map(g=>modelName(g.id)).join(" / ");
+        const share=axis==="credit"?t(amount+" evidence points · "+(100-amount)+" performance points",amount+" 分实测背书 · "+(100-amount)+" 分表现"):
+          t(axes[axis]+" carries "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"% of the total",
+            axes[axis]+"占总分的 "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"%");
+        description.textContent=t(share+". Across all releases, "+movedCount+" change rank and "+switchCount+" change setting.",
+          share+"。全榜 "+movedCount+" 个系列名次变化，"+switchCount+" 个更换代表配置。");
+        view.options[1].text=t("Rank changed","名次有变化")+" · "+movedCount;
+        view.options[2].text=t("Setting changed","代表配置有变化")+" · "+switchCount;
+        grid=dataGrid([t("Release · select to inspect","系列 · 点开看配置"),t("Base","原名次"),t("Trial","试算"),t("Shift","变化"),t("Score","综合分")],
+          projected.map(g=>{
+            const base=before.get(g.id),change=base.rank-g.rank;
+            const delta=node("span",change?(change>0?"↑ ":"↓ ")+Math.abs(change):"—");
+            delta.className=change>0?"rank-up":change<0?"rank-down":"";
+            const name=node("button",modelName(g.id));name.type="button";name.className="weight-open";
+            name.onclick=()=>chooseSeries(g.id);
+            const scores=score(base.leader.score)+" → "+score(g.leader.score);
+            const line=node("small",scores);line.className="mobile-weight-score";name.append(line);
+            if(changed(g)){
+              const flag=node("small",t("Changed setting","已换配置"));flag.className="weight-switched";name.append(flag);
+            }
+            return [name,rank(base.rank),rank(g.rank),delta,scores];
+          }),t("What-if ranking · original and trial ranks","试算排名 · 原名次和试算名次"));
+        grid.classList.add("weight-table");
+        grid.querySelectorAll("tbody tr").forEach((row,i)=>{row.dataset.series=projected[i].id;});
+        const head=node("div");head.className="weight-leader";
+        head.append(node("small",t("WHAT-IF LEADER","试算榜首")),node("strong",top));
+        result.replaceChildren(head,grid);
+        filterTrial();
+      }
+      function changeFactor(requested){
+        const budget=setting.value==="credit";
+        level.parentElement.firstChild.nodeValue=budget?t("Points","背书分值"):t("Weight","相对权重");
+        const values=budget?[0,5,10,15]:[0,0.5,1,2];
+        level.replaceChildren();
+        for(const value of values){
+          const normal=value===(budget?5:1);
+          const label=(budget?value+t(" pts"," 分"):value+"×")+(normal?t(" · base"," · 原权重"):"");
+          level.add(new Option(label,String(value),normal,normal));
+        }
+        if(values.map(String).includes(requested))level.value=requested;
+      }
+      function restoreTrial(){
+        const params=new URLSearchParams(location.search);
+        basis=params.get("basis")==="measured"?"measured":"mixed";
+        repeats=params.get("repeats")==="mean"?"mean":"latest";
+        baseRows=basis==="mixed"&&repeats==="latest"?rows:ranking.atlasBoard(basis,repeats);
+        before=new Map(groupAtlasVariants(baseRows,baseRows).map(g=>[g.id,g]));
+        const scope=[basis==="mixed"?t("Measured + estimated","实测＋推算"):t("Measured only","仅实测"),
+          repeats==="latest"?t("Latest report","采用最新复测"):t("Report mean","复测取平均"),data.revision];
+        intro.textContent=scope.join(" · ")+t(". Try one change across all releases. Rankings on the main board stay unchanged.",
+          "。每次改一项权重，在全榜重选代表配置。试算不改变主榜。");
+        if(params.has("snapshot")&&params.get("snapshot")!==data.revision)intro.prepend(t("Data updated since sharing. ","分享后数据已更新。"));
+        setting.value=Object.hasOwn(axes,params.get("weight"))?params.get("weight"):"dialogue";
+        changeFactor(params.get("factor"));
+        if((params.has("weight") && params.get("weight")!==setting.value) ||
+          (params.has("factor") && params.get("factor")!==level.value)){
+          changeFactor();
+          intro.prepend(t("Unsupported trial link. Showing the original weights. ","链接含不支持的试算条件，已恢复原权重。"));
+        }
+        pin=params.get("wSeries")||"";
+        find.value=pin?modelName(pin):params.get("wFind")||"";
+        view.value=["moved","switched"].includes(params.get("wView"))?params.get("wView"):"all";
+        feedback.textContent="";fallback.hidden=true;
+        drawWeights();
+      }
+      setting.onchange=reset.onclick=()=>{changeFactor();drawWeights();saveTrial();};
+      level.onchange=()=>{drawWeights();saveTrial();};
+      find.oninput=()=>{pin="";filterTrial();saveTrial();};
+      view.onchange=()=>{filterTrial();saveTrial();};
+      clear.onclick=()=>{find.value="";view.value="all";pin="";filterTrial();saveTrial();find.focus({preventScroll:true});};
+      choice.append(form,fallback,feedback,description,filter,detail,result);
+      restoreTrial();
+      window.addEventListener("hashchange",()=>{
+        if(["#weight-simulator","#reliability","#replication-results"].includes(location.hash))restoreTrial();
+      });
     }
-    setting.onchange=changeFactor;level.onchange=updateWeights;reset.onclick=changeFactor;
-    choice.append(form,description,result);changeFactor();
+    renderTrial();
     const source=heading(t("What if one source disappeared?","如果移除一组来源会怎样？"),
       t("The test removes one publication or project at a time, including repeated citations, and recomputes the direct-only ranking. "+s.affectScore+" groups change at least one score or the set of ranked releases. The table lists every removal that changes first place.",
         "每次移除一篇论文或一个项目及其重复引用，重新计算仅实测榜。共 "+s.affectScore+" 组来源会改变至少一项分数或上榜范围。下表列出所有会改变榜首的情况。"));

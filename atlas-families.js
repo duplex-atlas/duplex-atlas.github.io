@@ -167,14 +167,27 @@ globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSort
   return visibleSortedRows.filter(row => byRow.get(row.id)?.representative?.id === row.id).map(row => byRow.get(row.id));
 };
 
+// Apply all requirements to one record *before* choosing a representative.
+// A result of zero is still a measurement. No other size, thinking level or
+// experimental setup can fill a gap in this record.
+globalThis.atlasMeetsNeeds = function atlasMeetsNeeds(row, keys, proof) {
+  return keys.every(key => {
+    const ability = row.abilities[key];
+    if (!ability) return false;
+    if (proof === "direct") return ability.measuredEvidence.length > 0;
+    if (!ability.inputs.length) return false;
+    return proof === "scored" || (proof === "measured" && ability.inputs.every(input => input.kind === "observed"));
+  });
+};
+
 // Recompute every underlying record and select one representative per series.
 // This is a what-if analysis. Never mutate the published board or save it as a score.
 globalThis.atlasWeightScenario = function atlasWeightScenario(engine,rows,policy) {
   const axes=engine.boardScoreAxes;
   let projection;
   if(Object.hasOwn(policy,"points")){
-    if(![0,5,10].includes(policy.points))throw Error("Unsupported evidence budget");
-    projection=engine.atlasCreditSensitivity(policy.points,"mixed","latest");
+    if(![0,5,10,15].includes(policy.points))throw Error("Unsupported evidence budget");
+    projection=engine.atlasCreditSensitivity(policy.points,policy.basis||"mixed",policy.repeats||"latest");
   }else{
     const {axis,multiplier}=policy;
     if(!axes.includes(axis)||![0,0.5,1,2].includes(multiplier))throw Error("Unsupported ability weight");

@@ -11,15 +11,19 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 | 入口 | 可以查看什么 |
 | --- | --- |
 | [综合榜](https://duplex-atlas.github.io/zh/) | 筛选开放方式，或用 `AmphionLive9B`、`百聆` 等名称搜索。点系列名可展开配置，手机点「详情」查看全部能力和延迟。按能力排序时保留当前指标，名次仍是全榜综合名次。 |
+| [必备能力多选](https://duplex-atlas.github.io/zh/?access=open&needs=interrupt,continuation,tools#leaderboard) | 点「能力多选」要求**同一配置**同时满足多项条件。数字显示加选某项后剩余的系列数。默认每项至少有一个行为计入表现分，该项不含推算，实测零分也算。可切换到允许推算，或放宽到有实测背书即可。 |
 | [按能力选型](https://duplex-atlas.github.io/zh/?column=control&evidence=measured#leaderboard) · [按实验查](https://duplex-atlas.github.io/zh/?axis=control&measure=duplexActions%2FdaAffirmativeI#leaderboard) | 选一列排序后，可按当前展示配置区分实测表现分、含推算、仅背书和暂无分数。切到「按实验查」可核对某个原始指标。若该项没有匹配值，页面会列出同一能力下有实测的其他指标。 |
-| [尺寸和受测设置](https://duplex-atlas.github.io/zh/?record=amphion-live-1-0#records) | 搜 `9B` 会排除 `29B`。系列记录页可打开各配置的复算明细，或与主榜代表直接对比。名次属于系列，研究专用设置只在档案中展示。 |
-| [分享视图与下载 CSV](https://duplex-atlas.github.io/zh/?column=control&access=open#leaderboard) | 「分享 / CSV」生成的链接保留搜索词、筛选、排序、计分选项和勾选配置。链接展示最新数据，版本变化时会提示。CSV 保留下载当时的展示行、配置 ID、证据类型、全榜名次和以秒为单位的计时口径，展开的子行不重复导出。按延迟排序时，同一文件内按计时组分别列出。 |
-| [复算分数](https://duplex-atlas.github.io/zh/?example=qaudio#score-example) | 先选系列，再选受测配置。逐项查看表现分、实测背书和计入综合分的分值。点能力名能回查原始证据。横线表示缺项，实测为零显示 0，总分使用未舍入数值计算。 |
-| [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.12.3#leaderboard) | 勾选第一行，点「查找模型」选择另一行，点「对比」直达同报告实测、跨报告同指标或逐项行为。分享链接保留受测配置与计分选项。 |
+| [尺寸和受测设置](https://duplex-atlas.github.io/zh/?record=amphion-live-1-0#records) | 搜 `9B` 会排除 `29B`。输入 [GPT-Realtime-2](https://duplex-atlas.github.io/zh/?q=GPT-Realtime-2#leaderboard) 等完整版本名，优先显示该版本，点「展开相关结果」可扩大搜索范围。系列记录页可打开各配置的复算明细，或与主榜代表直接对比。名次属于系列，研究专用设置只在档案中展示。 |
+| [分享视图与下载 CSV](https://duplex-atlas.github.io/zh/?column=control&access=open#leaderboard) | 「分享 / CSV」生成的链接保留搜索词、筛选、排序、计分选项和勾选配置。链接展示最新数据，版本变化时会提示。CSV 保留下载当时的展示行、配置 ID、必备能力、证据类型、全榜名次对应的代表配置和分数，以及以秒为单位的计时口径，展开的子行不重复导出。按延迟排序时，同一文件内按计时组分别列出。 |
+| [复算分数](https://duplex-atlas.github.io/zh/?example=qaudio#score-example) | 先选系列，再选受测配置。逐项查看表现分、实测背书和计入综合分的分值。点能力名能回查原始证据。横线表示缺项，实测为零显示 0，总分使用未舍入数值计算。[GPT-Live-1](https://duplex-atlas.github.io/zh/?example=gptlive-openmoss#score-example) 还列出待核实配置的实验及已登记为仅供查阅的实验。 |
+| [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.12.3#leaderboard) | 勾选第一行，点「查找模型」选择另一行，点「对比」直达同报告实测、跨报告同指标或逐项行为。分享链接保留受测配置、计分选项和当前证据视图。 |
+| [核对可比条件](https://duplex-atlas.github.io/zh/?versus=gem31,rt21&vsView=joint&vsStatus=matched#leaderboard) | 点「协议匹配」仅看同一实验、同一指标且已核实可比条件的实测。其他结果旁会列出限制、条件差异或缺少的证据。可以只看计时或指定实验，点数值查原始结果，浏览器返回时恢复对比。 |
 | [仅实测](https://duplex-atlas.github.io/zh/?basis=measured#leaderboard) · [含推算的系列](https://duplex-atlas.github.io/zh/?coverage=estimated#leaderboard) | 区分实测表现、推算值、未知项和一次性实测背书。 |
-| [可靠性](https://duplex-atlas.github.io/zh/#reliability) | 试算权重、比较新旧名次，查看少报一项行为或移除一份研究对榜单的影响。 |
+| [权重试算](https://duplex-atlas.github.io/zh/?weight=tools&factor=2&wView=switched#weight-simulator) · [可靠性](https://duplex-atlas.github.io/zh/#reliability) | 沿用当前计分依据和复测方式，每次调整一项权重，在全榜试算。可搜索系列或只看名次、代表配置变化的系列。点击名称查看原分、同一配置按新权重的分数和新代表配置的分数。「分享试算」保留试算条件和搜索词。试算不改变主榜。 |
 | [作者原表](https://duplex-atlas.github.io/zh/#published) · [研究记录](https://duplex-atlas.github.io/zh/#records) | 查找公开结果与研究条件。可复制单表链接，或在 GitHub 打开预填了表名、作者原文链接和数据版本的纠错草稿。由你检查后决定是否提交。请只提供公开资料。 |
 | [榜单动态](https://duplex-atlas.github.io/zh/#news) · [分数变化](https://duplex-atlas.github.io/zh/?change=score#news) · [完整变化表](reviews/2026.12.12.3-rank-changes.csv) | 搜索本次更新，分别查看新上榜、分数变化和仅名次变化的系列，点击模型名直达对应系列。 |
+
+多选必备能力时先筛选配置，再从同系列中选出满足全部条件的最高分配置。例如本版 [Qwen3.5-Omni Realtime](https://duplex-atlas.github.io/zh/?series=q35FlashRealtime&needs=interrupt,tools#leaderboard) 的实测打断表现分来自 Flash，任务执行表现分来自 Plus，没有单一配置同时达标。按「Atlas 综合分」对当前展示的分数排序，按「名次」对系列全榜名次排序。无匹配结果时可预览只放宽一项条件的影响。
 
 同一发布系列在主表占一行。按未舍入综合分选出得分最高的合格配置，**整行数据都取自该配置**。35 个系列可展开查看其余配置。不同代际保留各自的名次。筛选后保留全榜名次，匹配条件的配置可能与全榜代表不同。只有模型资料、没有合格评测的版本不上榜。48 个系列有表现项输入（含实测零值），另有 [24 个系列只有实测背书](https://duplex-atlas.github.io/zh/?coverage=credit#leaderboard)。
 

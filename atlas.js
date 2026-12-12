@@ -24,7 +24,7 @@ globalThis.atlasSearch = (() => {
     return text=>tests.every(test=>test(text));
   };
   const matches=(text,query)=>compile(query)(text);
-  return {index, matches, compile, test:(values,query)=>matches(index(values),query)};
+  return {index, matches, compile, versionKey:value=>normalize(value).replaceAll(" ",""), test:(values,query)=>matches(index(values),query)};
 })();
 
 (() => {
@@ -245,14 +245,14 @@ globalThis.atlasSearch = (() => {
   // Preserve the originating board on internal drill-down links, including
   // selections made after a table was rendered. Never decorate external URLs,
   // language switches, corrections or standalone table / comparison permalinks.
-  const boardKeys=["board","access","q","series","basis","repeats","coverage","evidence","density",
+  const boardKeys=["board","access","q","series","basis","repeats","coverage","evidence","density","needs","proof","related",
     "column","direction","sort","scope","axis","axisRun","measure","ability","snapshot","pick"];
   function retainBoard(event){
     const link=event.target.closest("a[href]");
     if(!link || link.target || link.id==="language-switch" || link.getAttribute("href").startsWith("#"))return;
     const target=new URL(link.href);
     if(target.origin!==location.origin || target.pathname!==location.pathname ||
-      !["#explore","#compare","#published","#records","#score-example","#library"].includes(target.hash))return;
+      !["#explore","#compare","#published","#records","#score-example","#library","#weight-simulator"].includes(target.hash))return;
     const current=new URLSearchParams(location.search);
     for(const key of boardKeys){
       const value=key==="pick"?current.get("pick")||current.get("versus"):current.get(key);
@@ -267,12 +267,12 @@ globalThis.atlasSearch = (() => {
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    "score-example":"methodology", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    "score-example":"methodology", "weight-simulator":"reliability", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["score-example","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["score-example","weight-simulator","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
 
   const toggleNav=byId("nav-toggle"), nav=byId("site-nav");
@@ -298,7 +298,7 @@ globalThis.atlasSearch = (() => {
     if (page === "leaderboard" && hash) {
       const clean = new URL(location.href);
       if(clean.searchParams.has("example") && !clean.searchParams.has("versus"))clean.searchParams.delete("revision");
-      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordTrack","recordsQuery","change","example","profile","profiles","libAccess","rows","findReport","chartAccess","chartModel","highlight"]) clean.searchParams.delete(key);
+      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordTrack","recordsQuery","change","example","profile","profiles","libAccess","rows","findReport","chartAccess","chartModel","highlight","weight","factor","wSeries","wView","wFind"]) clean.searchParams.delete(key);
       if (clean.href !== location.href) history.replaceState(null, "", clean);
     }
     for (const section of document.querySelectorAll("main section[data-page]")) {

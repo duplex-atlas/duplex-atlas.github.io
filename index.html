@@ -11,8 +11,8 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./leaderboard.css?ui=3">
-  <link rel="stylesheet" href="./release.css?ui=3">
+  <link rel="stylesheet" href="./leaderboard.css?ui=4">
+  <link rel="stylesheet" href="./release.css?ui=4">
   <script src="./atlas-data.js" defer></script>
   <script src="./atlas-conditions.js" defer></script>
   <script src="./atlas-ranking.js" defer></script>
@@ -21,11 +21,11 @@
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas-insights.js" defer></script>
-  <script src="./atlas.js?ui=3" defer></script>
-  <script src="./atlas-families.js" defer></script>
-  <script src="./atlas-compare.js?ui=3" defer></script>
-  <script src="./atlas-community.js?ui=3" defer></script>
-  <script src="./leaderboard.js?ui=3" defer></script>
+  <script src="./atlas.js?ui=4" defer></script>
+  <script src="./atlas-families.js?ui=4" defer></script>
+  <script src="./atlas-compare.js?ui=4" defer></script>
+  <script src="./atlas-community.js?ui=4" defer></script>
+  <script src="./leaderboard.js?ui=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
@@ -274,7 +274,9 @@
 </section>
 </div><section id="records" class="community-page" data-page="records" hidden><h1>Research records</h1>
 <p>Inspect release records, research baselines and study-specific setups. Every entry links back to its evidence.</p><div class="community-controls"><label>Record type<select id="record-track"><option value="research">All research records</option><option value="all">All records</option></select></label><label>Model or configuration<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>Reported model and setup</th><th>Classification</th><th>Evidence</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
-<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">How stable is the ranking?</h1><div id="reliability-body"></div></section>
+<section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">How stable is the ranking?</h1><div id="reliability-body">
+        <section id="weight-simulator" hidden aria-labelledby="weight-heading"><h2 id="weight-heading">How do weights change the ranking?</h2><p></p></section>
+      </div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
 <section id="support" class="community-page" data-page="support" hidden><h1>Support Duplex Atlas</h1><div class="support-sections"><section><h2>Contribute evidence</h2><p>Send the source table, tested release, protocol and any missing conditions. Corrections to model identities are welcome.</p><a id="suggest-evidence" href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new" target="_blank" rel="noopener noreferrer">Submit evidence or a correction ↗</a></section>
 <section><h2>Donations</h2><p id="funding-state">Donations are currently closed. A verified payment link will appear here when available.</p></section>

@@ -53,7 +53,7 @@ async function main() {
     const nav=async (url,lang,hash,table)=>{const r=await cdp("Page.navigate",{url:new URL(url,base).href});assert.ok(!r.errorText,r.errorText);await route(lang,hash,table);};
     const switchLang=async (lang,hash,table)=>{await ev("document.querySelector('#language-switch').click()");await route(lang,hash,table);};
     const root=path.resolve(__dirname,"..");
-    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-insights"]) require(path.join(root,file+".js"));
+    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-compare","atlas-insights"]) require(path.join(root,file+".js"));
     const db=globalThis.DUPLEX_ATLAS, engine=globalThis.buildAtlasRanking(db,globalThis.buildAtlasEstimates(db));
 
     const size=(width,height=900)=>cdp("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
@@ -142,7 +142,29 @@ async function main() {
       await click("#board-evidence .evidence-back");
       assert.ok(await has("#board-evidence[open] .score-ledger"));
       await click("#board-evidence .board-close");
-      console.log(lang+": "+examples.length+" worked examples verified, including missing and measured-zero inputs.");
+      const model="gptlive";
+      const assigned=new Set(db.boardConfigurations.filter(c=>c.modelId===model).flatMap(c=>c.runIds));
+      const outside=db.runs.filter(run=>{
+        const row=run.rows.find(r=>r.model===model);
+        return row && !assigned.has(run.id) && (db.boardEvidenceOnlyRuns?.[model]?.includes(run.id) ||
+          run.metrics.some((k,i)=>Number.isFinite(row.values[i]) && engine.endorsementAxes.has(run.family+"/"+k)));
+      });
+      await set("#example-release",model);
+      const entries=await ev("Array.from(document.querySelectorAll('#score-example [data-unassigned]'),a=>[a.dataset.unassigned,a.href])");
+      assert.deepEqual(entries.map(([id])=>id).sort(),outside.map(r=>r.id).sort());
+      for(const [id,href] of entries){
+        const url=new URL(href);
+        assert.equal(url.searchParams.get("run"),id);
+        assert.equal(url.searchParams.get("highlight"),model);
+        assert.ok(runIndex.get(id).metrics.includes(url.searchParams.get("metric")));
+      }
+      if(entries.length){
+        await click("#score-example .registration-note summary");await widthOK();
+        await click("#score-example [data-unassigned]");
+        await route(lang,"#explore");
+        assert.ok(await has("tr.finder-target"));
+      }
+      console.log(lang+": "+examples.length+" examples and "+entries.length+" unassigned and reference experiments verified.");
     }
     async function checkChangeLog(){
       const changes=atlasInsights.changes;
@@ -232,6 +254,10 @@ async function main() {
         assert.equal(cells.length,head.length);
         assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
         assert.equal(cells.at(-1),db.revision);
+        const owner=groupAtlasVariants(local,local).find(g=>g.members.some(member=>member.id===id));
+        assert.deepEqual(cells.slice(offset+7,offset+11),[link.searchParams.get("needs")||"",
+          link.searchParams.has("needs")?link.searchParams.get("proof")||"measured":"",
+          owner.leader.id,owner.leader.score.toFixed(1)]);
         engine.boardScoreAxes.forEach((key,j)=>{
           const a=row.abilities[key],start=10+4*j;
           assert.equal(cells[start],Number.isFinite(a.score)?a.score.toFixed(1):"");
@@ -250,6 +276,300 @@ async function main() {
       return link;
     }
 
+    function checkRequirementRules(){
+      const axes=engine.boardScoreAxes;
+      let checks=0;
+      for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
+        const board=engine.atlasBoard(basis,repeats),ranked=groupAtlasVariants(board,board);
+        for(const {members} of ranked)for(const row of members){
+          const masks={measured:0,scored:0,direct:0};
+          axes.forEach((key,i)=>{
+            const a=row.abilities[key],bit=1<<i;
+            if(a.coverageCredit>0)masks.direct|=bit;
+            if(a.coveredScenarios>0){
+              masks.scored|=bit;
+              if(!a.inputs.some(input=>input.kind==="estimated"))masks.measured|=bit;
+            }
+          });
+          for(let mask=1;mask<(1<<axes.length);mask++){
+            const needed=axes.filter((_,i)=>mask&(1<<i));
+            for(const [proof,bits] of Object.entries(masks)){
+              assert.equal(atlasMeetsNeeds(row,needed,proof),(bits&mask)===mask,row.id+" "+proof+" "+mask);
+              checks++;
+            }
+          }
+        }
+      }
+      const zero={abilities:{example:{inputs:[{kind:"observed",value:0}],measuredEvidence:[{}]}}};
+      assert.ok(atlasMeetsNeeds(zero,["example"],"measured"));
+      console.log(checks+" same-setting requirement checks across all nonempty subsets and four scoring views.");
+    }
+    checkRequirementRules();
+    const runIndex=new Map(db.runs.map(run=>[run.id,run]));
+    const releasesByRecord=new Map(groupAtlasVariants(local,local).flatMap(g=>g.members.map(r=>[r.id,r])));
+    function verifyProtocolPairs(){
+      const catalogue=new Map();
+      for(const row of releasesByRecord.values()){
+        const seen=new Map();
+        for(const item of Object.values(row.model.evidence).flat()){
+          const run=runIndex.get(item.runId),index=run.metrics.indexOf(item.metricId);
+          const source=run.rows.find(r=>r.model===row.model.id);
+          if(!source || source.citedFromRun || index<0 || !Number.isFinite(source.values[index]))continue;
+          assert.equal(item.value,source.values[index]);
+          seen.set(run.id+"/"+item.metricId,source.values[index]);
+        }
+        catalogue.set(row.id,seen);
+      }
+      let checks=0,pairs=0;
+      for(const [a,left] of catalogue)for(const [b,right] of catalogue){
+        if(a>=b)continue;
+        const x=releasesByRecord.get(a),y=releasesByRecord.get(b);
+        const common=x.model.id===y.model.id?[]:[...left.keys()].filter(k=>right.has(k));
+        if(!common.length)continue;
+        const result=atlasPairEvidence([x,y],runIndex,db.metrics,false);
+        assert.deepEqual(result.common.map(item=>item.key).sort(),common.sort());
+        for(const item of result.common){
+          assert.deepEqual(item.values,[left.get(item.key),right.get(item.key)]);
+          const verdict=atlasConditions.compare(item.run,item.metricId,x.model.id,y.model.id);
+          assert.deepEqual(item.verdict,verdict);
+          if(verdict.status==="matched"&&item.timing){
+            const cohort=id=>atlasConditions.timingGroup(item.run,id,item.metricId);
+            assert.ok(cohort(x.model.id));
+            assert.equal(cohort(x.model.id),cohort(y.model.id));
+          }
+          checks++;
+        }
+        pairs++;
+      }
+      console.log(checks+" protocol checks for "+pairs+" pairs of settings with shared original data.");
+    }
+    verifyProtocolPairs();
+    async function checkTrialSharing(prefix,lang){
+      const anchor="#weight-simulator";
+      const readRanks=()=>ev("Array.from(document.querySelectorAll('.weight-table tbody tr'),r=>[r.dataset.series,+r.cells[1].textContent.slice(1),+r.cells[2].textContent.slice(1),r.cells[4].textContent])");
+      const share=async()=>{
+        await click("#weight-copy");
+        return new URL(await ev("document.getElementById('weight-url').value"));
+      };
+      const state=async()=>ev("[document.getElementById('weight-ability').value,document.getElementById('weight-level').value,document.getElementById('weight-view').value,document.getElementById('weight-find').value]");
+      const firstPolicy=atlasWeightScenario(engine,local,{axis:"tools",multiplier:2});
+      const before=new Map(groupAtlasVariants(local,local).map(g=>[g.id,g]));
+      const switches=firstPolicy.filter(g=>g.leader.id!==before.get(g.id).leader.id);
+      await nav(prefix+"?weight=tools&factor=2&wView=switched"+anchor,lang,anchor);
+      assert.deepEqual(await state(),["tools","2","switched",""]);
+      await poll(()=>ev("Math.abs(document.querySelector('#weight-simulator').getBoundingClientRect().top)<115"),"trial anchor");
+      assert.equal(await count(".weight-table tr[data-series]:not([hidden])"),switches.length);
+      for(const series of switches){
+        const old=before.get(series.id).leader,fixed=series.members.find(row=>row.id===old.id);
+        await click('.weight-table [data-series="'+series.id+'"] button');
+        const trace=await ev("Array.from(document.querySelectorAll('.weight-comparison>div'),e=>[e.dataset.record,e.querySelector('strong').textContent])");
+        assert.deepEqual(trace,[old,fixed,series.leader].map(r=>[r.id,r.score.toFixed(1)]));
+        assert.ok(await has("#weight-detail a[href*='versus']"));
+        await widthOK();
+        if(switches[0]===series){
+          const url=await share();
+          assert.equal(url.searchParams.get("wSeries"),series.id);
+          assert.equal(url.searchParams.get("snapshot"),db.revision);
+          await nav(url.href,lang,anchor);
+          await switchLang(lang==="en"?"zh-CN":"en",anchor);
+          assert.deepEqual(await ev("Array.from(document.querySelectorAll('.weight-comparison>div'),e=>e.dataset.record)"),[old.id,old.id,series.leader.id]);
+          await switchLang(lang,anchor);
+        }
+        await click(".weight-filter .board-clear");
+      }
+      await input("#weight-find","GPT-Realtime-2");
+      assert.equal(await count("#weight-detail [data-record=rt2]"),2);
+      const terms="AmphionLive";
+      await input("#weight-find",terms);
+      assert.ok(await has("#weight-detail"));
+      await click(".weight-filter .board-clear");
+      for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
+        const params=new URLSearchParams({basis,repeats,weight:"credit",factor:"0",q:"not-a-trial-filter",pick:"qaudio,gem31"});
+        await nav(prefix+"?"+params+anchor,lang,anchor);
+        const board=engine.atlasBoard(basis,repeats);
+        const original=new Map(groupAtlasVariants(board,board).map(g=>[g.id,g]));
+        const start=await state();
+        assert.deepEqual(start,["credit","0","all",""]);
+        for(const budget of [0,5,10,15]){
+          await set("#weight-level",String(budget));
+          const credits=engine.atlasCreditSensitivity(budget,basis,repeats);
+          const items=groupAtlasVariants(credits,credits).sort((a,b)=>b.leader.score-a.leader.score||a.id.localeCompare(b.id,"en"));
+          assert.deepEqual(await readRanks(),items.map(g=>{
+            const base=original.get(g.id);
+            return [g.id,base.rank,g.rank,base.leader.score.toFixed(1)+" → "+g.leader.score.toFixed(1)];
+          }));
+        }
+        const link=await share();
+        assert.equal(link.searchParams.get("basis"),basis);
+        assert.equal(link.searchParams.get("repeats"),repeats);
+        assert.equal(link.searchParams.get("factor"),"15");
+        assert.ok(!link.searchParams.has("q")&&!link.searchParams.has("pick"));
+        await click(".weight-reset");
+        assert.ok((await readRanks()).every(([,a,b])=>a===b));
+      }
+      await nav(prefix+"?weight=__proto__&factor=99&wView=other&wSeries=unknown&snapshot=older"+anchor,lang,anchor);
+      assert.deepEqual(await state(),["dialogue","1","all","unknown"]);
+      assert.ok(await has("#weight-detail"));
+      assert.equal(await count(".weight-comparison>div"),0);
+      await click(".weight-filter .board-clear");
+      await widthOK();
+      console.log(lang+": trial scope, fixed-setting score, changed representatives and bilingual links checked.");
+    }
+    async function checkPairFilters(prefix,lang){
+      const joint=".joint-grid [data-joint]:not([hidden])";
+      const keys=()=>ev("Array.from(document.querySelectorAll('"+joint+"'),el=>el.dataset.joint).sort()");
+      const copied=async()=>new URL(await ev("document.querySelector('.versus-url').value"));
+      const back="#release-comparison .board-dialog-head .board-clear";
+      const pair=async(a,b,extra="")=>{
+        await nav(prefix+"?versus="+a+","+b+extra+"#leaderboard",lang,"#leaderboard");
+        await poll(()=>has("#release-comparison[open]"),"pair dialog");
+        return atlasPairEvidence([a,b].map(id=>releasesByRecord.get(id)),runIndex,db.metrics,lang!=="en").common;
+      };
+      const shared=await pair("gem31","rt21"),matched=shared.filter(item=>item.verdict.status==="matched");
+      assert.ok(matched.length && matched.length<shared.length);
+      await click("[data-jump=matched]");
+      assert.deepEqual(await keys(),matched.map(item=>item.key).sort());
+      assert.equal(await has("#release-comparison .versus-summary"),false);
+      assert.equal(await count(joint+" .direction-note"),matched.length);
+      const link=await copied();
+      assert.equal(link.searchParams.get("vsStatus"),"matched");
+      await nav(link.href,lang,"#leaderboard");
+      assert.deepEqual(await keys(),matched.map(item=>item.key).sort());
+      assert.ok(await has(".joint-filters"));
+      await click(joint+" td a");await route(lang,"#explore");
+      await ev("history.back()");await route(lang,"#leaderboard");
+      await poll(()=>has("#release-comparison[open] .joint-filters"),"restore evidence after visiting source");
+      assert.deepEqual(await keys(),matched.map(item=>item.key).sort());
+      await click(back);assert.ok(await has(".versus-summary"));
+      await click("[data-jump=joint]");
+      assert.equal((await keys()).length,shared.length);
+      const all=await pair("freeze","pers");
+      await click("[data-jump=joint]");
+      for(const status of new Set(all.map(item=>item.verdict.status))){
+        await click('.joint-choices [data-status="'+status+'"]');
+        const visible=all.filter(item=>item.verdict.status===status);
+        assert.deepEqual(await keys(),visible.map(item=>item.key).sort());
+        assert.ok((await read(joint+" .joint-reason")).includes(visible[0].verdict.reason));
+      }
+      await click(".joint-row .board-clear");
+      await click(".joint-timing");
+      const timings=all.filter(item=>item.timing);
+      assert.deepEqual(await keys(),timings.map(item=>item.key).sort());
+      assert.ok(await ev("Array.from(document.querySelectorAll('"+joint+" td a')).every(a=>a.textContent.endsWith(' s'))"));
+      assert.equal(await count(joint+":not([data-verdict=matched]) .direction-note"),timings.filter(item=>item.verdict.status!=="matched"&&item.metric.direction==="descriptive").length);
+      const runId=timings[0].run.id;
+      await set(".joint-run",runId);
+      const filtered=timings.filter(item=>item.run.id===runId).map(item=>item.key).sort();
+      assert.deepEqual(await keys(),filtered);
+      await nav((await copied()).href,lang,"#leaderboard");
+      assert.deepEqual(await keys(),filtered);await widthOK();
+      await click("[data-status=matched]");
+      if(!(await keys()).length){
+        assert.ok(await has(".joint-filters + table + p"));
+        await click(".joint-row .board-clear");
+        assert.equal((await keys()).length,all.length);
+      }
+      await pair("gem31","qaudio");
+      assert.equal(await count("[data-jump=matched]"),0);
+      await click("[data-jump=behaviors]");
+      assert.ok(await count(".versus-details:not([hidden]) .versus-diff")>0);
+      assert.equal((await copied()).searchParams.get("vsView"),"behaviors");
+      await pair("mini","rt21","&repeats=mean&vsView=behaviors");
+      const n=engine.atlasBoard("mixed","mean").filter(r=>["mini","rt21"].includes(r.id))
+        .flatMap(r=>r.inputs).filter(input=>input.repeatSelection?.usedRunIds.length>1);
+      assert.equal(await count(".mean-count"),n.length);
+      assert.equal(await count("td:has(.mean-count) a"),n.reduce((sum,input)=>sum+input.repeatSelection.usedRunIds.length,0));
+      await widthOK();
+      await pair("gem31","rt21","&vsView=joint&vsStatus=matched&vsRun=missing-run&revision=old");
+      assert.ok(await has(".joint-filters + table + p"));
+      assert.equal((await keys()).length,0);
+      assert.ok(await ev("document.querySelector('#release-comparison .versus-primary').disabled"));
+      await click(".joint-row .board-clear");
+      assert.equal((await keys()).length,shared.length);
+      await nav(prefix+"?versus=gem31,gem31#leaderboard",lang,"#leaderboard");
+      assert.ok(await has("#pick-warning"));
+      assert.equal(await ev("location.search"),"?pick=gem31");
+      await click(".versus-reset");await click("[data-compare-record=qaudio]");
+      assert.equal(await ev("location.search"),"?pick=qaudio");
+      console.log(lang+": matched and unmatched protocols, timing filters, links and mean provenance checked.");
+    }
+    async function checkShortlists(prefix,lang){
+      const ids=async()=>(await actualRows()).map(r=>r.id);
+      await nav(prefix+"?q=GPT-Realtime-2#leaderboard",lang,"#leaderboard");
+      assert.deepEqual(await ids(),[groupAtlasVariants(local,local).find(g=>g.id==="rt2").leader.id]);
+      await click("#toggle-related");
+      assert.ok((await ids()).includes("rt21"));
+      await input("#board-search","GPT‑Live‑1");
+      assert.deepEqual(await ids(),[groupAtlasVariants(local,local).find(g=>g.id==="gptlive").leader.id]);
+      await nav(prefix+"?q=9B&access=hosted#leaderboard",lang,"#leaderboard");
+      assert.equal((await ids()).length,0);
+      await click('[data-relax="access"]');
+      assert.ok((await ids()).includes("amphionLive9b"));
+      assert.equal(await ev("document.querySelector('#board-search').value"),"9B");
+      await input("#board-search","");
+      await click("#board-access-open");
+      await ev("document.getElementById('board-require').focus()");
+      await press("Enter",13);await press("Tab",9);
+      assert.equal(await ev("document.activeElement.id"),"needs-proof");
+      const needs=["interrupt","continuation","tools"];
+      for(const axis of engine.boardScoreAxes){
+        await press("Tab",9);
+        assert.equal(await ev("document.activeElement.value"),axis);
+        if(needs.includes(axis))await press(" ",32);
+      }
+      await widthOK();await press("Tab",9);await press("Tab",9);
+      assert.equal(await ev("document.activeElement.id"),"apply-needs");
+      await press("Enter",13);
+      assert.equal(await ev("document.activeElement.id"),"board-require");
+      const filtered=local.filter(r=>r.model.access==="open" && needs.every(a=>r.abilities[a].coveredScenarios>0 &&
+        !r.abilities[a].inputs.some(v=>v.kind==="estimated")));
+      const groups=groupAtlasVariants(local,filtered);
+      assert.deepEqual((await ids()).sort(),groups.map(g=>g.representative.id).sort());
+      for(const r of await actualRows())assert.equal(r.rank,groups.find(g=>g.representative.id===r.id).rank);
+      await click("#board-share");
+      const share=new URL(await ev("document.getElementById('ranking-link').value"));
+      assert.equal(share.searchParams.get("needs"),needs.join(","));
+      await click("#board-export .board-close");
+      await click("#board-require");await click("#reset-needs");await press("Escape",27);
+      assert.equal(await count(".need-tag"),3);
+      await click("#board-require");await set("#needs-proof","direct");await click("#apply-needs");
+      const direct=groupAtlasVariants(local,local.filter(r=>r.model.access==="open"&&needs.every(a=>r.abilities[a].coverageCredit>0)));
+      assert.deepEqual((await ids()).sort(),direct.map(g=>g.representative.id).sort());
+      await switchLang(lang==="en"?"zh-CN":"en","#leaderboard");
+      assert.deepEqual((await ids()).sort(),direct.map(g=>g.representative.id).sort());
+      assert.equal(await count(".need-tag"),3);
+      await nav(share.href,lang,"#leaderboard");
+      assert.deepEqual((await ids()).sort(),groups.map(g=>g.representative.id).sort());
+      await click("#board-count .board-clear");
+      assert.equal((await ids()).length,groupAtlasVariants(local,local).length);
+      // Deliberately choose a release where two desired tests belong to
+      // different settings. Derive the expectation from the latest snapshot.
+      for(const [id,a,b] of [["q35FlashRealtime","interrupt","tools"],["sophon29v2","turn","tools"]]){
+        const group=groupAtlasVariants(local,local).find(g=>g.id===id);
+        const scored=(row,key)=>row.abilities[key].coveredScenarios>0;
+        if(!group || ![a,b].every(k=>group.members.some(row=>scored(row,k))) ||
+          group.members.some(row=>scored(row,a)&&scored(row,b)))continue;
+        await nav(prefix+"?series="+id+"&proof=scored&needs="+a+","+b+"#leaderboard",lang,"#leaderboard");
+        assert.equal((await ids()).length,0);
+        assert.ok(await has(".needs-split"));
+        await click('[data-need="'+a+'"]');
+        const list=await actualRows();
+        assert.equal(list.length,1);assert.equal(list[0].rank,group.rank);
+        assert.ok(scored(local.find(r=>r.id===list[0].id),b));
+        assert.equal(list[0].globalLeader,list[0].id!==group.leader.id);
+      }
+      await nav(prefix+"?needs=control&proof=direct#leaderboard",lang,"#leaderboard");
+      const control=await actualRows();
+      allOrdered(control,"overall",-1);
+      const url=await checkExport(control,"overall",lang);
+      assert.equal(url.searchParams.get("proof"),"direct");
+      await nav(url.href,lang,"#leaderboard");
+      assert.deepEqual(await actualRows(),control);
+      await set("#phone-sort-field","rank");
+      const ordered=(await actualRows()).map(row=>row.rank);
+      assert.deepEqual(ordered,[...ordered].sort((a,b)=>a-b));
+      console.log(lang+": exact versions, actionable empty results and single-setting shortlists checked.");
+    }
     async function checkFocusedViews(prefix,lang){
       const groups=groupAtlasVariants(local,local);
       await nav(prefix+"?ability=control#leaderboard",lang,"#leaderboard");
@@ -527,8 +847,9 @@ async function main() {
         !db.runs.find(t=>t.id===x.runId)?.rows.find(a=>a.model===r.model.id)?.citedFromRun
       ).map(x=>x.runId+"/"+x.metricId)));
       const joint=[...original[0]].filter(k=>original[1].has(k));
-      assert.equal(await count(".versus-common tbody tr"),joint.length);
+      assert.equal(await count(".versus-common [data-joint]"),joint.length);
       if(!joint.length)assert.ok((await read(".versus-common .versus-note")).length>12);
+      await click("#release-comparison .board-dialog-head .board-clear");
       const url=await ev("document.querySelector('.versus-url').value");
       await click("#release-comparison [data-inspect='atlas-score']");assert.ok(await has("#board-evidence[open]"));
       await click("#board-evidence .board-close");await click("#release-comparison .board-close");
@@ -560,6 +881,9 @@ async function main() {
       }
       await checkExamples(prefix,lang);
       await checkFocusedViews(prefix,lang);
+      await checkShortlists(prefix,lang);
+      await checkPairFilters(prefix,lang);
+      await checkTrialSharing(prefix,lang);
       await checkRecordPaths(prefix,lang);
       await nav(prefix+"#records",lang,"#records");
       await widthOK();assert.equal(await count("#record-list tr"),Object.entries(expected.data.counts)
