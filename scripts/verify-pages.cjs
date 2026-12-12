@@ -17,6 +17,13 @@ async function verify(file){
   return {file,bytes:actual.length,sha256:digest(actual)};
 }
 (async()=>{
-  const receipts=await Promise.all(files.map(verify));
+  const receipts=[];
+  for(const file of files){
+    for(let attempt=1;attempt<=3;attempt++){
+      try{receipts.push(await verify(file));break;}
+      catch(error){if(attempt===3)throw Error(file+": "+error.message,{cause:error});
+        await new Promise(resolve=>setTimeout(resolve,1000*attempt));}
+    }
+  }
   console.log(JSON.stringify({commit:sha,revision:DUPLEX_ATLAS.revision,files:receipts},null,2));
 })().catch(err=>{console.error(err.message);process.exitCode=1;});
