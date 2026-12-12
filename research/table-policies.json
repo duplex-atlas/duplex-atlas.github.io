@@ -308,7 +308,6 @@
       "任务、评分器、输入条件或裁判有差异。相关测试可以提供能力证据，不一定填入固定表现项。"
     ],
     "tables": [
-      "duplexomni-main",
       "mmedfd-asr",
       "venus-tool-v1",
       "openai-tau3-voice",
@@ -370,7 +369,6 @@
       "amphion-site-tau",
       "cekura-live-versions",
       "platin-listening-speaking",
-      "aa-speech",
       "tau-v2",
       "tau-domains"
     ]

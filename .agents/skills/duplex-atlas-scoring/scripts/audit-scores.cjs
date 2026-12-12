@@ -3,10 +3,15 @@
 // Inspect the same source selection as the site, then check its arithmetic from the selected inputs.
 const assert = require("node:assert/strict");
 const path = require("node:path");
-const root = path.resolve(__dirname, "../../../..");
+// The same skill can run from the checkout or an installed copy.
+const fs = require("node:fs");
+const bundled = path.resolve(__dirname, "../../../..");
+const root = [bundled, process.cwd()].find(dir => ["atlas-data.js", "atlas-ranking.js", "atlas-transfer.js"].every(f => fs.existsSync(path.join(dir, f))));
+assert.ok(root, "Run this audit from the Duplex Atlas repository root.");
 for (const file of ["atlas-data.js", "atlas-conditions.js", "atlas-transfer.js", "atlas-estimates.js", "atlas-extensions.js", "atlas-ranking.js", "atlas-families.js"]) {
   require(path.join(root, file));
 }
+const {performanceRoutes, coverage, status, trialPlan} = require("./audit-coverage.cjs");
 const data = globalThis.DUPLEX_ATLAS;
 const estimates = globalThis.buildAtlasEstimates(data);
 const ranking = globalThis.buildAtlasRanking(data, estimates);
@@ -26,6 +31,12 @@ function observed(model, runId, metricId) {
   const run = runs.get(runId);
   const source = run?.rows.find(row => row.model === model);
   if (!source) return undefined;
+  if (/^sierraPass(10|11|55)$/.test(metricId)) {
+    const n = [50, 114, 114];
+    const rates = ["toAir", "toRetail", "toTele"].map(id => source.values[run.metrics.indexOf(id)]);
+    if (!rates.every(Number.isFinite)) return undefined;
+    return rates.reduce((sum, rate, i) => sum + rate * n[i], 0) / 278;
+  }
   if (metricId === "esdJudgeMean") {
     const values = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"]
       .map(judge => source.values[run.metrics.indexOf(judge)]);
@@ -39,14 +50,26 @@ const testsPerBehavior = {
   interrupt: {newRequest: 1, selectiveYield: 1},
   continuation: {acknowledgment: 1, sideTalk: 1, backgroundSpeech: 1},
   turn: {replyWindow: 1, naturalPause: 1, naturalEnding: 1, scriptedPause: 1, groupStart: 1},
-  dialogue: {grounding: 1, spokenResult: 1},
-  tools: {strictCalls: 1, multiTool: 1, changedRequest: 1, endToEndTask: 1},
+  dialogue: {grounding: 1, spokenResult: 1, spokenQA: 2},
+  tools: {strictCalls: 1, multiTool: 1, changedRequest: 1, endToEndTask: 2},
   control: {instructedSilence: 2, proactiveStart: 1, listenerFeedback: 1},
   extensions: {visualQA: 1, emotionRecognition: 1, emotionGeneration: 1},
 };
 
 assert.deepEqual(ranking.boardScoreAxes, Object.keys(testsPerBehavior));
-assert.equal(Object.values(testsPerBehavior).flatMap(Object.keys).length, 22);
+assert.equal(Object.values(testsPerBehavior).flatMap(Object.keys).length, 23);
+// Include alternatives even when the chosen release currently has no scored
+// examples on that route. The reference must preserve the registered order.
+const guide = fs.readFileSync(path.join(__dirname, "../references/scoring-rules.md"), "utf8");
+const documented = guide.split(/\r?\n/).filter(line => line.startsWith("| ") && line.includes(" · "));
+const routes = performanceRoutes(ranking);
+for (const id of Object.values(testsPerBehavior).flatMap(Object.keys)) {
+  const lines = documented.filter(line => line.split("|")[2]?.includes("\x60" + id + "\x60"));
+  assert.equal(lines.length, 1, "document one row for " + id);
+  const actual = [...lines[0].matchAll(/\x60([\w-]+\/[\w-]+)\x60/g)].map(m => m[1]);
+  const expected = [...routes].filter(([, value]) => value.behavior === id).map(([key]) => key);
+  assert.deepEqual(actual, expected, "endpoint order differs in scoring-rules.md for " + id);
+}
 const axes = 7;
 // Recompute against the published weights independently of the production engine.
 const performanceBudget = 95;
@@ -135,7 +158,22 @@ function auditRow(row, basis, policy) {
           return value;
         }));
         // Tables 2 and 4 of the original FDB v3 report uniquely determine 36 single-step cases out of 100.
-        const scope = input.metricId === "f3EasyPass" ? 36 / 100 : 1;
+        const scope = input.metricId === "f3EasyPass" ? 36 / 100 :
+          input.metricId === "d2Sdqa" ? 200 / 553 :
+          input.metricId === "sophon4Bba" ? 500 / 1000 :
+          input.metricId === "rnHeard" ? 100 / 1000 :
+          input.metricId === "amphTauOverall" && modelId === "qAudio31Plus" ? 100 / 278 : 1;
+        close(input.scope, scope, label);
+        if (/^sierraPass/.test(input.metricId)) {
+          assert.equal(input.kind, "observed");
+          assert.deepEqual(input.components.map(c => c.trials), [50, 114, 114]);
+          assert.deepEqual(input.components.map(c => c.metricId), ["toAir", "toRetail", "toTele"]);
+          for (const c of input.components) {
+            assert.ok(Number.isInteger(c.passes) && c.passes >= 0 && c.passes <= c.trials, label);
+            close(c.value, observed(modelId, c.runId, c.metricId), label);
+            close(c.passes * 100 / c.trials, c.value, label);
+          }
+        }
         const weight = scope * behaviorWeight / testCount;
         if (input.metricId === "esdJudgeMean" && input.kind === "observed") {
           const judgeIds = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
@@ -164,7 +202,8 @@ function auditRow(row, basis, policy) {
           assert.equal(candidates.length, 1, label);
           const transfer = candidates[0].transfer;
           assert.equal(transfer.mode, "multi-anchor", label);
-          assert.ok(transfer.anchorCount >= 2 && transfer.validation.folds.length === transfer.anchorCount &&
+          assert.ok(transfer.rankEligible && transfer.estimator === "local-median" && transfer.external?.passed, label);
+          assert.ok(transfer.anchorCount >= 4 && transfer.validation.folds.length === transfer.anchorCount &&
             transfer.validation.familyFolds.length === transfer.anchorCount, label);
           for (const [error, identity, baseline] of [["mae","identityMae","baselineMae"],
             ["familyMae","familyIdentityMae","familyBaselineMae"]]) {
@@ -280,9 +319,9 @@ function auditEndorsements() {
   assert.equal(tau.inputs.length, 1, "one native end-to-end performance result");
   assert.equal(tau.abilities.tools.measuredEvidence[0].metricId, "tau");
   assert.equal(tau.inputs[0].scenarioId, "endToEndTask");
-  close(tau.measuredPerformance, performanceFraction * 79.6 / 28, "79.6% of the fixed end-to-end task share");
+  close(tau.measuredPerformance, performanceFraction * 79.6 / 56, "79.6% of the v2 half of service completion");
   close(tau.coverageCredit, directCreditBudget / axes, "one task-execution credit");
-  close(tau.score, performanceFraction * 79.6 / 28 + directCreditBudget / axes, "Tau native task performance and ability credit");
+  close(tau.score, performanceFraction * 79.6 / 56 + directCreditBudget / axes, "Tau native task performance and ability credit");
 
   const easy = isolatedRow("rt15", "f3-difficulty", {f3EasyPass: 75});
   close(easy.measuredWeight, 0.36 / 28, "36 of 100 original FDB cases");
@@ -777,7 +816,7 @@ function auditConfigurationIsolation() {
       }
     }
     const taskOnly = variants.find(row => row.id === scoped[1].id);
-    close(taskOnly.score, performanceFraction * observed(target, "tau-i18n", "tau") / 28 + directCreditBudget / axes, "source-isolated task deployment");
+    close(taskOnly.score, performanceFraction * observed(target, "tau-i18n", "tau") / 56 + directCreditBudget / axes, "source-isolated task deployment");
   }
   assert.ok(isolated.models.find(model => model.id === target).evidence.tools.some(item => item.runId === "f3-openai"),
     "unassigned evidence remains accessible on the canonical model");
@@ -804,6 +843,9 @@ function auditPairedVoiceReports() {
 
 function explain(row, basis, policy) {
   console.log(`\n${row.model.name} (${row.id}) · ${basis} · ${policy}: ${fmt(row.score)} · ${row.tier} · rank ${row.rank ?? "—"}`);
+  const allRows = ranking.atlasBoard(basis, policy);
+  const series = groupAtlasVariants(allRows, allRows).find(g => g.members.some(m => m.id === row.id));
+  console.log(series ? `Series rank ${series.rank} · representative ${series.leader.id} · ${fmt(series.leader.score)}` : "Outside the release leaderboard");
   console.log(`Sources: ${row.observedCount} observed, ${row.estimatedCount} estimated; tested protocols: ${row.sourceFamilies.join(", ") || "—"}`);
   if (row.configurationConflict) console.log("Conflicting reported configurations suppress the composite.");
   if (row.fullCoverageRange) {
@@ -813,7 +855,8 @@ function explain(row, basis, policy) {
   }
   for (const axis of ranking.boardScoreAxes) {
     const ability = row.abilities[axis];
-    console.log(`  ${axis} ${fmt(ability.score)} (${ability.coveredScenarios}/${ability.scenarios.length} behaviors)`);
+    console.log(`  ${axis} ${fmt(ability.score)} · ${status(ability)} · ${ability.measuredEvidence.length} direct readings · ${ability.coveredScenarios}/${ability.scenarios.length} behaviors · ${ability.performancePoints.toFixed(3)} performance + ${ability.coverageCredit.toFixed(3)} credit`);
+    if (ability.coveredScenarios < ability.scenarios.length) console.log("    Unknown behaviors:", ability.scenarios.filter(s => !s.inputs.length).map(s => s.id).join(", "));
     for (const witness of ability.measuredEvidence) {
       const source = witness.supplement ? witness.supplement.sourceUrl : witness.runId + "/" + witness.metricId;
       console.log(`    direct ability evidence · ${source} · raw ${witness.raw}`);
@@ -842,6 +885,24 @@ for (const row of fdbCoverage) {
 }
 
 const args = process.argv.slice(2);
+const reports = coverage(ranking).reports;
+{
+  const hall = "hallufdb-en-content:hallContent", latest = "ledger-memory:ledgerLatest";
+  assert.throws(() => trialPlan(ranking, "dialogue", [hall, "hallufdb-en-content:hallACC"]), /one trial endpoint/);
+  assert.throws(() => trialPlan(ranking, "tools", ["amphion-tau-voice:amphTauOverall"]), /off-grid/);
+  assert.throws(() => trialPlan(ranking, "dialogue", ["interaction:ground"]), /off-grid/);
+  assert.throws(() => trialPlan(ranking, "dialogue", ["ledger-memory:ledgerStale"]), /higher-is-better/);
+  const trial = coverage(ranking, {axis:"dialogue", plan:trialPlan(ranking, "dialogue", [hall, latest])});
+  const snapshot = trial.reports[0].experiment;
+  assert.equal(snapshot.before, reports[0].axes.dialogue.performance);
+  assert.ok(snapshot.after >= snapshot.before && snapshot.complete <= snapshot.after);
+  close(snapshot.changes.find(x => x.record === "mini").gain, 95 / 35 * (0.418 + 0.043), "two separate outcomes");
+  close(snapshot.changes.find(x => x.record === "mossLive").dilution, 95 * (1 / 21 - 1 / 35) * (0.83 + 0.884 / 2), "existing weight lost");
+  assert.deepEqual(coverage(ranking).reports, reports, "trial cannot modify the production board");
+}
+for (const report of reports) {
+  console.log(`${report.basis}/${report.repeat} · ${report.routes} registered endpoints · ${report.series} series · ${report.creditOnly} credit-only ability cells`);
+}
 const boardIds = ranking.boardModels.map(m => m.boardConfig?.id || m.id);
 if (args.length > 1 || (args.length && ![...boardIds, ...ranking.models.map(m => m.id)].includes(args[0]))) {
   console.error("Usage: node audit-scores.cjs [model-or-configuration-id]\nBoard IDs:", boardIds.join(", "));

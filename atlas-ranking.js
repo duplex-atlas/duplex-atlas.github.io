@@ -38,7 +38,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
       "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency", "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50",
       "mtLiveOnset", "mtLiveStop"],
-    dialogue: ["indicAnswer","fxTopic",
+    dialogue: ["vbSdqa","amphVbSd","d2Sdqa","aaSpeechReason","sophonBbaReported","mossBbaAcc","duplexBba","sophon4Bba","rnHeard",
+      "indicAnswer","fxTopic",
       "jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup",
       "l3Obqa","mpUnderstand","mpAppropriate","omniPaq","hallContent","hallNHR","hallACC","hallUnknown","hallConditional","hallJoint","ledgerLatest","ledgerStale","worldCP","dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5","vfFlow",
       "jarvisNaturalness", "mossMultiInstruction", "mossEntityCorrSafety",
@@ -54,7 +55,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "mtIntegrate", "mtDisagreement", "mtAwareness", "mtRole", "mtFacilitator",
       "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
       "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
-    tools: ["tauOrigClean","tauOrigReal",
+    tools: ["aaVoice2","sierraPass10","sierraPass11","sierraPass55","tauOrigClean","tauOrigReal",
       "toAir","toRetail","toTele","slurpHead","slurpFar","slurpArgs","slurpFalse",
       "l3pass","l3func","l3arg","ckPaperTriple","ckPaperCall","ckPaperTool","apexPass","apexReliable","apexCorrected","apexOther","worldPass","worldState",
       "jarvisTaskElo", "jarvisAirlineSuccess", "mossTauPass",
@@ -118,6 +119,35 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       Object.entries(row.sourceTableConditions || {}).every(([label, expected]) => record[index(label)] === expected));
     return matches.length === 1 && matches[0][index(column)] === value;
   }
+  // Each Sierra submission supplies three domain rates. Require the matching
+  // simulation manifest and exact pass counts before reconstructing a pass¹.
+  // Caller variants are competing routes into one condition, never three votes.
+  const sierraCallers = new Map([
+    ["sierra-tasks-v10", "sierraPass10"], ["sierra-tasks-minimal", "sierraPass10"],
+    ["sierra-tasks-v11", "sierraPass11"], ["sierra-tasks-gpt55", "sierraPass55"]
+  ]);
+  function originalTaskPass(run, row) {
+    const metricId = sierraCallers.get(run.id);
+    const submission = row.sourceTableConditions?.Submission;
+    const table = sourceTables.get("tau-voice-counts");
+    if (!metricId || !submission || run.publishedTable !== "tau-voice" || run.family !== "tauOriginal" ||
+        !table || table.url !== data.sources.tauvoiceeventsTable?.url ||
+        !["Reported system","Submission","Domain","Simulations"].every((name, i) => table.columns[i]?.[0] === name)) return null;
+    const counts = table.rows.filter(r => r[0] === row.sourceTableName && r[1] === submission);
+    const trials = domain => counts.find(r => r[2] === domain)?.[3];
+    if (counts.length !== 4 || trials("Overall") !== 278) return null;
+    const components = [];
+    for (const [id, domain, n] of [["toAir","airline",50], ["toRetail","retail",114], ["toTele","telecom",114]]) {
+      const value = valueFor(run, row, id);
+      if (trials(domain) !== n || !Number.isFinite(value) || value < 0 || value > 100 ||
+          !run.sourceTableScores?.[id] || !matchesSourceTable(run, row, id, value)) return null;
+      const passes = Math.round(value * n / 100);
+      if (Math.abs(value * n / 100 - passes) > 1e-6) return null;
+      components.push({runId:run.id, metricId:id, value, trials:n, passes});
+    }
+    const value = components.reduce((sum, part) => sum + part.passes, 0) * 100 / trials("Overall");
+    return {runId:run.id, metricId, value, components};
+  }
   for (const run of data.runs) {
     runs.set(run.id, run);
     for (const row of run.rows) {
@@ -128,6 +158,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         const entries = model.evidence[capabilityFor.get(metricId)] || model.auxiliary;
         entries.push({runId:run.id, metricId, value});
       });
+      if (sierraCallers.has(run.id)) {
+        const derived = originalTaskPass(run, row);
+        if (derived) model.evidence.tools.push(derived);
+      }
       if (run.family === "esdEmotionBaseline") {
         const components = esdJudges.map(metricId => ({runId:run.id, metricId, value:valueFor(run, row, metricId)}));
         if (components.every(item => Number.isFinite(item.value) && item.value >= 0 && item.value <= 100)) {
@@ -318,14 +352,22 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     ],
     dialogue: [
       scenario("grounding", "Answer from the conversation context", "依据对话上下文回答追问", referenceMeasures.dialogue),
-      scenario("spokenResult", "Deliver the requested tool result in speech", "用语音准确交付工具结果", metric("f3", "respQual"))
+      scenario("spokenResult", "Deliver the requested tool result in speech", "用语音准确交付工具结果", metric("f3", "respQual")),
+      scenario("spokenQA", "Answer spoken factual and reasoning questions", "回答语音事实题与推理题",
+        nativeRoutes(metric("voicebenchOfficial", "vbSdqa"), metric("amphSpokenQA", "amphVbSd"), metric("voicebenchD2", "d2Sdqa")),
+        nativeRoutes(metric("ttfa", "aaSpeechReason"), metric("sophonBba", "sophonBbaReported"),
+          metric("mossBba", "mossBbaAcc"), metric("duplexBba", "duplexBba"), metric("voicebenchOfficial", "sophon4Bba"),
+          metric("rightNowBba", "rnHeard")))
     ],
     tools: [
       scenario("strictCalls", "Complete the required FDB tool calls", "完成 FDB 规定的工具调用",
         [referenceMeasures.tools, metric("f3", "f3EasyPass")]),
       scenario("multiTool", "Succeed on the first multi-tool attempt", "多工具任务首次调用成功", metric("joi", "joiPassMulti")),
       scenario("changedRequest", "Handle a changed or withdrawn tool request", "处理变更或撤回的工具请求", metric("joi", "change")),
-      scenario("endToEndTask", "Complete an end-to-end spoken agent task", "端到端完成语音代理任务", metric("tau", "tau"))
+      scenario("endToEndTask", "Complete an end-to-end spoken agent task", "端到端完成语音代理任务",
+        nativeRoutes(metric("tau", "tau"), metric("ttfa", "aaVoice2")),
+        nativeRoutes(metric("tauOriginal", "tauOrigReal"), metric("tauOriginal", "sierraPass10"),
+          metric("tauOriginal", "sierraPass11"), metric("tauOriginal", "sierraPass55"), metric("amphTau", "amphTauOverall")))
     ],
     control: [
       scenario("instructedSilence", "Stay silent on request", "按要求保持静默", metric("act", "silentP"), metric("act", "silentI")),
@@ -500,6 +542,35 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       better(audit.familyMae, audit.familyIdentityMae, audit.familyBaselineMae);
   }
 
+  // These endpoints are native measurements only. A new run needs an explicit
+  // population review even if it uses the same short metric name.
+  const nativePopulations = {
+    vbSdqa:["voicebench-official", "sophon29-voicebench", "sophon-voicebench", "sophon4-voicebench"],
+    amphVbSd:["amphion-spoken-qa"], d2Sdqa:["d2-voicebench"],
+    aaSpeechReason:["aa-speech-speed","aa-speech-alt","aa-speech-medium"],
+    sophonBbaReported:["sophon29-bba-release", "sophon4-bba-release"],
+    mossBbaAcc:["moss-bba"], duplexBba:["duplexomni-bba"], sophon4Bba:["sophon4-voicebench"], rnHeard:["rightnow-bba"],
+    tauOrigReal:["tau-original-completion"], amphTauOverall:["amphion-tau-voice"],
+    sierraPass10:["sierra-tasks-v10", "sierra-tasks-minimal"], sierraPass11:["sierra-tasks-v11"],
+    sierraPass55:["sierra-tasks-gpt55"], aaVoice2:["aa-speech-speed","aa-speech-alt","aa-speech-medium"]
+  };
+  function nativeScope(run, modelId, metricId) {
+    if (metricId === "f3EasyPass") return singleStepShare;
+    if (!nativePopulations[metricId]) return 1;
+    if (!nativePopulations[metricId].includes(run.id)) return null;
+    if (metricId === "d2Sdqa") return 200 / 553;
+    if (metricId === "sophon4Bba") return 500 / 1000;
+    if (metricId === "rnHeard") return 100 / 1000;
+    if (metricId === "amphTauOverall") {
+      // The display label is localized. Match the numeric key against the
+      // published task-count column before applying a subset share.
+      const tasks = run.rows.find(row => row.model === modelId)?.sourceTableConditions?.Tasks;
+      if (tasks === 100) return 100 / 278;
+      if (tasks !== 278) return null;
+    }
+    return 1;
+  }
+
   function boardInput(model, axis, protocol, includeEstimates, selectedInputs, repeatPolicy) {
     const alternatives = Array.isArray(protocol) ? protocol : [protocol];
     for (const {family, metricId} of alternatives) {
@@ -507,7 +578,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         const run = runs.get(reading.runId);
         return reading.metricId === metricId && run.family === family &&
           data.sources[run.metricSources?.[metricId] || run.citation]?.url && !isAttributedCopy(reading, model.id) &&
-          eligiblePerformanceRow(run, model.id);
+          eligiblePerformanceRow(run, model.id) && nativeScope(run, model.id, metricId) > 0;
       });
       let reading = actual[0];
       let otherReadings = [];
@@ -542,7 +613,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         sourceRunId = runId;
         sourceMetricId = metricId;
       } else {
-        const matching = includeEstimates ? (estimates?.byModel.get(model.id) || []).filter(row =>
+        const matching = includeEstimates && !nativePopulations[metricId] ? (estimates?.byModel.get(model.id) || []).filter(row =>
           rankableTransfer(row.transfer) && row.transfer.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
           (family !== "visoff" || eligiblePerformanceRow(runs.get(row.transfer.target.runId), model.id)) &&
           (!model.allowedRuns || [row.transfer.target.runId, row.transfer.source.runId]
@@ -557,7 +628,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         sourceMetricId = estimate.transfer.sourceObservation?.metricId || estimate.transfer.source.metricId;
       }
       if (!Number.isFinite(raw) || raw < 0 || raw > 100) return null;
-      const scope = metricId === "f3EasyPass" ? singleStepShare : 1;
+      const scope = nativeScope(runs.get(runId), model.id, metricId);
       if (!Number.isFinite(scope) || scope <= 0 || scope > 1) return null;
       const score = data.metrics[metricId].direction === "down" ? 100 - raw : raw;
       const components = repeatSelection
@@ -580,7 +651,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const first = protocol.routes[0];
     selected.routeStatus = selected.family === first.family && selected.metricId === first.metricId ? "reference" : "alternate";
     selected.alternateRoutes = candidates.filter(input => input !== selected && input.kind === "observed")
-      .map(({family, metricId, runId, raw, score, repeatSelection}) => ({family, metricId, runId, raw, score, repeatSelection}));
+      .map(({family, metricId, runId, raw, score, scope, repeatSelection}) => ({family, metricId, runId, raw, score, scope, repeatSelection}));
     return selected;
   }
 
@@ -591,7 +662,11 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       const definitions = boardScenarios[axis] || [];
       const scenarios = definitions.map(({id, label, protocols}) => {
         const scenarioWeight = 1 / (boardScoreAxes.length * definitions.length);
-        const readings = protocols.map(protocol => conditionInput(model, axis, protocol, includeEstimates, inputs, repeatPolicy)).filter(Boolean);
+        const readings = protocols.map((protocol, conditionIndex) => {
+          const reading = conditionInput(model, axis, protocol, includeEstimates, inputs, repeatPolicy);
+          if (reading) reading.conditionIndex = conditionIndex;
+          return reading;
+        }).filter(Boolean);
         let points = 0;
         for (const reading of readings) {
           reading.scenarioId = id;
@@ -603,7 +678,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
           points += reading.contribution;
         }
         const score = readings.length ? points / (performanceFraction * scenarioWeight) : null;
-        return {id, label, score, testCount:protocols.length, routeOrder:protocols[0].routes, inputs:readings};
+        return {id, label, score, testCount:protocols.length, routeOrders:protocols.map(protocol => protocol.routes || []), inputs:readings};
       });
       const available = scenarios.filter(item => item.inputs.length);
       const axisInputs = available.flatMap(item => item.inputs);

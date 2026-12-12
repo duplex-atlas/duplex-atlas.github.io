@@ -36,6 +36,8 @@ if(prepare){
 for(const name of ["duplex-atlas-scoring/scripts/audit-scores","duplex-atlas-estimates/scripts/audit-transfers"])
   invoke(process.execPath,[".agents/skills/"+name+".cjs"]);
 run("audit-native-behaviors");
+for (const historical of ["audit-amphion-av","audit-amphion-calibration"])
+  invoke(process.execPath,["scripts/"+historical+".cjs","--json"],true);
 run("review-intake","--check");
 run("test-intake");
 run("test-radar");

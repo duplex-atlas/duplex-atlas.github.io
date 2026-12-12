@@ -7,6 +7,7 @@ require("../atlas-conditions.js");
 require("../atlas-transfer.js");
 
 const data = globalThis.DUPLEX_ATLAS;
+const historicalPanel = require("./amphion-diagnostics.cjs");
 const runs = new Map(data.runs.map(run => [run.id, run]));
 const turn = runs.get("amphion-fdb1");
 const overlap = runs.get("amphion-fdb15");
@@ -44,16 +45,9 @@ function evaluate([run, sourceMetric, targetMetric, label]) {
       id: sourceMetric + "-" + targetMetric, estimator, source, target: destination,
       anchorIds: anchors, eligibleIds: [candidate]
     };
-    const {diagnostics: [diagnostic], rows} = buildAtlasTransfers(data, [spec]);
-    const v = diagnostic.validation;
-    return {
-      estimator, value: rows[0]?.value ?? null,
-      withheld: diagnostic.reason || (rows.length ? null : "candidate support or output bounds"),
-      modelHoldout: v && {folds: v.folds.length, mae: v.mae, copy: v.identityMae, mean: v.baselineMae},
-      providerHoldout: v && {
-        folds: v.familyFolds.length, mae: v.familyMae, copy: v.familyIdentityMae, mean: v.familyBaselineMae
-      }
-    };
+    const h = historicalPanel(data,spec);
+    return {estimator, value:h.projected, diagnostic:h.decision,current:h.current,
+      modelHoldout:h.model,providerHoldout:h.provider,lineageHoldout:h.lineage,targetStudyHoldout:h.study};
   });
   const values = pairs.map(pair => pair.source);
   return {label, sourceMetric, targetMetric, sourceValue: measured(run, candidate, sourceMetric),
@@ -73,6 +67,6 @@ const notes = [
   "Both reports identify Gander and MiniCPM-o 4.5 by name. Matching hashes, inference precision and runtime workloads are unconfirmed.",
   "The 83 audiovisual hesitation trials measure premature speech. Estimating an audio-only run assumes removing video has no effect. Both anchors come from one target report, with no audio-only controls.",
   "Semantic continuation after a distracting voice, cutting short an answer, giving a spurious reply and stop latency are distinct outcomes. The side-talk behavior has no corresponding target in this report.",
-  "The source tables and leaderboard retain their measured values. These diagnostics can be reproduced without registering a transfer."
+  "These historical sensitivity values do not enter the leaderboard. The current check requires evidence of matched deployments and independent validation."
 ];
 console.log(JSON.stringify({revision: data.revision, candidate, results, background, notes}, null, 2));

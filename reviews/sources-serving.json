@@ -37,11 +37,12 @@
     "name": "Artificial Analysis · Big Bench Audio / Google launch",
     "channels": [
       "https://artificialanalysis.ai/speech-to-speech/",
+      "https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking",
       "https://artificialanalysis.ai/speech-to-speech/arena",
       "https://deepmind.google/models/evals-methodology/gemini-4-live/",
       "https://deepmind.google/models/model-cards/gemini-4-audio/"
     ],
-    "finding": "The 49-system index and 31-system standalone Arena are separate public tables. At the December 10 snapshot the index changes only Deepslate Opal's benchmark input cost. The current Arena omits Dialt Fast and Dialt Smart; the December 7 rows are retained as history.",
+    "finding": "The 49-system index and 31-system standalone Arena are separate public tables. On December 12, 35 of the 49 configurations match Atlas entries. Agentic performance is τ-Voice 2.0. Never substitute task success or pool Arena ratings. Gemini 4 Live High now reports 97.9% reasoning and 0.41 s first audio. The current Arena omits Dialt Fast and Dialt Smart; the December 7 rows are retained as history.",
     "limits": "A configuration may lack a latency. Time to first audio is a workload-specific serving observation. The arena is a separate preference evaluation."
   },
   {

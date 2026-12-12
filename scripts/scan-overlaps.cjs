@@ -1,13 +1,24 @@
 "use strict";
 // This is a review queue, never an implicit conversion from shared vocabulary.
-const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const assert=require("node:assert/strict");
 for(const f of ["data","conditions","transfer","estimates","extensions","ranking","families"])require("../atlas-"+f+".js");
 const d=DUPLEX_ATLAS, registry=atlasTransferProtocol(d), rank=buildAtlasRanking(d);
-const familyOf=id=>registry.lineage(id), entries=[], receipts=[];
-const primary=new Map(), collection=new Map();
-for(const [axis,scenarios] of Object.entries(rank.boardScenarios))for(const s of scenarios){
-  for(const p of s.protocols)for(const m of p.routes||[p])primary.set(m.family+"/"+m.metricId,{axis,behavior:s.id});
+const {performanceRoutes}=require("../.agents/skills/duplex-atlas-scoring/scripts/audit-coverage.cjs");
+const {compareSetup,splitCohorts,decisions,screenRate}=require("../.agents/skills/duplex-atlas-estimates/scripts/audit-gaps.cjs");
+
+// Reproduce only the already published V1 snapshots. Their scanner treated a
+// full-suite/subset array as one unnamed endpoint. Never use it for live intake.
+function archivedRoutes(){
+  const primary=new Map();
+  for(const [axis,scenarios] of Object.entries(rank.boardScenarios))for(const s of scenarios){
+    for(const p of s.protocols)for(const m of p.routes||[p])primary.set(m.family+"/"+m.metricId,{axis,behavior:s.id});
+  }
+  return primary;
 }
+
+function scan(primary,archived=false){
+const familyOf=id=>registry.lineage(id), entries=[], receipts=[];
+const collection=new Map();
 const releaseModels=rank.boardModels.filter(m=>atlasRecordTrack(m)==="release");
 const eligible=new Map();
 for(const m of releaseModels){
@@ -48,7 +59,7 @@ for(const run of d.runs)for(const [col,id] of run.metrics.entries()){
   for(const model of models.keys())collection.get(route).add(model);
 }
 const queue=[],summary={};
-const unique=values=>new Set(values).size;
+const unique=values=>new Set(archived ? values : values.filter(Boolean)).size;
 const slotKeys=new Set(primary.keys());
 for(const axis of rank.boardScoreAxes)summary[axis]={measures:0,performance:0,sourcePairs:0,sharedModels:0,sameConfig:0,fourLineages:0,missingTargets:0};
 for(const axis of Object.keys(summary)){
@@ -56,7 +67,8 @@ for(const axis of Object.keys(summary)){
   stats.measures=screen.length;stats.performance=screen.filter(e=>e.behavior).length;
   for(const a of screen)for(const b of screen){
     if(!b.behavior || a.route===b.route)continue;
-    if(a.unit!=="%" || b.unit!=="%" || a.direction!==b.direction)continue;
+    const rates=archived?a.unit==="%"&&b.unit==="%":screenRate(a.metric)&&screenRate(b.metric);
+    if(!rates || a.direction!==b.direction)continue;
     if(a.behavior && a.behavior!==b.behavior)continue;
     stats.sourcePairs++;
     const common=[...a.models.keys()].filter(id=>b.models.has(id));
@@ -74,6 +86,7 @@ for(const axis of Object.keys(summary)){
   }
 }
 function setupReview(ids,a,b){
+  if(!archived)return ids.map(id=>compareSetup(id,a,b));
   const fields=["revision","endpoint","backend","precision","quantization","weightFormat"];
   const lookup=(e,m)=>atlasConditions.configFor(d.runs.find(r=>r.id===e.run),m,e.metric)||{};
   return ids.map(id=>{
@@ -85,24 +98,13 @@ function setupReview(ids,a,b){
 queue.sort((a,b)=>b.lineages-a.lineages||b.missing.length-a.missing.length||a.left.localeCompare(b.left,"en"));
 // The screen is deliberately permissive. Even an apparently helpful model
 // fit cannot establish behavior equivalence, or supply independent test data.
-const codes=new Map(),reasons={};
-for (const {code,pairs,reason} of require("../research/overlap-adjudications.json")){
-  assert.ok(!Object.hasOwn(reasons,code) && reason?.trim(),"a review requires a unique code and reason");
-  reasons[code]=reason;
-  for(const pattern of pairs){
-    const [a,b]=pattern.split("/").map(side=>{const [id,metrics]=side.split(":");return metrics.split(",").map(m=>id+":"+m);});
-    for(const left of a)for(const right of b){
-      assert.ok(!codes.has(left+"/"+right),"duplicate adjudication");
-      codes.set(left+"/"+right,code);
-    }
-  }
-}
+const {codes,reasons}=decisions();
 const mean=xs=>xs.reduce((sum,x)=>sum+x,0)/xs.length;
 const median=xs=>{xs.sort((a,b)=>a-b);return (xs[(xs.length-1)>>1]+xs[xs.length>>1])/2;};
 const format=x=>Number(x.toFixed(4));
 function dryRun(t){
   const values=(id,m,model)=>registry.cell(id,model,m).value;
-  const pairs=t.overlap.filter(p=>!p.conflicts.length).map(p=>({...p,
+  const pairs=t.overlap.filter(p=>!p.conflicts.length && (archived || p.lineage)).map(p=>({...p,
     x:values(t.left,t.sourceMetric,p.model),y:values(t.right,t.targetMetric,p.model)}));
   const grouped=Object.groupBy(pairs,p=>p.lineage);
   const centers=Object.values(grouped).map(rows=>{
@@ -126,7 +128,15 @@ function dryRun(t){
 }
 for(const t of queue){
   t.review=codes.get(t.left+":"+t.sourceMetric+"/"+t.right+":"+t.targetMetric)||"unreviewed";
-  t.diagnostic=dryRun(t);
+  if(archived) t.diagnostic=dryRun(t);
+  else {
+    const panels=splitCohorts(t.left,t.right,t.overlap);
+    t.cohorts=panels.map(({source,target,rows,lineages})=>({source,target,models:rows.map(r=>r.model),lineages}));
+    // Mixed samples cannot supply a pooled holdout error. Keep the broad
+    // co-listing in the queue even if no individual panel has four lineages.
+    t.diagnostic=panels.length===1?dryRun(t):{eligible:false,reason:"multiple cohorts",panels:
+      panels.map(({rows})=>dryRun({...t,overlap:rows}))};
+  }
 }
 const counts={unreviewed:queue.filter(t=>t.review==="unreviewed").length,
   withinStudy:queue.filter(t=>t.sameStudy).length,crossStudy:queue.filter(t=>!t.sameStudy).length,
@@ -135,12 +145,40 @@ const counts={unreviewed:queue.filter(t=>t.review==="unreviewed").length,
   studyRoutes:entries.length,knownContracts:slotKeys.size,screened:queue.length,
   missing:queue.filter(x=>x.missing.length).length,
   noKnownConflict:queue.filter(x=>unique(x.overlap.filter(y=>!y.conflicts.length).map(y=>y.lineage))>=4).length};
+if(archived){
+  for(const key of Object.keys(reasons))if(!queue.some(t=>t.review===key))delete reasons[key];
+} else {
+  counts.fourLineagesInOneCohort=queue.filter(t=>t.cohorts.some(c=>c.lineages>=4)).length;
+  counts.mixedCohorts=queue.filter(t=>t.cohorts.length>1).length;
+  const anyWin=t=>(t.diagnostic.panels||[t.diagnostic]).some(p=>p.apparentWin);
+  counts.apparentWins=queue.filter(anyWin).length;
+  counts.crossStudyWins=queue.filter(t=>!t.sameStudy&&anyWin(t)).length;
+}
 const result={revision:d.revision,counts,summary,reasons,queue,
   note:"Shared names and co-listed deployments are upper bounds. Review trigger, denominator, scorer, actual build and external studies before an intake proposal. Missing means no registered independent result for this endpoint among release records."};
-if(process.argv.includes("--check")||process.argv.includes("--write"))
+return {result,receipts};
+}
+
+const activeRoutes=performanceRoutes(rank);
+const {result,receipts}=scan(activeRoutes);
+const {counts,summary}=result;
+if(process.argv.includes("--check")||process.argv.includes("--write")){
+  const endpointKeys=new Set(receipts.filter(r=>r.behavior).map(r=>r.route));
+  // Deterministic aggregates have no raw column. Verify the input columns
+  // separately. Their counts and arithmetic are checked in audit-scores.
+  const derived=new Map([
+    ["esdEmotionBaseline/esdJudgeMean",["esdMatchEmotion2vec","esdMatchQwen3","esdMatchWavlm"]],
+    ...["10","11","55"].map(suffix=>["tauOriginal/sierraPass"+suffix,["toAir","toRetail","toTele"]])
+  ]);
+  for(const key of activeRoutes.keys()){
+    if(!derived.has(key))assert.ok(endpointKeys.has(key),"missing registered raw route "+key);
+    else for(const metric of derived.get(key))assert.ok(receipts.some(r=>r.route===key.split("/")[0]+"/"+metric),"missing component "+metric);
+  }
   assert.equal(counts.unreviewed,0,"review new pairs before publication. Run --json for the unresolved rows.");
-if(process.argv.includes("--write")||process.argv.includes("--check"))
-  require("./release-files.cjs").publishOrVerify(d.revision,"-screen",result);
+  const frozenV1=["2026.12.12.2","2026.12.12.3","2026.12.12.4"].includes(d.revision);
+  const snapshot=frozenV1?scan(archivedRoutes(),true).result:result;
+  require("./release-files.cjs").publishOrVerify(d.revision,"-screen",snapshot);
+}
 if(process.argv.includes("--all"))console.log(JSON.stringify({...result,receipts},null,2));
 else if(process.argv.includes("--json"))console.log(JSON.stringify(result,null,2));
 else console.log(JSON.stringify({counts,summary}));

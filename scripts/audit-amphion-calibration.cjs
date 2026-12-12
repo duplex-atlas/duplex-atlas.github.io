@@ -5,6 +5,7 @@
 const assert = require("node:assert/strict");
 for (const name of ["atlas-data", "atlas-conditions", "atlas-transfer"]) require("../" + name + ".js");
 const data = globalThis.DUPLEX_ATLAS;
+const historicalPanel = require("./amphion-diagnostics.cjs");
 const runs = new Map(data.runs.map(run => [run.id, run]));
 const candidate = "amphionLive9b";
 
@@ -49,14 +50,14 @@ function studySensitivity(spec, anchors, sourceValue) {
     if (!retained.length) return {excluded:report, retained:0, supported:false};
     const pairs = Object.fromEntries(retained.map(a => [a.modelId, a.targetRunId]));
     const reduced = specFor(spec.source.runId, spec.source.metricId, spec.target.metricId, pairs, spec.estimator);
-    const {diagnostics, rows} = buildAtlasTransfers(data, [reduced]);
+    const test = historicalPanel(data,reduced);
     const offset = retained.reduce((sum,a) => sum+a.offset,0)/retained.length;
     const supported = retained.some(a => a.source <= sourceValue) && retained.some(a => a.source >= sourceValue);
     // The ungated arithmetic is shown only for sensitivity of the mean,
-    // separately from a projection that still passes ALL registration gates.
+    // separately from the pinned holdout and range checks.
     return {excluded:report, retained:retained.length, supported,
       ...(spec.estimator === "mean-offset" ? {ungatedMean:sourceValue+offset}:{}),
-      accepted:rows[0]?.value ?? null, reason:diagnostics[0].reason ?? (rows.length ? null : "range")};
+      historicalProjection:test.projected,reason:test.decision,current:test.current};
   });
 }
 
@@ -65,21 +66,11 @@ function evaluate(label, sourceRun, sourceMetric, targetMetric, pairs, variant) 
   const sourceValue = sourceTable.rows.find(r => r.model === candidate).values[sourceTable.metrics.indexOf(sourceMetric)];
   return ["mean-offset","local-median"].map(estimator => {
     const spec = specFor(sourceRun, sourceMetric, targetMetric, pairs, estimator);
-    const {rows,diagnostics:[d]} = buildAtlasTransfers(data, [spec]);
-    const anchors = d.anchors;
-    assert.equal(anchors.length, Object.keys(pairs).length, "Review version/condition conflict: " + label);
-    const reports = Object.fromEntries(anchors.map(a => [a.modelId,a.targetRunId]));
-    const [study] = buildAtlasTransfers(data,[{...spec,anchorFamilies:reports}]).diagnostics;
-    const v = d.validation, studyFolds = study.validation.familyFolds;
-    return {label, variant, estimator, sourceRun, sourceMetric, targetMetric, candidate, sourceValue,
-      anchors:anchors.map(a=>({model:a.modelId,provider:a.family,source:a.source,target:a.target,targetRun:a.targetRunId})),
-      range:[Math.min(...anchors.map(a=>a.source)), Math.max(...anchors.map(a=>a.source))],
-      calibrationPassed:!d.reason, passesCandidateGates:rows.length>0, projected:rows[0]?.value??null,
-      decision:d.reason || (d.withheld.includes(candidate) ? "range or output outside 0–100" : rows.length ? "passes" : "target already measured"),
-      modelHoldout:{n:v.folds.length,mae:v.mae,copy:v.identityMae,targetMean:v.baselineMae,worst:v.maxAbsError},
-      providerHoldout:{n:v.familyFolds.length,mae:v.familyMae,copy:v.familyIdentityMae,targetMean:v.familyBaselineMae},
-      targetStudyHoldout:{n:studyFolds.length,mae:study.validation.familyMae,copy:study.validation.familyIdentityMae,targetMean:study.validation.familyBaselineMae},
-      studySensitivity:studySensitivity(spec,anchors,sourceValue)};
+    const h=historicalPanel(data,spec);
+    return {label,variant,estimator,sourceRun,sourceMetric,targetMetric,candidate,sourceValue,
+      anchors:h.anchors,range:h.range,projected:h.projected,decision:h.decision,current:h.current,
+      modelHoldout:h.model,providerHoldout:h.provider,lineageHoldout:h.lineage,targetStudyHoldout:h.study,
+      studySensitivity:studySensitivity(spec,h.anchors,sourceValue)};
   });
 }
 
@@ -112,21 +103,20 @@ for (const [label, source, projection, copyMae, reportMae] of expected) {
   const r = results.find(row => row.label === label && row.variant === "reference" && row.estimator === "mean-offset");
   assert.equal(r.sourceValue, source, label);
   const pairs = [[r.modelHoldout.copy,copyMae],[r.targetStudyHoldout.mae,reportMae]];
-  if (r.decision !== "target already measured") {
-    assert.ok(r.passesCandidateGates, label);
-    pairs.push([r.projected,projection]);
-  }
+  assert.equal(r.current.rankEligible,false);
+  assert.ok(Number.isFinite(r.projected),label);
+  pairs.push([r.projected,projection]);
   for (const [actual, reference] of pairs) {
     assert.ok(Math.abs(actual-reference) < 1e-7, "Review changed public calibration for " + label);
   }
 }
 
 const notes = [
-  "Target every named endpoint independently. The default uses the latest registered independent report for repeated Moshi and Freeze-Omni endpoints. Earliest-report sensitivity never treats a repeated measurement as a new model.",
+  "These historical arithmetic checks use the December 10 comparison pairs. The current field applies live deployment and validation rules. A repeated report never creates another anchor.",
   "Exclude copied values and distinct unpaired configurations: experimental PersonaPlex versus released PersonaPlex, Moshi versus Moshika, SeedDuplex 3.0 versus 1.2.6.1, and Qwen 3.1 Plus versus unsuffixed Realtime. GPT-Live-1 has no component target in its vendor FDB panel. InteractionBench specifies a GPT-5.5 backend that the Amphion overlap table does not establish. D2, the author leaderboard and Diffuplex reprints do not get additional votes.",
   "The FDB matched-panel preference in Atlas applies specifically to strict Pass@1 and spoken result quality. None of these six source-to-FDB behavior pairs uses either endpoint. Independent latest overlap readings can therefore be used for target sensitivity without importing another tool cohort.",
   "The report-specific classifiers and audio paths can change outcomes on the same recordings. Retain the additional shared-target-study holdout and candidate range alongside provider folds. Missing build and precision details remain assumptions. Fold averages with fewer predictions than anchors do not pass validation.",
-  "An accepted projection is on the target protocol only. Each native behavior keeps one performance slot. A source observation used directly and an estimate based on that observation cannot fill two slots. Seconds, an 80 ms decision interval, cut-ins and no-response rates are outside this calibration."
+  "A historical projection is on the target protocol only. Each native behavior keeps one performance slot. A source observation used directly and an estimate based on that observation cannot fill two slots. Seconds, an 80 ms decision interval, cut-ins and no-response rates are outside this calibration."
 ];
 
 if (process.argv.includes("--json")) {
@@ -136,10 +126,10 @@ if (process.argv.includes("--json")) {
   const fmt = value => value===null||value===undefined ? "—" : value.toFixed(2);
   for (const r of results.filter(r=>r.variant==="reference")) {
     console.log("\n" + r.label + " | " + r.estimator + " | " + r.anchors.length + " anchors | candidate " + r.sourceValue + "% | support " + r.range.join("–") + "%");
-    for (const [kind,fold] of [["model",r.modelHoldout],["provider",r.providerHoldout],["target report",r.targetStudyHoldout]]) {
+    for (const [kind,fold] of [["model",r.modelHoldout],["provider",r.providerHoldout],["lineage",r.lineageHoldout],["target report",r.targetStudyHoldout]]) {
       console.log("  "+kind+" holdout "+fold.n+"/"+r.anchors.length+"; MAE / source-copy / training-target mean: "+[fold.mae,fold.copy,fold.targetMean].map(fmt).join(" / "));
     }
-    console.log("  "+r.decision+"; target projection: "+fmt(r.projected));
+    console.log("  "+r.decision+" · "+fmt(r.projected)+" · current exclusion "+r.current.reason);
   }
   console.log("\n--json includes each anchor, alternate target reports and leave-one-target-report sensitivity.");
   for (const note of notes) console.log(note);

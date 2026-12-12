@@ -155,3 +155,97 @@ for (const [family, evidence] of Object.entries(evidenceOnly)) {
   }
 }
 console.log("Verified native behavior routes against BRIDGE Tables 9–13, Dong Table 16 and the bilingual ACT panel. Dong unique recoveries: " + recovered + "; ambiguous: " + ambiguous + ".");
+
+// Verify native question-answering, task versioning and published denominators.
+// No alternate, incomplete selection or citation can inflate a condition.
+const selected = (id, metric) => members.get(id).inputs.find(i=>i.metricId===metric);
+const almost = (a,b) => assert.ok(Number.isFinite(a) && Math.abs(a-b)<1e-8, String(a)+" ≠ "+b);
+const mini = members.get("mini");
+almost(mini.abilities.dialogue.score,5+0.95*(51+36)/6);
+almost(mini.abilities.tools.score,5+0.95*10.1/8);
+almost(members.get("mossLive").abilities.dialogue.score,5+0.95*(83+88.4/2)/3);
+assert.equal(members.get("mossLive").abilities.tools.inputs.length,0,"unversioned rate cannot stand in for original or v2");
+assert.equal(members.get("mossLive").abilities.tools.score,5);
+assert.equal(selected("mini","amphVbSd").alternateRoutes[0].metricId,"d2Sdqa");
+almost(selected("mini","amphVbSd").alternateRoutes[0].scope,200/553);
+almost(selected("bayling","d2Sdqa").weight,200/553/42);
+almost(selected("haru4","sophon4Bba").weight,500/1000/42);
+almost(selected("rightNowV0","rnHeard").weight,100/1000/42);
+assert.equal(selected("rightNowV0","rnHeard").raw,86);
+assert.equal(selected("rightNowV0","rnText"),undefined,"do not substitute text for spoken correctness");
+almost(selected("qAudio31Plus","amphTauOverall").weight,100/278/56);
+assert.equal(selected("sophon4Flash","sophonBbaReported").raw,44.3);
+assert.equal(selected("sophon4Flash","sophonBbaReported").alternateRoutes[0].raw,45.4);
+assert.equal(selected("sophon29v2","sophonBbaReported").runId,"sophon29-bba-release");
+assert.equal(selected("rt2-tml-xhigh","aaSpeechReason"),undefined,"high cannot supply xhigh");
+assert.equal(selected("rt2-tml-minimal","aaVoice2").runId,"aa-speech-alt");
+for(const m of ["tauOrigReal","aaVoice2"])almost(selected("rt15",m).weight,1/56);
+assert.equal(selected("gem4","tau").alternateRoutes[0].metricId,"aaVoice2");
+assert.equal(selected("gem4","tau").raw,79.6);
+const taskV1=selected("rt2-tml-xhigh","sierraPass10");
+assert.ok(taskV1.raw<taskV1.alternateRoutes[0].raw,"caller order must be independent of performance");
+almost(taskV1.raw,100*(29+54+25)/278);
+
+const originalPanels=data.runs.filter(r=>r.id.startsWith("sierra-tasks-"));
+const submissions=originalPanels.flatMap(r=>r.rows.map(w=>[r,w]));
+for(const [run,row] of submissions){
+  const source=ranking.models.find(m=>m.id===row.model);
+  const recovered=source.evidence.tools.filter(o=>o.runId===run.id&&o.components);
+  assert.equal(recovered.length,1,run.id+"/"+row.model);
+  const parts=recovered[0].components;
+  assert.deepEqual(parts.map(c=>c.trials),[50,114,114]);
+  almost(recovered[0].value,100*parts.reduce((n,c)=>n+c.passes,0)/278);
+}
+function perturbed(edit) {
+  const copy=structuredClone(data);
+  edit(copy.runs,copy.publishedTables);
+  const records=buildAtlasRanking(copy).atlasBoard("measured");
+  return (id,metric)=>records.find(r=>r.id===id).inputs.find(i=>i.metricId===metric);
+}
+for(const corrupt of ["missing","duplicate","wrong count","wrong key","fractional pass count"]){
+  const check=perturbed((rs,ts)=>{
+    const r=rs.find(r=>r.id==="sierra-tasks-v10"),w=r.rows.find(w=>w.model==="gem31High");
+    const matches=p=>p[0]===w.sourceTableName && p[1]===w.sourceTableConditions.Submission;
+    const table=ts.find(t=>t.id==="tau-voice-counts"),i=table.rows.findIndex(p=>matches(p)&&p[2]==="airline");
+    assert.ok(i>=0);
+    if(corrupt==="missing")table.rows.splice(i,1);
+    if(corrupt==="duplicate")table.rows.push([...table.rows[i]]);
+    if(corrupt==="wrong count")table.rows[i][3]=51;
+    if(corrupt==="wrong key")table.rows[i][1]="another submission";
+    if(corrupt==="fractional pass count"){
+      const source=ts.find(t=>t.id==="tau-voice");
+      source.rows.find(matches)[source.columns.findIndex(c=>c[0]===r.sourceTableScores.toAir)]=61;
+      w.values[r.metrics.indexOf("toAir")]=61;
+    }
+  });
+  assert.equal(check("gem31High","sierraPass10"),undefined,corrupt);
+}
+const wrongScope=perturbed(rs=>{
+  rs.find(r=>r.id==="amphion-tau-voice").rows.find(w=>w.model==="qAudio31Plus").sourceTableConditions.Tasks=278;
+});
+assert.equal(wrongScope("qAudio31Plus","amphTauOverall"),undefined);
+const stale=perturbed(rs=>{
+  const r=rs.find(r=>r.id==="amphion-spoken-qa");
+  r.rows.find(w=>w.model==="mini").values[r.metrics.indexOf("amphVbSd")]=99;
+});
+assert.equal(stale("mini","amphVbSd"),undefined);
+almost(stale("mini","d2Sdqa").scope,200/553);
+for(const r of data.runs.filter(r=>r.id.startsWith("aa-speech-"))){
+  for(const w of r.rows){
+    const cfg=m=>atlasConditions.configFor(r,w.model,m);
+    if(cfg("firstAudio")&&cfg("aaSpeechReason"))assert.equal(cfg("firstAudio").experiment,cfg("aaSpeechReason").experiment);
+    if(cfg("firstAudio")&&cfg("aaVoice2"))assert.notEqual(cfg("firstAudio").experiment,cfg("aaVoice2").experiment);
+  }
+}
+console.log("Verified native QA, caller priority, two task versions, subset scope, AA clocks and "+submissions.length+" Sierra submissions.");
+
+// Numeric inputs and source identities must survive localization. Exercise
+// both policies and bases without relying on a specific displayed rank.
+function projection(engine) {
+  return ["mixed","measured"].flatMap(b=>["latest","mean"].map(p=>engine.atlasBoard(b,p)
+    .map(r=>[r.id,r.rank,r.score,r.coverageCredit,r.inputs.map(i=>[i.runId,i.metricId,i.scope,i.weight,i.raw])])));
+}
+const originalScores=projection(ranking);
+require("../atlas-zh.js");
+assert.deepEqual(projection(buildAtlasRanking(data)),originalScores);
+console.log("Localized scores and inputs agree for both report policies and evidence bases.");

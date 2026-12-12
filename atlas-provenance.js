@@ -129,7 +129,11 @@
     ["StreamingBench", "streamingbench-er-author", {unknown:"vita15"}],
     ["Zhao et al. · ESD", "affect-generation", {external:"mini"}],
     ["Speko", "speko-duplex-20261120", {external:"gptlive gptlive11"}],
-    ["Artificial Analysis", "aa-speech-speed", {external:"freeze gem38 gem38Extended gem4 gptlive grok3 pers phonic1 phonic11 raonChat rt15 step"}],
+    ["Artificial Analysis", "aa-speech-speed", {external:"elevenRtMax elevenRtMini flmAudio freeze gem25 gem31High gem31Min gem38 gem38Extended gem4 gpt4o gptlive grok3 higgsRt nova2sonic opalCk pers phonic1 phonic11 q35FlashRealtime q35PlusRealtime qwen30FlashMoss qwen30PlusMoss raonChat rt15 rt2 rt21 rt21mini rtAugust25 step"}],
+    ["Artificial Analysis", "aa-speech-alt", {external:"gptlive rt2 rt21 rt21mini"}],
+    ["Artificial Analysis", "aa-speech-medium", {external:"rt2"}],
+    ["DuplexOmni", "duplexomni-bba", {provider:"avDuplexOmni", external:"mini q35FlashRealtime"}],
+    ["Adventists AI", "sophon4-bba-release", {provider:"sophon4Flash"}],
     ["Google DeepMind", "ttfa", {provider:"gem4"}],
     ["Google DeepMind", "tau", {provider:"gem38 gem4"}]
   ];

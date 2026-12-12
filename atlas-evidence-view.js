@@ -224,28 +224,29 @@
   }
   // These examples explain the registered protocols. Use the current record's
   // own evidence and original units, never a preferred score or a sibling setup.
+  const originalTaskMetrics=["amphTauOverall","amphTauAir","amphTauRetail","amphTauTel"];
   const creditExamples = {
     tools: [
       {run:"moss-fdb3", metrics:["mossToolSuccess","toolf1","args","mossSemanticSuccess"],
         why:t("OpenMOSS reports tool success and semantic success separately. Strict FDB Pass@1 requires every expected call, correct arguments and no extra calls. The report does not confirm all three checks.",
           "OpenMOSS 分开报告了工具调用成功率和语义任务成功率。FDB 严格 Pass@1 要求一次完成全部调用、参数正确且没有多余调用。原报告未确认是否同时执行这三项检查。")},
       {run:"moss-tau", metrics:["mossTauPass"],
-        why:t("This is the original τ-Voice task test. Atlas scores the v2 protocol. There is no validated conversion between these results.",
-          "这是原版 τ-Voice 的任务实测。主榜的端到端任务采用 v2，目前没有经过验证的跨版本换算。")},
-      {run:"amphion-tau-voice", metrics:["amphTauOverall","amphTauAir","amphTauRetail","amphTauTel"],
-        why:t("The original English τ-Voice test pools tasks across three domains. Atlas uses τ-Voice v2 for this behavior. The task sets, judges and aggregation differ.",
-          "原版英语 τ-Voice 将三个领域的任务合并统计。主榜的端到端任务采用 τ-Voice v2，任务集、裁判和汇总方式都有差异。")}
+        why:t("The report names τ-Voice without a version or task count. Original τ-Voice and 2.0 each have a separate share. This rate cannot be assigned to either one.",
+          "原表仅写 τ-Voice，未注明版本和题量。原版与 2.0 各有独立份额，这个成功率暂时无法归入其中任何一版。")},
+      {run:"amphion-tau-voice", metrics:originalTaskMetrics,
+        why:t("The original English τ-Voice score pools tasks across three domains. It covers the original half of service completion. The individual domains add no extra points.",
+          "原版英语 τ-Voice 合并三个领域的任务，整体成功率计入端到端任务的原版份额。分领域成绩不额外加分。")}
     ],
     dialogue: [
       {run:"ledger-memory", metrics:["ledgerLatest","ledgerStale"],
         why:t("This test asks whether the model recalls a corrected fact. InteractionBench also tests constraints, missing information and false premises. One type of question cannot supply its full grounding score.",
           "这组题考查能否记住更正后的事实。InteractionBench 还考查遵守限制、识别未提供的信息和错误前提。只测最新值无法还原整套上下文得分。")},
       {run:"hallufdb-en-content", metrics:["hallContent","hallNHR","hallACC"],
-        why:t("HalluFDB pairs misleading questions with controls. Its content score measures factual reliability. Atlas scores conversation grounding and spoken delivery of a tool result separately.",
-          "HalluFDB 将诱导性问题与对照题配对，内容分衡量回答的事实可靠性。主榜分开考查能否基于对话上下文作答，以及能否用语音交付工具结果。")},
+        why:t("HalluFDB pairs misleading questions with controls. Its content score measures factual reliability. It cannot replace a grounding, spoken delivery or spoken QA result.",
+          "HalluFDB 将诱导性问题与对照题配对，内容分衡量回答的事实可靠性。其题集和评分规则与上下文追问、工具结果口头交付和语音问答均有差别。")},
       {run:"amphion-spoken-qa", metrics:["amphVbAlpaca","amphVbCommon","amphOabLlama","amphOabWeb"],
-        why:t("These are spoken question-answering tests. They do not establish how well the model tracks earlier turns or reports the result of a tool call.",
-          "这些是语音问答题，无法单独判定模型能否利用前文回答追问、准确播报工具返回的结果。")},
+        why:t("Only the separately reported SD-QA split can fill the factual condition. The other question sets and instruction ratings stay on their own scales.",
+          "其中单列的 SD-QA 可以用于事实题。其他问答集和指令评分各自保留原有尺度。")},
       {run:"duplex-mpe-explicit", metrics:["mpeConditionalAnswer"],
         why:t("This accuracy counts only requests that elicited speech in a group conversation. The scoring panel uses a different question set and denominator.",
           "多人对话中的这项正确率只统计模型已开口回答的请求，与主榜上下文问答的题集和分母不同。")}
@@ -271,7 +272,13 @@
       select.addEventListener("change",()=>show(standings[select.selectedIndex]));
       label.append(select);detail.append(label);
     }
-    const note=run.id==="amphion-tau-voice"?t("Full English set of 278 tasks (50 airline, 114 retail, 114 telecom). The 100-task API subset is excluded.",
+    const note=run.id==="amphion-spoken-qa"?t("Standalone systems in Table 4, including the two turn-based references. Delegated systems are separate.",
+      "表 4 的独立系统，包含两个轮流对话参照，不含外接后端的系统。"):
+      run.id==="duplexomni-bba"?t("All seven rows in Table 1. Only verified configurations can contribute to Atlas.",
+      "表 1 全部七行。只有核实配置的结果才能进入主榜。"):
+      run.id==="sophon4-voicebench"?t("Four systems on the same replay. Big Bench Audio uses 500 even-numbered items.",
+      "同场复测四个系统，Big Bench Audio 使用 500 道偶数编号题。"):
+      run.id==="amphion-tau-voice"?t("Full English set of 278 tasks (50 airline, 114 retail, 114 telecom). The 100-task API subset is excluded.",
       "完整英语卷含航空 50 题、零售 114 题、电信 114 题，共 278 题。排除 100 题 API 子集。"):
       run.id==="ledger-memory"?t("All 2,188 questions about updated facts count, including unanswered items.",
         "均按全部 2,188 道最新值问题计算，含未回答的题目。"):
@@ -313,12 +320,24 @@
     }
     return examples;
   }
+  const nativePanels = {
+    "amphion-spoken-qa":["amphVbSd"],"duplexomni-bba":["duplexBba"],"moss-bba":["mossBbaAcc"],
+    "sophon4-voicebench":["vbSdqa","sophon4Bba"],"amphion-tau-voice":originalTaskMetrics
+  };
+  function hasReportContext(ability) {
+    return ability.inputs.some(i=>nativePanels[i.runId]?.includes(i.metricId));
+  }
   function creditPanel(row, key, {metricLink, number, creditResultLink}) {
     const a=row.abilities[key], evidence=a.measuredEvidence;
-    const credit=a.score.toFixed(1), points=a.coverageCredit.toFixed(2);
+    const scored=a.inputs.length>0;
+    const credit=(a.coverageCredit*7).toFixed(1), points=a.coverageCredit.toFixed(2);
     const block=el("section","credit-panel");
     block.dataset.axis=key;
-    block.append(el("h3","",t("Test results outside the Atlas score","实测结果与计分范围")),
+    if(scored)block.append(el("h3","",t("Compare within the original tests","查看同场实测与名次")),
+      el("p","credit-explainer",t(
+        "The inputs above earn performance points. Test coverage adds +"+points+" overall once. Ranks in each report are for reference.",
+        "已采用的成绩在上方计入表现分。本项实测背书只加一次，为综合分贡献 "+points+" 分。原表内的名次仅供参考。")));
+    else block.append(el("h3","",t("Test results outside the Atlas score","实测结果与计分范围")),
       el("p","credit-explainer",t(
         "These tests earn "+credit+" credit points once (+"+points+" overall). Their results stay on the original scales. No performance value enters the composite or radar.",
         "本项已获 "+credit+" 分实测背书，给综合分加 "+points+" 分。下列成绩按原始口径展示，暂不计入主榜表现分，雷达图留空。")));
@@ -351,9 +370,18 @@
       card.append(el("p","",why));
       block.append(card);
     }
+    const shown=new Set();
+    if(scored)for(const input of a.inputs){
+      const ids=nativePanels[input.runId];
+      if(!ids || shown.has(input.runId))continue;
+      shown.add(input.runId);
+      const run=runs.get(input.runId);
+      const counted=a.inputs.filter(i=>i.runId===run.id).map(i=>data.metrics[i.metricId].label);
+      add(run,ids,t("Included above · ","上方已计入 · ")+counted.join(" / "));
+    }
     const previews=creditPreviews(a,key);
-    for(const example of previews)add(example.run,example.metrics,example.why);
-    if(!previews.length){
+    for(const example of previews)if(!shown.has(example.run.id))add(example.run,example.metrics,example.why);
+    if(!previews.length&&!scored){
       const sample=evidence[0];
       if(sample.supplement)block.append(creditResultLink(sample,row.model.id));
       else {
@@ -361,7 +389,7 @@
         add(run,evidence.filter(x=>x.runId===run.id).map(x=>x.metricId).slice(0,3),run.caveat||run.method);
       }
     }
-    block.append(el("p","credit-targets",t("Scored behaviors · ","计分行为 · ")+
+    if(!scored)block.append(el("p","credit-targets",t("Scored behaviors · ","计分行为 · ")+
       a.scenarios.map(s=>t(...s.label)).join(t(" · ","、"))));
     return block;
   }
@@ -370,5 +398,5 @@
     return join(records.map(roleName));
   }
   policy();
-  globalThis.atlasEvidenceView={roles,roleName,sources,button,rowNote,panel,studyLabel,creditPreviews,creditPanel};
+  globalThis.atlasEvidenceView={roles,roleName,sources,button,rowNote,panel,studyLabel,creditPreviews,creditPanel,hasReportContext};
 })();

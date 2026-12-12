@@ -119,5 +119,35 @@
       "multi:yield/multi:stopBA",
       "multi:start/multi:startBA"
     ]
+  },
+  {
+    "code": "spokenFacts",
+    "reason": "The D2 report samples the first 200 SD-QA items. AmphionLive reports its native SD-QA score. They compete for one factual slot and need no conversion. Across four shared lineages the held-out error is 10.375 points in either direction, worse than identity at 5.875. No independent calibration justifies inferring a full sample.",
+    "pairs": [
+      "amphion-spoken-qa:amphVbSd/d2-voicebench:d2Sdqa",
+      "d2-voicebench:d2Sdqa/amphion-spoken-qa:amphVbSd"
+    ]
+  },
+  {
+    "code": "conditionalAnswer",
+    "reason": "Duplex-MPE conditions accuracy on the presence of model speech. The explicit and implicit prompts differ from spoken fact questions. Neither four-lineage diagnostic beats its training-target mean.",
+    "pairs": [
+      "duplex-mpe-explicit:mpeConditionalAnswer/amphion-spoken-qa:amphVbSd",
+      "duplex-mpe-implicit:mpeConditionalAnswer/amphion-spoken-qa:amphVbSd"
+    ]
+  },
+  {
+    "code": "conditionedSpeech",
+    "reason": "DuplexActions grades follow-through only after the immediate wait, ignore or take action succeeds. Big Bench Audio scores answers to reasoning questions including failures. Trigger, event and denominator differ. The AA rows also have different deployment settings.",
+    "pairs": [
+      "duplexact-actions:daWaitS,daIgnoreS,daTakeS/aa-speech-speed:aaSpeechReason"
+    ]
+  },
+  {
+    "code": "taskScope",
+    "reason": "AmphionLive Table 5 measures standalone task completion. Figure 11 requires strict FDB calls on a different set of requests. The 278-task and 100-task source cohorts have only three and one shared release lineages respectively. Both panels are from the same study.",
+    "pairs": [
+      "amphion-tau-voice:amphTauOverall/amphion-fdb3:pass"
+    ]
   }
 ]

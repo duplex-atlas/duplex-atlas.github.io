@@ -101,7 +101,7 @@ globalThis.atlasConditions = (() => {
     vislive:["Streaming video evaluation: read each dataset, access mode and metric separately, including accuracy, PAUC and probe-mode accuracy.", "流式视频评测按数据集、访问方式和指标分别比较，包含准确率、PAUC 和探测模式准确率。"],
     visoff:["Offline video evaluation provides the complete sample. Each score uses the original dataset's criteria.", "离线视频评测提供完整样本，每个分数使用该数据集自己的标准。"],
     ttfa:["Google’s launch quotes the Artificial Analysis Big Bench Audio first-audio measurement. The author table lists additional configurations, each with its own reported settings.", "Google 发布时引用 Artificial Analysis 的 Big Bench Audio 首段音频实测。评测方原表另列多种配置及各自设置。"],
-    "aa-speech-speed":["Artificial Analysis reports the tested model configuration, Big Bench Audio reasoning accuracy and average time to first audio. Hardware, network paths and evaluation windows may differ across services.", "Artificial Analysis 按配置报告 Big Bench Audio 推理正确率和平均首段音频时间。不同服务的硬件、网络路径和测试时段可能不同。"],
+    "aa-speech-speed":["Big Bench Audio provides the reasoning score and first audio. The agentic score comes from a separate τ-Voice 2.0 test.", "语音推理和首段音频来自 Big Bench Audio，代理任务得分来自另一项 τ-Voice 2.0 测试。"],
     "tau-i18n":["Sierra’s archived voice-v2 task-completion score uses six languages and three service domains. GPT Live 1 used the gpt-6-astra reasoning backend at medium effort.", "Sierra 的 voice-v2 任务完成率汇总六种语言、三个客服领域的归档试次。GPT Live 1 使用 gpt-6-astra 后端和中推理档。"],
     tau:["Vendor-reported Tau Voice v2 completion. High thinking is specified for Gemini 4 Live. An equivalent setting for the comparator is unconfirmed.", "厂商报告的 Tau Voice v2 任务完成成绩。Gemini 4 Live 明确采用高思考档。对照版本的对应设置尚未核实。"]
   };
@@ -116,7 +116,7 @@ globalThis.atlasConditions = (() => {
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
     multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"],
     "tau-i18n":["tauManifest","tauBoard"],
-    "aa-speech-speed":["aaSpeech"]
+    "aa-speech-speed":["aaSpeech","aaMethod"]
   };
 
   // Only panels explicitly tied to one tested system in the paper share a
@@ -133,7 +133,7 @@ globalThis.atlasConditions = (() => {
     indic:[["indicTurn","indicTurnTime"],["indicInt","indicIntTime","indicAnswer"],["indicPause"],["indicNoTake","indicJsd","indicFrequency"]],
     amphionFdb1: [["amphTimelyTake","amphNoResponse","amphEarlyCut","amphTurnWordLatency"],["amphCandorPause"],["amphSyntheticPause"]],
     amphionFdb15: [["interrupt","f15IntrResume","stop","reply"],["bc","f15BcRespond"],["side","f15SideRespond"],["bg","f15BgRespond"]],
-    "aa-speech-speed": [["aaSpeechReason", "firstAudio"]],
+    "aa-speech-speed": [["aaSpeechReason", "firstAudio"], ["aaVoice2"]],
     "rightnow-bba": [["rnText", "rnHeard", "firstAudio", "rnAnswerTime"]],
     f15Raon: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],
     f10: [["smoothTOR","raonSmoothTOR","smoothLatency"], ["f10IntrTor","raonIntrQuality","f10IntrQual","f10LfmQual","f10IntrLatency"], ["f10BcTor","f10BcFreq","f10BcJsd"], ["pauseSynTOR"], ["pauseCandorTOR"]],
@@ -196,6 +196,11 @@ globalThis.atlasConditions = (() => {
       }
     }
     return {...config,sourceIds:[...ids]};
+  }
+  for (const id of ["aa-speech-alt","aa-speech-medium"]) {
+    testConditions[id] = testConditions["aa-speech-speed"];
+    protocolNotes[id] = protocolNotes["aa-speech-speed"];
+    sourceIds[id] = sourceIds["aa-speech-speed"];
   }
   function configFor(run,modelId,metricId) {
     const row = findRow(run,modelId);
@@ -404,6 +409,8 @@ globalThis.atlasConditions = (() => {
   const panelMetrics = {
     "ledger-memory":["ledgerLatest","ledgerStale"],
     "hallufdb-en-content":["hallContent","hallNHR","hallACC"],
+    "amphion-spoken-qa":["amphVbSd"], "duplexomni-bba":["duplexBba"], "moss-bba":["mossBbaAcc"],
+    "sophon4-voicebench":["vbSdqa","sophon4Bba"],
     "amphion-tau-voice":["amphTauOverall","amphTauAir","amphTauRetail","amphTauTel"],
     "moss-fdb3":["mossToolSuccess","toolf1","args","mossSemanticSuccess"],
     "moss-tau":["mossTauPass"], "moss-fdb1":["f10BcJsd"]
@@ -417,12 +424,13 @@ globalThis.atlasConditions = (() => {
     let rows=table.rows, name=subject.sourceTableName, column=run.sourceTableScores?.[metricId];
     if(run.id==="amphion-tau-voice"){
       // The API subset has 100 tasks. Only the open-weight systems ran all 278.
-      const original={qAudio31Plus:"Qwen-Audio-3.1-RT Plus",pers:"PersonaPlex-7B",nem11:"VoiceChat-11B"};
-      name=original[model]||data.models[model]?.name;
-      column=({amphTauOverall:"Overall pass@1 (%)",amphTauAir:"Airline (%)",amphTauRetail:"Retail (%)",amphTauTel:"Telecom (%)"})[metricId];
       const tasks=table.columns.findIndex(c=>c[0]==="Tasks");
-      if(tasks<0 || !/^278\D/.test(subject.cohort||""))return null;
+      if(tasks<0 || subject.sourceTableConditions?.Tasks!==278)return null;
       rows=rows.filter(r=>r[tasks]===278);
+    }
+    if(run.id==="amphion-spoken-qa"){
+      // The paired +delegate rows use a second system. Keep only the standalone panel.
+      rows=rows.filter(r=>!r[0].includes("+ delegate"));
     }
     const index=table.columns.findIndex(c=>c[0]===column);
     if(!name || index<1 || rows.length<2 || rows.some(r=>!r[0]||!Number.isFinite(r[index])) ||
@@ -464,11 +472,11 @@ globalThis.atlasConditions = (() => {
       return say("insufficient","The source does not establish a matched inference environment or a controlled service path for this endpoint.","原文资料不足以核实该指标在相同推理环境或受控服务路径下测得。");
     }
     if(run.id==="amphion-tau-voice"){
-      const left=findRow(run,a).cohort, right=findRow(run,b).cohort;
+      const left=findRow(run,a).sourceTableConditions?.Tasks, right=findRow(run,b).sourceTableConditions?.Tasks;
       if(!left||!right)return say("insufficient","Task cohort unknown.","未确认任务子集。");
       if(left!==right)return say("different","The 100-task subset and the full 278-task test cover different cases.",
         "100 题子集与完整 278 题所用的任务不同。");
-      if(/^278\D/.test(left))return say("matched","Both systems ran the same 278 English tasks with direct domain tools and the same caller and judge.",
+      if(left===278)return say("matched","Both systems ran the same 278 English tasks with direct domain tools and the same caller and judge.",
         "两者均在同一套 278 道英语任务上直接调用领域工具，使用相同的模拟用户和裁判。");
     }
     if(run.id==="ledger-memory" && ["ledgerLatest","ledgerStale"].includes(metric))return say("matched",

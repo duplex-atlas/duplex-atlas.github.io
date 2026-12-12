@@ -61,7 +61,7 @@
     replyWindow:t("Reply window", "接话窗口"), naturalPause:t("Candor pause", "自然停顿"),
     naturalEnding:t("Candor turn end", "自然话轮结束"), scriptedPause:t("Inserted pause", "插入停顿"),
     groupStart:t("Group handoff", "多人话轮交接"), grounding:t("Grounded reply", "上下文追问"),
-    spokenResult:t("Judged spoken answer", "口头答复裁判分"),
+    spokenResult:t("Judged spoken answer", "口头答复裁判分"), spokenQA:t("Spoken QA","语音问答"),
     strictCalls:t("FDB full task", "FDB 整题"), multiTool:t("Multi-tool", "多工具调用"),
     changedRequest:t("Changed request", "请求变更"), endToEndTask:t("End-to-end voice task", "端到端语音任务"),
     instructedSilence:t("Silence on request", "按指令静默"),
@@ -75,11 +75,39 @@
     multi:"MultiPartyTurnBench", mtalk:"MultiTalkBench", joi:"Joi-Bench-Task",
     instructS2S:"InstructS2S-Eval", spokenQA:t("Spoken QA", "口语问答"), humdialWindow:"HumDial-FDBench",
     duplexActions:"DuplexAct", m3duplex:"M3-DuplexBench", voicebenchD2:"VoiceBench",
-    ttfa:t("Vendor launch", "厂商发布"), tau:"Tau Voice v2", speko:"Speko", platin:"Platin Digital", cellcog:"CellCog", ckTask:"Cekura CK-Task",
+    ttfa:t("Speech tests", "语音测试"), tau:"Tau Voice v2", speko:"Speko", platin:"Platin Digital", cellcog:"CellCog", ckTask:"Cekura CK-Task",
     visoff:t("Complete clip", "完整片段"), vislive:t("Streaming video", "流式视频"), streamingbenchER:"StreamingBench",
     miniMeld:"MELD", esdEmotionBaseline:t("ESD voice conversion", "ESD 语音转换"), miniAffectControl:t("OpenBMB expressive speech", "OpenBMB 表达性语音")
   };
+  const nativeNames = {
+    vbSdqa:"VoiceBench", amphVbSd:"AmphionLive", d2Sdqa:"D2",
+    aaSpeechReason:"Artificial Analysis", sophonBbaReported:"Sophon", mossBbaAcc:"OpenMOSS",
+    duplexBba:"DuplexOmni", rnHeard:t("RightNow · 100 items","RightNow · 100 题"), sophon4Bba:t("Sophon · 500 items","Sophon · 500 题"),
+    aaVoice2:"Artificial Analysis", tauOrigReal:t("Original paper","原论文"),
+    sierraPass10:"Sierra v1.0", sierraPass11:"Sierra v1.1", sierraPass55:"Sierra GPT-5.5",
+    amphTauOverall:"AmphionLive"
+  };
+  const nativeConditions = {
+    spokenQA:[t("Facts · VoiceBench SD-QA","事实题 · VoiceBench SD-QA"),t("Reasoning · Big Bench Audio","推理题 · Big Bench Audio")],
+    endToEndTask:["τ-Voice 2.0",t("Original τ-Voice","原版 τ-Voice")]
+  };
+  function sampleLabel(input) {
+    const metric = input.metricId;
+    if (metric === "rnHeard") return t("100 of 1,000 questions · transcript, custom parser","100 / 1,000 题 · 语音转写，自定义解析器");
+    if (metric === "d2Sdqa") return t("First 200 of 553 questions","前 200 / 553 题");
+    if (metric === "sophon4Bba") return t("500 of 1,000 questions · even IDs","500 / 1,000 题 · 偶数编号");
+    if (metric === "amphTauOverall") return input.scope === 1 ? t("278 English tasks","278 道英语题") : t("100 of 278 English tasks","100 / 278 道英语题");
+    if (metric === "aaVoice2") return t("150 English tasks · mean of three trials","150 道英语题 · 三次均值");
+    if (metric === "aaSpeechReason" || metric === "sophonBbaReported") return t("1,000 questions","1,000 题");
+    if (metric === "mossBbaAcc" || metric === "duplexBba") return t("Reported accuracy · question count undisclosed","原表正确率 · 未披露题数");
+    if (metric === "amphVbSd") return t("Published 0–100 score · split count undisclosed","原表百分制 · 未单列题数");
+    if (metric === "tau") return runs.get(input.runId).sample;
+    if (metric === "vbSdqa") return runs.get(input.runId).sample;
+    if (metric === "tauOrigReal") return t("Realistic speech · all three domains","真实语音条件 · 三个领域");
+    return "";
+  }
   function nativeProtocol({family, metricId}) {
+    if (nativeNames[metricId]) return nativeNames[metricId];
     if (family === "f10" && metricId.startsWith("raon")) return "Raon FDB v1.0";
     if (family === "visoff") return metricId === "world" ? "WorldSense A+V" : "Daily-Omni A+V";
     return families[family] || family;
@@ -89,7 +117,7 @@
   const preferredTimings = ["stop", "bayStopSec", "ibOnsetMs", "firstAudio", "d2TurnLatency", "mptStopP50",
     "smoothLatency", "amphTurnWordLatency", "mtLiveOnset", "hwLatency", "m3ChatTurnLatency", "daYieldLatency", "jint", "reply", "f3FirstWord"];
   function timingPriority(reading) {
-    if (reading.runId === "aa-speech-speed" && reading.metricId === "firstAudio") return -1;
+    if (reading.runId.startsWith("aa-speech-") && reading.metricId === "firstAudio") return -1;
     const index = preferredTimings.indexOf(reading.metricId);
     return index < 0 ? preferredTimings.length : index;
   }
@@ -367,7 +395,7 @@
 
   function sourceLink(run, metricId, sourceId) {
     const source = data.sources[sourceId || run.metricSources?.[metricId] || run.citation];
-    return link(source.name + " ↗", source.url, true);
+    return link(source.name + "\u00a0↗", source.url, true);
   }
   function inspect(model, kind, key, text, panel) {
     const button = action(text, "board-inspect");
@@ -573,7 +601,7 @@
     silentI:t("Silence instruction given during the conversation (I)", "对话中给出静默指令（I）")
   };
   function inputName(input) {
-    return (families[input.family] || input.family) + " · " + (conditionLabels[input.metricId] || data.metrics[input.metricId].label);
+    return (nativeNames[input.metricId] || families[input.family] || input.family) + " · " + (conditionLabels[input.metricId] || data.metrics[input.metricId].label);
   }
   function coverageText(ability) {
     return ability.coveredScenarios + "/" + ability.scenarios.length + t(" behaviors with performance data", " 个行为有表现数据");
@@ -1161,8 +1189,9 @@
   function behaviorGroups(readings, key) {
     const grouped = new Map();
     for (const reading of readings) {
+      if (reading.components) continue; // Show only original columns in the raw experiment list.
       const {family} = runs.get(reading.runId);
-      const id = family + "/" + reading.metricId;
+      const id = family + "/" + reading.metricId; // Group only identical protocol columns.
       if (!grouped.has(id)) grouped.set(id, {family, metricId:reading.metricId, readings:[]});
       grouped.get(id).readings.push(reading);
     }
@@ -2117,11 +2146,16 @@
       const calculation = estimated && modelEstimates(row.model, input.axis).find(result => result.metricId === input.estimateId);
       const providers=[...new Set(origins.inputsFor(input,row.model.id).filter(Boolean).map(originUI.roleName))];
       const label = estimated ? estimateLabel(calculation) : t("Measured", "实测")+" · "+providers.join(" / ");
-      const unit = input.metricId === "respQual" ? " / 100" : "%";
+      const unit = ["respQual","amphVbSd","rnHeard"].includes(input.metricId) ? " / 100" : "%";
       const value = (estimated ? "≈ " : "") + estimateFormat.format(input.raw) + unit;
       const weight = t("Share of performance weight ", "表现权重占比 ") + estimateFormat.format(100 * input.weight) + "%";
       item.append(el("strong", "", inputName(input)),
         el("small", "", label + " · " + (Number.isFinite(row.score) ? weight : t("No composite", "无综合分"))));
+      const sample = sampleLabel(input);
+      if (sample) {
+        const fraction = input.scope < 1 ? t(" · allowed share ", " · 适用份额 ") + estimateFormat.format(input.scope*100) + "%" : "";
+        item.append(el("small","board-input-sample",sample + fraction));
+      }
       const isError = data.metrics[input.metricId].direction === "down";
       const expression = isError ? "100 − " + estimateFormat.format(input.raw) + " = " + estimateFormat.format(input.score) : estimateFormat.format(input.score);
       if (calculation) {
@@ -2130,15 +2164,20 @@
         item.append(repeatDetails(input, row.model.id));
       } else if (input.components?.length) {
         const run = runs.get(input.runId);
-        const result = el("small", "board-input-equation", t("Mean across judges of the same speech outputs · ", "同一批语音输出的裁判均分 · ") +
-          "(" + input.components.map(component => rawFormat.format(component.value)).join(" + ") + ") ÷ " + input.components.length +
-          " ≈ " + value);
-        item.append(result, sourceLink(run, input.metricId));
+        const counted = input.components.every(component=>Number.isInteger(component.trials));
+        const equation = counted
+          ? t("First-attempt passes · ", "首次成功数 · ") + "(" + input.components.map(c=>c.passes).join(" + ") +
+            ") ÷ " + input.components.reduce((sum,c)=>sum+c.trials,0) + " ≈ " + value
+          : t("Mean across judges of the same speech outputs · ", "同一批语音输出的裁判均分 · ") +
+            "(" + input.components.map(component => rawFormat.format(component.value)).join(" + ") + ") ÷ " + input.components.length + " ≈ " + value;
+        item.append(el("small", "board-input-equation", equation), sourceLink(run, input.metricId));
+        if (counted) item.append(" · ",sourceLink(run,input.metricId,"tauvoiceeventsTable"));
         for (const component of input.components) {
           const metric = data.metrics[component.metricId];
           const source = el("small");
           source.append(link(metric.label + " · " + number(component.value, metric),
             metricLink(component.runId, component.metricId, row.model.id)));
+          if (counted) source.append(" · " + component.passes + "/" + component.trials);
           item.append(source);
         }
       } else {
@@ -2169,7 +2208,7 @@
         }
       }
       if (input.alternateRoutes?.length) {
-        const alternate = el("div", "board-alternate-reading", t("Additional measurement of this behavior · ", "同一行为的其他实测 · "));
+        const alternate = el("div", "board-alternate-reading", t("Also reported, no additional points · ", "其他实测，不重复计分 · "));
         for (const [index, other] of input.alternateRoutes.entries()) {
           if (index) alternate.append(" · ");
           if (other.repeatSelection) {
@@ -2177,8 +2216,10 @@
             continue;
           }
           const run = runs.get(other.runId);
-          alternate.append(link(run.short + " · " + number(other.raw, data.metrics[other.metricId]),
-            metricLink(run.id, other.metricId, row.model.id)));
+          const label = run.short + " · " + number(other.raw, data.metrics[other.metricId]);
+          alternate.append(run.metrics.includes(other.metricId) ? link(label,metricLink(run.id,other.metricId,row.model.id)) :
+            link(label,data.sources[run.citation].url,true));
+          if (other.scope < 1) alternate.append(" (" + sampleLabel(other) + ")");
         }
         item.append(alternate);
       }
@@ -2223,6 +2264,41 @@
     container.append(detail);
   }
 
+  function addConditionBreakdown(block, scenario, budget) {
+    const names = nativeConditions[scenario.id];
+    if (!names) {
+      const order = scenario.routeOrders[0];
+      if (order.length) block.append(el("small", "", t("Measured protocols in priority order · ", "合格实测的采用顺序 · ") +
+        order.map(nativeProtocol).join(" → ")));
+      return;
+    }
+    const grid = el("div","board-condition-grid");
+    names.forEach((name,index) => {
+      const input = scenario.inputs.find(i => i.conditionIndex === index);
+      const part = el("div","board-condition");
+      part.dataset.condition = index;
+      part.dataset.status = !input ? "missing" : input.scope < 1 ? "partial" : "observed";
+      const desc = input ? nativeProtocol(input) + " · " + number(input.raw,data.metrics[input.metricId]) :
+        t("No eligible result","暂无合格成绩");
+      const points = input ? pointsFormat.format(input.performancePoints) : "0";
+      const limit = pointsFormat.format(budget / scenario.testCount);
+      const contribution = t("Contribution to total · ","对总分的贡献 · ") + points + " / " + limit;
+      part.append(el("strong","",name),el("span","",desc),el("small","",contribution));
+      grid.append(part);
+    });
+    const more = el("details","board-condition-rules");
+    more.append(el("summary","",t("How these two results count","这两项如何计分")));
+    more.append(el("p","",scenario.id === "spokenQA" ?
+      t("Facts and reasoning have equal weight. Neither measures recall across turns or spoken delivery of a tool result.",
+        "事实题和推理题各占一半。上下文追问和口头交付工具结果另行计分。") :
+      t("The two versions use different task frames and judges. Each has a fixed half. An unversioned result can earn test credit only.",
+        "两个版本的题集和裁判有差异，各占固定的一半。未注明版本的成绩只能获得实测背书。")));
+    more.append(el("p","",t("One direct result per half, using this order. Known subsets receive their sample fraction. Missing weight stays open.",
+      "每一半按下列顺序选一份实测。已知子集按题量折算，缺项份额保留。")));
+    scenario.routeOrders.forEach((order,index) => more.append(el("small","",names[index] + " · " + order.map(nativeProtocol).join(" → "))));
+    block.append(grid,more);
+  }
+
   function addScenarios(container, row, key) {
     const ability = row.abilities[key];
     const section = el("section", "board-scored-behaviors");
@@ -2245,14 +2321,12 @@
           t("Contribution to total · ", "对总分的贡献 · ") + pointsFormat.format(earned) + " / " + pointsFormat.format(budget)));
         if (scenario.testCount > 1) block.append(el("small", "", t(" · " + scenario.inputs.length + "/" + scenario.testCount + " distinct conditions covered",
           " · " + scenario.inputs.length + "/" + scenario.testCount + " 个不同条件有结果")));
-        if (scenario.routeOrder?.length) {
-          block.append(el("small", "", t("Measured protocols in priority order · ", "合格实测的采用顺序 · ") +
-            scenario.routeOrder.map(nativeProtocol).join(" → ")));
-        }
+        addConditionBreakdown(block, scenario, budget);
         addScoreInputs(block, row, scenario.inputs);
       } else {
         block.append(title, el("small", "", t("Awaiting performance evidence · ", "尚缺表现证据 · ") + "0 / " +
           pointsFormat.format(abilityBudget / ability.scenarios.length)));
+        if (nativeConditions[scenario.id]) addConditionBreakdown(block,scenario,abilityBudget / ability.scenarios.length);
       }
       section.append(block);
     }
@@ -2275,6 +2349,9 @@
         t(" performance + ", " 表现分 ＋ ") + estimateFormat.format(ability.coverageCredit) + t(" ability credit", " 能力实测分")));
     }
     if (ability.scenarios.length) addScenarios(container, row, key);
+    if (ability.inputs.length && originUI.hasReportContext(ability, key)) {
+      container.append(originUI.creditPanel(row,key,{metricLink,number,creditResultLink}));
+    }
     if (key === "extensions") {
       addExtensionEvidence(container, model);
       return;

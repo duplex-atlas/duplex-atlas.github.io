@@ -296,8 +296,22 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
             if(!run)continue;
             const item=repeats?.readings.find(x=>x.runId===id);
             const name=(reading.kind==="estimated"?t("Estimate via ","推算自 "):"")+(run.short||run.name);
+            if(reading.components?.length){
+              const note=el("small","",name+" · ");
+              for(const [part,c] of reading.components.entries()){
+                if(part)note.append(" / ");
+                const metric=data.metrics[c.metricId];
+                note.append(link(metric.label+" "+number(c.value,metric),metricLink(c.runId,c.metricId,selected[i].model.id)));
+              }
+              td.append(note);
+              continue;
+            }
             const source=link(name,metricLink(run.id,item?.metricId||reading.sourceMetricId,selected[i].model.id));
             const caption=el("small","");
+            if(record.testCount>1 && !item){
+              const metric=data.metrics[reading.metricId];
+              caption.append(metric.label+" "+number(reading.raw,metric)+" · ");
+            }
             if(item && sourceIds.length>1)caption.append(number(item.value,data.metrics[item.metricId])+" · ");
             caption.append(source);td.append(caption);
           }

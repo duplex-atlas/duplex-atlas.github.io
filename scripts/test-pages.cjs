@@ -114,13 +114,27 @@ async function main() {
       const info="#board-evidence[open] .credit-panel";
       await poll(()=>has(radar+".credit-reading"),"open credit evidence from radar");
       let total=0,target;
-      for(const [model,key] of [["mini","dialogue"],["mini","tools"],["mossLive","control"],["mossLive","tools"]]){
-        const label=".credit-reading[data-model='"+model+"'][data-key='"+key+"']";
+      for(const [model,key] of [["mini","dialogue"],["mini","tools"],["mossLive","dialogue"],["mossLive","control"],["mossLive","tools"]]){
+        const scored=model==="mini" || key==="dialogue";
+        const label=(scored?"button[data-inspect=atlas-ability]:not(.credit-reading)":".credit-reading")+"[data-model='"+model+"'][data-key='"+key+"']";
         assert.equal(await count("#board-results [data-group-rank] "+label),1);
         await click(radar+label);
         assert.equal(await count(info+"[data-axis="+key+"]"),1);
         assert.ok((await read(info+" .credit-explainer")).includes("0.71"));
-        const panels=await ev("Array.from(document.querySelectorAll('.credit-panel .report-standing'),p=>p.closest('article').dataset.run)");
+        if(scored){
+          const behavior=key==="tools"?"endToEndTask":"spokenQA";
+          const pane="#board-evidence[open] [data-scenario="+behavior+"]";
+          assert.equal(await count(pane+" .board-condition"),2);
+          assert.equal(await count(pane+" .board-condition[data-status=observed]"),model==="mini"&&key==="dialogue"?2:1);
+          assert.equal(await count(pane+" [data-origin=estimated]"),0);
+          const name=await read(pane+" .board-condition-grid");
+          const expected=key==="tools"?["10.1","τ-Voice"]:model==="mini"?["SD-QA","51","36"]:["88.4"];
+          for(const text of expected)assert.ok(name.includes(text),name);
+          await click(pane+" .board-condition-rules > summary");
+          assert.equal(await count(pane+" .board-condition-rules[open]"),1);
+          if(model==="mini"&&key==="dialogue")assert.ok((await read(pane+" .board-alternate-reading")).includes("200"));
+        }
+        const panels=await ev("Array.from(document.querySelectorAll('#board-evidence .credit-panel .report-standing'),p=>p.closest('article').dataset.run)");
         for(const id of panels){
           const run=db.runs.find(r=>r.id===id);
           const panel=info+" article[data-run='"+id+"']";
@@ -145,7 +159,7 @@ async function main() {
         }
         await click("#board-evidence .board-close");
       }
-      assert.equal(total,15);
+      assert.equal(total,18);
       await nav(target,lang,"#explore");
       assert.equal(await ev("document.querySelector('#metric').value"),"mossToolSuccess");
       assert.ok((await read(".finder-target")).includes("MOSS-Live"));
@@ -252,7 +266,12 @@ async function main() {
           assert.equal(await count(item+" a"),2);
           assert.match(await read(item),/81\.5%/);
         }
-        if (id==="phonic11") assert.match(await read(tag),/Provider entry|厂商提交/);
+        if(id==="phonic11"){
+          assert.equal(info.role,"mixed");
+          assert.ok(info.evidence.some(e=>e.runId==="aa-speech-speed"&&e.role==="external"));
+          assert.ok(info.evidence.some(e=>e.runId==="tau-i18n"&&e.role==="provider"));
+          assert.match(await read(tag),/Mixed|多来源/);
+        }
         if (id==="lychee") assert.ok(await has(dialog+"[data-use=estimate]"));
         const first=dialog+".origin-team";
         await click(first+" summary");
