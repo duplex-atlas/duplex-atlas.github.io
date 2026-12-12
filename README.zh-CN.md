@@ -10,12 +10,13 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 | 入口 | 可以查看什么 |
 | --- | --- |
-| [综合榜](https://duplex-atlas.github.io/zh/) | 筛选开放权重或托管 API，点表头切换排序，展开查看不同参数量、思考档位和局部评测。 |
-| [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.12.3#leaderboard) | 勾选两行，并排核对能力分与缺项。同场实测与跨报告同指标分别展示。分享链接保留受测配置与计分选项。 |
+| [综合榜](https://duplex-atlas.github.io/zh/) | 筛选开放方式，或用 `AmphionLive9B`、`百聆` 等名称搜索。点系列名可展开配置，手机点「详情」查看全部能力和延迟。按能力排序时保留当前指标，名次仍是全榜综合名次。 |
+| [复算分数](https://duplex-atlas.github.io/zh/?example=qaudio#score-example) | 先选系列，再选受测配置。逐项查看表现分、实测背书和计入综合分的分值。点能力名能回查原始证据。横线表示缺项，实测为零显示 0，总分使用未舍入数值计算。 |
+| [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.12.3#leaderboard) | 勾选第一行，点「查找模型」选择另一行，点「对比」直达同报告实测、跨报告同指标或逐项行为。分享链接保留受测配置与计分选项。 |
 | [仅实测](https://duplex-atlas.github.io/zh/?basis=measured#leaderboard) · [含推算的系列](https://duplex-atlas.github.io/zh/?coverage=estimated#leaderboard) | 区分实测表现、推算值、未知项和一次性实测背书。 |
 | [可靠性](https://duplex-atlas.github.io/zh/#reliability) | 试算权重、比较新旧名次，查看少报一项行为或移除一份研究对榜单的影响。 |
-| [作者原表](https://duplex-atlas.github.io/zh/#published) · [研究记录](https://duplex-atlas.github.io/zh/#records) | 查找原始指标、测试口径、基线、参数扫描和研究专用配置。 |
-| [更新新闻](https://duplex-atlas.github.io/zh/#news) · [名次变化表](reviews/2026.12.12.3-rank-changes.csv) | 逐项追踪各系列上版和本版的名次、分数与合并去向。 |
+| [作者原表](https://duplex-atlas.github.io/zh/#published) · [研究记录](https://duplex-atlas.github.io/zh/#records) | 查找公开结果与研究条件。可复制单表链接，或在 GitHub 打开预填了表名、作者原文链接和数据版本的纠错草稿。由你检查后决定是否提交。请只提供公开资料。 |
+| [榜单动态](https://duplex-atlas.github.io/zh/#news) · [分数变化](https://duplex-atlas.github.io/zh/?change=score#news) · [完整变化表](reviews/2026.12.12.3-rank-changes.csv) | 搜索本次更新，分别查看新上榜、分数变化和仅名次变化的系列，点击模型名直达对应系列。 |
 
 同一发布系列在主表占一行。按未舍入综合分选出得分最高的合格配置，**整行数据都取自该配置**。35 个系列可展开查看其余配置。不同代际保留各自的名次。筛选后保留全榜名次，匹配条件的配置可能与全榜代表不同。只有模型资料、没有合格评测的版本不上榜。48 个系列有表现项输入（含实测零值），另有 [24 个系列只有实测背书](https://duplex-atlas.github.io/zh/?coverage=credit#leaderboard)。
 

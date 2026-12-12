@@ -11,8 +11,8 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../leaderboard.css">
-  <link rel="stylesheet" href="../release.css">
+  <link rel="stylesheet" href="../leaderboard.css?ui=2">
+  <link rel="stylesheet" href="../release.css?ui=2">
   <script src="../atlas-data.js" defer></script>
   <script src="../atlas-zh.js" defer></script>
   <script src="../atlas-conditions.js" defer></script>
@@ -22,11 +22,11 @@
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
   <script src="../atlas-insights.js" defer></script>
-  <script src="../atlas.js" defer></script>
+  <script src="../atlas.js?ui=2" defer></script>
   <script src="../atlas-families.js" defer></script>
-  <script src="../atlas-compare.js" defer></script>
-  <script src="../atlas-community.js" defer></script>
-  <script src="../leaderboard.js" defer></script>
+  <script src="../atlas-compare.js?ui=2" defer></script>
+  <script src="../atlas-community.js?ui=2" defer></script>
+  <script src="../leaderboard.js?ui=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -43,7 +43,7 @@
     <div class="mast-copy"><p class="board-date">公开评测快照 <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">全双工语音排行榜</h1>
       <p class="board-intro">七项能力，表现分最高 95，直接实测背书最高 5。</p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分方法</a><a href="?basis=measured#leaderboard">只看实测</a><a href="#news">更新动态</a></div>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">场景评测 <span aria-hidden="true">→</span></a><a href="#atlas-method">评分方法</a><a id="quick-basis" href="?basis=measured#leaderboard">只看实测</a><a href="#news">更新动态</a></div>
     </div>
     <div class="mast-figures"><div class="atlas-wave" aria-hidden="true"></div><div id="release-stats" class="release-stats"></div></div>
   </div></div>
@@ -98,14 +98,20 @@
   <details class="profile-detail"><summary>模型资料、训练与许可</summary><div id="profiles"></div></details>
 </div></section>
 <section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
-  <div class="section-head"><div><h2 id="published-title">作者原表</h2></div></div>
+  <div class="section-head"><div><h1 id="published-title">作者原表</h1></div></div>
   <nav class="method-jumps" aria-label="组件对比"><a href="?sourceTable=turnbench-v2-eot#published">TurnBench · 换人还是续说</a><a href="?sourceTable=turnbench-v2-int#published">TurnBench · 打断还是附和</a></nav>
   <div class="lib-tools report-search"><label>查找来源表<input id="published-search" type="search" placeholder="评测、模型或指标"></label><label>结果表 <span id="catalogue-count" role="status"></span><select id="published-select"></select></label><label>筛选表内行<input id="published-filter" type="search" placeholder="模型或配置"></label></div>
   <div class="source-quick" id="source-quick"></div>
-  <p id="published-note"></p><div id="published-use"></div><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">查看作者原表</a></p>
+  <p id="published-note"></p><div id="published-use"></div><div id="table-actions">
+    <span id="published-count" aria-live="polite"></span>
+    <a id="published-link" target="_blank" rel="noopener noreferrer">查看作者原表 ↗</a>
+    <button type="button" id="copy-table">复制表格链接</button>
+    <a id="draft-table" target="_blank" rel="noopener noreferrer">在 GitHub 起草纠错 ↗</a>
+    <input type="text" readonly hidden id="table-url" aria-label="来源表链接">
+  </div>
   <div id="published-grid"></div>
 </section>
-<section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>模型资料</h2><p>查阅各版本解决的问题、输入输出、训练数据、训练方法、权重与使用许可。</p></div></div>
+<section id="library" data-page="library" hidden class="section" aria-labelledby="library-title"><div class="section-head"><div><h1 id="library-title">模型资料</h1><p>查阅各版本解决的问题、输入输出、训练数据、训练方法、权重与使用许可。</p></div></div>
   <div class="lib-tools"><label class="searchlabel"><span class="sr-only">搜索模型资料</span><span aria-hidden="true">⌕</span><input type="search" id="library-search" placeholder="模型名、团队或能力"></label><label><span class="sr-only">模型资料开放方式</span><select id="lib-access"><option value="">所有开放方式</option><option>开放权重</option><option>托管 API</option><option>研究基线</option></select></label><span id="lib-count" class="small" aria-live="polite"></span></div>
   <div id="catalog"></div><button type="button" class="more" id="more-models">显示更多模型</button>
 </section>
@@ -113,11 +119,13 @@
   <div class="section-head"><h1 id="method-title" class="route-title">评分方法</h1></div>
   <div class="method-jumps"><a href="#atlas-method">Atlas 综合分</a><a href="#extension-method">多模态与情感能力</a><a href="#transfer-method">跨数据集估计</a><a href="#comparison-method">比较条件</a><a href="#gateway-method">语音网关回放</a><a href="#hardware-calibration">硬件换算</a><a href="#fdb-method">FDB 三项综合分</a></div>
   <section id="atlas-method" class="index-method">
+    <div class="score-overview"><div class="score-rules">
     <p>主榜按每个发布系列中符合条件的配置选代表行。专用后端、参数扫描和版本未辨明的结果可在研究记录中查阅。 <a href="#records">研究记录</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">验证协议与实证结果</a></p>
     <h2>Atlas 综合分怎么算？</h2>
     <p>Atlas 综合分衡量七项等权能力，包括多模态与情感能力。交互延迟另列为秒数，并注明测试条件。</p>
     <p><strong>5 分看哪些能力已有实测背书。</strong>七项能力各占 5/7 分。只要有一项认可测试的原始结果能对上受测模型和该能力，这项能力就拿满约 0.71 分。实测为零也获得这份背书。其余 95 分取决于表现。另一份报告再测这项能力，只补充证据。点开能力分可查看认可的测项和报告出处。</p>
     <p><strong>95 分看具体表现。</strong>七项能力各有 95/7 分（约 13.57 分），该能力下的行为均分这些表现分。每个行为用其分值乘以成功率，或乘以换算为越高越好的成绩占满分的比例。直接实测和通过审核的推算都可贡献表现分。尚无证据的行为保留预算，当前得零分。行为划分和 95/5 配比由本站设定。</p>
+    </div><div id="score-example"></div></div>
     <details class="index-input-list" open><summary>七项计分能力、22 个行为及交互延迟</summary><dl>
       <dt>真实打断处理 · 2 个行为</dt><dd>分别衡量模型能否回答打断时提出的新请求，以及能否在多人对话中分辨真实打断与听者附和。多人测试同时看该让出时让出、该继续时继续两种结果。</dd>
       <dt>抗误打断 · 3 个行为</dt><dd>听者简短附和、用户转头与旁人说话、出现背景人声时，分别测模型能否继续原来的回答。每种行为占 95/21 分（约 4.52 分）。FDB v1.5 分开报告这三种情况，InteractionBench 也报告听者附和时的结果。</dd>
@@ -260,7 +268,7 @@
 <p>查阅发布模型、研究基线和特定配置的原始来源。</p><div class="community-controls"><label>记录类型<select id="record-track"><option value="research">全部研究记录</option><option value="all">全部记录</option></select></label><label>模型或配置<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>原报告的模型与设置</th><th>分类</th><th>来源</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
 <section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">排名有多稳定？</h1><div id="reliability-body"></div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>榜单动态</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
-<section id="support" class="community-page" data-page="support" hidden><h1>支持 Duplex Atlas</h1><div class="support-sections"><section><h2>贡献评测</h2><p>欢迎提交来源表、被测模型版本、评测口径和缺失的条件，也欢迎纠正模型身份。</p><a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new">提交评测或纠错 ↗</a></section>
+<section id="support" class="community-page" data-page="support" hidden><h1>支持 Duplex Atlas</h1><div class="support-sections"><section><h2>贡献评测</h2><p>欢迎提交来源表、被测模型版本、评测口径和缺失的条件，也欢迎纠正模型身份。</p><a id="suggest-evidence" href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new" target="_blank" rel="noopener noreferrer">提交评测或纠错 ↗</a></section>
 <section><h2>捐赠</h2><p id="funding-state">暂未开通收款。开通后将在这里提供经核实的官方链接。</p></section>
 <section><h2>网站访问统计</h2><p>Hits 合计中英文页面的加载次数。刷新可重复计数，徽章依次显示今日与累计值。浏览器隐私信号或关闭计数会排除该次访问。</p><img id="traffic-badge" alt="今日及累计页面加载次数" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">计数详情 ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>
 </main>

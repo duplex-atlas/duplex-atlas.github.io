@@ -62,6 +62,12 @@ async function main() {
     const input=(sel,value,type="input")=>run("let l=document.querySelector("+JSON.stringify(sel)+");l.value="+JSON.stringify(value)+";l.dispatchEvent(new Event("+JSON.stringify(type)+",{bubbles:true}));");
     const set=(sel,val)=>input(sel,val,"change");
     const read=sel=>ev("document.querySelector("+JSON.stringify(sel)+")?.textContent");
+    async function press(key,code){
+      for(const type of ["keyDown","keyUp"])await cdp("Input.dispatchKeyEvent",{
+        type,key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code,
+        text:key==="Enter"&&type==="keyDown"?"\r":undefined
+      });
+    }
 
     function snapshot() {
       const numeric=element=>{const m=element?.textContent.match(/[\d]+(?:[.,]\d+)?/);return m?Number(m[0].replace(",",".")):null};
@@ -80,6 +86,93 @@ async function main() {
           configRank:Number(row.dataset.configRank),globalLeader:Boolean(row.querySelector('[data-global-leader]')),expanded:btn?.getAttribute("aria-expanded")??null,controls:btn?.getAttribute("aria-controls")??null};
       });
     }
+    // Exercise the same paths used to choose a deployment, reproduce a total
+    // and submit a correction. Never follow or submit a GitHub draft.
+    function readEveryExample(){
+      const releases=document.getElementById("example-release");
+      const setups=document.getElementById("example-record");
+      const change=(input,id)=>{input.value=id;input.dispatchEvent(new Event("change"));};
+      const value=cell=>cell.textContent==="—"?null:Number(cell.textContent.replace("≈ ",""));
+      const result=[];
+      for(const release of releases.options){
+        change(releases,release.value);
+        for(const option of setups.options){
+          if(option.value!==setups.value)change(setups,option.value);
+          const card=document.querySelector("#score-example .score-ledger");
+          const sum=Array.from(card.querySelectorAll(".ledger-sum strong"),value);
+          const abilities=Object.fromEntries(Array.from(card.querySelectorAll("[data-ability]"),
+            tr=>[tr.dataset.ability,Array.from(tr.querySelectorAll("td"),value)]));
+          result.push({id:card.dataset.record,expected:option.value,release:release.value,sum,abilities,
+            estimate:Boolean(card.querySelector(".ledger-estimate"))});
+        }
+      }
+      return result;
+    }
+    async function checkExamples(prefix,lang){
+      await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
+      await widthOK();
+      assert.equal(await ev("document.getElementById('example-record').value"),"qaudio");
+      const examples=await ev("("+readEveryExample+")()");
+      const groups=groupAtlasVariants(local,local);
+      assert.equal(examples.length,groups.reduce((n,g)=>n+g.totalMembers,0));
+      assert.equal(new Set(examples.map(r=>r.id)).size,examples.length);
+      const near=(actual,n)=>assert.ok(Number.isFinite(actual) && Math.abs(actual-n)<0.000501,actual+" differs from "+n);
+      for(const sample of examples){
+        const row=local.find(r=>r.id===sample.id);
+        assert.equal(sample.id,sample.expected);
+        assert.equal(sample.release,atlasVariantFor(row.model).id);
+        assert.equal(sample.estimate,!!row.estimatedCount);
+        near(sample.sum[0],row.measuredPerformance+row.estimatedPerformance);
+        near(sample.sum[1],row.coverageCredit);
+        assert.equal(sample.sum[2],Number(row.score.toFixed(1)));
+        for(const axis of engine.boardScoreAxes){
+          const a=row.abilities[axis];
+          const [performance,credit,points]=sample.abilities[axis];
+          if(a.inputs.length)near(performance,a.performancePoints);else assert.equal(performance,null);
+          if(a.measuredEvidence.length)near(credit,a.coverageCredit);else assert.equal(credit,null);
+          near(points,a.performancePoints+a.coverageCredit);
+        }
+      }
+      await set("#example-release","qaudio");
+      assert.equal(await ev("new URL(document.getElementById('language-switch').href).searchParams.get('example')"),
+        await ev("document.getElementById('example-record').value"));
+      await click("#score-example .example-audit");
+      await click("#board-evidence .ledger-matrix [data-key='turn']");
+      assert.ok(await has("#board-evidence[open] .board-scored-behaviors"));
+      await click("#board-evidence .evidence-back");
+      assert.ok(await has("#board-evidence[open] .score-ledger"));
+      await click("#board-evidence .board-close");
+      console.log(lang+": "+examples.length+" worked examples verified, including missing and measured-zero inputs.");
+    }
+    async function checkChangeLog(){
+      const changes=atlasInsights.changes;
+      if(!changes.length)return;
+      for(const [type,filter] of [
+        ["rank",r=>r.to&&r.from&&!r.group&&r.now===r.then],
+        ["new",r=>!r.from&&r.to&&!r.group],
+        ["score",r=>r.to&&r.from&&!r.group&&r.now!==r.then]
+      ]){
+        const expected=changes.filter(filter).map(c=>c.id).sort();
+        if(!expected.length)continue;
+        await click("[data-change='"+type+"']");
+        const shown=await ev("Array.from(document.querySelectorAll('#release-diff tbody th a'),a=>new URL(a.href).searchParams.get('series')).sort()");
+        assert.deepEqual(shown,expected);
+        assert.equal(await ev("new URL(location.href).searchParams.get('change')"),type);
+      }
+      await click("[data-change='all']");
+      await input("#change-search","zzzz_no_such_release");
+      assert.equal(await count("#release-diff tbody tr"),0);
+      await input("#change-search","");
+      assert.equal(await count("#release-diff tbody tr"),changes.length);
+      assert.ok(await ev("document.querySelector('#release-diff .insight-table').scrollWidth<=document.querySelector('#release-diff .insight-table').clientWidth+1"));
+      if(!await count("#release-diff tbody th a"))return;
+      const target=await ev("new URL(document.querySelector('#release-diff tbody th a').href).searchParams.get('series')");
+      await click("#release-diff tbody th a");
+      await poll(()=>ev("location.hash==='#leaderboard' && document.querySelectorAll('[data-group-rank]').length===1"),"exact series link");
+      const [{id}]=await actualRows();
+      const row=local.find(r=>r.id===id);
+      assert.equal(atlasVariantFor(row.model).id,target);
+    }
     function verifyTableCatalogue(){
       const select=document.querySelector("#published-select"),filter=document.querySelector("#published-filter");
       const issues=[];
@@ -93,6 +186,12 @@ async function main() {
         if(!table || table.tBodies[0].rows.length!==t.rows.length || table.tHead.rows[0].cells.length!==t.columns.length)issues.push(t.id+" rows or columns");
         if(document.querySelector("#published-link").href!==new URL(t.url).href)issues.push(t.id+" url");
         if(!document.querySelector("#published-use")?.textContent?.trim())issues.push(t.id+" scope");
+        const draft=new URL(document.getElementById("draft-table").href),message=draft.searchParams.get("body")||"";
+        const share=new URL(document.getElementById("table-url").value);
+        if(share.origin!=="https://duplex-atlas.github.io"||share.searchParams.get("sourceTable")!==t.id||
+          share.hash!=="#published"||share.searchParams.size!==1)issues.push(t.id+" share");
+        if(draft.origin!=="https://github.com"||draft.pathname!=="/duplex-atlas/duplex-atlas.github.io/issues/new"||
+          !message.includes(t.url)||!message.includes(DUPLEX_ATLAS.revision)||!message.includes(share.href))issues.push(t.id+" draft");
         if(grid.querySelector("thead th")?.getBoundingClientRect().width<65)issues.push(t.id+" heading");
       }
       return issues;
@@ -129,7 +228,7 @@ async function main() {
         assert.ok(values[i-1]!==null && (values[i]-values[i-1])*sign>=0,key+" sort order at "+i);
       }
     };
-    for(const [lang,prefix,width,height] of [["en","",1440,900],["zh-CN","zh/",390,844],["en","",320,568],["zh-CN","zh/",1280,900]]){
+    for(const [lang,prefix,width,height] of [["en","",1440,900],["zh-CN","zh/",390,844],["en","",320,568],["en","",390,844],["zh-CN","zh/",768,1024],["en","",1024,768],["zh-CN","zh/",1280,900]]){
       await size(width,height);
       await nav("./"+prefix,lang,"");
       await poll(()=>ev("document.querySelector('#release-stats strong')?.textContent==='"+releases+"'"),"release summary");
@@ -139,10 +238,24 @@ async function main() {
         a[1]-b[1] || visible.findIndex(x=>x.id===a[0])-visible.findIndex(x=>x.id===b[0])));
       checkScores(visible);
       assert.equal(visible[0].rank,1);
+      assert.deepEqual(await ev("Array.from(document.querySelectorAll('[id]'),v=>v.id).filter((v,i,a)=>a.indexOf(v)!==i)"),[]);
+      if(width<=900){
+        const first="[data-group-rank='1']";
+        assert.equal(await has(first+" [data-capability='turn']"),false);
+        assert.ok(await has(first+" .board-card-toggle"));
+        if(width>=390)assert.ok(await ev("document.querySelectorAll('[data-group-rank]')[2].querySelector('[data-inspect=atlas-score]').getBoundingClientRect().bottom<innerHeight"),"three visible scores");
+        await click(first+" .board-card-toggle");
+        assert.ok(await has(first+" [data-capability='turn']"));
+        assert.ok(await has(first+" [data-capability='latency']"));
+        await click(first+" .board-card-toggle");
+      }
       assert.ok(await ev("document.querySelector('[data-group-rank=\"1\"] [data-inspect=\"atlas-score\"]').getBoundingClientRect().top<innerHeight"),"first score above fold");
-      assert.equal(await ev("document.querySelector('#board-options-drawer').open"),width>730);
-      if(width<730){
-        await click("#nav-toggle");assert.ok(await has("#site-nav"));await click("#nav-toggle");
+      assert.equal(await ev("document.querySelector('#board-options-drawer').open"),width>900);
+      if(width<=900){
+        await ev("document.getElementById('nav-toggle').focus()");
+        await press("Enter",13);assert.ok(await has("#site-nav"));
+        await press("Tab",9);assert.ok(await ev("document.activeElement.matches('#site-nav a')"));
+        await press("Escape",27);assert.ok(await ev("document.activeElement.id==='nav-toggle'"));
         await click("#board-options-drawer summary");assert.ok(await has("#board-basis"));
         await click("#board-options-drawer summary");
       }
@@ -156,21 +269,45 @@ async function main() {
         }
       }
       console.log(lang,width+"px: all "+visible.length+" ranks, composites and "+engine.boardScoreAxes.length+" abilities match.");
-      if(width===320||width===1280)continue;
+      if(width===1024){
+        const sticky=await run(`
+          const box=document.querySelector('.board-scroll');
+          box.scrollLeft=box.scrollWidth;
+          const start=box.getBoundingClientRect().left;
+          const model=document.querySelector('[data-group-rank] .board-model').getBoundingClientRect();
+          return box.scrollLeft>0 && model.left>=start && model.right<start+box.clientWidth;
+        `);
+        assert.ok(sticky,"release identity lost on horizontal scroll");
+        await click("[data-sort-column='extensions']");
+        assert.ok(await ev("document.querySelector('.board-scroll').scrollLeft>0"),"lost the sorted column");
+      }
+      if(width!==1440 && !(width===390&&lang==="zh-CN"))continue;
+      await ev("document.querySelector('[data-group-rank] [data-inspect=atlas-score]').focus()");
+      await press("Enter",13);
+      assert.ok(await ev("document.activeElement.matches('#board-evidence[open] .board-close')"));
+      await press("Escape",27);
+      await poll(()=>ev("document.activeElement.matches('[data-group-rank] [data-inspect=atlas-score]')"),"restore focus after Escape");
+      if(width>900){
+        await click("[data-sort-column='overall']");
+        allOrdered(await actualRows(),"overall",1);
+        await click("[data-sort-column='overall']");
+        allOrdered(await actualRows(),"overall",-1);
+      }
       await click("[data-variant-toggle]");
       assert.ok(await has("[data-variant-member]:not([hidden])"));
       await click("[data-variant-toggle]");
       assert.equal(await count("[data-variant-member]:not([hidden])"),0);
       for(const axis of ["interrupt","turn","extensions"]){
-        if(width<730)await set("#phone-sort-field",axis);else await click("[data-sort-column='"+axis+"']");
+        if(width<=900)await set("#phone-sort-field",axis);else await click("[data-sort-column='"+axis+"']");
         allOrdered(await actualRows(),axis,-1);
-        await click(width<730?"#phone-sort-direction":"[data-sort-column='"+axis+"']");
+        if(width<=900)assert.ok(await has("[data-group-rank] .board-active-metric[data-capability='"+axis+"']"));
+        await click(width<=900?"#phone-sort-direction":"[data-sort-column='"+axis+"']");
         allOrdered(await actualRows(),axis,1);
       }
-      if(width<730)await set("#phone-sort-field","latency");else await click("[data-sort-column='latency']");
+      if(width<=900)await set("#phone-sort-field","latency");else await click("[data-sort-column='latency']");
       assert.ok(await count("[data-latency-group]")>1);
       assert.ok(await ev("[...document.querySelectorAll('.board-timing-value')].every(x=>x.textContent.endsWith(' s'))"));
-      if(width<730)await set("#phone-sort-field","overall");else await click("[data-sort-column='overall']");
+      if(width<=900)await set("#phone-sort-field","overall");else await click("[data-sort-column='overall']");
       await click("#board-density");
       assert.equal(await ev("document.querySelector('#board-density').getAttribute('aria-pressed')"),"true");
       await click("#board-density");
@@ -181,6 +318,24 @@ async function main() {
       }
       await click("#board-access-all");
       await input("#board-search","Qwen Audio 3.0");assert.equal((await actualRows()).length,1);
+      await input("#board-search","AmphionLive9B");
+      assert.ok(await has("[data-group-rank]"));
+      await input("#board-search","Qwen‑Audio‑3.1");
+      assert.equal((await actualRows()).length,1);
+      await click("[data-group-rank] [data-compare-record]");
+      await click(".versus-bar .versus-primary");
+      assert.ok(await ev("document.activeElement.id==='board-search' && document.activeElement.selectionEnd===document.activeElement.value.length"));
+      await input("#board-search","no_such_model_q");
+      assert.ok(await has(".board-empty a[href*='recordsQuery']"));
+      await click("#board-count .board-clear");
+      assert.equal((await actualRows()).length,releases);
+      assert.ok(await has("[data-group-rank] [data-compare-record]:checked"));
+      await click(".versus-reset");
+      await input("#board-search","Qwen3.1");
+      await click("#quick-basis");
+      assert.equal(await ev("document.querySelector('#board-basis').value"),"measured");
+      assert.equal((await actualRows()).length,1);
+      await click("#quick-basis");
       await input("#board-search","");
       for(const [kind,n] of [["estimated",summary.affectedByEstimates],["credit",summary.coverageOnly],["performance",releases-summary.coverageOnly]]){
         await set("#board-coverage",kind);assert.equal((await actualRows()).length,n,kind);
@@ -219,6 +374,9 @@ async function main() {
         await click(".versus-bar .versus-primary");
         assert.ok(await count(selector+" tbody tr")>0);
         assert.ok(await count(selector+" tbody a")>=2);
+        await click(".versus-paths button");
+        assert.ok(await has(selector+"[open]"));
+        assert.ok(await ev("document.activeElement.matches('.versus-details summary')"));
         await widthOK();
         await click("#release-comparison .board-close");await click(".versus-reset");
       }
@@ -230,6 +388,7 @@ async function main() {
         if(replay?.review)assert.ok(note.includes(replay.fresh.prediction.toFixed(2))&&note.includes(String(row.directRank)));
         await click("#board-evidence .board-close");
       }
+      await checkExamples(prefix,lang);
       await nav(prefix+"#records",lang,"#records");
       await widthOK();assert.equal(await count("#record-list tr"),Object.entries(expected.data.counts)
         .reduce((n,[k,v])=>n+(k==="release"?0:v),0));
@@ -242,7 +401,11 @@ async function main() {
         assert.ok((await read("#published-grid")).includes(needle),id);
         assert.equal(await count("#published-grid tbody tr"),db.publishedTables.find(t=>t.id===id).rows.length,id);
       }
+      await input("#published-filter","not-for-a-draft-7290");
+      assert.ok(!(await ev("decodeURIComponent(document.getElementById('draft-table').href)")).includes("not-for-a-draft-7290"));
       assert.deepEqual(await ev("("+verifyTableCatalogue+")()"),[]);
+      await input("#published-search","zzzz_unmatched_table");
+      assert.ok(!(await has("#draft-table")));
       await input("#published-search","HalluFDB");
       assert.ok(await count("#published-select option")>=3);
       await nav(prefix+"#reliability",lang,"#reliability");await widthOK();
@@ -284,6 +447,7 @@ async function main() {
       assert.ok((await read("#release-news li")).includes(expected.revision));
       await click("#release-diff summary");
       assert.equal(await count("#release-diff tbody tr"),atlasInsights.changes.length);
+      await checkChangeLog();
       await nav(prefix+"#support",lang,"#support");await widthOK();
       const donation=await ev("atlasSupport.donationUrl");
       if(donation)assert.equal(await ev("document.querySelector('#funding-state a').href"),new URL(donation).href);

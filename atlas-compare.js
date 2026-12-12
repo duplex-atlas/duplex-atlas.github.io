@@ -6,7 +6,8 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
   const {root, state, atlasRows, ranking, t, el, action, link, displayName, dimensions, measuredAbilities,
     metricLink, recordDetails, inspect, number, timings, scoreText, data, runs} = api;
   const ids = new Set();
-  const bar = el("aside", "versus-bar");
+  const bar = el("div", "versus-bar");
+  bar.setAttribute("role","group");
   bar.hidden = true;
   bar.setAttribute("aria-label",t("Comparison selection","模型对比选择"));
   const chosen = el("div","versus-selection");
@@ -32,11 +33,13 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     for (const id of ids) if (!permitted(atlasRows().get(id))) ids.delete(id);
     const active = state.board === "atlas" && state.axis === "overall";
     bar.hidden = !active || !ids.size;
-    compare.disabled = ids.size !== 2;
+    compare.disabled = !ids.size;
+    compare.textContent=ids.size===1?t("Find a model","查找模型"):t("Compare","对比");
     root.classList.toggle("has-selection", !bar.hidden);
     chosen.replaceChildren(el("strong","",ids.size===1?t("Pick one more","再选一个"):t("Compare two","双模型对比")));
     for (const row of rows()) {
-      const b = action(displayName(row.model) + " ×","versus-choice");
+      const b = action("","versus-choice");
+      b.append(el("span","",displayName(row.model)),el("span","","×"));
       b.title=displayName(row.model);
       b.setAttribute("aria-label",t("Remove ","移除 ")+displayName(row.model));
       b.addEventListener("click",()=>{ids.delete(row.id);sync();});
@@ -76,8 +79,8 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     if(selected.length!==2)return;
     const url=shareLink();
     const bar=el("div","versus-actions");
-    const explain=t("Same configuration throughout. Dashes mean no comparable result. Timing clocks may differ.",
-      "每列固定使用一个配置。横线表示暂无可比成绩，延迟的计时口径可能不同。");
+    const explain=t("Each column uses one setup. A dash means no score is available.",
+      "每列固定使用一个配置。横线表示暂无相应分数。");
     const sourcePolicy=state.basis==="measured"?t("Measured only","仅实测"):t("Measured + estimated","实测＋推算");
     const repeats=state.repeats==="mean"?t("Report mean","报告均值"):t("Latest report","最新报告");
     const copy=action(t("Copy link","复制链接"),"versus-primary");
@@ -88,7 +91,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       catch {fallback.hidden=false;fallback.select();}
     });
     bar.append(el("span","",sourcePolicy+" · "+repeats+" · "+data.revision),copy,fallback);
-    body.replaceChildren(bar,el("p","versus-note",explain));
+    body.replaceChildren(bar);
     const original=new URLSearchParams(location.search).get("revision");
     if(original && original!==data.revision)
       body.append(el("p","versus-notice",t("This link was shared on an earlier release. Values below use the latest snapshot.",
@@ -111,7 +114,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       cell.append(score,el("small","",r.inputs.length?measuredAbilities(r):t("Evidence credit only","仅实测背书")));
     },"versus-summary");
     line(t("Performance + credit","表现分＋背书分"),(cell,r)=>{
-      cell.textContent=(r.measuredPerformance+r.estimatedPerformance).toFixed(2)+" + "+r.coverageCredit.toFixed(2);
+      cell.textContent=(r.measuredPerformance+r.estimatedPerformance).toFixed(3)+" + "+r.coverageCredit.toFixed(3);
     });
     line(t("Scored behaviors","可计分行为"),(cell,r)=>{
       const covered=Object.values(r.abilities).reduce((n,a)=>n+a.coveredScenarios,0);
@@ -133,6 +136,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       });
     }
     const clocks=selected.map(r=>timings.get(r.id));
+    const timingStart=tbody.rows.length;
     line(dimensions.latency,(cell,r)=>{
       const item=timings.get(r.id);
       if(!item){cell.textContent="—";return;}
@@ -248,16 +252,44 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     }
     const sameClock=clocks.every(Boolean) && clocks[0].runId===clocks[1].runId &&
       clocks[0].metricId===clocks[1].metricId && clocks[0].cohort && clocks[0].cohort===clocks[1].cohort;
-    if(clocks.every(Boolean) && !sameClock)body.append(el("p","versus-notice",
-      t("The two timing values lack a verified common clock and deployment. Leave them out of speed comparisons.",
-        "这两个延迟值未确认使用相同的计时和部署条件，不能直接比较快慢。")));
-    body.append(table,overlap);
+    if(clocks.every(Boolean) && !sameClock){
+      const warning=tbody.insertRow(timingStart).insertCell();
+      warning.colSpan=3;warning.className="versus-notice";
+      warning.textContent=t("Timing conditions differ or are unverified. Do not compare these two speeds.",
+        "未确认使用相同的计时和部署条件，以下两个延迟不能直接比快慢。");
+    }
+    const paths=el("div","versus-paths");
+    paths.setAttribute("role","group");
+    paths.setAttribute("aria-label",t("Compare original evidence","对照原始证据"));
+    function jump(target,text){
+      const b=action(text,"");
+      const handle=target.querySelector("summary");
+      b.addEventListener("click",()=>{
+        target.open=true;
+        handle.focus({preventScroll:true});
+        body.scrollTop+=handle.getBoundingClientRect().top-body.getBoundingClientRect().top-6;
+      });
+      paths.append(b);
+    }
+    if(common.length)jump(overlap,t("Same report","同报告实测")+" · "+common.length);
+    else paths.append(el("span","",t("No same-report measurements","无同报告共同实测")));
+    if(disjoint.length)jump(separate,t("Different reports","跨报告同指标")+" · "+disjoint.length);
+    jump(details,t("Behavior breakdown","逐项行为"));
+    body.insertBefore(paths,bar.nextSibling);
+    body.append(table,el("p","versus-note",explain),overlap);
     if(disjoint.length)body.append(separate);
     body.append(details);
     if(!modal.open)modal.showModal();
     body.scrollTop=0;
   }
-  compare.addEventListener("click",open);
+  compare.addEventListener("click",()=>{
+    if(ids.size===1){
+      const search=root.querySelector("#board-search");
+      search.focus({preventScroll:true});
+      search.select();
+      search.scrollIntoView({block:"center",behavior:"instant"});
+    }else open();
+  });
   modal.addEventListener("click",event=>{
     if(event.target.closest("a"))modal.close();
     const b=event.target.closest("[data-inspect]");
@@ -274,6 +306,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     if(!url.searchParams.has("versus"))return;
     url.searchParams.delete("versus");url.searchParams.delete("revision");
     history.replaceState(history.state,"",url);
+    window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
   });
   function restore(){
     const param=new URLSearchParams(location.search).get("versus");

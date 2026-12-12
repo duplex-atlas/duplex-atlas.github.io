@@ -1,5 +1,22 @@
 "use strict";
 
+// Search display names and source labels without changing any release identities.
+// Keep decimal version separators. Compact spellings never join unrelated fields.
+globalThis.atlasSearch = (() => {
+  const normalize = value => String(value).normalize("NFKC").toLowerCase()
+    .replace(/[-‐‑‒–—_\s]+/g," ").trim();
+  const index = values => {
+    const parts=values.filter(Boolean).map(normalize);
+    return parts.join(" ")+" "+parts.map(part=>part.replaceAll(" ","")).join(" ");
+  };
+  const matches = (text, query) => normalize(query).split(" ").every(word=>{
+    if (text.includes(word)) return true;
+    const suffix=word.match(/^([a-z]{3,})(\d+(?:\.\d+)?[a-z]*)$/);
+    return !!suffix && text.includes(suffix[1]) && text.includes(suffix[2]);
+  });
+  return {index, matches, test:(values,query)=>matches(index(values),query)};
+})();
+
 (() => {
   const data = globalThis.DUPLEX_ATLAS;
   const byId = (id) => document.getElementById(id);
@@ -204,12 +221,12 @@
   // A bare URL opens the leaderboard. Historical shares can specify only an
   // experiment or pair in the query string, without an anchor.
   const routes = {
-    "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
+    "score-example":"methodology", "replication-results":"reliability", reliability:"reliability", records:"records", news:"news", support:"support", leaderboard: "leaderboard", top: "leaderboard", explore: "explore", compare: "explore",
     "amphion-method": "methodology", "amphion-audit": "methodology", "hallu-interruption": "methodology",
     library: "library", published: "published", methodology: "methodology", "atlas-method": "methodology", "extension-method": "methodology",
     "config-method": "methodology", "repeat-method": "methodology", "fdb-method": "methodology", "comparison-method": "methodology", "precision-method": "methodology", "gateway-method": "methodology", "hardware-calibration": "methodology", "daily-omni": "methodology", "estimation-method": "methodology", "transfer-method": "methodology", updates: "methodology"
   };
-  const innerAnchors = ["replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
+  const innerAnchors = ["score-example","replication-results", "compare", "updates", "atlas-method", "amphion-method", "amphion-audit", "hallu-interruption", "extension-method", "config-method", "repeat-method", "fdb-method", "comparison-method", "precision-method", "gateway-method", "hardware-calibration", "daily-omni", "estimation-method", "transfer-method"];
   const homeTitle = document.title;
 
   const toggleNav=byId("nav-toggle"), nav=byId("site-nav");
@@ -234,7 +251,8 @@
     const page = routes[target];
     if (page === "leaderboard" && hash) {
       const clean = new URL(location.href);
-      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable"]) clean.searchParams.delete(key);
+      if(clean.searchParams.has("example") && !clean.searchParams.has("versus"))clean.searchParams.delete("revision");
+      for (const key of ["run","metric","a","b","pair","pairMode","runA","runB","metricA","metricB","order","sourceTable","record","recordsQuery","change","example"]) clean.searchParams.delete(key);
       if (clean.href !== location.href) history.replaceState(null, "", clean);
     }
     for (const section of document.querySelectorAll("main section[data-page]")) {
@@ -261,11 +279,7 @@
   window.addEventListener("hashchange", () => showPage(true));
   window.addEventListener("atlas:boardchange", event => syncLanguageLink(new URL(event.detail)));
 
-  function matchText(values, input) {
-    const words = input.normalize("NFKC").trim().toLowerCase().split(/\s+/);
-    const target = values.join(" ").normalize("NFKC").toLowerCase();
-    return words.every(word => target.includes(word));
-  }
+  const matchText = globalThis.atlasSearch.test;
 
   function accessClass(access) {
     if (access === label("Hosted API", "托管 API")) return "hosted";
@@ -327,6 +341,59 @@
   for (const report of published) publishedSelect.add(new Option(localText(report.title), report.id));
   restore(publishedSelect, query.get("sourceTable"), "aa-speech");
 
+  // Use only the published table metadata. Search terms and referrers can
+  // contain private text and must never be included in a correction draft.
+  const suggestion=byId("suggest-evidence");
+  const issues=suggestion?.href;
+  const publicBase="https://duplex-atlas.github.io/"+(zh?"zh/":"");
+  const draft=(title,lines)=>{
+    const url=new URL(issues);
+    url.search=new URLSearchParams({title,body:lines.join("\n")});
+    return url.href;
+  };
+  const publicReminder=label("Only include public information. Review this draft before posting.",
+    "仅填写可以公开的信息，检查后再提交。");
+  if(suggestion)suggestion.href=draft(label("New evidence · ","补充评测 · "),[
+    publicReminder,"",label("Public report and table link","公开报告及表格链接"),"",
+    label("Model version, size and tested settings","模型版本、尺寸和受测配置"),"",
+    label("Metric, unit and measured value","指标、单位和实测值"),"",
+    label("Evaluation protocol and limitations","测试条件与限制"),"","Duplex Atlas · "+data.revision
+  ]);
+  const copyTable=byId("copy-table"),tableURL=byId("table-url");
+  const copyLabel=copyTable?.textContent;
+  let copyReset;
+  function sourceActions(report){
+    // An already cached page can briefly predate the new controls.
+    if(!issues||!tableURL||!copyTable)return;
+    const canonical=new URL(publicBase);
+    canonical.search=new URLSearchParams({sourceTable:report.id});
+    canonical.hash="published";
+    if(tableURL.value===canonical.href)return;
+    tableURL.value=canonical.href;
+    tableURL.hidden=true;
+    copyTable.textContent=copyLabel;
+    byId("draft-table").href=draft(label("Table correction · ","表格纠错 · ")+localText(report.title),[
+      publicReminder,"", "Duplex Atlas · "+data.revision, localText(report.title)+" ("+report.id+")",
+      canonical.href, label("Author source · ","作者原表 · ")+report.url, "",
+      label("Row, model version and column","行、被测版本和指标列"),"",
+      label("Displayed value and proposed correction, including units","当前内容与建议修正值（含单位）"),"",
+      label("Public evidence and exact table or page","公开证据及表号或页码"),""
+    ]);
+  }
+  copyTable?.addEventListener("click",async()=>{
+    const value=tableURL.value;
+    try{
+      await navigator.clipboard.writeText(value);
+      if(tableURL.value!==value)return;
+      copyTable.textContent=label("Copied","已复制");
+      clearTimeout(copyReset);
+      copyReset=setTimeout(()=>{copyTable.textContent=copyLabel;},2400);
+    }catch{
+      tableURL.hidden=false;
+      tableURL.select();
+    }
+  });
+
   function renderPublished() {
     const report = published.find(item => item.id === publishedSelect.value);
     // Source tables put the value's unit either in a column header or in the
@@ -338,6 +405,7 @@
       ? localText(pair).replace("(ms)", "(s)").replace(/（(?:毫秒|秒)）/, "（s）") : localText(pair));
     byId("published-note").textContent = localText(report.note);
     byId("published-link").href = report.url;
+    sourceActions(report);
     const use=byId("published-use"),insights=globalThis.atlasInsights;
     const note=insights?.revision===data.revision && insights.panelNotes?.[insights.panelUse?.[report.id]];
     use.replaceChildren();
@@ -386,9 +454,8 @@
   }
 
   const publishedSearch=byId("published-search"), publishedCount=byId("catalogue-count");
-  const normalized=value=>value.normalize("NFKC").toLowerCase().replace(/[-‐‑–—_]/g," ").replace(/\s+/g," ").trim();
   const catalogue=published.map(table=>({
-    table,text:normalized([table.id,...table.title,...table.columns.flat(),...table.rows.flat().filter(v=>typeof v==="string")].join(" "))
+    table,text:atlasSearch.index([table.id,...table.title,...table.columns.flat(),...table.rows.flat().filter(v=>typeof v==="string")])
   }));
   function chooseTable(write=true) {
     if(!publishedSelect.value)return;
@@ -403,13 +470,14 @@
     renderPublished();
   }
   function filterTables(){
-    const words=normalized(publishedSearch.value).split(" ");
-    const results=catalogue.filter(item=>words.every(w=>item.text.includes(w)));
+    const results=catalogue.filter(item=>atlasSearch.matches(item.text,publishedSearch.value));
     const previous=publishedSelect.value;
     publishedSelect.replaceChildren(...results.map(({table})=>new Option(localText(table.title),table.id)));
     publishedSelect.disabled=publishedFilter.disabled=!results.length;
     publishedCount.textContent=results.length+" / "+published.length;
-    for(const id of ["published-grid","published-note","published-link","published-count","published-use"])byId(id).hidden=!results.length;
+    for(const id of ["published-grid","published-note","published-link","published-count","table-actions","published-use"]){
+      if(byId(id))byId(id).hidden=!results.length;
+    }
     if(!results.length){
       publishedCount.textContent=label("No matching tables","未找到匹配的来源表");
       return;

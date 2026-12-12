@@ -25,7 +25,7 @@ async function verify(file){
 (async()=>{
   for(const html of ["index.html","zh/index.html"]){
     const page=fs.readFileSync(path.join(root,html),"utf8");
-    for(const match of page.matchAll(/(?:src|href)="\.{1,2}\/([\w.-]+\.(?:css|js))"/g))
+    for(const match of page.matchAll(/(?:src|href)="\.{1,2}\/([\w.-]+\.(?:css|js))(?:\?ui=\d+)?"/g))
       if(!files.includes(match[1]))throw Error("missing deployed asset check: "+match[1]);
   }
   const receipts=[];

@@ -11,8 +11,8 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./leaderboard.css">
-  <link rel="stylesheet" href="./release.css">
+  <link rel="stylesheet" href="./leaderboard.css?ui=2">
+  <link rel="stylesheet" href="./release.css?ui=2">
   <script src="./atlas-data.js" defer></script>
   <script src="./atlas-conditions.js" defer></script>
   <script src="./atlas-ranking.js" defer></script>
@@ -21,11 +21,11 @@
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
   <script src="./atlas-insights.js" defer></script>
-  <script src="./atlas.js" defer></script>
+  <script src="./atlas.js?ui=2" defer></script>
   <script src="./atlas-families.js" defer></script>
-  <script src="./atlas-compare.js" defer></script>
-  <script src="./atlas-community.js" defer></script>
-  <script src="./leaderboard.js" defer></script>
+  <script src="./atlas-compare.js?ui=2" defer></script>
+  <script src="./atlas-community.js?ui=2" defer></script>
+  <script src="./leaderboard.js?ui=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
@@ -42,7 +42,7 @@
     <div class="mast-copy"><p class="board-date">Public benchmark snapshot <time id="board-date"></time></p>
       <h1 id="board-title" class="route-title">Full-duplex voice leaderboard</h1>
       <p class="board-intro"><span>Seven abilities. Up to 95 points for performance and 5 for direct evidence.</span><span class="phone-intro">7 abilities · 95 performance + 5 evidence</span></p>
-      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">Scoring guide</a><a href="?basis=measured#leaderboard">Measured only</a><a href="#news">What’s new</a></div>
+      <div class="mast-actions"><a class="scenario-entry" href="#explore">Explore scenarios <span aria-hidden="true">→</span></a><a href="#atlas-method">Scoring guide</a><a id="quick-basis" href="?basis=measured#leaderboard">Measured only</a><a href="#news">What’s new</a></div>
     </div>
     <div class="mast-figures"><div class="atlas-wave" aria-hidden="true"></div><div id="release-stats" class="release-stats"></div></div>
   </div></div>
@@ -97,14 +97,20 @@
   <details class="profile-detail"><summary>Model profiles, training and licenses</summary><div id="profiles"></div></details>
 </div></section>
 <section id="published" data-page="published" hidden class="section" aria-labelledby="published-title">
-  <div class="section-head"><div><h2 id="published-title">Source tables</h2></div></div>
+  <div class="section-head"><div><h1 id="published-title">Source tables</h1></div></div>
   <nav class="method-jumps" aria-label="Component comparisons"><a href="?sourceTable=turnbench-v2-eot#published">TurnBench · handoff or hold</a><a href="?sourceTable=turnbench-v2-int#published">TurnBench · interruption or backchannel</a></nav>
   <div class="lib-tools report-search"><label>Find a table<input id="published-search" type="search" placeholder="Report, model or metric"></label><label>Results table <span id="catalogue-count" role="status"></span><select id="published-select"></select></label><label>Filter rows<input id="published-filter" type="search" placeholder="Model or setting"></label></div>
   <div class="source-quick" id="source-quick"></div>
-  <p id="published-note"></p><div id="published-use"></div><p><span id="published-count" aria-live="polite"></span> · <a id="published-link">Open author source</a></p>
+  <p id="published-note"></p><div id="published-use"></div><div id="table-actions">
+    <span id="published-count" aria-live="polite"></span>
+    <a id="published-link" target="_blank" rel="noopener noreferrer">Open author source ↗</a>
+    <button type="button" id="copy-table">Copy table link</button>
+    <a id="draft-table" target="_blank" rel="noopener noreferrer">Draft a GitHub correction ↗</a>
+    <input type="text" readonly hidden id="table-url" aria-label="Source table link">
+  </div>
   <div id="published-grid"></div>
 </section>
-<section id="library" data-page="library" hidden class="section"><div class="section-head"><div><h2>Model library</h2><p>Explore each version’s capabilities, inputs and outputs, training data and methods, and license terms.</p></div></div>
+<section id="library" data-page="library" hidden class="section" aria-labelledby="library-title"><div class="section-head"><div><h1 id="library-title">Model library</h1><p>Explore each version’s capabilities, inputs and outputs, training data and methods, and license terms.</p></div></div>
   <div class="lib-tools"><label class="searchlabel"><span class="sr-only">Search model profiles</span><span aria-hidden="true">⌕</span><input type="search" id="library-search" placeholder="Model, team or capability"></label><label><span class="sr-only">Filter models by access</span><select id="lib-access"><option value="">All access types</option><option>Open weights</option><option>Hosted API</option><option>Research baseline</option></select></label><span id="lib-count" class="small" aria-live="polite"></span></div>
   <div id="catalog"></div><button type="button" class="more" id="more-models">Show more models</button>
 </section>
@@ -112,11 +118,13 @@
   <div class="section-head"><h1 id="method-title" class="route-title">Scoring methodology</h1></div>
   <div class="method-jumps"><a href="#atlas-method">Atlas composite</a><a href="#extension-method">Multimodal &amp; affect</a><a href="#transfer-method">Cross-dataset estimates</a><a href="#comparison-method">Comparison conditions</a><a href="#gateway-method">Voice gateway replay</a><a href="#hardware-calibration">Hardware conversion</a><a href="#fdb-method">FDB three-part score</a></div>
   <section id="atlas-method" class="index-method">
+    <div class="score-overview"><div class="score-rules">
     <p>The main table ranks each release family by its best eligible measured setup. Source-specific backends, parameter sweeps and unresolved versions are searchable in the research records. <a href="#records">Research records</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">Validation protocol and results</a></p>
     <h2>What goes into the Atlas composite?</h2>
     <p>Seven equally weighted abilities contribute to the Atlas score, including multimodal and affect. The leaderboard shows latency separately in seconds under the tested conditions.</p>
     <p><strong>5 points for abilities tested.</strong> Each of the seven abilities earns 5/7 points (about 0.71) once the model has a traceable direct result from any accepted test of that ability. Even a measured zero earns this credit. The other 95 points depend on performance. More reports measuring the same ability provide more evidence and keep the same credit. Open an ability to see its qualifying measurements and original reports.</p>
     <p><strong>95 points for performance.</strong> Each ability has 95/7 performance points (about 13.57). Its behaviors split that budget equally. For each behavior, multiply its budget by the fraction of trials passed or the direction-adjusted score divided by 100. A direct result or an accepted estimate can earn points. An untested behavior keeps its budget and currently earns zero. Atlas defines the behavior map and 95/5 split.</p>
+    </div><div id="score-example"></div></div>
     <details class="index-input-list" open><summary>Seven scored abilities, their 22 behaviors, and interaction latency</summary><dl>
       <dt>Interruption handling · 2 behaviors</dt><dd>Answer a new request after an interruption. Separately, distinguish genuine interruptions from group backchannels. The group test scores correct yields and correct holds together.</dd>
       <dt>False interruption resistance · 3 behaviors</dt><dd>Continue answering through a listener acknowledgment, side talk and background speech. Each behavior is worth 95/21 points (about 4.52). FDB v1.5 reports all three. InteractionBench also reports responses to a listener acknowledgment.</dd>
@@ -259,7 +267,7 @@
 <p>Inspect release records, research baselines and study-specific setups. Every entry links back to its evidence.</p><div class="community-controls"><label>Record type<select id="record-track"><option value="research">All research records</option><option value="all">All records</option></select></label><label>Model or configuration<input type="search" id="record-search"></label><output id="record-total" aria-live="polite"></output></div><div class="scrolltable"><table><thead><tr><th>Reported model and setup</th><th>Classification</th><th>Evidence</th></tr></thead><tbody id="record-list"></tbody></table></div></section>
 <section id="reliability" class="community-page" data-page="reliability" hidden aria-labelledby="reliability-title"><h1 id="reliability-title">How stable is the ranking?</h1><div id="reliability-body"></div></section>
 <section id="news" class="community-page" data-page="news" hidden><h1>Release news</h1><div id="release-diff"></div><ol class="release-feed" id="release-news"></ol></section>
-<section id="support" class="community-page" data-page="support" hidden><h1>Support Duplex Atlas</h1><div class="support-sections"><section><h2>Contribute evidence</h2><p>Send the source table, tested release, protocol and any missing conditions. Corrections to model identities are welcome.</p><a href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new">Submit evidence or a correction ↗</a></section>
+<section id="support" class="community-page" data-page="support" hidden><h1>Support Duplex Atlas</h1><div class="support-sections"><section><h2>Contribute evidence</h2><p>Send the source table, tested release, protocol and any missing conditions. Corrections to model identities are welcome.</p><a id="suggest-evidence" href="https://github.com/duplex-atlas/duplex-atlas.github.io/issues/new" target="_blank" rel="noopener noreferrer">Submit evidence or a correction ↗</a></section>
 <section><h2>Donations</h2><p id="funding-state">Donations are currently closed. A verified payment link will appear here when available.</p></section>
 <section><h2>Site visits</h2><p>Hits counts eligible document loads across both languages. Reloads can count again. The badge shows today and all time. Privacy signals and disabled counting exclude visits.</p><img id="traffic-badge" alt="Today / total page loads" hidden> <a id="traffic-link" href="https://hits.sh/duplex-atlas.github.io/">Counter details ↗</a><p><button type="button" id="traffic-toggle"></button></p><p role="status" id="traffic-status"></p></section></div></section>
 </main>

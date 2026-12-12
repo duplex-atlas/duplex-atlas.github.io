@@ -1,11 +1,10 @@
-#ranking-board {
+#ranking-board, #board-evidence {
   --board-accent: #4336b4;
   --board-measured: #075c51;
   --board-estimated: #51308e;
-  padding-top: 23px;
-  padding-bottom: 46px;
   font-variant-numeric: lining-nums tabular-nums;
 }
+#ranking-board {padding-top:23px;padding-bottom:46px}
 .board-tabs, .board-controls, .board-options, .board-access,
 .board-section-head, .board-dialog-head, .board-profile-sources {
   display: flex;

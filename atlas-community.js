@@ -46,7 +46,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       const k=atlasRecordTrack(model);
       if(exactRecord && model.id!==exactRecord && atlasVariantFor(model).id!==exactRecord)return false;
       return (track==="research"?k!=="release":track==="all"||k===track) &&
-        [model.name,model.id,atlasVariantFor(model).id,model.boardConfig?.label,model.boardConfig?.labelZh,model.id,atlasVariantFor(model).name].join(" ").toLowerCase().includes(query);
+        (exactRecord || atlasSearch.test([model.name,model.id,atlasVariantFor(model).id,model.boardConfig?.label,model.boardConfig?.labelZh,
+          atlasVariantFor(model).name,atlasVariantFor(model).nameZh,model.profile.provider,...(model.profile.aliases||[])],query));
     }).sort((a,b)=>a.model.name.localeCompare(b.model.name,"en") || (a.model.boardConfig?.id||"").localeCompare(b.model.boardConfig?.id||"","en"));
     byId("record-total").textContent=t(visible.length+" records",visible.length+" 条记录");
     const fragment=document.createDocumentFragment();
@@ -63,11 +64,19 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
   }
   for(const [k,v] of Object.entries(tracks))byId("record-track").add(new Option(v,k));
   byId("record-track").onchange=recordList; byId("record-search").oninput=()=>{exactRecord=null;recordList();};
+  function modelNameForRecord(id){
+    const group=groups.find(g=>g.id===id);
+    return (zh && group?.nameZh)||group?.name||data.models[id]?.name||id;
+  }
   function restoreRecordSearch(){
     if(location.hash!=="#records") return;
-    const q=new URLSearchParams(location.search).get("record");
-    exactRecord=q;
-    if(q){byId("record-search").value=q;byId("record-track").value="all";}
+    const params=new URLSearchParams(location.search);
+    exactRecord=params.get("record");
+    const q=params.get("recordsQuery");
+    if(exactRecord||q){
+      byId("record-search").value=exactRecord?modelNameForRecord(exactRecord):q;
+      byId("record-track").value="all";
+    }
     recordList();
   }
   recordList(); restoreRecordSearch(); window.addEventListener("hashchange",restoreRecordSearch);
@@ -77,7 +86,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
   const audit=globalThis.atlasInsights;
   const research=byId("reliability-body"),news=byId("release-diff");
   const reportBase="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/";
-  const modelName=id=>(zh && groups.find(g=>g.id===id)?.nameZh)||groups.find(g=>g.id===id)?.name||data.models[id]?.name||id;
+  const modelName=modelNameForRecord;
   const score=n=>Number.isFinite(n)?n.toFixed(1):"—";
   const rank=n=>n?"#"+n:"—";
   const number=v=>Number.isFinite(v)?v.toFixed(2):"—";
@@ -286,17 +295,76 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       "在至少有四个共同模型谱系的指标间，筛查了 "+screen.screened+" 个有方向的组合，含 "+screen.withinStudy+" 个同报告组合。"+screen.missing+" 个有缺项，"+screen.apparentWins+" 个在初步回测中超过两种简单基准。计入排名前还需核实行为相同、条件可比，并在独立报告上验证。"));
     review.append(link(t("Read the decisions for each pair →","查看逐项判定 →"),results+"-screen.json"));
     if(audit.previous){
-      const grouped=audit.changes.filter(c=>c.group).length,added=audit.changes.filter(c=>c.from===null).length;
+      const kind=c=>c.group?"grouped":c.to==null?"removed":c.from==null?"new":
+        c.then!==c.now?"score":"rank";
       const moved=audit.changes.filter(c=>c.to && c.from && c.to!==c.from).length;
       const diff=node("details"),summary=node("summary",t("Inspect rank changes","查看名次变动明细")+" · "+audit.previous+" → "+audit.revision);
       const title=t("Change log","更新明细");
-      const releaseLink=id=>link(modelName(id),"?q="+encodeURIComponent(modelName(id))+"#leaderboard");
+      const releaseLink=id=>link(modelName(id),"?series="+encodeURIComponent(id)+"#leaderboard");
       news.append(facts([[String(audit.newTables),t("Source tables added, net","净新增来源表")],[String(audit.newRuns),t("Evaluation protocols added, net","净新增评测协议")],[String(moved),t("Releases that changed rank","名次变化的发布系列")]]));
-      diff.append(summary,node("p",t(grouped+" entries grouped into existing series · "+added+" new ranked series. The score column shows the old and new values.",
-        grouped+" 条记录并入现有系列，"+added+" 个系列新上榜。分数列显示前后两版的综合分。")));
-      const ordered=[...audit.changes].sort((a,b)=>Number(!a.group)-Number(!b.group)||Number(!!a.from)-Number(!!b.from)||(a.to||a.from)-(b.to||b.from));
-      diff.append(dataGrid([t("Release","系列"),t("Previous","上版"),t("Current","本版"),t("Score","综合分"),t("Grouped under","并入系列")],
-        ordered.map(c=>[c.to?releaseLink(c.id):c.name,rank(c.from),rank(c.to),score(c.then)+" → "+score(c.now),c.group?releaseLink(c.group):"—"]),title));
+      const kinds={all:t("All changes","全部变动"),score:t("Score changed","分数变化"),new:t("New","新上榜"),
+        rank:t("Rank only","仅名次变化"),grouped:t("Grouped","合并"),removed:t("Removed","移出")};
+      const filter=node("div");filter.className="change-filter";
+      filter.setAttribute("role","group");filter.setAttribute("aria-label",t("Filter changes","筛选变动"));
+      const search=node("input");search.type="search";search.id="change-search";
+      search.placeholder=t("Find a release in this update","查找本次更新中的模型");
+      search.setAttribute("aria-label",search.placeholder);
+      const count=node("span");count.id="change-count";count.setAttribute("role","status");
+      const tools=node("div");tools.className="change-tools";tools.append(search,count);
+      const list=node("div");
+      const order=Object.keys(kinds);
+      const ordered=[...audit.changes].sort((a,b)=>order.indexOf(kind(a))-order.indexOf(kind(b)) || (a.to??a.from)-(b.to??b.from));
+      const nameFor=c=>c.to?modelName(c.id):c.name;
+      const changeScore=c=>{
+        if(c.now==null)return score(c.then);
+        if(c.then==null||c.then===c.now)return score(c.now);
+        // Small changes can be invisible at the leaderboard's one-decimal precision.
+        const places=score(c.then)===score(c.now)?4:1;
+        return c.then.toFixed(places)+" → "+c.now.toFixed(places);
+      };
+      const describe=c=>{
+        const item=node("div");
+        const badge=node("span",kinds[kind(c)]);
+        badge.className="change-kind "+kind(c);
+        item.append(c.to?releaseLink(c.id):node("span",c.name),badge);
+        if(c.group)item.append(" → ",releaseLink(c.group));
+        return item;
+      };
+      let selected="all";
+      function drawChanges(){
+        for(const b of filter.children)b.setAttribute("aria-pressed",String(b.dataset.change===selected));
+        const matches=ordered.filter(c=>(selected==="all"||kind(c)===selected) &&
+          atlasSearch.test([nameFor(c),c.name,c.group&&modelName(c.group)],search.value));
+        count.textContent=matches.length+" / "+ordered.length;
+        if(!matches.length){
+          list.replaceChildren(node("p",t("No matching changes. Try all changes or clear the search.","没有匹配的变动，可切换到全部变动或清空搜索。")));
+          return;
+        }
+        list.replaceChildren(dataGrid([t("Release","系列"),t("Rank","名次"),t("Score","综合分")],
+          matches.map(c=>[describe(c),c.from===c.to?rank(c.to):rank(c.from)+" → "+rank(c.to),changeScore(c)]),title));
+      }
+      for(const [id,label] of Object.entries(kinds)){
+        const total=id==="all"?ordered.length:ordered.filter(c=>kind(c)===id).length;
+        if(!total && id!=="all")continue;
+        const b=node("button",label+" · "+total);b.type="button";b.dataset.change=id;
+        b.addEventListener("click",()=>{
+          selected=id;
+          diff.open=true;
+          drawChanges();
+          const url=new URL(location.href);
+          if(id==="all")url.searchParams.delete("change");else url.searchParams.set("change",id);
+          history.replaceState(history.state,"",url);
+          window.dispatchEvent(new CustomEvent("atlas:boardchange",{detail:url.href}));
+        });
+        filter.append(b);
+      }
+      search.addEventListener("input",drawChanges);
+      const initial=new URLSearchParams(location.search).get("change");
+      if(initial && [...filter.children].some(b=>b.dataset.change===initial)){selected=initial;diff.open=true;}
+      news.append(filter);
+      diff.append(summary,node("p",t("Rank only means the Atlas score stayed the same while the release moved. Open a name to see the current series.",
+        "仅名次变化表示综合分保持不变、名次发生移动。点击模型名可查看该系列的当前配置和证据。")),tools,list);
+      drawChanges();
       diff.append(link(t("All releases · CSV","所有系列 · CSV"),reportBase+"reviews/"+audit.revision+"-rank-changes.csv"));news.append(diff);
     }
   }else{
