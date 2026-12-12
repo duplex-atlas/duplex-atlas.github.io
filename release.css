@@ -110,9 +110,9 @@ td[data-evidence="credit"] .ability-meter{--meter:#b5742f}
   border:1px solid #334969;padding:.75rem 1rem;box-shadow:0 8px 24px #0b173244}
 .versus-bar[hidden],.versus-url[hidden],.board-meta [hidden] {display:none}
 .versus-selection{display:flex;gap:.45rem;align-items:center;min-width:0;flex:1}
-.versus-selection strong{flex:none;font-weight:600}
+.versus-selection strong{flex:none;max-width:30%;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
 .versus-bar button,.versus-actions button {font:610 .95rem/1.3 var(--sans);min-height:38px;border:0;border-radius:.45rem;padding:.45rem .75rem;cursor:pointer}
-.versus-selection .versus-choice {color:#f8f7ff;background:#29365a;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.versus-selection .versus-choice {color:#f8f7ff;background:#29365a;white-space:normal;min-width:0;overflow-wrap:anywhere;text-align:left}
 .versus-primary {background:#4435b5;color:white}
 .versus-bar .versus-primary {background:#9ff5df;color:#10283c}
 .versus-bar .versus-primary:disabled {opacity:.58;cursor:default}
@@ -129,6 +129,7 @@ td[data-evidence="credit"] .ability-meter{--meter:#b5742f}
 .versus-notice,.versus-diff{color:#814208}
 .versus-table{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
 .versus-table :is(th,td){padding:.54rem .82rem;border-bottom:1px solid #d8ddeb;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:1rem}
+.versus-table caption{background:#15213e;color:#fff;text-align:center;padding:.48rem .6rem;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
 .versus-table th:first-child {width:30%}
 .versus-table thead th{background:#202d4b;color:#fff;vertical-align:top;position:sticky;top:0;z-index:1}
 .versus-table tbody th {font-weight:600;background:#f6f8fe}
@@ -212,9 +213,14 @@ td[data-evidence="credit"] .ability-meter{--meter:#b5742f}
   .board-atlas-table td[data-col="rank"] {padding-inline:.12rem}
   .versus-check{min-height:36px}
   .versus-check input{width:20px;height:20px}
-  .versus-bar {padding:.55rem;gap:.5rem;bottom:max(.6rem,env(safe-area-inset-bottom))}
-  .versus-selection {align-items:stretch;flex-direction:column;gap:.3rem}
-  .versus-selection strong {font-size:.86rem}
+  #ranking-board.has-selection{padding-bottom:13rem}
+  .versus-bar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:.48rem .55rem .55rem;gap:.33rem .5rem;bottom:max(.6rem,env(safe-area-inset-bottom))}
+  .versus-selection {display:contents}
+  .versus-selection strong {max-width:none;font-size:.86rem}
+  .versus-selection .versus-choice {grid-column:1/-1}
+  .versus-bar .versus-reset{grid-area:1 / 2}
+  .versus-bar .versus-primary{grid-area:1 / 3}
+  .versus-table caption{font-size:.93rem}
   .versus-bar button{font-size:.88rem;padding:.3rem .5rem;min-height:34px}
   .versus-dialog .board-dialog-head,.versus-body {padding:.75rem}
   .versus-dialog h2{font-size:1.12rem}
@@ -664,9 +670,19 @@ html {scroll-padding-top:4.5rem}
 .versus-paths span{background:#fff4e4;color:#784013;cursor:default;border-color:#f2d5a8}
 .versus-paths button:hover{border-color:#4135a7}
 .versus-selection .versus-choice{display:flex;align-items:center;gap:.45rem}
-.versus-choice span:first-child{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden}
+.versus-choice span:first-child{flex:1;min-width:0}
 .versus-choice span:last-child{flex:none;font-size:1.17rem;line-height:1}
 .versus-choice:focus-visible,.versus-bar :focus-visible{outline-color:#b9fff0}
+@media(max-height:510px){
+  .versus-bar{max-height:42dvh;overflow-y:auto}
+  .versus-table thead th{position:static}
+}
+@media(min-width:550px) and (max-width:760px) and (max-height:510px){
+  .versus-bar{display:flex;padding-block:.35rem}
+  .versus-selection{display:flex;flex-direction:column;gap:.22rem;align-items:stretch}
+  .versus-selection .versus-prompt{display:none}
+  .versus-bar button{font-size:.84rem;padding-block:.26rem}
+}
 .versus-details summary:focus{outline:2px solid #4435af;outline-offset:-2px;border-radius:.33rem;padding-inline:.55rem}
 .ledger-matrix td{white-space:nowrap}
 @media(max-width:600px){

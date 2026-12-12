@@ -31,7 +31,7 @@ globalThis.atlasPairEvidence = function atlasPairEvidence(selected, runs, metric
 // Compare two actual scored records. A shared link pins both configurations and
 // the score policy, so changing a filter cannot silently pick a different size.
 globalThis.createAtlasComparison = function createAtlasComparison(api) {
-  const {root, state, atlasRows, ranking, t, el, action, link, displayName, dimensions, measuredAbilities,
+  const {root, state, atlasRows, ranking, t, el, action, link, displayName, configLabel, dimensions, measuredAbilities,
     metricLink, recordDetails, inspect, number, timings, scoreText, data, runs} = api;
   const zh=document.documentElement.lang==="zh-CN";
   const ids = new Set();
@@ -58,6 +58,14 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
   root.append(bar,modal);
   const rows = () => [...ids].map(id=>atlasRows().get(id)).filter(Boolean);
   const permitted = row => row?.rank && atlasRecordTrack(row.model)==="release";
+  // Only share the literal model identity. A release family may include
+  // different sizes or versions, which must keep their individual names.
+  function commonModel(selected) {
+    if (selected.length !== 2) return "";
+    const [a,b] = selected.map(row=>row.model);
+    const left=configLabel(a),right=configLabel(b);
+    return a.id===b.id && left && right && left!==right ? a.name : "";
+  }
   function sync() {
     for (const id of ids) if (!permitted(atlasRows().get(id))) ids.delete(id);
     const active = state.board === "atlas" && state.axis === "overall";
@@ -65,13 +73,16 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     compare.disabled = !ids.size;
     compare.textContent=ids.size===1?t("Find a model","查找模型"):t("Compare","对比");
     root.classList.toggle("has-selection", !bar.hidden);
-    chosen.replaceChildren(el("strong","",ids.size===1?t("Pick one more","再选一个"):t("Compare two","双模型对比")));
-    for (const row of rows()) {
+    const selected=rows(), shared=commonModel(selected);
+    const prompt=ids.size===1?t("Pick one more","再选一个"):t("Compare two","双模型对比");
+    chosen.replaceChildren(el("strong",shared?"":"versus-prompt",shared||prompt));
+    for (const row of selected) {
       const b = action("","versus-choice");
-      b.append(el("span","",displayName(row.model)),el("span","","×"));
-      b.title=displayName(row.model);
-      b.setAttribute("aria-label",t("Remove ","移除 ")+displayName(row.model));
-      b.addEventListener("click",()=>{ids.delete(row.id);sync();saveSelection();});
+      const name=displayName(row.model);
+      b.append(el("span","",shared?configLabel(row.model):name),el("span","","×"));
+      b.title=name;
+      b.setAttribute("aria-label",t("Remove ","移除 ")+name);
+      b.addEventListener("click",event=>{ids.delete(row.id);afterRemoval(event);});
       chosen.append(b);
     }
     for(const box of root.querySelectorAll("input[data-compare-record]")){
@@ -106,7 +117,17 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     else ids.delete(box.dataset.compareRecord);
     sync();saveSelection();
   });
-  reset.addEventListener("click",()=>{ids.clear();sync();saveSelection();});
+  function afterRemoval(event){
+    sync();saveSelection();
+    // Keyboard activation destroys or hides the focused button. Put the next
+    // action in reach without opening a touch keyboard on pointer activation.
+    if(event.detail===0){
+      const next=ids.size?compare:root.querySelector("#board-search");
+      next.focus({preventScroll:true});
+      if(!ids.size)next.scrollIntoView({block:"center",behavior:"instant"});
+    }
+  }
+  reset.addEventListener("click",event=>{ids.clear();afterRemoval(event);});
   function shareLink(){
     const url=new URL(location.href);
     url.search=new URLSearchParams({versus:[...ids].join(","),basis:state.basis,repeats:state.repeats,revision:data.revision});
@@ -164,13 +185,24 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     if(original && original!==data.revision)
       body.append(el("p","versus-notice",t("This link was shared on an earlier release. Values below use the latest snapshot.",
         "此链接来自旧版，下方显示最新快照中的成绩。")));
-    const table=el("table","versus-table");
-    const header=table.createTHead().insertRow();
-    header.append(el("th","",t("Metric","指标")));
-    for (const r of selected){
-      const th=el("th","",displayName(r.model));
-      th.scope="col";th.append(el("small","",recordDetails(r).join(" · ")));header.append(th);
+    const shared=commonModel(selected);
+    function comparisonTable(){
+      const table=el("table","versus-table");
+      if(shared)table.createCaption().textContent=shared;
+      const header=table.createTHead().insertRow();
+      header.append(el("th","",t("Metric","指标")));
+      for (const r of selected){
+        const name=displayName(r.model);
+        const th=el("th","",shared?configLabel(r.model):name);
+        th.scope="col";
+        if(shared)th.setAttribute("aria-label",name);
+        const extra=recordDetails(r).filter(label=>!name.toLowerCase().includes(label.toLowerCase()));
+        if(extra.length)th.append(el("small","",extra.join(" · ")));
+        header.append(th);
+      }
+      return table;
     }
+    const table=comparisonTable();
     const tbody=table.createTBody();
     const line=(name,fn,cls="")=>{
       const tr=tbody.insertRow();tr.className=cls;
@@ -217,8 +249,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     });
     const details=el("details","versus-details");
     details.append(el("summary","",t("Behavior scores and original reports","逐项行为得分和原始报告")));
-    const detailTable=el("table","versus-table");
-    detailTable.append(table.tHead.cloneNode(true));
+    const detailTable=comparisonTable();
     const detailBody=detailTable.createTBody();
     for(const axis of ranking.boardScoreAxes)for(const s of selected[0].abilities[axis].scenarios){
       const tr=detailBody.insertRow();
@@ -301,8 +332,8 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       if(common.some(x=>x.timing))line.append(only);
       line.append(result,reset);
       filterPanel.append(choices,line);
-      const both=el("table","versus-table joint-grid");
-      both.append(table.tHead.cloneNode(true));
+      const both=comparisonTable();
+      both.classList.add("joint-grid");
       const filters=action(t("↑ Filters","↑ 筛选"),"board-clear");
       filters.addEventListener("click",()=>goTo(overlap));
       both.tHead.rows[0].cells[0].replaceChildren(filters);
@@ -406,8 +437,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
         el("p","versus-note",t("Each link opens a raw measurement. The protocol and percentage are shared, but the model setups and test dates can differ. No head-to-head winner is inferred.",
           "每个链接打开一项原始实测。双方使用同一评测指标，但配置与时间可能不同，不能据此认定同场胜负。")));
       separate.open=!common.length;
-      const grid=el("table","versus-table");
-      grid.append(table.tHead.cloneNode(true));
+      const grid=comparisonTable();
       const items=grid.createTBody();
       for(const [key,obs] of disjoint){
         const tr=items.insertRow(),title=el("th","",obs[0].metric.label);
@@ -532,6 +562,9 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
   });
   modal.addEventListener("close",()=>{
     const url=new URL(location.href);
+    if(modal.open)return;
+    if((document.activeElement===document.body || modal.contains(document.activeElement)) && !bar.hidden && bar.getClientRects().length)
+      compare.focus({preventScroll:true});
     if(!url.searchParams.has("versus"))return;
     for(const key of comparisonKeys)url.searchParams.delete(key);
     if(ids.size)url.searchParams.set("pick",[...ids].join(","));

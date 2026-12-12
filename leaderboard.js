@@ -248,7 +248,7 @@
   const dialog = find("board-evidence");
   const accessGroup = root.querySelector(".board-access");
   const calculations = find("board-calculations");
-  const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,dimensions,measuredAbilities,
+  const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,
     metricLink,recordDetails,inspect,number,timings:shownTimings,scoreText,data,runs,showEvidence});
   for (const [key, name] of Object.entries(accessNames)) {
     const button = action(name, "");

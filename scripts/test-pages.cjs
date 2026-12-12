@@ -425,6 +425,37 @@ async function main() {
         await poll(()=>has("#release-comparison[open]"),"pair dialog");
         return atlasPairEvidence([a,b].map(id=>releasesByRecord.get(id)),runIndex,db.metrics,lang!=="en").common;
       };
+      // These settings differ only at the end of a long label. The date has
+      // to survive in both the selection and the sticky column headers.
+      const dates=["grok3-speko-tasks","grok3-speko-dec04"];
+      await pair(...dates);
+      const name=releasesByRecord.get(dates[0]).model.name;
+      const labels=dates.map(id=>{
+        const config=releasesByRecord.get(id).model.boardConfig;
+        return lang==="zh-CN"?config.labelZh||config.label:config.label;
+      });
+      const headers=".versus-body > .versus-table";
+      assert.equal(await read(headers+" caption"),name);
+      assert.deepEqual(await ev("Array.from(document.querySelectorAll('.versus-body > .versus-table th[scope=col]'),e=>e.textContent)"),labels);
+      assert.equal((await copied()).searchParams.get("versus"),dates.join(","));
+      await press("Escape",27);
+      await poll(()=>ev("document.activeElement.matches('.versus-bar .versus-primary')"),"return to comparison tray");
+      assert.equal(await read(".versus-selection strong"),name);
+      assert.deepEqual(await ev("Array.from(document.querySelectorAll('.versus-choice span:first-child'),e=>e.textContent)"),labels);
+      assert.ok(await ev("Array.from(document.querySelectorAll('.versus-choice span:first-child')).every(e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1)"));
+      await ev("document.querySelector('.versus-choice').focus()");
+      await press("Enter",13);
+      assert.equal(await ev("new URLSearchParams(location.search).get('pick')"),dates[1]);
+      assert.ok((await read(".versus-choice")).includes(name));
+      assert.ok(await ev("document.activeElement.matches('.versus-bar .versus-primary')"));
+      await ev("document.querySelector('.versus-reset').focus()");
+      await press("Enter",13);
+      assert.equal(await ev("document.activeElement.id"),"board-search");
+      await pair("amphionLive9b","amphionLive4b");
+      assert.equal(await count(headers+" caption"),0);
+      const sizes=await read(headers+" thead");
+      assert.equal(sizes.split("9B").length,2);
+      assert.equal(sizes.split("4B").length,2);
       const shared=await pair("gem31","rt21"),matched=shared.filter(item=>item.verdict.status==="matched");
       assert.ok(matched.length && matched.length<shared.length);
       await click("[data-jump=matched]");
