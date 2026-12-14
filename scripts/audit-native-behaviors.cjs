@@ -160,6 +160,38 @@ console.log("Verified native behavior routes against BRIDGE Tables 9–13, Dong 
 // No alternate, incomplete selection or citation can inflate a condition.
 const selected = (id, metric) => members.get(id).inputs.find(i=>i.metricId===metric);
 const almost = (a,b) => assert.ok(Number.isFinite(a) && Math.abs(a-b)<1e-8, String(a)+" ≠ "+b);
+// A single paired BBA observation may score. The written base, alternate
+// deadline, uncounted cue outcomes and other configurations cannot fill gaps.
+for (const [record,model,value,place] of [
+  ["familiar1","familiar1",87.4,1],["gptlive11-familiar-luna","gptlive11",78.9,2]
+]) {
+  const item = members.get(record), input = selected(record,"famBba");
+  assert.equal(input.raw,value);
+  assert.equal(input.runId,"familiar-qa");
+  almost(input.weight,1/42);
+  assert.equal(item.inputs.length,1);
+  assert.equal(item.estimatedCount,0);
+  almost(item.abilities.dialogue.score,5+0.95*value/6);
+  assert.equal(item.abilities.continuation.inputs.length,0);
+  const paired=atlasConditions.reportStanding(data,runs.get("familiar-qa"),model,"famBba");
+  assert.equal(paired.current.rank,place);
+  assert.deepEqual(paired.peers.map(p=>p.value),[87.4,78.9]);
+  for (const metric of ["famMmsu","famGpqa","famIfeval"]) {
+    assert.equal(atlasConditions.reportStanding(data,runs.get("familiar-qa"),model,metric).peers.length,2);
+  }
+}
+assert.equal(atlasConditions.configFor(runs.get("familiar-qa"),"gptlive11","famBba").backend,"gpt-6-luna");
+const clocks=["famWord","famRecover","famStop"].map(metric=>{
+  assert.ok(atlasConditions.isTimeMetric(metric));
+  return atlasConditions.configFor(runs.get("familiar-timing"),"familiar1",metric).experiment;
+});
+assert.equal(new Set(clocks).size,3,"different word, recovery and server clocks");
+assert.ok(!members.get("gptlive11-roark-luna").inputs.length);
+assert.equal(members.get("gptlive11-roark-luna").abilities.interrupt.score,5);
+assert.equal(members.get("gptlive11-roark-luna").abilities.continuation.coverageCredit,0);
+assert.equal(members.get("phonic1-roark-v14").abilities.interrupt.coverageCredit,0);
+assert.equal(members.get("fishRealtimeMini").abilities.tools.score,5);
+assert.equal(members.get("fishRealtimeMini").inputs.length,0);
 const mini = members.get("mini");
 almost(mini.abilities.dialogue.score,5+0.95*(51+36)/6);
 almost(mini.abilities.tools.score,5+0.95*10.1/8);

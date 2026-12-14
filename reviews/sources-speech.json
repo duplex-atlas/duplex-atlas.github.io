@@ -183,10 +183,24 @@
       "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-english-pilot5.json",
       "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-runtime.json",
       "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/data/voice-style-judge-check.json",
-      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/protocol"
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/tree/main/protocol",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/results/turn-taking/issen-eot-coreml-silero-dev.json",
+      "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/main/validation/turn-taking/issen-eot-coreml-same-five.json"
     ],
-    "finding": "At e0a72fb71592a28c6c3e6ec400ad7a1c4e5f2c1c the 50 per-run files include 16 turn configurations, 21 routing configurations and 13 speech-style configurations. The unified display catalogue omits the Alkove and SpeakRail turn replays. Keep the raw files on the watchlist.",
-    "limits": "The event-window scorer predates TurnBench’s December revision. Preserve splits, components, hosted deployments, gold transcript versus audio input, and language, sample sizes, missing judgements and provisional labels. Speech generation runtime uses Apple M5 Pro."
+    "finding": "At 39cd5153cc87a18864b57770155c39cc7aec28d1 the 51 per-run files include 17 turn, 21 tool-routing and 13 voice-style configurations. At one turn path the ISSEN-EOT INT8 run superseded INT4 (8c7465ffb4d9152a296f21e9eaed56e1e3290047). Both have 238 positive and 202 negative events. Track the raw files, even when omitted in the combined table.",
+    "limits": "The event-window scorer predates TurnBench’s December revision. Preserve splits, components, hosted deployments, gold transcript versus audio input, and language, sample sizes, missing judgements and provisional labels. Speech generation runtime uses Apple M5 Pro.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "soniqo-turn-dev": "0abf5b20e00eafe239c86654da9d700ee5a03fd97c671baa57e29d3b7673c646",
+        "issen-turn-dev": "1bed018b8a7c9c759cc52a33f84a6532cfc6b4dd2ac9052743a49e7dbc021bbf",
+        "soniqo-slurp": "6fe78415d7d032e8d6cee8ab40dd30b408490df968520c093a4724d9e5c7f159",
+        "soniqo-style": "3de1e1b807f963c66bf4def9f74b3c3e72e5b3a76bb82fdbb6989146c793d735",
+        "soniqo-style-en5": "6a2e6ce1505a07f4a98f3717414b62aebf442d6b545e4d63acb4706145c5a1e2",
+        "soniqo-style-runtime": "2f67f084081d4b43d3d6b6cf44aae2366da6ecc269fe11713a03d95634adfd08"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

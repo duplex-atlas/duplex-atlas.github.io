@@ -8,7 +8,9 @@ const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-r
   "leaderboard.js","atlas-radar.js","atlas-compare.js","atlas-insights.js","release.css","styles.css","leaderboard.css",
   ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
   "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+".md",
-  "research/validation-study.md","research/replication-study.md","research/replications.json","reviews/sources-expansion.json",
+  "research/validation-study.md","research/replication-study.md","research/replications.json",
+  ...cp.execFileSync("git",["ls-tree","-r","--name-only","HEAD","--","reviews/"],{cwd:root,encoding:"utf8"})
+    .split(/\r?\n/).filter(f=>/^reviews\/sources-[\w-]+\.json$/.test(f)),
   "research/protocol.md","research/candidate-decisions.json","research/overlap-adjudications.json",
   "research/table-policies.json","README.md","README.zh-CN.md","ROADMAP.md","duplex-signal.webp",
   "fonts/source-sans-3-latin.woff2","fonts/source-serif-4-latin.woff2"];

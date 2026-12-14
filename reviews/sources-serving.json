@@ -42,8 +42,17 @@
       "https://deepmind.google/models/evals-methodology/gemini-4-live/",
       "https://deepmind.google/models/model-cards/gemini-4-audio/"
     ],
-    "finding": "The 49-system index and 31-system standalone Arena are separate public tables. On December 12, 35 of the 49 configurations match Atlas entries. Agentic performance is τ-Voice 2.0. Never substitute task success or pool Arena ratings. Gemini 4 Live High now reports 97.9% reasoning and 0.41 s first audio. The current Arena omits Dialt Fast and Dialt Smart; the December 7 rows are retained as history.",
-    "limits": "A configuration may lack a latency. Time to first audio is a workload-specific serving observation. The arena is a separate preference evaluation."
+    "finding": "December 14. The 49-system index displays 21 revised integer index values. No reasoning, first-audio or τ-Voice 2.0 input changed. The independent Arena has 32 systems, including Realtime1-Mini, plus five separate harnesses. Preserve sample counts and uncertainty ranges.",
+    "limits": "A configuration may lack a latency. Time to first audio is a workload-specific serving observation. The arena is a separate preference evaluation.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "aa-speech": "e18e0e8f7b3665d8bcdd31e86cd2894685dcce84a6067fab9f5766a849946867",
+        "aa-arena-current": "38e57f1a5100c62e786c762646b0da8c34c4ccaeadad52dd82cf5b346ab88d21",
+        "aa-arena-harnesses": "cc3786ab4e49fcd77a3811a1c970ed013bd903c6d0b3d3beebf1da0e40edd14b"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [
@@ -91,9 +100,21 @@
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/gh-pages/index.html",
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/main",
       "https://huggingface.co/datasets/KeyueXing/DuplexAct-Bench",
-      "https://huggingface.co/datasets/KeyueXing/DuplexAct-Bench/commits/main"
+      "https://huggingface.co/datasets/KeyueXing/DuplexAct-Bench/commits/main",
+      "https://alitaxky.icu/DuplexAct-Bench/qwen-audio-live/",
+      "https://alitaxky.icu/DuplexAct-Bench/qwen-audio-live/examples.json",
+      "https://github.com/Alita-xky/DuplexAct-Bench/commits/gh-pages/qwen-audio-live/examples.json",
+      "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/docs/METRICS.md"
     ],
-    "finding": "The two author tables cover 12 systems and 300 cells: 286 reported values and 14 omissions. The existing audit checks source headers, language cohorts, model coverage and every cell. December 10: the published page's index still points to its 2131702cdde686cf38d0e32ad6653224a3cc066f content revision, now on gh-pages (branch head cc15290b7b267e00149eed0a52e2e0c74eedd668); original arXiv v1. The main branch now distributes the December 9 pipeline (head d9bbd0d53f20833569fc1600f01c3bb56b93f59c). Dataset ee042e381cd7c1613ae8381479b4cbfefbb65dd9 contains 1,240 of the 1,290 original trials.",
-    "limits": "The four English-only systems are a distinct cohort. Dong et al.’s DuplexAct uses a different protocol. All 50 Chinese pre-session agent-backchannel trials are withheld. The new pipeline defaults a missing no-clear-pause interruption semantic verdict to failure. Released model adapter names do not establish scored results."
+    "finding": "December 14. arXiv:2609.39446v1 and index.html at 2131702cdde686cf38d0e32ad6653224a3cc066f still agree on 286 values and 14 omissions for 12 systems. gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 adds 17 Qwen examples. Main 932b1af32f056984c197f2897d1313969324a156 revises recovery, interruption and in-session backchannel gates. Dataset f2ae3925ce22916a459116ad3f0642b29e03be71 retains 1,240 trials. Eight of 130 in-session timing annotations changed.",
+    "limits": "Keep the four English-only systems separate. Fifty Chinese pre-session backchannels remain withheld. The Qwen gateway disables delegation and discloses a foreground model. Its examples provide no full-cohort score. Do not overwrite the earlier ranking with selected trials or merge with Dong et al.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "duplexact-release-scope": "441aac56ef987cbb8e71964f9809f793887d2aa816fec56d475294b5a65c7eaf",
+        "duplexact-qwen-examples": "5387e362439933cc5e24848f8a45eed70888cab61a1b443b4185748df12cb8d0"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   }
 ]

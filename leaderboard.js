@@ -75,6 +75,7 @@
     multi:"MultiPartyTurnBench", mtalk:"MultiTalkBench", joi:"Joi-Bench-Task",
     instructS2S:"InstructS2S-Eval", spokenQA:t("Spoken QA", "口语问答"), humdialWindow:"HumDial-FDBench",
     duplexActions:"DuplexAct", m3duplex:"M3-DuplexBench", voicebenchD2:"VoiceBench",
+    familiarVoice:"Familiar", familiarClocks:"Familiar", roark14Calls:"Roark",
     ttfa:t("Speech tests", "语音测试"), tau:"Tau Voice v2", speko:"Speko", platin:"Platin Digital", cellcog:"CellCog", ckTask:"Cekura CK-Task",
     visoff:t("Complete clip", "完整片段"), vislive:t("Streaming video", "流式视频"), streamingbenchER:"StreamingBench",
     miniMeld:"MELD", esdEmotionBaseline:t("ESD voice conversion", "ESD 语音转换"), miniAffectControl:t("OpenBMB expressive speech", "OpenBMB 表达性语音")
@@ -82,7 +83,7 @@
   const nativeNames = {
     vbSdqa:"VoiceBench", amphVbSd:"AmphionLive", d2Sdqa:"D2",
     aaSpeechReason:"Artificial Analysis", sophonBbaReported:"Sophon", mossBbaAcc:"OpenMOSS",
-    duplexBba:"DuplexOmni", rnHeard:t("RightNow · 100 items","RightNow · 100 题"), sophon4Bba:t("Sophon · 500 items","Sophon · 500 题"),
+    famBba:t("Familiar · 750 s limit","Familiar · 750 秒时限"), duplexBba:"DuplexOmni", rnHeard:t("RightNow · 100 items","RightNow · 100 题"), sophon4Bba:t("Sophon · 500 items","Sophon · 500 题"),
     aaVoice2:"Artificial Analysis", tauOrigReal:t("Original paper","原论文"),
     sierraPass10:"Sierra v1.0", sierraPass11:"Sierra v1.1", sierraPass55:"Sierra GPT-5.5",
     amphTauOverall:"AmphionLive"
@@ -95,6 +96,7 @@
     const metric = input.metricId;
     if (metric === "rnHeard") return t("100 of 1,000 questions · transcript, custom parser","100 / 1,000 题 · 语音转写，自定义解析器");
     if (metric === "d2Sdqa") return t("First 200 of 553 questions","前 200 / 553 题");
+    if (metric === "famBba") return t("Same 750 s limit · one response per item · count undisclosed","同为 750 秒时限 · 每题一次 · 未披露题数");
     if (metric === "sophon4Bba") return t("500 of 1,000 questions · even IDs","500 / 1,000 题 · 偶数编号");
     if (metric === "amphTauOverall") return input.scope === 1 ? t("278 English tasks","278 道英语题") : t("100 of 278 English tasks","100 / 278 道英语题");
     if (metric === "aaVoice2") return t("150 English tasks · mean of three trials","150 道英语题 · 三次均值");

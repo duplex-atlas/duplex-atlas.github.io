@@ -274,6 +274,8 @@
     }
     const note=run.id==="amphion-spoken-qa"?t("Standalone systems in Table 4, including the two turn-based references. Delegated systems are separate.",
       "表 4 的独立系统，包含两个轮流对话参照，不含外接后端的系统。"):
+      run.id==="familiar-qa"?t("Two spoken systems with matching deadlines. Big Bench Audio uses 750 s. The written reference and 120 s result stay in the source table.",
+      "只比较时限相同的两个语音系统。Big Bench Audio 使用 750 秒，书面参照及 120 秒结果保留在原表。"):
       run.id==="duplexomni-bba"?t("All seven rows in Table 1. Only verified configurations can contribute to Atlas.",
       "表 1 全部七行。只有核实配置的结果才能进入主榜。"):
       run.id==="sophon4-voicebench"?t("Four systems on the same replay. Big Bench Audio uses 500 even-numbered items.",
@@ -321,6 +323,7 @@
     return examples;
   }
   const nativePanels = {
+    "familiar-qa":["famBba","famMmsu","famGpqa","famIfeval"],
     "amphion-spoken-qa":["amphVbSd"],"duplexomni-bba":["duplexBba"],"moss-bba":["mossBbaAcc"],
     "sophon4-voicebench":["vbSdqa","sophon4Bba"],"amphion-tau-voice":originalTaskMetrics
   };

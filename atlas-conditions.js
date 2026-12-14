@@ -3,7 +3,8 @@
 // Comparisons describe the systems as tested. A model's access or licence in
 // the library does not establish how a particular paper ran that model.
 globalThis.atlasConditions = (() => {
-  const timeMetrics = new Set(["toReply","toYieldTime","slurpMed","slurpTail",
+  const timeMetrics = new Set(["famWord","famRecover","famStop","rkReply",
+    "toReply","toYieldTime","slurpMed","slurpTail",
     "indicTurnTime","indicIntTime","tauOrigCleanTime","tauOrigReply","tauOrigStop","fxReply","fxStop",
     "hallOverlapSeconds", "hallStopSeconds", "hallAlertSeconds", "lycheeStop", "f10IntrLatency", "f15BcStop", "f15BcReply", "f15SideStop", "f15SideReply", "f15BgStop", "f15BgReply", "mtLiveOnset", "mtLiveStop", "stop", "reply", "smoothLatency", "jint", "toolS", "toolM",
     "annS", "annM", "ibOnsetMs", "f3CompletionLatency", "f3FirstWord", "f3FirstCall", "firstAudio",
@@ -130,6 +131,9 @@ globalThis.atlasConditions = (() => {
   // One results table can contain several distinct experiments. Only pair
   // a quality or success observation with timing from the same test condition.
   const testConditions = {
+    familiarVoice:[["famBba"],["famMmsu"],["famGpqa"],["famIfeval"],["famInterrupt"],["famContinue"],["famOpen"],["famEarly"]],
+    familiarClocks:[["famWord"],["famRecover"],["famStop"]],
+    roark14Calls:[["rkTask","rkTool"],["rkInstruction"],["rkBarge"],["rkCutoff"],["rkReply"]],
     indic:[["indicTurn","indicTurnTime"],["indicInt","indicIntTime","indicAnswer"],["indicPause"],["indicNoTake","indicJsd","indicFrequency"]],
     amphionFdb1: [["amphTimelyTake","amphNoResponse","amphEarlyCut","amphTurnWordLatency"],["amphCandorPause"],["amphSyntheticPause"]],
     amphionFdb15: [["interrupt","f15IntrResume","stop","reply"],["bc","f15BcRespond"],["side","f15SideRespond"],["bg","f15BgRespond"]],
@@ -409,6 +413,7 @@ globalThis.atlasConditions = (() => {
   const panelMetrics = {
     "ledger-memory":["ledgerLatest","ledgerStale"],
     "hallufdb-en-content":["hallContent","hallNHR","hallACC"],
+    "familiar-qa":["famBba","famMmsu","famGpqa","famIfeval"],
     "amphion-spoken-qa":["amphVbSd"], "duplexomni-bba":["duplexBba"], "moss-bba":["mossBbaAcc"],
     "sophon4-voicebench":["vbSdqa","sophon4Bba"],
     "amphion-tau-voice":["amphTauOverall","amphTauAir","amphTauRetail","amphTauTel"],
@@ -427,6 +432,11 @@ globalThis.atlasConditions = (() => {
       const tasks=table.columns.findIndex(c=>c[0]==="Tasks");
       if(tasks<0 || subject.sourceTableConditions?.Tasks!==278)return null;
       rows=rows.filter(r=>r[tasks]===278);
+    }
+    if(run.id==="familiar-qa"){
+      // The text-only reference is outside the two matched-deadline speech rows.
+      const spoken=new Set(run.rows.map(row=>row.sourceTableName));
+      rows=rows.filter(row=>spoken.has(row[0]));
     }
     if(run.id==="amphion-spoken-qa"){
       // The paired +delegate rows use a second system. Keep only the standalone panel.

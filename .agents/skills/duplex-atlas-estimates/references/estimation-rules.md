@@ -18,6 +18,10 @@ Check [the current behavior map](../../duplex-atlas-scoring/references/scoring-r
 
 ## Screen credit-only measurements
 
+Before counting a common model, match its specific deployment and study. In [Familiar’s paired QA](https://familiar.io/blog/introducing-familiar-1), only the 750 s speech comparison feeds the registered reasoning condition. The alternative deadline, written reference, MMSU, GPQA, IFEval and product average cannot fill SD-QA. Two systems in one study cannot independently validate a transfer.
+
+For [Roark](https://benchmarks.roark.ai/benchmarks/methodology), do not solve for two unknown conditional rates from one combined overlap fraction, or turn per-call cutoffs into per-turn rates. An unpublished event mix, missing event denominators or a minimum-count suppression prevents that conversion. A new scorer, timing gate or different backend starts a separate candidate. Keep the earlier measurement in place until matched reruns support a comparison.
+
 Use [the model-level audit](../scripts/audit-gaps.cjs) with the [scoring coverage census](../../duplex-atlas-scoring/scripts/audit-coverage.cjs). It checks credit-only abilities on the default representatives. Use `--configurations` for all eligible records, `--measured` for direct inputs and `--mean` for equal-report repeats. Supply a series or record ID to narrow the display. Read the JSON for actual pairs and exclusions.
 
 ```sh

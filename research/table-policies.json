@@ -45,7 +45,15 @@
       "turnbench-v2-int",
       "codett-decisions",
       "chord-turnbench",
-      "echo-binary"
+      "echo-binary",
+      "issen-turn-dev",
+      "duplexturn-eot",
+      "duplexturn-dev",
+      "hiepvoice-s5",
+      "indic-pause-policy",
+      "indic-pause-auc",
+      "indic-pause-lang",
+      "indic-pause-codec"
     ]
   },
   {
@@ -190,7 +198,11 @@
       "hydra-multi",
       "hydra-legacy",
       "tau-voice-counts",
-      "tau-voice-conditions"
+      "tau-voice-conditions",
+      "roark-conditions",
+      "ears-incomplete",
+      "cekura-ck-task-counts",
+      "cekura-ck-task-tools"
     ]
   },
   {
@@ -231,7 +243,10 @@
       "mp-prompt",
       "cekura-fields",
       "cekura-invocations",
-      "reframe-efficiency"
+      "reframe-efficiency",
+      "duplexact-qwen-examples",
+      "duplex-noise-modules",
+      "familiar-conversion"
     ]
   },
   {
@@ -251,7 +266,10 @@
       "minicpm-l20x-replay",
       "cadence-barge",
       "cekura-paper-timing",
-      "q38-api-efficiency"
+      "q38-api-efficiency",
+      "roark-clocks",
+      "hiepvoice-stream",
+      "familiar-serving"
     ]
   },
   {
@@ -264,7 +282,8 @@
       "asyncvoice-raters",
       "asyncvoice-human-ci",
       "m3-chat-intervals",
-      "m3-qa-intervals"
+      "m3-qa-intervals",
+      "roark-judges"
     ]
   },
   {
@@ -298,7 +317,10 @@
       "omnipro-online",
       "omnipro-inputs",
       "sophon-nvv",
-      "venus-vision"
+      "venus-vision",
+      "ears-summary",
+      "ears-accuracy",
+      "ears-calibration"
     ]
   },
   {

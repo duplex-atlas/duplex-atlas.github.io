@@ -59,8 +59,13 @@ def main():
     html = args.html.read_bytes() if args.html else urlopen(PAPER, timeout=30).read()
     panels = Panels()
     panels.feed(html.decode("utf-8"))
-    code = "require('./atlas-data');console.log(JSON.stringify(DUPLEX_ATLAS.publishedTables.filter(t=>t.id.startsWith('dsb-')).map(t=>t.rows)))"
-    rows = json.loads(subprocess.check_output(["node", "-e", code], cwd=ROOT))
+    # DSB-DG also uses a dsb- prefix. Match the three IFEval panels by ID
+    # and citation, independent of their position in the public archive.
+    code = "require('./atlas-data');console.log(JSON.stringify(DUPLEX_ATLAS.publishedTables.filter(t=>['dsb-ias','dsb-pas','dsb-conflicts'].includes(t.id))))"
+    tables = json.loads(subprocess.check_output(["node", "-e", code], cwd=ROOT))
+    assert len(tables) == 3 and all(t["url"].split("#")[0] == PAPER for t in tables)
+    by_id = {t["id"]: t["rows"] for t in tables}
+    rows = [by_id[key] for key in ("dsb-ias", "dsb-pas", "dsb-conflicts")]
     assert [len(panels.rows[k]) for k in ("S5.T3", "S5.T4")] == [22, 11]
     assert rows == [panels.rows["S5.T3"][:11], panels.rows["S5.T3"][11:], panels.rows["S5.T4"]]
     print("Verified 220 values, 11 systems, three original panels.")

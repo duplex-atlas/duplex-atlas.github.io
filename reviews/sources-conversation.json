@@ -59,13 +59,15 @@
       "https://speko.com/benchmarks/s2s",
       "https://speko.com/benchmarks/data.json",
       "https://speko.com/benchmarks/s2s/fish-audio-live3",
-      "https://fish.audio/blog/introducing-live-3/"
+      "https://fish.audio/blog/introducing-live-3/",
+      "https://docs.fish.audio/api-reference/endpoint/websocket/realtime",
+      "https://speko.com/benchmarks/s2s/fish-audio-realtime-1-mini"
     ],
-    "finding": "Use per-cell measured dates. Grok Voice 3.0 retested the action endpoint December 4, while its November 5 timing stayed fixed. Fish Audio Live 3 has a December 4 US East run.",
+    "finding": "The December 14 table has 18 services. The new realtime-1-mini row has 30 task calls on December 11 and two distinct December 10 clocks. The other 17 task and timing rows match the previous release. The last matched GPT-Live timing replay remains November 20.",
     "snapshot": {
-      "checked": "2026-12-07",
+      "checked": "2026-12-14",
       "tables": {
-        "speko-s2s": "b4107178673560b0abb1a9960bf15fcb3e59c313fb5f153da0430fef167c939b"
+        "speko-s2s": "4f1d460b6ab491cf71026085e86103fc9367e4693fbc21d83183dec15278f617"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     },
@@ -85,17 +87,21 @@
       "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
       "https://voicearena.com/jarvis-bench"
     ],
-    "finding": "CK-Task publishes separate speech endpoint and managed-stack views. Read the deployed result bundle and per-configuration cell counts. The listening plot omits managed ElevenLabs Agents as of December 10; the published aggregate still contains its 210 calls, and the Cascade reference is a separate test. The December 10 active Jarvis Bench result route gives 21 configuration/domain rows, 598 calls and 2,442 comparisons. Its naturalness and task-effectiveness Elo fits have caller-bootstrap intervals. The airline action check uses server logs. Inspect the active route even if an unused Coming Soon module remains in the client.",
+    "finding": "The December 11 CK-Task aggregate has 5,670 calls across 18 endpoints, one cascade and eight managed stacks. Fish Agent Platform adds 210 calls, 144 completed tasks and 133 passing calls. The 26 existing configurations match. The STS index changed eight of nine defense rates and no CK-Task rates. The active Jarvis result module still has 21 configuration/domain rows, 598 calls and 2,442 comparisons.",
     "snapshot": {
-      "checked": "2026-12-10",
+      "checked": "2026-12-14",
       "tables": {
         "cekura-ck-task": "2cc81a2972c2b96301bb2d5d2a9881df4aa18afebb6df071cbf05532fdb26981",
-        "cekura-sts-index": "c6706906a51aabf5a568e8e1ff95ca77b6f5bfb8ce2a259d92a8ee79a4cda436",
+        "cekura-ck-task-managed": "d12e6c398fd38d7dd857767a63284369bd65efd77c0bda6bd816ec648aa48a8b",
+        "cekura-live-versions": "22df355730bbdb3d38a7953cabdb9465e48690c0a76b5cb5b00ce6cc8802a300",
+        "cekura-ck-task-counts": "e031ff5a47737d3149b0d93f4a8bb1b4c011b070d2d474323b2612afd885a69b",
+        "cekura-ck-task-tools": "d6cbb4e196e9db9d6e8f6e239c5cd57d174f817f74e163e17c81e60217d5a454",
+        "cekura-sts-index": "105137bcca82ce7a3ef22e8d1e6306276d1586d967fe3b4e20eec15b3941f202",
         "jarvis-bench": "b60080a52b4c7e9748e403d1f4db7b2a8f86736ad07a7968d5693ed735add6d5"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     },
-    "limits": "The two GPT-Live CK-Task rows also appear in the matched-version view. The index reuses CK-Task pass rates and adds a separate defense rate. A shared endpoint name alone does not establish a shared reasoning backend or setting. Jarvis listener naturalness, perceived task effectiveness and verified airline success have separate scales. The overall airline rate repeats the airline subset. Run scripts/audit-jarvis.py against the active route; tracked frontend asset URLs change between deployments."
+    "limits": "Keep the managed voice, language backend, fallback and endpoint results separate. The GPT-Live comparison and STS index reuse the same calls. Recheck the deployed result chunks via scripts/audit-live-panels.py and scripts/audit-jarvis.py. Jarvis task Elo, naturalness and verified airline actions are distinct. Do not count the airline subset twice."
   },
   {
     "family": [

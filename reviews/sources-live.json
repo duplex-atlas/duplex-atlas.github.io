@@ -1,0 +1,193 @@
+[
+  {
+    "family": [
+      "familiarVoice",
+      "familiarClocks"
+    ],
+    "name": "Familiar · spoken QA and human outbound calls",
+    "channels": [
+      "https://familiar.io/blog/introducing-familiar-1",
+      "https://familiar.io/docs",
+      "https://developers.openai.com/api/docs/models/gpt-live-1.1"
+    ],
+    "finding": "December 8 release. Matched 750 s Big Bench Audio speech accuracy is 87.4% and 78.9%. Preserve the shorter-deadline result, text baseline, GPQA, MMSU, IFEval, and two groups of 30 calls. The competitor delegates to gpt-6-luna with reasoning off.",
+    "limits": "Keep deadlines and clocks separate. Event counts for individual interaction rates are undisclosed. Use scripts/audit-live-panels.py to compare the article, including the reported averages.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "familiar-qa": "e32c87dd458cc84bbc06a23a510ed214772893ec09b38a4d0f0a1ba01884ca06",
+        "familiar-calls": "0170f7c29055b03211621c917f7cfc7518b8d07157d65b33f1e6da739a73dba5",
+        "familiar-timing": "57b1040e3118d837081852efa6f771ae0641f206ee21aae6a89bea704a648aec",
+        "familiar-conversion": "7512579f37a96f83ac431bc42c90e0661f362186eeda5e769971d10e767ca15b",
+        "familiar-serving": "a55d6a6e4108f3dce08ca0e91a5b2c722fef4c6b2769f43cc96e138b43d2da7d"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "roark14Calls"
+    ],
+    "name": "Roark Live Bench · speech-to-speech v1.4",
+    "channels": [
+      "https://benchmarks.roark.ai/",
+      "https://benchmarks.roark.ai/benchmarks/methodology",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gpt-live-sol",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gpt-live",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gpt-live-1-1",
+      "https://benchmarks.roark.ai/benchmarks/s2s-grok-voice",
+      "https://benchmarks.roark.ai/benchmarks/s2s-grok-voice-3",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gemini-4-live",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gpt-realtime-2-1",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gemini-3-8-live",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gemini-3-1-flash-live",
+      "https://benchmarks.roark.ai/benchmarks/s2s-ultravox",
+      "https://benchmarks.roark.ai/benchmarks/s2s-nova-sonic",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gpt-realtime",
+      "https://benchmarks.roark.ai/benchmarks/s2s-eleven-realtime-v1-max",
+      "https://benchmarks.roark.ai/benchmarks/s2s-phonic-1",
+      "https://benchmarks.roark.ai/benchmarks/s2s-eleven-realtime-v1-mini",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gpt-realtime-2-1-mini",
+      "https://benchmarks.roark.ai/benchmarks/s2s-gemini-live"
+    ],
+    "finding": "December 14 snapshot. Seventeen configurations, 1,352 task calls and 815 scored overlaps. Preserve industry and caller breakdowns, published uncertainty, event counts, rubric counts, and call and turn clocks.",
+    "limits": "Read every per-configuration page. Correction and acknowledgment judgments share a denominator. The source suppresses small samples. Roark task completion averages checks met per call. The caller-pickup clock cannot replace per-turn latency.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "roark-s2s": "e1c3c38a448145e4f5374de8e3fa5294363a81e30b7466def166b12a048f970b",
+        "roark-overlap": "8e0870f31e96929c876f5c82d13d7e18a34ae73242688bd8833c13f2b1197303",
+        "roark-judges": "7ace50e2163214304b0872b46e68725fc797b128d648f0226c0c8a7aaa695421",
+        "roark-clocks": "60b212cd0b5236351708f998b1db136e4f534e08618cc41ce912f514dbf89dee",
+        "roark-conditions": "f14d643952c45431e221d7a0d57a7cd716488f4c96978d464cee78a6090e3042"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "earsBench"
+    ],
+    "name": "PolyAI · EARS-bench",
+    "channels": [
+      "https://polyai-ldn.github.io/EARS-bench/",
+      "https://huggingface.co/datasets/PolyAI/EARS-bench",
+      "https://github.com/PolyAI-LDN/EARS-bench",
+      "https://github.com/PolyAI-LDN/EARS-bench/commits/main",
+      "https://raw.githubusercontent.com/PolyAI-LDN/EARS-bench/main/README.md",
+      "https://raw.githubusercontent.com/PolyAI-LDN/EARS-bench/main/RESULTS.md"
+    ],
+    "finding": "December 14, 8827f6c27008b2ff5093b1b89070cda9e6ea8a00. 22 models, 38 sets, 15,218 audio questions including 911 streaming items and nine model/set pairs with incomplete answers.",
+    "limits": "Check model order, per-set accuracy and calibration. These choice tasks cannot establish live speaker behavior.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "ears-summary": "4c01a4c346b25b23d57b291cfc6f0bd2f46e4abdae99f92c96fc0f9335f501ad",
+        "ears-accuracy": "68f86fdc5728b93db362ba388c3bff9e6d3e8b55941077723f5f1e20b3bf720a",
+        "ears-calibration": "efbabcc8569bb74288578bed4b7b2b3bccf23190d94a82b74507e54b6a0afdcb",
+        "ears-incomplete": "0491bdca525735a431ec847f5ef74726d83e0972c73d58ce9023b21866aacb5c"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "duplexTurnComponent"
+    ],
+    "name": "DuplexTurn · detectors",
+    "channels": [
+      "https://github.com/rittim/DuplexTurn",
+      "https://github.com/rittim/DuplexTurn/commits/main",
+      "https://huggingface.co/neilonix88/DuplexTurn"
+    ],
+    "finding": "December 14, a8c8d46da704bc427bacd3c748d16fddfa11d102. Three sizes with 14-condition eot-bench v1.1 means, blind echo detection and causal hv-en TurnBench dev measurements.",
+    "limits": "Keep Nano INT8 and PyTorch separate. Do not treat a detector runtime as end-to-end service latency.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "duplexturn-eot": "5d27242ec6378e1c4ae4be4612cf37d62d6c65e8409c1161e57c2d693415fd59",
+        "duplexturn-dev": "eee47d3900fe861280a4b2bbf73bc4b8edb14536d111c04baa8482fbc4da7327"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "duplexNoiseComponents"
+    ],
+    "name": "Duplex-Noise-Bench · interference and addressee controls",
+    "channels": [
+      "https://github.com/Shiyao-Huang/duplex-noise-bench",
+      "https://github.com/Shiyao-Huang/duplex-noise-bench/commits/main",
+      "https://huggingface.co/datasets/swmt/duplex-noise-bench"
+    ],
+    "finding": "December 14, 148f7a951a1d707a5094ce3aac6b1f0b3bf1a670. Four isolated interventions. The addressee experiment uses 498 FDB v1.5 scenarios.",
+    "limits": "Task-specific head tests and adaptation results do not identify a released model score.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "duplex-noise-modules": "ad4435c9a59c888f3a594be369f0c6dc9bd7e08b20e14e2d4d81269e435dc672"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "speechReleaseCards"
+    ],
+    "name": "Haru, HiepVoice and Saturn · public model releases",
+    "channels": [
+      "https://github.com/higurashi-ai/Haru",
+      "https://github.com/higurashi-ai/Haru/commits/main",
+      "https://huggingface.co/higurashi-ai/Haru-122B-A10B-Preview",
+      "https://huggingface.co/Hiep3215/HiepVoice-ZV-Duplex",
+      "https://huggingface.co/keyvan-ai/Saturn-Duplex-5B-DE"
+    ],
+    "finding": "December 14. Haru 91b2450779f1afdf1a877d7e3ff08c519ab50995. Check model-card revisions, runtimes, supported languages and access status. HiepVoice-ZV reports 500 controller test episodes and two example turns.",
+    "limits": "Separate model sizes and component results. Saturn metadata is public but its download terms require acceptance. No parent model performance transfers.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "hiepvoice-s5": "5a2962c1bfc6caad2e7ab92285b82aa8e3deed44da2ce4ee73b9e926acea0efd",
+        "hiepvoice-stream": "3bdc8831ae7d6256e74ee55090da2e6ecf48af531f21a524935dee0ffffb526b"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "indicTurnPolicy"
+    ],
+    "name": "AltSlate · six-language call policies and turn-end detection",
+    "channels": [
+      "https://huggingface.co/datasets/altslate/indic-call-turn-taking-env",
+      "https://huggingface.co/datasets/altslate/indic-call-turn-bench",
+      "https://huggingface.co/altslate/indic-call-turn-detector-small"
+    ],
+    "finding": "December 8–9. V2 changes the audio within pauses. Review all 11 policy rows, the length-matched phone benchmark, the INT8 replacement and FP32, language splits, and Pipecat conditions.",
+    "limits": "One-sided speech, proxy boundaries and policy selection on related shards limit generalization. Avoid pooling full and length-controlled AUC. Replay the public cards with scripts/audit-live-panels.py.",
+    "snapshot": {
+      "checked": "2026-12-14",
+      "tables": {
+        "indic-pause-policy": "b06a08e1decd5092d0904c092e9c2aa53509e9c966b2bd4951d7b42179735c91",
+        "indic-pause-auc": "de38f67069b7bc8c3093225c368c1b9bfd69856222c2e2e2f24789058980cb32",
+        "indic-pause-lang": "03e2cafa29288d83deceb4befcca4e3202ab35891561c36a7ef0d9291613a352",
+        "indic-pause-codec": "281937a68eb63bd85ad4aa33b3c1c72dd1684bd96fe12de631d183a865264913"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "venomProtocol"
+    ],
+    "name": "VENOM · long-running embodied interaction",
+    "channels": [
+      "https://arxiv.org/abs/2612.18131",
+      "https://github.com/MadeAgents/VenomAgent",
+      "https://github.com/MadeAgents/VenomAgent/commits/main"
+    ],
+    "finding": "Version 1 and main at c132ed0c7bb91ae6add0d635c567ba9a3e4379f3 describe a persistent interaction architecture and a scenario scoring procedure.",
+    "limits": "Watch for published trials with identified speech frontends. Agent-state transitions alone cannot establish duplex speech performance."
+  }
+]

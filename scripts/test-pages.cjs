@@ -88,13 +88,14 @@ async function main() {
     }
     // Exercise the same paths used to choose a deployment, reproduce a total
     // and submit a correction. Never follow or submit a GitHub draft.
-    function readEveryExample(){
+    function readEveryExample(batch){
       const releases=document.getElementById("example-release");
       const setups=document.getElementById("example-record");
       const change=(input,id)=>{input.value=id;input.dispatchEvent(new Event("change"));};
       const value=cell=>cell.textContent==="—"?null:Number(cell.textContent.replace("≈ ",""));
       const result=[];
       for(const release of releases.options){
+        if(!batch.includes(release.value))continue;
         change(releases,release.value);
         for(const option of setups.options){
           if(option.value!==setups.value)change(setups,option.value);
@@ -160,6 +161,19 @@ async function main() {
         await click("#board-evidence .board-close");
       }
       assert.equal(total,18);
+      await nav(prefix+"?versus=familiar1,gptlive11-familiar-luna&vsView=radar#leaderboard",lang,"#leaderboard");
+      for(const [model,raw,rank] of [["familiar1","87.4",1],["gptlive11","78.9",2]]){
+        const selector=radar+"button[data-model='"+model+"'][data-key='dialogue']";
+        await poll(()=>has(selector),"paired BBA radar button "+model);
+        await click(selector);
+        const summary=info+" article[data-run=familiar-qa] .report-standing";
+        assert.ok((await read("#board-evidence [data-scenario=spokenQA] .board-condition-grid")).includes(raw));
+        await click(summary+">summary");
+        assert.equal(await count(summary+" li"),2);
+        assert.equal(await read(summary+" [aria-current=true] .peer-rank"),"#"+rank);
+        assert.equal(await count(summary+" option"),4);
+        await click("#board-evidence .board-close");
+      }
       await nav(target,lang,"#explore");
       assert.equal(await ev("document.querySelector('#metric').value"),"mossToolSuccess");
       assert.ok((await read(".finder-target")).includes("MOSS-Live"));
@@ -381,8 +395,23 @@ async function main() {
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
       await widthOK();
       assert.equal(await ev("document.getElementById('example-record').value"),"qaudio");
-      const examples=await ev("("+readEveryExample+")()");
       const groups=groupAtlasVariants(local,local);
+      // Each picker change writes a shareable history entry. Exercise every
+      // configuration in bounded batches so Chromium can still follow links.
+      const examples=[], batches=[];
+      let batch=[], count=0;
+      for(const group of groups){
+        if(batch.length && count+group.totalMembers>80){
+          batches.push(batch);batch=[];count=0;
+        }
+        batch.push(group.id);
+        count+=group.totalMembers;
+      }
+      if(batch.length)batches.push(batch);
+      for(const [index,ids] of batches.entries()){
+        if(index)await nav(prefix+"?example=qaudio&basis=mixed#score-example",lang,"#score-example");
+        examples.push(...await ev("("+readEveryExample+")("+JSON.stringify(ids)+")"));
+      }
       assert.equal(examples.length,groups.reduce((n,g)=>n+g.totalMembers,0));
       assert.equal(new Set(examples.map(r=>r.id)).size,examples.length);
       const near=(actual,n)=>assert.ok(Number.isFinite(actual) && Math.abs(actual-n)<0.000501,actual+" differs from "+n);
@@ -1203,7 +1232,9 @@ async function main() {
       await nav(prefix+"?record=mini#records",lang,"#records");
       assert.ok(await count("#record-list tr"));
       assert.ok(await ev("Array.from(document.querySelectorAll('#record-list tr th')).every(e=>e.textContent.includes('MiniCPM-o 4.5'))"));
-      for(const [id,needle] of [["dsb-ias","F-Actor"],["ledger-memory",""],["rocs-mean","0.493"],["hallufdb-en-content","64.7"]]){
+      for(const [id,needle] of [["dsb-ias","F-Actor"],["ledger-memory",""],["rocs-mean","0.493"],["hallufdb-en-content","64.7"],
+        ["familiar-qa","89.5"],["roark-overlap","Phonic 1"],["cekura-ck-task-managed","Fish Agent Platform"],
+        ["duplexact-qwen-examples",""],["ears-accuracy","turn_taking_answers"]]){
         await nav(prefix+"?sourceTable="+id+"#published",lang,"#published",id);await widthOK();
         assert.ok((await read("#published-grid")).includes(needle),id);
         assert.equal(await count("#published-grid tbody tr"),db.publishedTables.find(t=>t.id===id).rows.length,id);
