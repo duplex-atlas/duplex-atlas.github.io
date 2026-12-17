@@ -80,8 +80,16 @@
       "https://huggingface.co/datasets/nvidia/video-full-duplex-benchmark",
       "https://arxiv.org/abs/2605.30256"
     ],
-    "finding": "Versioned perception and generation panels from the author leaderboard alongside the paper controls.",
-    "limits": "A submitted pipeline can contain several models. A signed median is specific to the alignment event."
+    "finding": "December 17, v1.6. Rechecked the full perception and generation panels. Twelve systems in perception and six in generation. Keep v1.5 for comparison.",
+    "limits": "A submitted pipeline can contain several models. A signed median is specific to the alignment event.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "video-fdb-perception": "a2c89bd530e3edc4043e511fb5d1623cda6b6853160921ef568cd0eae7946713",
+        "video-fdb-generation": "7b540451d6c1c0634f21057b820b4ddd851e2c7727c049998665097751575ea7"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [
@@ -222,10 +230,30 @@
     ],
     "name": "RoCS-Turn",
     "channels": [
-      "https://arxiv.org/abs/2612.10891"
+      "https://arxiv.org/abs/2612.10891",
+      "https://arxiv.org/html/2612.10891v2"
     ],
-    "finding": "Chunk states, six event sets, Chinese FDB controller proxies, runtime and ablations.",
-    "limits": "State decisions have different timing endpoints from generated speech. Private voice recordings are outside the release."
+    "finding": "December 17. The 17 RoCS-Turn tables agree between v1 and v2. Preserve v1 as the reproducible extraction source and track v2.",
+    "limits": "State decisions have different timing endpoints from generated speech. Private voice recordings are outside the release.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "rocs-chunk": "5e996bc8c4bb26196bd94f802fa047e20d44f752e3525fa0933d8dd290a375b3",
+        "rocs-mean": "bf495a747bf2d4342dc828a5015203ff71db677d0331c0628be3ff8d09628487",
+        "rocs-smooth": "d65ae97529f732531f0608c062d706a098de52ec8789432f4e3908a570d0a6e0",
+        "rocs-duplex": "40245599f6aa280474875ee4ffdf099c0998a0af3b127e56ec2ebb9e977b1a03",
+        "rocs-synth": "95bc0fe00c1f28e0b356e6a2ed960f7467f292fd81aa0db990c78328bfde1a09",
+        "rocs-noise": "638a2aa5c421bf0c03cbdd94dc0aeb57a1ad851b2277e76ea3e3374cc017f250",
+        "rocs-medical": "1f54bec7db0eb94353da43c872f94315c6e78e7a24d3e9b161a79478d133049f",
+        "rocs-assistant": "cb2fd01c5f34c6ffb1fe2325026ef73c67861f09448713d99761f8e499fd7466",
+        "rocs-fdb": "abfb92ee5e35917323f9b978a16b1e87e1009f0c8977993c838853bbcd2c7d0c",
+        "rocs-runtime": "f2a27466b673cc59dfcc21cdb67eb39f6241e64bd6aec725f41b2fbaf40ff564",
+        "rocs-asr": "b0050874d5372a4bec605364e52582eefeddb86ee79fbb29a27a814fcafdbe12",
+        "rocs-data": "3a169b2dd3fa9366ddd802cc5a45e7b0e3aec4afc66c189fccbef1af00eafade",
+        "rocs-domain": "ec3a6c0286ae334242becc7082cab50e8b3c563ccc4201bb2c719587a717d7d7"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

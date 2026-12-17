@@ -42,7 +42,11 @@ globalThis.atlasVariantFor = (() => {
     avDuplexOmni:{condition:"Native system", conditionZh:"原生系统"},
     duplexOmniSystem:{condition:"DuplexWorld · GPT-6 Astra (medium)", conditionZh:"DuplexWorld · GPT-6 Astra（中推理档）"}
   });
+  register("gpt4o", "GPT-4o Realtime · 2024-12-17", {
+    gpt4o:{size:"Standard", sizeZh:"标准"}, gpt4oMiniDec:{size:"Mini"}
+  });
   register("gpt-realtime-unsuffixed", "GPT-Realtime", {
+    rtMiniOct:{size:"Mini", condition:"AA · October 2025", conditionZh:"AA · 2025 年 10 月"},
     rtAugust25:{condition:"DSB-DG · 2025-08-28"},
     rtMiniSpeko:{size:"Mini", condition:"Speko · undated endpoint", conditionZh:"Speko · 端点快照未披露"},
     rtSpeko:{condition:"Speko · undated endpoint", conditionZh:"Speko · 端点快照未披露"},
@@ -100,6 +104,7 @@ globalThis.atlasVariantFor = (() => {
 
 // Membership is explicit so a new source label cannot silently create a release.
 const atlasReleaseIds = new Set((
+  "gemLive1 gemDuplex1 lingLive1 rtMiniOct gpt4oMiniDec mossLive11 higgs15 " +
   "familiar1 fishRealtimeMini haru122 hiepZV saturnDuplex " +
   "nova25Sonic fullplex1 hydra11 human1 l3voice kame aura q35PlusRealtime grokVtf1 rtAugust25 fActor qwen30PlusMoss qwen30FlashMoss qAudio4Preview synthExpressLive fishLive3 mossLive avDuplexOmni avSeed10 " +
   "amphionLive9b amphionLive4b amphionLive17b amphionLive06b seedDuplex30 gander qAudio31Plus sophon29v2 " +

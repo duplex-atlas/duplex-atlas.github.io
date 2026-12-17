@@ -239,8 +239,17 @@
       "https://docs.smallest.ai/models/speech-to-speech/benchmarks/performance",
       "https://smallest.ai/hydra"
     ],
-    "finding": "Hydra 1.1 is an API release with a dated Sierra submission. Keep the earlier unversioned Hydra and AIEWF results separate.",
-    "limits": "Steering and response clocks depend on client and simulator conditions. Do not pool unversioned and numbered measurements."
+    "finding": "December 17. The former AIEWF endpoint is labeled Hydra 1.0 (retired). All nine systems retain their results. Keep Hydra 1.1 and the unversioned comparisons distinct.",
+    "limits": "Steering and response clocks depend on client and simulator conditions. Do not pool unversioned and numbered measurements.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "hydra-aiewf": "cfe7ad8dd914a818ce90cb395d2f1feda46f374afa736c8b9aa2af6848774c0d",
+        "hydra-legacy": "6f973e59000c5b84dda4eeebf96ce645a912fe662d9a1c73cce125b3a2023615",
+        "hydra-multi": "a6d19bf66ae97fb49dcfb4a7864db14f967c7db719d77042ea5bc3cdaa96607c"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

@@ -84,7 +84,7 @@
     vbSdqa:"VoiceBench", amphVbSd:"AmphionLive", d2Sdqa:"D2",
     aaSpeechReason:"Artificial Analysis", sophonBbaReported:"Sophon", mossBbaAcc:"OpenMOSS",
     famBba:t("Familiar · 750 s limit","Familiar · 750 秒时限"), duplexBba:"DuplexOmni", rnHeard:t("RightNow · 100 items","RightNow · 100 题"), sophon4Bba:t("Sophon · 500 items","Sophon · 500 题"),
-    aaVoice2:"Artificial Analysis", tauOrigReal:t("Original paper","原论文"),
+    aaVoice2:"Artificial Analysis · 2.0", lingBba:t("LingX · developer test","聆芯智语 · 厂商自测"), tauOrigReal:t("Original paper","原论文"),
     sierraPass10:"Sierra v1.0", sierraPass11:"Sierra v1.1", sierraPass55:"Sierra GPT-5.5",
     amphTauOverall:"AmphionLive"
   };
@@ -99,7 +99,8 @@
     if (metric === "famBba") return t("Same 750 s limit · one response per item · count undisclosed","同为 750 秒时限 · 每题一次 · 未披露题数");
     if (metric === "sophon4Bba") return t("500 of 1,000 questions · even IDs","500 / 1,000 题 · 偶数编号");
     if (metric === "amphTauOverall") return input.scope === 1 ? t("278 English tasks","278 道英语题") : t("100 of 278 English tasks","100 / 278 道英语题");
-    if (metric === "aaVoice2") return t("150 English tasks · mean of three trials","150 道英语题 · 三次均值");
+    if (metric === "aaVoice2") return t("τ-Voice 2.0 · 150 English tasks · three trials each","τ-Voice 2.0 · 150 道英语题 · 每题三轮");
+    if (metric === "lingBba") return t("1,000 questions · developer test","1,000 题 · 厂商自测");
     if (metric === "aaSpeechReason" || metric === "sophonBbaReported") return t("1,000 questions","1,000 题");
     if (metric === "mossBbaAcc" || metric === "duplexBba") return t("Reported accuracy · question count undisclosed","原表正确率 · 未披露题数");
     if (metric === "amphVbSd") return t("Published 0–100 score · split count undisclosed","原表百分制 · 未单列题数");

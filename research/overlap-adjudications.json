@@ -1,5 +1,26 @@
 [
   {
+    "code": "aaCallerRevision",
+    "reason": "AA's legacy and current task results use different callers, task populations and checks. The 278-task summary can document a tested ability. It cannot substitute for the three-domain 150-task protocol or train a same-study transfer.",
+    "pairs": [
+      "aa-speech-speed:aaVoiceLegacy/aa-speech-speed:aaVoice2"
+    ]
+  },
+  {
+    "code": "atdTakeover",
+    "reason": "Fish used v1 timing without the optional semantic judge. A takeover in the streaming trace does not establish v1.5 Respond under the overlap judge. The two measurements come from the same study.",
+    "pairs": [
+      "f10-fish-atd:f10IntrTor/f15-fish-atd:interrupt"
+    ]
+  },
+  {
+    "code": "atdPauseHoldout",
+    "reason": "Both pause sets were measured. Preserve them as paired observations for out-of-study validation of the frozen Candor estimator. Do not refit or replace either target.",
+    "pairs": [
+      "f10-fish-atd:pauseSynTOR/f10-fish-atd:pauseCandorTOR"
+    ]
+  },
+  {
     "code": "timing",
     "reason": "The D2 baseline rows lack independent rerun attribution and the AmphionLive scorer differs. A model name does not resolve either issue.",
     "pairs": [

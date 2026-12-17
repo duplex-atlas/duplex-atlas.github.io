@@ -13,6 +13,8 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
   }
 
   const runMetrics = [
+    ["liveav-moments", "vision", ["lavVisual","lavAbstain"], "liveav-moments"],
+    ["hume-voiceeq-sts", "emotionPerception", ["humeUnderstand","humeAlign"], "hume-voiceeq-sts"],
     ["video-fdb-perception", "vision", ["vfGround"], "video-fdb-perception"],
     ["omni-streaming", "vision", ["omniDescribe"], "omni-streaming"],
     ["vislive", "vision", ["stream", "ovo", "pauc", "probe"], "venus-vision"],

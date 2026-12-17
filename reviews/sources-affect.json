@@ -33,8 +33,15 @@
     "channels": [
       "https://benchmarks.cekura.ai/speech-to-speech/eq"
     ],
-    "finding": "Read the current page and its deployed source bundle. Seven evaluated systems include one cascade; the 52 tone-only trials are distributed across models and require the per-configuration denominator.",
-    "limits": "Separate words naming an emotion, tone alone, fit and expressiveness."
+    "finding": "December 17. Seven systems including the cascade, 292 clips and 52 tone-only cases. Resolve the current data chunk from the page. Rates have endpoint-specific denominators.",
+    "limits": "Separate words naming an emotion, tone alone, fit and expressiveness.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "cekura-eq-ratings": "f588ad732f2082e417ef6ba6599baf3ad05f0d24b36c5c4a2877b053ba64bfda"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

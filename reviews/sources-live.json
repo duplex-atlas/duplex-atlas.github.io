@@ -77,15 +77,15 @@
       "https://raw.githubusercontent.com/PolyAI-LDN/EARS-bench/main/README.md",
       "https://raw.githubusercontent.com/PolyAI-LDN/EARS-bench/main/RESULTS.md"
     ],
-    "finding": "December 14, 8827f6c27008b2ff5093b1b89070cda9e6ea8a00. 22 models, 38 sets, 15,218 audio questions including 911 streaming items and nine model/set pairs with incomplete answers.",
+    "finding": "December 17, 929e93df4128df48287426adef9313950325e6b4. 24 submissions cover 38 sets. Realtime1-Mini and Gemini Decision 2 appear in the latest data. The archive retains all 17 incomplete model/set pairs.",
     "limits": "Check model order, per-set accuracy and calibration. These choice tasks cannot establish live speaker behavior.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "tables": {
-        "ears-summary": "4c01a4c346b25b23d57b291cfc6f0bd2f46e4abdae99f92c96fc0f9335f501ad",
-        "ears-accuracy": "68f86fdc5728b93db362ba388c3bff9e6d3e8b55941077723f5f1e20b3bf720a",
-        "ears-calibration": "efbabcc8569bb74288578bed4b7b2b3bccf23190d94a82b74507e54b6a0afdcb",
-        "ears-incomplete": "0491bdca525735a431ec847f5ef74726d83e0972c73d58ce9023b21866aacb5c"
+        "ears-summary": "8f7c308726d0fdc0b351e3785956d834d25aec9907f95a00993b6f7c23c9e74c",
+        "ears-accuracy": "ff45634da845376a8f76b69bac50ae0c3a45aedfde2ee2898237744c0992a246",
+        "ears-calibration": "bff0d201c4a686f846205c55cd94a90f5ac4ba660e2512d941f48c53913d318a",
+        "ears-incomplete": "3c0c2644563a08b67365156dd535f617a12237f2d1cd5060c6de6d3338801126"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

@@ -61,17 +61,21 @@
       "https://speko.com/benchmarks/s2s/fish-audio-live3",
       "https://fish.audio/blog/introducing-live-3/",
       "https://docs.fish.audio/api-reference/endpoint/websocket/realtime",
-      "https://speko.com/benchmarks/s2s/fish-audio-realtime-1-mini"
+      "https://speko.com/benchmarks/s2s/fish-audio-realtime-1-mini",
+      "https://speko.com/benchmarks/s2s/gemini-gemini-live-1",
+      "https://speko.com/benchmarks/s2s/gemini-gemini-live-duplex-1",
+      "https://speko.com/benchmarks/s2s/resia-resia-fullplex-1",
+      "https://speko.com/benchmarks/s2s/urun-voice-agent-cascade"
     ],
-    "finding": "The December 14 table has 18 services. The new realtime-1-mini row has 30 task calls on December 11 and two distinct December 10 clocks. The other 17 task and timing rows match the previous release. The last matched GPT-Live timing replay remains November 20.",
+    "finding": "December 17. The 22 services include two Gemini Live endpoints, Resia Fullplex 1 and a uRun cascade. Task and timing dates differ for Resia. Keep the prior snapshot intact.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "tables": {
-        "speko-s2s": "4f1d460b6ab491cf71026085e86103fc9367e4693fbc21d83183dec15278f617"
+        "speko-s2s": "f7daded194df77bac724fedc612a736b2c28fcca11f0885b2dbf3de8ffaed6a8"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     },
-    "limits": "The six-scenario task and paired duplex panels have different outcomes. GPT-Live-1 latency in the task table was measured November 20 with GPT-Live-1.1. Keep both timing dates and use each source observation once. The December 6 reference system also answered faster."
+    "limits": "The uRun bundle does not identify a single speech release. Report the service with no model attribution."
   },
   {
     "family": [
@@ -87,15 +91,15 @@
       "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
       "https://voicearena.com/jarvis-bench"
     ],
-    "finding": "The December 11 CK-Task aggregate has 5,670 calls across 18 endpoints, one cascade and eight managed stacks. Fish Agent Platform adds 210 calls, 144 completed tasks and 133 passing calls. The 26 existing configurations match. The STS index changed eight of nine defense rates and no CK-Task rates. The active Jarvis result module still has 21 configuration/domain rows, 598 calls and 2,442 comparisons.",
+    "finding": "December 17. CK-Task has 6,300 calls across 21 endpoints, one reference cascade and eight managed stacks. Compare Gemini Live 1 high, Gemini Live Duplex 1 medium and Fish Audio Realtime1-Mini in the 210-call protocol. Jarvis remains a separate replay.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "tables": {
-        "cekura-ck-task": "2cc81a2972c2b96301bb2d5d2a9881df4aa18afebb6df071cbf05532fdb26981",
+        "cekura-ck-task": "622061c4a01a57703648afd215d9a7f604a0b494d647d542aa219d508db1caa9",
         "cekura-ck-task-managed": "d12e6c398fd38d7dd857767a63284369bd65efd77c0bda6bd816ec648aa48a8b",
         "cekura-live-versions": "22df355730bbdb3d38a7953cabdb9465e48690c0a76b5cb5b00ce6cc8802a300",
-        "cekura-ck-task-counts": "e031ff5a47737d3149b0d93f4a8bb1b4c011b070d2d474323b2612afd885a69b",
-        "cekura-ck-task-tools": "d6cbb4e196e9db9d6e8f6e239c5cd57d174f817f74e163e17c81e60217d5a454",
+        "cekura-ck-task-counts": "a91a744690bfe7e11ff0c8098a4ac78fe320eed9731c4c38824ed7f2ce32c3fe",
+        "cekura-ck-task-tools": "4426fd100ad9fc2eb4e167fd7c46a5d772d476d1c51cb8a86fe2a183915f740d",
         "cekura-sts-index": "105137bcca82ce7a3ef22e8d1e6306276d1586d967fe3b4e20eec15b3941f202",
         "jarvis-bench": "b60080a52b4c7e9748e403d1f4db7b2a8f86736ad07a7968d5693ed735add6d5"
       },
@@ -202,8 +206,19 @@
     "channels": [
       "https://benchmarks.cekura.ai/speech-to-speech/turn-bench"
     ],
-    "finding": "Read end-of-turn, interruptions and aggregate results in the currently linked source bundle for both call sets. December 9 build includes 14 evaluated endpoints in six primary conditions, references and lower-coverage cut-in flags.",
-    "limits": "Follow result chunks linked from the HTML after each deployment. Compare primary and secondary conditions separately."
+    "finding": "December 17. Re-read the December 9 CK-Turn payload through the deployed page. The 14 ranked endpoints and three references retain separate private and public conditions.",
+    "limits": "Follow result chunks linked from the HTML after each deployment. Compare primary and secondary conditions separately.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "cekura-turn-overall": "d8117f891b983b1dba470d70ff0830dd9895fb821634f6f488b6d8e1417cb02e",
+        "cekura-turn-eot-private": "8630575c24581cd61b12db0548eaa379baed403a2e3f2f5a40d92b86a5fbca8c",
+        "cekura-turn-cut-private": "65b21ff17c3a34d5194d57f0331ab18bd298e55b67d74644d5d57990dc1137c6",
+        "cekura-turn-eot-public": "bece5a2c3da8a687a3725cd5e7621f960126774e88274dcbbe0c7e73d96a675a",
+        "cekura-turn-cut-public": "2ead69db55be3c9f8092cf26dcfbbbd092c6201797c619a9b203775484f9165b"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

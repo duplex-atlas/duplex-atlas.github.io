@@ -1,0 +1,398 @@
+[
+  {
+    "family": [
+      "f10",
+      "f15"
+    ],
+    "name": "Wang et al. · Fish Audio ATD",
+    "channels": [
+      "https://arxiv.org/abs/2612.21921",
+      "https://arxiv.org/html/2612.21921v1",
+      "https://fish.audio/blog/fish-audio-realtime1-mini/",
+      "https://huggingface.co/fishaudio/realtime1-mini-atd",
+      "https://huggingface.co/fishaudio/realtime1-mini-thinker",
+      "https://platform.moss.cn/en/docs/models/moss-live-1.1",
+      "https://platform.moss.cn/en/docs/reference/moss-live/",
+      "https://www.boson.ai/blog/higgs-realtime-1-5",
+      "https://arxiv.org/html/2612.21921v1#S5.T5",
+      "https://arxiv.org/html/2612.21921v1#S5.T4"
+    ],
+    "finding": "2612.21921v1. Five original measurements on each FDB panel plus four citations each. Keep the ATD component, Drama 3 cascade, hosted Mini service and public API baselines distinct.",
+    "limits": "One MOSS-Live-1.1 third-person request failed. The four APIs include network time. No optional v1 relevance score.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "fish-atd-fdb15": "076392dd4cb140a08d8980bc57745c60b39149958b7c03e299049a9928e0a155",
+        "fish-atd-fdb1": "0191b03d4e8323d5864ea3ba3575ec3dd7f1add61b67911a2c7719ea66a99e4e",
+        "fish-atd-serving": "b35afd9c1675afb21602bf54dd37e4dbc2119ab9861487a73847b55b7cb163ff",
+        "fish-atd-events": "fb6c27aa038ee07036a9e94029a17082ee962ff043d82b2f6f95df5057d97f24",
+        "fish-atd-languages": "fbd074e394590580e8d3431f2767279f56dbbd70213bebbb5a2908ccfa0cd1de",
+        "fish-atd-quiet": "65f68996574ec905ce4d6e7272baba1dc25dc5648b9702489faa1b44282ba188",
+        "fish-atd-lines": "d08cd1e7ed6a10a6121aa1183e75fcbed49397b482259b392dc76b43365637ba",
+        "fish-atd-noise": "267ea99d4d61a4d3bbe69940064352d0e619cecc55c3d15a0d370ab9c94bac7d",
+        "fish-mini-aa": "497c21744bc2ffe408a9a3f6743a18d1105df4f568566aa97596dcd61f4a8951",
+        "fish-mini-audio": "8182a44bf3634c7e1ebb3bbe1cd168d41898d2c4a9b9e692f52f020d3fdf5539",
+        "fish-mini-challenge": "22655fe64cb0cae7b751fefdc12bb9756c8940bdba416d806c15d742e0f98698",
+        "fish-mini-judges": "67f21a5c2342778c35b66b2b867789a7a9a00f1862d694c01e60b7d9fddff8fc",
+        "fish-mini-rubrics": "ac22b1017b986ea849b6fe7890e9b0e6a78792eb72bed27abefe65d9384db731"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "bridgeDuplex",
+      "f10",
+      "f15"
+    ],
+    "name": "Cho et al. · Bridge-Duplex",
+    "channels": [
+      "https://arxiv.org/abs/2612.23558",
+      "https://arxiv.org/html/2612.23558v1",
+      "https://anonymous77077.github.io/Bridge-Duplex_Demo/",
+      "https://arxiv.org/html/2612.23558v1#A2.T7",
+      "https://arxiv.org/html/2612.23558v1#A3.T10",
+      "https://arxiv.org/html/2612.23558v1#A3.T11",
+      "https://huggingface.co/kyutai/moshika-pytorch-bf16/commits/main",
+      "https://huggingface.co/maikezu/f-actor",
+      "https://huggingface.co/kyutai/moshika-rag-pytorch-bf16",
+      "https://github.com/MaikeZuefle/f-actor"
+    ],
+    "finding": "2612.23558v1. Five identified checkpoints and two study variants. Complete v1 and v1.5 breakdowns and five dialogue judges. Match Table 10 to Table 11 by label.",
+    "limits": "The v1 semantic judge changed. Keep KAME separate from known backends. Mark proposed variants as study rows. Do not pool alternate judge results.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "bridge-duplex-fdb1": "475cb932c865df99423ad64368aafed385e721c60ccf373bd734601f5d3bc7fc",
+        "bridge-duplex-fdb15": "ef7cf2e6f530b8ac50ee593997b1cace17bb4d42aadfa7485dab4769b390308c",
+        "bridge-duplex-dialogue": "dab2b49b737280c01df8e67ee94f23acfd4d668676d45780fddae92e14bbd09b",
+        "bridge-duplex-judges": "b6c94f5dafe81957da60ff8d37fa9e823adb66c74b8c67c684fe4e207949db7f"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "crmVoice"
+    ],
+    "name": "CRMVoiceBench",
+    "channels": [
+      "https://arxiv.org/abs/2612.23753",
+      "https://arxiv.org/html/2612.23753v1",
+      "https://github.com/SalesforceAIResearch/CRMVoiceBench",
+      "https://arxiv.org/html/2612.23753v1#S5.T3",
+      "https://arxiv.org/html/2612.23753v1#A1.T5"
+    ],
+    "finding": "2612.23753v1. Eleven rows in the capability, timing, component and historical judge tables. Five named realtime deployments have scenario records.",
+    "limits": "The linked repository returned 404. Retry it. Do not pool case-judge versions, input delivery paths, managed cascades or speech denominators.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "crm-voice-results": "dfc15a9388c2623fa024ac80f6f19119236c700e6e4243fdbac58981642b1946",
+        "crm-voice-settings": "b959969f9fb8f6106e13d15d6bbc8d2d5eb98b4220d760a7e862c652929cd41e",
+        "crm-voice-judges": "b96a81742a3dee8d3410e97f54612ecf20e06f6c5553c67ad135ed505c7cbd77"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "voiceEQ"
+    ],
+    "name": "Hume · Real World VoiceEQ",
+    "channels": [
+      "https://www.hume.ai/benchmark?tab=sts",
+      "https://arxiv.org/abs/2607.14846",
+      "https://arxiv.org/html/2607.14846v1#S5.T2",
+      "https://arxiv.org/html/2607.14846v1#A2.T5",
+      "https://www.hume.ai/products/voiceeq-platform"
+    ],
+    "finding": "December 17. The live STS board has 11 speech services, an overall mean and five human ratings. The launch charts for Gemini Live Duplex 1 and Gemini Live 1 agree.",
+    "limits": "The historical panel 2607.14846v1 used different configurations and sample counts. Do not transfer overall or emotional response ratings into emotion-generation accuracy. Unresolved Gemini 3.1, Grok 2 and cascades stay on the source panel.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "hume-voiceeq-sts": "de2d8de90612f67d6ccc67805cc89a22ba596c27688cfcb41b085ca0595dfdf1",
+        "hume-voiceeq-method": "2f8ca8807b5d8c37c80bb963943b2a4630fd91b2ccfa4b0cc65fb564df6bc7e4",
+        "hume-voiceeq-original": "f1057191af93df326088cf5f5ed9446424c38368f63e1f5aeddd8646d89ede1d"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "liveAV"
+    ],
+    "name": "Google DeepMind · Gemini Live and LiveAV-Bench",
+    "channels": [
+      "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+      "https://deepmind.google/models/model-cards/gemini-live-1/",
+      "https://deepmind.google/models/model-cards/gemini-live-duplex-1/",
+      "https://deepmind.google/models/evals-methodology/gemini-live-1/",
+      "https://deepmind.google/models/evals-methodology/gemini-live-duplex-1/",
+      "https://storage.googleapis.com/gweb-uniblog-publish-prod/documents/liveav-bench__evaluating_real-time_audio-visual_full-duplex_assistants.pdf",
+      "https://github.com/google-deepmind/liveav_bench",
+      "https://huggingface.co/datasets/google/liveav-bench",
+      "https://raw.githubusercontent.com/google-deepmind/liveav_bench/main/README.md",
+      "https://huggingface.co/datasets/google/liveav-bench/raw/main/README.md"
+    ],
+    "finding": "December 16 launch. LiveAV-Bench Tables 4, D1 and E1 have four detailed systems. Release adds a fifth index. Harness 5f496ccadf81cae1f191c7fbf9b242184765bacb and data 90635dab5a864e419dbb4ff9b0a3b3821f95e730.",
+    "limits": "Fifteen public examples and 846 held-out streams. Do not infer FDB components or score a launch-only Sierra claim. Compare Gemini Live 1 high with medium PV separately.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "liveav-index": "2c8fb1cef96091335fb872bfc0acd00fe611680e945ccfbcf81a5ce91c3a1f0d",
+        "liveav-scenarios": "34a04e7a52f48d0183d57bd0e95736fe35beb2d0ebf83714ab9e91324db7430c",
+        "liveav-diagnostics": "302e2d19879b289677fcb570d4bafd2e11493627d32ecb5402234d0fce6e78d5",
+        "liveav-image-settings": "62e31fe2025be7c3aeba89486e8a4b63b47a9014f9dbaafdf4c9cd42244e4809",
+        "liveav-moments": "b8a6cc9220fa43e3e741f856a2ab2ad3a307c5318deecff3cb56d85486733dc0",
+        "gemini-aa-crosscheck": "6e9fcefd4545ec99d4de9c84fd36abe977f2a4f0a567c9f82a6b28395bf029d3",
+        "gemini-launch-fdb": "7ef6a1f1db5ab49c5de7910fbe40c3d7c00c42fba51d241b3b6ad7e0c8d96b6e",
+        "gemini-launch-sierra": "d397a83c94f54ddde5a47f65941d5ca1e9774cf99c91220e9f949c59da263867",
+        "gemini-launch-liveav": "5f93bf0661109efc21d136c5edb28509c0ef51fc4627130918240dd706faacd8"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "lingBba",
+      "aaDynamics",
+      "ttfa"
+    ],
+    "name": "LingX Intelligence · LingX-Live-1",
+    "channels": [
+      "https://lingx.cn/live.html",
+      "https://lingx.cn/api-doc.html",
+      "https://lingx.cn/assets/live-blog/fdb-dialogue-profile.svg",
+      "https://lingx.cn/assets/live-blog/bba-comparison.svg",
+      "https://lingx.cn/assets/live-blog/tau-overall.svg",
+      "https://lingx.cn/assets/live-blog/tau-v2-domains.svg",
+      "https://artificialanalysis.ai/speech-to-speech/"
+    ],
+    "finding": "Read all four charts. The 1,000-question BBA accuracy of 96.8% and τ-Voice 1.0 at 78.09% are developer results. The AA deployment reports 80.666667% on τ-Voice 2.0 and 98.837591% on the interaction subsets.",
+    "limits": "Use AA for the 2.0 task and conversation evidence. No separate vote for the four comparator systems. Preserve the self-test disclosure.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "lingx-live-release": "7c3b97c12e258572302ba3d444a5b706af883254ca99e4f3006cee647966c7a7"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "fishMiniPaper",
+      "ttfa"
+    ],
+    "name": "Fish Audio · Realtime1-Mini",
+    "channels": [
+      "https://arxiv.org/abs/2612.21664",
+      "https://arxiv.org/html/2612.21664v1",
+      "https://fish.audio/blog/fish-audio-realtime1-mini/",
+      "https://huggingface.co/collections/fishaudio/fish-audio-realtime1-mini",
+      "https://huggingface.co/fishaudio/realtime1-mini-thinker",
+      "https://github.com/fishaudio/fish-realtime",
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/README.md"
+    ],
+    "finding": "2612.21664v1. Separate the public hosted voice tests, standalone Thinker, ATD and release snapshots. The original task average is a developer reproduction.",
+    "limits": "Minor changes to the 1.0 endpoint and voices between trials prevent using the mean as one pinned deployment. The 2.0 result uses AA.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "fish-mini-aa": "497c21744bc2ffe408a9a3f6743a18d1105df4f568566aa97596dcd61f4a8951",
+        "fish-mini-v1": "23c786e48338695b33f0d744745332bec5dec3fafa8b363e2d860823fe10d252",
+        "fish-mini-audio": "8182a44bf3634c7e1ebb3bbe1cd168d41898d2c4a9b9e692f52f020d3fdf5539",
+        "fish-mini-challenge": "22655fe64cb0cae7b751fefdc12bb9756c8940bdba416d806c15d742e0f98698",
+        "fish-mini-judges": "67f21a5c2342778c35b66b2b867789a7a9a00f1862d694c01e60b7d9fddff8fc",
+        "fish-mini-rubrics": "ac22b1017b986ea849b6fe7890e9b0e6a78792eb72bed27abefe65d9384db731"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "ihbenchRecovery"
+    ],
+    "name": "Boson AI · IHBench",
+    "channels": [
+      "https://arxiv.org/abs/2606.19595",
+      "https://arxiv.org/html/2606.19595v2",
+      "https://github.com/boson-ai/ihbench",
+      "https://raw.githubusercontent.com/boson-ai/ihbench/main/README.md",
+      "https://huggingface.co/datasets/bosonai/IHBench",
+      "https://huggingface.co/datasets/bosonai/IHBench/raw/main/README.md"
+    ],
+    "finding": "2606.19595v2. Twenty-seven systems or settings tested on next-response recovery, 428 controlled interventions and six interruption types.",
+    "limits": "Recovery after a supplied cutoff cannot replace physical stop, live continuation or backend task cancellation.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "ihbench-summary": "47041e780c0695ca8196278c02573d147a5193c8dbd91d2422773ad8e4651390",
+        "ihbench-recovery": "4dbd19563e5d95d106d6332063ce4a5e49540cd17f5de419de7b830afe269a8e",
+        "ihbench-audio": "e84cd93d7a0e577440e08809a0f8d99028015c6eb061573fc9b4e1b7fb2cca0c",
+        "ihbench-raters": "8d97d08eecf8a301cde653fbc0183015f7c37627ee45af197924c0b080c48064",
+        "ihbench-mix": "04c68e745f2322cc7d481bbaef1baa29dedb71d2b792a15f54b7f590001bb97f"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "realtimeTurnPolicy"
+    ],
+    "name": "RealTimeTurn",
+    "channels": [
+      "https://arxiv.org/abs/2612.23750",
+      "https://arxiv.org/html/2612.23750v1",
+      "https://github.com/Ruddy202/RealTimeTurn",
+      "https://raw.githubusercontent.com/Ruddy202/RealTimeTurn/main/README.md"
+    ],
+    "finding": "2612.23750v1. Five tables covering shift, hold, speaking policy, two CPU replays and listener judgments.",
+    "limits": "The tested component predicts participation in recorded meetings. It has no direct end-to-end speech score.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "realtimeturn-prediction": "949db03c34c3942c9c3153134f7ca9d2e2e9700e6f339410c4103ba1d2b390db",
+        "realtimeturn-policy": "6f6c3ab6b33a98d57bc2acb5a3325f3566c0b66fd4f2429641a7a94390ff80b1",
+        "realtimeturn-listeners": "f44d16515cf3981f283b89adfc9529f7fd5bf75fb97f0ade8210e97e56967b21",
+        "realtimeturn-dev": "22013a5da55067c5097e6022231dae1ccb19a8791e3c56a3541e9450b4fbc2e5",
+        "realtimeturn-cpu": "da0aa0fafaec4beab61c3770ff989c68ba1fc9ab2776df360fbcd87122b5dd54"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "duplexGUI"
+    ],
+    "name": "DuplexGUI",
+    "channels": [
+      "https://arxiv.org/abs/2612.26760",
+      "https://arxiv.org/html/2612.26760v1"
+    ],
+    "finding": "2612.26760v1. All 22 tables include platform-specific counts, backend conditions, paired outcomes and event times. Eight systems in the pooled panel.",
+    "limits": "GUI interruption request, change of intent, cancelling work, restoring state and actual execution are different. Preserve absent execution observations for audio or visual frontends. Do not count a stack as an additional speech model.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "duplexgui-1": "b979f241203a2e4289bbbaf445b99f297499d9239520a0341eb3df9985a26c86",
+        "duplexgui-2": "6ac56248a607e01bf1e36160c2df89248507a99ee75c85116c82513b2594a6f6",
+        "duplexgui-3": "d6ea9053ab9f3bbc5fd554f1bc08b7f9c6c48ad6b7a4825ec2b2e6ae2b08f361",
+        "duplexgui-4": "2d598306f2640ad7dcb28faf18c9d85933b2b2036f2e5c8a71abbbb6cd0263ae",
+        "duplexgui-5": "34fb1fee1fa42eb834809edd240988c3fb503a4412be69416131d1cbc3f6d581",
+        "duplexgui-6": "31d716db1096e9a46ddf3997d2658a626dc71e12b17915d72f35e505b07591a6",
+        "duplexgui-7": "2f073a0de16414125b50fb42fbcaa231a1641d8db00243a4605a178a27eed9f7",
+        "duplexgui-8": "0403c933ad13c1d701a83225b315a22c5328875a9f40876ff635577e7b02aa6c",
+        "duplexgui-9": "6b104a0ce5c5a3b990be752e3bb60076dd962c52a54569c5fbe95a57396b5301",
+        "duplexgui-10": "a7810484e1375ae3a7d0144a5abb9c21eeeb02f45511da2ddd1ae41d92d7a809",
+        "duplexgui-11": "23eb5e4b7335331c3732376e5b8842d8d9c2c8e3206138fe0c5be4bf6c314ca8",
+        "duplexgui-12": "ebe90bb4d8be2135cffe8428bd836f03a2037b505327c596df0bc22c24ad9f6c",
+        "duplexgui-13": "7f938994601a9149a2adda79f848749e091d6f3a8f1b725566536ff21a5dfdf5",
+        "duplexgui-14": "9d2b9a37f8591f79d901b2d5e4bdfd15c0c8ca3a7b7420d002fd4a36a9924f25",
+        "duplexgui-15": "357b3f7f6832502bab328b981e8b3246b3a9f4ac637802ad957785f685db78a0",
+        "duplexgui-16": "89771477b88a9d09f7c1a60cc9fab29d4ff0589ed6b4e611ad4b37e3b668dfcd",
+        "duplexgui-17": "1a4ba31ffb263b167333fe1980f503c64f79cd5edff87aa8256dc4df44d9839e",
+        "duplexgui-18": "f8f41a63f29d6f7bf65ca7301b36e315dbd5ad1c7a8f510d1280f33124eaac2f",
+        "duplexgui-19": "3622917d779f19c33fd6c8955ecee353ce4c6199dde73c28ced8a569fb751d10",
+        "duplexgui-20": "68ecc53743da56878371b3348ba9c138bc68a6092fd26e4821674be775a788a7",
+        "duplexgui-21": "0ba5ff27fa6483d2b7762e973d2b097fa3b5a56bff8c1c7dda0092cdeae7fa10",
+        "duplexgui-22": "b4296f41d656df82806979b5c320ae26eb0714c8c3f441fdfc71e71ae8342d93"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "streamRUA"
+    ],
+    "name": "StreamRUA",
+    "channels": [
+      "https://arxiv.org/abs/2612.26902",
+      "https://arxiv.org/html/2612.26902v1",
+      "https://github.com/synsis/StreamRUA",
+      "https://raw.githubusercontent.com/synsis/StreamRUA/main/README.md"
+    ],
+    "finding": "2612.26902v1. Tables 2–3 distinguish first content, acknowledgment and control response on mid-flight overrides.",
+    "limits": "A robotic command is outside the speech-response scale. No motor time enters the audio timing column.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "streamrua-streaming": "9439859f7c30f1eb4ff6d8b5ebb030f4180c9e1c489e0d43c4328ad9443dc89f",
+        "streamrua-override": "99d3387514a024955ac27846c9831f4f422bd9cf6d45952fc1a57e4c00ab16ef"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "skydiveDuo"
+    ],
+    "name": "Skydive Duo",
+    "channels": [
+      "https://arxiv.org/abs/2612.27098",
+      "https://arxiv.org/html/2612.27098v1",
+      "https://skywalker-yqz.github.io/SkydiveDuo/",
+      "https://github.com/Skywalker-yqz/SkydiveDuo",
+      "https://huggingface.co/Skywalker0410/SkydiveDuo"
+    ],
+    "finding": "2612.27098v1. Compare FDB v3 input modes, ESD precision variants, ASR, speech controls and serving diagnostics.",
+    "limits": "The linked project and repository returned 404. The model request returned 401. Verify a public release and the exact 27B Fast checkpoint before scoring. Do not infer a full spoken response from a tool or pivot rate.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "skydive-service": "59fe1e9faf497381b1b760cc75b650bbe20a42b984dda17215431e22d2297f9c",
+        "skydive-fdb3": "67536cdb70eba7ccef7fb9b1f9f8d1c9146e9a9ac035769dc9f9f575cbb218a5",
+        "skydive-emotion": "d4b8f11544205c47ed5d475504594e51c8e42f0aba91d03f3746355fbead293d",
+        "skydive-asr": "202a67661b804039d367f014a3fa7a0582e7b85307422afa3e40c3d2f21f6dae",
+        "skydive-tts": "83aabd4971607a3827d1bb02064799ecc24d66521415f1bfcc2b30a4b83561ad"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Duplex research adapters and model-card tests",
+    "channels": [
+      "https://huggingface.co/RetentionLabs/PolyPlex-16B-Duplex-KE/raw/main/README.md",
+      "https://huggingface.co/aradhye/duplex-qwen3-4b/raw/main/README.md",
+      "https://huggingface.co/smoothovalrock/Qwen4-35B-A3B-Plato-v3-Duplex/raw/main/README.md"
+    ],
+    "finding": "Three author cards describe scripted English rendering, self-play openings and a token-level validation split. Keep each test and its denominators separately.",
+    "limits": "No equivalent public system-level protocol. Do not transfer results to parent models or to live audio.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "polyplex-audio": "f1ca7449e233e3dacad2abab85138b462080e3e70ecfa9fd0bd4bf621c0fcf37",
+        "duplex-qwen-opener": "d349582b89bfe0fcae2058e075b3ddf3d0e5bd6968540b43299eaafa81dba9d3",
+        "plato-duplex": "7016b8471454c18d7f58bc4c953fbe13fa7291a74cc39fd725f609af032daeeb"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Trelis · Duplex-Text series and barge-in detector",
+    "channels": [
+      "https://huggingface.co/Trelis/barge-in-detector/raw/main/README.md",
+      "https://huggingface.co/Trelis/Duplex-text-1/raw/main/README.md",
+      "https://huggingface.co/Trelis/Duplex-text-2/raw/main/README.md",
+      "https://huggingface.co/Trelis/duplex-text-nano-en/raw/main/README.md"
+    ],
+    "finding": "December 17. The detector card describes the October 26 development replay. Three text backbones report separate tool probes and BF16, FP8 and INT4 timings. Read the pinned author cards linked from each source table.",
+    "limits": "The two 4B versions use one H200 NVL. Nano uses one RTX PRO 6000 Blackwell Server Edition. The Nano card quotes a different Text-1 tool reference. Text transcripts cannot stand in for speech input. Do not reuse a timing as a response delay.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "trelis-barge-dev": "8bd10d0e00885817af34a599c89cb3d7389070caf38204b30a98e18ebea26cfd",
+        "trelis-text-1-precision": "0e6bf9a8d0de996a5efdf40e9f22ef05d23167b2a891f749534f04cd2473d5f1",
+        "trelis-text-1-probes": "b8e8db030f561cb3c4604d80bce2148c4078e0217d7831f3bd83a28e0c909017",
+        "trelis-text-2-precision": "8e9da40ee09c81180f5eb2446c962e9263b5ee2f84c69272887cfb1cacc6d045",
+        "trelis-text-2-probes": "8881d27358d0e02b8d37518c2c0300abe3adcbf18c85db48fb9c1a5fbac08872",
+        "trelis-text-nano-precision": "a8d41cafc3331576a3bb564a585e44ef359f6717f3542cfa5684966a63c95502",
+        "trelis-text-nano-probes": "12f73e31b03c2d62cbb6d43bddf6906ce38cff01e949a71e1c32f1c112c77ba6"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  }
+]

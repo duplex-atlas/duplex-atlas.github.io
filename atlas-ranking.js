@@ -4,7 +4,7 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data), audit = {}) {
   const metricGroups = {
-    interrupt: ["famInterrupt","rkBarge",
+    interrupt: ["aaInterruption","lavYield","famInterrupt","rkBarge",
       "indicInt","tauOrigStopRate","fxYield",
       "toYieldRate","jpStop",
       "omniSpill","listenJudge","ledgerStop","apexYield","slaYield","mtrInterrupt","fdInterrupt","fdReply",
@@ -12,7 +12,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ckTurnYield", "interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
       "joiResumePause", "joiResumeInquiry", "ibAddressed", "bridgeShiftJoint", "daShiftJoint"],
-    continuation: ["famContinue",
+    continuation: ["aaKeep","lavKeep","lavSide","lavBackground","famContinue",
       "tauOrigBc","tauOrigTic","tauOrigOther","fxYieldBc",
       "toBc","toTic","toNon","jpKeep","jpSide","jpBg",
       "mtrBackground",
@@ -20,7 +20,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ckTurnContinue", "dwSbc", "sophonMmhmTakeover", "bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
       "mtLiveAck", "mtLiveSide", "bridgeAckJoint", "bridgeSideJoint", "bridgeBackgroundJoint"],
-    turn: ["famEarly","rkCutoff",
+    turn: ["aaWait","aaTake","lavPause","famEarly","rkCutoff",
       "indicPause","indicTurn","tauOrigCleanR","tauOrigR","tauOrigCleanI","tauOrigI","fxTake","fxJir","fxPause",
       "toReplyRate","toIntFreq","jpStart","jpPause",
       "mpTake","ledgerPause","worldTT","vfTOR","intentEarly","slaNormal","slaHesitation","mtrSmooth","mtrPause","fdEarly",
@@ -30,7 +30,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "pauseSynTOR", "pauseCandorTOR", "raonPauseSynTOR", "raonPauseCandorTOR", "smoothTOR", "f3TakeTurn", "f3Early",
       "amphTimelyTake", "amphNoResponse", "amphEarlyCut", "amphCandorPause", "amphSyntheticPause",
       "bayTurn3s", "d2PauseSuccess", "daWaitI", "daTakeI", "m3ChatTurn", "m3ChatPause", "m3QaTurn"],
-    latency: ["famWord","famRecover","famStop","rkReply",
+    latency: ["lavMedian","lavTail","crmMedian","crmTail","famWord","famRecover","famStop","rkReply",
       "indicTurnTime","indicIntTime","tauOrigCleanTime","tauOrigReply","tauOrigStop","fxReply","fxStop",
       "toReply","toYieldTime","slurpMed","slurpTail",
       "l3Ttfa","ledgerP50","ledgerP90","apexP50","apexP95","dgFTED1","dgFTED2","dgFTED3","slaYieldTime",
@@ -42,8 +42,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
       "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency", "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50",
       "mtLiveOnset", "mtLiveStop"],
-    dialogue: ["famBba","famMmsu","famGpqa","famIfeval","rkInstruction",
-      "vbSdqa","amphVbSd","d2Sdqa","aaSpeechReason","sophonBbaReported","mossBbaAcc","duplexBba","sophon4Bba","rnHeard",
+    dialogue: ["bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc","famBba","famMmsu","famGpqa","famIfeval","rkInstruction",
+      "vbSdqa","amphVbSd","d2Sdqa","aaSpeechReason","sophonBbaReported","mossBbaAcc","duplexBba","lingBba","sophon4Bba","rnHeard",
       "indicAnswer","fxTopic",
       "jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup",
       "l3Obqa","mpUnderstand","mpAppropriate","omniPaq","hallContent","hallNHR","hallACC","hallUnknown","hallConditional","hallJoint","ledgerLatest","ledgerStale","worldCP","dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5","vfFlow",
@@ -61,7 +61,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
       "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
     tools: ["rkTask","rkTool",
-      "aaVoice2","sierraPass10","sierraPass11","sierraPass55","tauOrigClean","tauOrigReal",
+      "aaVoice2","aaVoiceLegacy","crmTask","sierraPass10","sierraPass11","sierraPass55","tauOrigClean","tauOrigReal",
       "toAir","toRetail","toTele","slurpHead","slurpFar","slurpArgs","slurpFalse",
       "l3pass","l3func","l3arg","ckPaperTriple","ckPaperCall","ckPaperTool","apexPass","apexReliable","apexCorrected","apexOther","worldPass","worldState",
       "jarvisTaskElo", "jarvisAirlineSuccess", "mossTauPass",
@@ -70,7 +70,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "joiConcurrent", "joiPassSingle", "joiPassMulti", "respQual", "f3Filler",
       "joiFinishBaseline", "joiFinishPriority", "joiFinishWithdraw", "joiFinishAdd", "joiChangePriority",
       "joiChangeWithdraw", "joiChangeAdd", "cellDirect", "cellEarlyHandoff", "cellLateHandoff", "ckTaskCompletion", "ckTaskHandling", "spekoConfirmedAction"],
-    control: ["famOpen",
+    control: ["lavCall","famOpen",
       "indicNoTake","indicJsd","indicFrequency","fxEmergency","fxEds","fxAgentTake","fxBc","fxJsd",
       "omniRemind",
       "hallMultiSilence", "hallWatchSilence", "hallWatchAlert", "mpeSilence", "silentP", "f10BcTor", "f10BcFreq", "f10BcJsd", "silentI", "initN", "actInitP", "actAgentP", "actAgentI", "actAgentN",
@@ -82,7 +82,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // scope. The main board has an additional independently scored ability.
   const boardCapabilities = [...capabilities, "extensions"];
   const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
-  metricGroups.extensions = ["tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
+  metricGroups.extensions = ["humeUnderstand","humeAlign","lavVisual","lavAbstain","tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
       "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "dwPositive", "dwIgnore",
       "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
     "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
@@ -116,15 +116,31 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
 
   const runs = new Map();
   const sourceTables = new Map((data.publishedTables || []).map(table => [table.id, table]));
+  function matchesVoiceVersion(table, record, value) {
+    // AA's visible task column can refer to an earlier protocol. Require
+    // the matching version, provider and domain denominator before scoring.
+    const detail = sourceTables.get("aa-voice-versions");
+    if (!detail || detail.url !== table.url ||
+        !["Configuration", "Provider", "Host model", "Version field", "Trials", "Pass@1 (%)",
+          "Airline (%)", "Retail (%)", "Telecom (%)"].every((label, i) => detail.columns[i]?.[0] === label)) return false;
+    const versions = detail.rows.filter(r => r[0] === record[0] && r[1] === record[1] && r[3] === "tauVoiceV2");
+    if (versions.length !== 1) return false;
+    const match = versions[0], domains = match.slice(6, 9);
+    return !!match[2] && match[4] === 3 && match[5] === value && domains.length === 3 &&
+      domains.every(n => Number.isFinite(n) && n >= 0 && n <= 100) &&
+      Math.abs(domains.reduce((a,b) => a+b, 0) / 3 - value) <= 0.0000011;
+  }
   function matchesSourceTable(run, row, metricId, value) {
     const column = run.sourceTableScores?.[metricId];
+    if (metricId === "aaVoice2" && (run.publishedTable !== "aa-speech" || column !== "τ-Voice 2.0 (%)")) return false;
     if (!column) return true;
     const table = sourceTables.get(run.publishedTable);
     if (!table || table.url !== data.sources[run.citation]?.url) return false;
     const index = label => table.columns.findIndex(pair => pair[0] === label);
     const matches = table.rows.filter(record => record[0] === row.sourceTableName &&
       Object.entries(row.sourceTableConditions || {}).every(([label, expected]) => record[index(label)] === expected));
-    return matches.length === 1 && matches[0][index(column)] === value;
+    return matches.length === 1 && matches[0][index(column)] === value &&
+      (metricId !== "aaVoice2" || matchesVoiceVersion(table, matches[0], value));
   }
   // Each Sierra submission supplies three domain rates. Require the matching
   // simulation manifest and exact pass counts before reconstructing a pass¹.
@@ -364,7 +380,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         nativeRoutes(metric("voicebenchOfficial", "vbSdqa"), metric("amphSpokenQA", "amphVbSd"), metric("voicebenchD2", "d2Sdqa")),
         nativeRoutes(metric("ttfa", "aaSpeechReason"), metric("sophonBba", "sophonBbaReported"),
           metric("mossBba", "mossBbaAcc"), metric("duplexBba", "duplexBba"),
-          metric("familiarVoice", "famBba"), metric("voicebenchOfficial", "sophon4Bba"),
+          metric("familiarVoice", "famBba"), metric("lingBba", "lingBba"), metric("voicebenchOfficial", "sophon4Bba"),
           metric("rightNowBba", "rnHeard")))
     ],
     tools: [
@@ -411,7 +427,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   }
   const additionalEvidence = {
     // Roark pools yield and continuation into one decision. Count its evidence once.
-    interrupt: {familiarVoice:["famInterrupt"], roark14Calls:["rkBarge"],
+    interrupt: {aaDynamics:["aaInterruption"], liveAV:["lavYield"], familiarVoice:["famInterrupt"], roark14Calls:["rkBarge"],
       indic:["indicInt"], tauOriginal:["tauOrigStopRate","toYieldRate"], flexi:["fxYield"], jpConversation:["jpStop"],
       omniInteract:["omniSpill"], duplexLedger:["ledgerStop"], apexVoice:["apexYield"], duplexSLA:["slaYield"], mtrDuplex:["mtrInterrupt"], fdBench:["fdInterrupt","fdReply"],
       avDuplex:["avAudioIsr","avAudioNqrr"], mossTau:["mossTauYield"],
@@ -420,12 +436,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual"],
       humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
     continuation: {familiarVoice:["famContinue"], tauOriginal:["tauOrigBc","tauOrigTic","tauOrigOther","toBc","toTic","toNon"], flexi:["fxYieldBc"], jpConversation:["jpKeep","jpSide","jpBg"],
-      mtrDuplex:["mtrBackground"],
+      aaDynamics:["aaKeep"], liveAV:["lavKeep","lavSide","lavBackground"], mtrDuplex:["mtrBackground"],
       avDuplex:["avBcFir","avBcSrr","avBgFir","avBgSrr"], mossTau:["mossTauBc","mossTauTic","mossTauOther"],
       ckTurn:["ckTurnContinue"], dwOmni:["dwSbc"], f10:["sophonMmhmTakeover"],
       act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
       mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {familiarVoice:["famEarly"], roark14Calls:["rkCutoff"],
+    turn: {aaDynamics:["aaWait","aaTake"], liveAV:["lavPause"], familiarVoice:["famEarly"], roark14Calls:["rkCutoff"],
       indic:["indicPause","indicTurn"], tauOriginal:["tauOrigCleanR","tauOrigR","tauOrigCleanI","tauOrigI","toReplyRate","toIntFreq"], flexi:["fxTake","fxJir","fxPause"], jpConversation:["jpStart","jpPause"],
       mpBench:["mpTake"], duplexLedger:["ledgerPause"], duplexWorld:["worldTT"], videoFDB:["vfTOR"], lateIntent:["intentEarly"], duplexSLA:["slaNormal","slaHesitation"], mtrDuplex:["mtrSmooth","mtrPause"], fdBench:["fdEarly"],
       avDuplex:["avTurnTtr","avPauseBir"], mossFdb2:["mossTurnFluency"], mossTau:["mossTauResponse","mossTauIntr"],
@@ -433,7 +449,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {familiarVoice:["famMmsu","famGpqa","famIfeval"], roark14Calls:["rkInstruction"],
+    dialogue: {bridgeDuplex:["bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc"],
+      familiarVoice:["famMmsu","famGpqa","famIfeval"], roark14Calls:["rkInstruction"],
       indic:["indicAnswer"], flexi:["fxTopic"], jpConversation:["jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup"],
       mpBench:["mpUnderstand","mpAppropriate"], l3VoiceBench:["l3Obqa"], omniInteract:["omniPaq"], duplexLedger:["ledgerLatest","ledgerStale"], duplexWorld:["worldCP"], dsbDG:["dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5"], videoFDB:["vfFlow"],
       jarvisBench:["jarvisNaturalness"], mossFdb2:["mossMultiInstruction","mossEntityCorrSafety"],
@@ -450,14 +467,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       shenExactTools:["toolf1","shenExactArgs","shenExactPass"], asyncVoice:["avTool","avArgs","avPass"], dwOmni:["dwTask"],
       f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
       cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"],
-      spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
+      ttfa:["aaVoiceLegacy"], crmVoice:["crmTask"], spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
     control: {familiarVoice:["famOpen"], indic:["indicNoTake","indicJsd","indicFrequency"], flexi:["fxEmergency","fxEds","fxAgentTake","fxBc","fxJsd"],
-      omniStreaming:["omniRemind"],
+      liveAV:["lavCall"], omniStreaming:["omniRemind"],
       dsbIFEval:["dsbFloorL2"], duplexMpe:["mpeSilence"],
       f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
-    extensions: {omniInteract:["omniNccs","omniIA"], qivd:["tmlQivd"], videoFDB:["vfGround"], omniStreaming:["omniDescribe"],
+    extensions: {voiceEQ:["humeUnderstand","humeAlign"], liveAV:["lavVisual","lavAbstain"], omniInteract:["omniNccs","omniIA"], qivd:["tmlQivd"], videoFDB:["vfGround"], omniStreaming:["omniDescribe"],
       avDuplex:["avVisualIsr","avVisualNqrr","avVisualFir","avVisualSrr","avVisualPrr","avVisualSprr"],
       ckEQ:["ckEqToneResponse"], dwOmni:["dwPositive","dwIgnore"],
       vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
@@ -561,7 +578,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     amphVbSd:["amphion-spoken-qa"], d2Sdqa:["d2-voicebench"],
     aaSpeechReason:["aa-speech-speed","aa-speech-alt","aa-speech-medium"],
     sophonBbaReported:["sophon29-bba-release", "sophon4-bba-release"],
-    famBba:["familiar-qa"],
+    famBba:["familiar-qa"], lingBba:["lingx-live-bba"],
     mossBbaAcc:["moss-bba"], duplexBba:["duplexomni-bba"], sophon4Bba:["sophon4-voicebench"], rnHeard:["rightnow-bba"],
     tauOrigReal:["tau-original-completion"], amphTauOverall:["amphion-tau-voice"],
     sierraPass10:["sierra-tasks-v10", "sierra-tasks-minimal"], sierraPass11:["sierra-tasks-v11"],

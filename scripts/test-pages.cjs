@@ -55,6 +55,7 @@ async function main() {
     const root=path.resolve(__dirname,"..");
     for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights","atlas-source-audit","atlas-provenance"]) require(path.join(root,file+".js"));
     const db=globalThis.DUPLEX_ATLAS, engine=globalThis.buildAtlasRanking(db,globalThis.buildAtlasEstimates(db));
+    const receipts={revision:db.revision,modes:[],fdb:{}};
 
     const size=(width,height=900)=>cdp("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
     const run=async s=>ev("(()=>{"+s+"})()");
@@ -83,6 +84,8 @@ async function main() {
         }
         return {id:row.dataset.model,rank:+row.dataset.atlasRank||null,group:row.dataset.variantGroup??null,member:row.dataset.variantMember??null,
           score:numeric(row.querySelector("[data-col=overall] [data-inspect=atlas-score]")), abilities,
+          evidence:row.querySelector("[data-col=overall]")?.dataset.evidence,
+          approximate:row.querySelector("[data-inspect=atlas-score]")?.textContent.includes("≈"),
           configRank:Number(row.dataset.configRank),globalLeader:Boolean(row.querySelector('[data-global-leader]')),expanded:btn?.getAttribute("aria-expanded")??null,controls:btn?.getAttribute("aria-controls")??null};
       });
     }
@@ -1031,10 +1034,15 @@ async function main() {
     function checkScores(visible,all=local){
       const groups=groupAtlasVariants(all,all);
       assert.equal(visible.length,groups.length);
+      assert.deepEqual(visible.map(row=>row.id).sort(),groups.map(group=>group.leader.id).sort(),"one representative per release");
       for(const record of visible){
         const source=groups.find(x=>x.leader.id===record.id);
         assert.ok(source,record.id);assert.equal(record.rank,source.rank);
+        assert.equal(record.group,source.members.length>1?source.id:null,record.id+" expandable group");
         assert.equal(record.score,Number(source.leader.score.toFixed(1)),record.id);
+        const estimated=source.leader.estimatedCount>0;
+        assert.equal(record.approximate,estimated,record.id+" estimate marker");
+        assert.equal(record.evidence,estimated?"estimated":source.leader.inputs.length?"observed":"credit",record.id);
         assert.equal(Object.keys(record.abilities).length,engine.boardScoreAxes.length);
         for(const axis of engine.boardScoreAxes){
           const value=source.leader.abilities[axis].score;
@@ -1166,11 +1174,23 @@ async function main() {
       for(const [kind,n] of [["estimated",summary.affectedByEstimates],["credit",summary.coverageOnly],["performance",releases-summary.coverageOnly]]){
         await set("#board-coverage",kind);assert.equal((await actualRows()).length,n,kind);
       }
-      await set("#board-coverage","all");await set("#board-basis","measured");
-      checkScores(await actualRows(),engine.atlasBoard("measured","latest"));
-      await set("#board-repeat","mean");checkScores(await actualRows(),engine.atlasBoard("measured","mean"));
+      await set("#board-coverage","all");
+      for(const basis of ["mixed","measured"])for(const policy of ["latest","mean"]){
+        await set("#board-basis",basis);await set("#board-repeat",policy);
+        const actual=await actualRows(),expectedRows=engine.atlasBoard(basis,policy);
+        checkScores(actual,expectedRows);
+        const marks=actual.map(row=>{
+          const selected=expectedRows.find(r=>r.id===row.id);
+          return [row.id,selected.observedCount,selected.estimatedCount];
+        });
+        receipts.modes.push({lang,basis,policy,rows:actual,marks});
+      }
       await set("#board-repeat","latest");await set("#board-basis","mixed");
       await click("#board-view-fdb");assert.ok(await count("#board-results tbody tr")>0);
+      receipts.fdb[lang]=await ev(`[...document.querySelectorAll("#board-results tr[data-model][data-rank]")]
+        .map(row=>[row.dataset.model,Number(row.dataset.rank),Number(row.querySelector('[data-score=overall]').textContent)])`);
+      assert.deepEqual(receipts.fdb[lang],engine.ranked().map(r=>[r.id,r.rank,Number(r.score.toFixed(1))]));
+      console.log(lang+": checked all four score modes, evidence markers and "+receipts.fdb[lang].length+" matched FDB scores.");
       await click("#board-view-capabilities");assert.ok(await count("#board-results tbody tr")>0);
       await click("#board-view-atlas");
       await click("[data-group-rank='1'] [data-compare-record]");
@@ -1256,6 +1276,12 @@ async function main() {
         const widths=await ev("Array.from(document.querySelectorAll('#replication-results > .insight-table'), t=>[t.scrollWidth,t.clientWidth])");
         assert.ok(widths.length && widths.every(([sw,cw])=>sw<=cw+1),"replication summary should fit the viewport");
         const text=await read("#replication-results");
+        if(follow.perBatch.length>1 && follow.latest?.n && !follow.latest.beatsBoth){
+          const notice=await read("#replication-results .evidence-notice");
+          const latest=follow.latest;
+          for(const part of [latest.revision,latest.prediction.toFixed(2),Math.min(latest.copy,latest.trainingMean).toFixed(2)])
+            assert.ok(notice.includes(part),"latest replication warning missing "+part);
+        }
         for(const cohort of [follow.fresh,follow.previous,follow.combined])
           for(const key of ["prediction","copy","trainingMean"])if(Number.isFinite(cohort[key]))
             assert.ok(text.includes(cohort[key].toFixed(2)));
@@ -1300,6 +1326,8 @@ async function main() {
     await nav("./?privacy-check=1#support","en","#support");
     assert.ok(await ev("!document.querySelector('#traffic-badge').hasAttribute('src')&&document.querySelector('#traffic-toggle').hidden"));
     assert.deepEqual(problems,[]);
+    assert.equal(receipts.modes.length,8);
+    if(process.argv.includes("--score-receipt"))console.log("ATLAS_RECEIPT "+JSON.stringify(receipts));
     console.log("Browser checks passed for "+db.revision);
   } finally {
     ws?.close();if(child?.pid&&child.exitCode===null)child.kill();

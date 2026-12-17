@@ -49,7 +49,7 @@ globalThis.atlasConditions = (() => {
     platin: {gptlive:"api", gptlive11:"api"},
     cellcog: {gptlive:"api", gptlive11:"api"},
     ckTask: {gptlive:"api", gptlive11:"api"},
-    "tau-i18n": {gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api"},
+    "tau-i18n": {gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api",gemLive1:"api"},
     rightNowBba: {rightNowV0:"local"}, rightNowTurn: {rightNowV0:"local"},
     sophonFlashServing: {sophon32Flash:"local"}, ttfa: {gem4:"api"}
   };
@@ -102,8 +102,8 @@ globalThis.atlasConditions = (() => {
     vislive:["Streaming video evaluation: read each dataset, access mode and metric separately, including accuracy, PAUC and probe-mode accuracy.", "流式视频评测按数据集、访问方式和指标分别比较，包含准确率、PAUC 和探测模式准确率。"],
     visoff:["Offline video evaluation provides the complete sample. Each score uses the original dataset's criteria.", "离线视频评测提供完整样本，每个分数使用该数据集自己的标准。"],
     ttfa:["Google’s launch quotes the Artificial Analysis Big Bench Audio first-audio measurement. The author table lists additional configurations, each with its own reported settings.", "Google 发布时引用 Artificial Analysis 的 Big Bench Audio 首段音频实测。评测方原表另列多种配置及各自设置。"],
-    "aa-speech-speed":["Big Bench Audio provides the reasoning score and first audio. The agentic score comes from a separate τ-Voice 2.0 test.", "语音推理和首段音频来自 Big Bench Audio，代理任务得分来自另一项 τ-Voice 2.0 测试。"],
-    "tau-i18n":["Sierra’s archived voice-v2 task-completion score uses six languages and three service domains. GPT Live 1 used the gpt-6-astra reasoning backend at medium effort.", "Sierra 的 voice-v2 任务完成率汇总六种语言、三个客服领域的归档试次。GPT Live 1 使用 gpt-6-astra 后端和中推理档。"],
+    "aa-speech-speed":["Big Bench Audio provides the reasoning score and first audio. Read τ-Voice 2.0 from its versioned field. The summary column matches 1.0 and can establish task coverage only.", "语音推理与首音取自 Big Bench Audio。τ-Voice 2.0 按版本字段读取。汇总表任务列对应 1.0，仅证明测过任务。"],
+    "tau-i18n":["Sierra’s voice-v2 task score covers six languages and three domains. GPT-Live-1 used gpt-6-astra at medium effort. Gemini Live 1 used high thinking with the Live Interactions API.", "Sierra 的 voice-v2 任务分覆盖六种语言与三个领域。GPT-Live-1 使用 gpt-6-astra 中推理档，Gemini Live 1 使用 Live Interactions API 高推理档。"],
     tau:["Vendor-reported Tau Voice v2 completion. High thinking is specified for Gemini 4 Live. An equivalent setting for the comparator is unconfirmed.", "厂商报告的 Tau Voice v2 任务完成成绩。Gemini 4 Live 明确采用高思考档。对照版本的对应设置尚未核实。"]
   };
   // Stable English keys refer to primary sources in the shared dataset.
@@ -137,7 +137,13 @@ globalThis.atlasConditions = (() => {
     indic:[["indicTurn","indicTurnTime"],["indicInt","indicIntTime","indicAnswer"],["indicPause"],["indicNoTake","indicJsd","indicFrequency"]],
     amphionFdb1: [["amphTimelyTake","amphNoResponse","amphEarlyCut","amphTurnWordLatency"],["amphCandorPause"],["amphSyntheticPause"]],
     amphionFdb15: [["interrupt","f15IntrResume","stop","reply"],["bc","f15BcRespond"],["side","f15SideRespond"],["bg","f15BgRespond"]],
-    "aa-speech-speed": [["aaSpeechReason", "firstAudio"], ["aaVoice2"]],
+    "aa-speech-speed": [["aaSpeechReason", "firstAudio"], ["aaVoice2"], ["aaVoiceLegacy"]],
+    aaDynamics: [["aaWait"], ["aaTake"], ["aaInterruption"], ["aaKeep"]],
+    liveAV: [["lavPause"], ["lavYield"], ["lavKeep"], ["lavSide"], ["lavBackground"], ["lavCall"],
+      ["lavVisual"], ["lavAbstain"], ["lavMedian","lavTail"]],
+    crmVoice: [["crmTask"], ["crmMedian","crmTail"]],
+    bridgeDuplex: [["bdMtrDq","bdMtrCc"], ["bdBehaviorDq","bdBehaviorCc"]],
+    voiceEQ: [["humeUnderstand"], ["humeAlign"]],
     "rightnow-bba": [["rnText", "rnHeard", "firstAudio", "rnAnswerTime"]],
     f15Raon: [["interrupt","f15IntrResume","f15IntrUncertain","f15IntrUnknown","stop","reply"],["f15BcRespond","bc","f15BcUncertain","f15BcUnknown","f15BcStop","f15BcReply"],["f15SideRespond","side","f15SideUncertain","f15SideUnknown","f15SideStop","f15SideReply"],["f15BgRespond","bg","f15BgUncertain","f15BgUnknown","f15BgStop","f15BgReply"]],
     f10: [["smoothTOR","raonSmoothTOR","smoothLatency"], ["f10IntrTor","raonIntrQuality","f10IntrQual","f10LfmQual","f10IntrLatency"], ["f10BcTor","f10BcFreq","f10BcJsd"], ["pauseSynTOR"], ["pauseCandorTOR"]],

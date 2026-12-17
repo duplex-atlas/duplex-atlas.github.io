@@ -190,8 +190,30 @@ assert.ok(!members.get("gptlive11-roark-luna").inputs.length);
 assert.equal(members.get("gptlive11-roark-luna").abilities.interrupt.score,5);
 assert.equal(members.get("gptlive11-roark-luna").abilities.continuation.coverageCredit,0);
 assert.equal(members.get("phonic1-roark-v14").abilities.interrupt.coverageCredit,0);
-assert.equal(members.get("fishRealtimeMini").abilities.tools.score,5);
-assert.equal(members.get("fishRealtimeMini").inputs.length,0);
+// The hosted Mini now has AA task and reasoning results. The ATD research
+// cascade uses Drama 3, so none of its measurements apply to the hosted row.
+const fish = members.get("fishRealtimeMini");
+almost(fish.abilities.tools.score,5+0.95*80.666667/8);
+assert.deepEqual(fish.inputs.map(i=>i.metricId).sort(),["aaSpeechReason","aaVoice2"]);
+assert.equal(selected("fishRealtimeMini","aaSpeechReason").raw,99.7);
+assert.ok(fish.inputs.every(i=>i.runId==="aa-speech-speed"));
+assert.equal(selected("lingLive1","lingBba").raw,96.8);
+assert.equal(selected("lingLive1","aaVoice2").raw,80.666667);
+assert.equal(selected("gpt4o","aaVoice2"),undefined,"legacy-only AA task result");
+assert.ok(members.get("gpt4o").abilities.tools.measuredEvidence.some(e=>e.metricId==="aaVoiceLegacy"));
+assert.ok(board.every(m=>m.inputs.every(i=>i.metricId!=="aaVoiceLegacy")),"legacy column cannot score as v2");
+assert.equal(selected("gemLive1","tau").raw,88);
+assert.equal(selected("gemLive1","tau").alternateRoutes[0].raw,86.888889);
+assert.equal(selected("gemDuplex1","aaVoice2").raw,84.666667);
+assert.equal(selected("gemDuplex1","tau"),undefined,"no published multilingual submission");
+assert.ok(!members.get("gemDuplex1").abilities.interrupt.measuredEvidence.some(
+  e=>e.runId==="aa-dynamics-speed"),"disputed AA/Google interruption must be held");
+assert.equal(selected("pers","interrupt").raw,93.5);
+assert.equal(selected("moshiRag","pauseCandorTOR").raw,29.9);
+assert.equal(selected("mossLive11","side").raw,85);
+assert.equal(selected("higgs15","bg").raw,31);
+assert.equal(selected("gem4-atd","interrupt").raw,90);
+assert.equal(selected("gem4","interrupt"),undefined,"do not transfer Fast to High");
 const mini = members.get("mini");
 almost(mini.abilities.dialogue.score,5+0.95*(51+36)/6);
 almost(mini.abilities.tools.score,5+0.95*10.1/8);
@@ -233,6 +255,22 @@ function perturbed(edit) {
   edit(copy.runs,copy.publishedTables);
   const records=buildAtlasRanking(copy).atlasBoard("measured");
   return (id,metric)=>records.find(r=>r.id===id).inputs.find(i=>i.metricId===metric);
+}
+for(const corrupt of ["wrong version","wrong provider","duplicate","wrong domains","wrong trial count","wrong field"]){
+  const check=perturbed((rs,ts)=>{
+    const r=rs.find(r=>r.id==="aa-speech-speed"), row=r.rows.find(w=>w.model==="lingLive1");
+    const table=ts.find(t=>t.id==="aa-voice-versions");
+    const match=table.rows.find(p=>p[0]===row.sourceTableName && p[3]==="tauVoiceV2");
+    assert.ok(match);
+    if(corrupt==="wrong version")match[3]="tauVoiceV1";
+    if(corrupt==="wrong provider")match[1]="another provider";
+    if(corrupt==="duplicate")table.rows.push([...match]);
+    if(corrupt==="wrong domains")match[6]=null;
+    if(corrupt==="wrong trial count")match[4]=1;
+    if(corrupt==="wrong field")delete r.sourceTableScores.aaVoice2;
+  });
+  assert.equal(check("lingLive1","aaVoice2"),undefined,corrupt);
+  assert.equal(check("lingLive1","lingBba").raw,96.8,"independent BBA remains available");
 }
 for(const corrupt of ["missing","duplicate","wrong count","wrong key","fractional pass count"]){
   const check=perturbed((rs,ts)=>{

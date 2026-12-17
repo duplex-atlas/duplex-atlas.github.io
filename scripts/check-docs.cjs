@@ -5,6 +5,11 @@ const d=globalThis.DUPLEX_ATLAS,root=path.resolve(__dirname,"..");
 const read=f=>fs.readFileSync(path.join(root,f),"utf8");
 const current=require("../research/releases/"+d.revision+".json");
 const tableCount=d.publishedTables.length;
+const configurations=current.board.reduce((total,group)=>total+group.members,0);
+const researchRecords=Object.entries(current.data.counts).filter(([type])=>type!=="release")
+  .reduce((n,[,count])=>n+count,0);
+const expandable=current.board.filter(group=>group.members>1).length;
+const families=new Set(d.runs.map(run=>run.family)).size;
 const tests=d.runs.flatMap(t=>t.rows.flatMap(row=>row.values.filter(Number.isFinite))).length;
 const review="reviews/"+d.revision+".md";
 const docs=["README.md","README.zh-CN.md","ROADMAP.md",review,"research/protocol.md","research/validation-study.md","research/replication-study.md",
@@ -16,6 +21,13 @@ for(const file of docs){
   if(file.startsWith("README")){
     for(const token of [d.revision,tableCount,tests.toLocaleString("en-US"),current.data.groups,d.runs.length,review])
       assert.ok(text.includes(String(token)),file+" missing "+token);
+    const cn=file.includes("zh-CN");
+    const counts=cn?
+      [current.data.groups+" 个上榜系列",configurations+" 条有分配置",tableCount+" 张来源表",researchRecords+" 条研究记录",
+       expandable+" 个系列可展开",families+" 个场景协议族",d.runs.length+" 组评测"]:
+      [current.data.groups+" ranked series",configurations+" scored configurations",tableCount+" source tables",
+       researchRecords+" research records",expandable+" series with multiple",families+" scenario families",d.runs.length+" runs"];
+    for(const phrase of counts)assert.ok(text.includes(phrase),file+" stale count, expected "+phrase);
   }
   for(const match of text.matchAll(/\]\(([^)\s]+)\)/g)){
     const [location,fragment]=match[1].split("#");

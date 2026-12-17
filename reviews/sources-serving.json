@@ -32,7 +32,8 @@
   },
   {
     "family": [
-      "ttfa"
+      "ttfa",
+      "aaDynamics"
     ],
     "name": "Artificial Analysis · Big Bench Audio / Google launch",
     "channels": [
@@ -40,16 +41,24 @@
       "https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking",
       "https://artificialanalysis.ai/speech-to-speech/arena",
       "https://deepmind.google/models/evals-methodology/gemini-4-live/",
-      "https://deepmind.google/models/model-cards/gemini-4-audio/"
+      "https://deepmind.google/models/model-cards/gemini-4-audio/",
+      "https://deepmind.google/models/evals-methodology/gemini-live-duplex-1/",
+      "https://deepmind.google/models/evals-methodology/gemini-live-1/",
+      "https://developers.openai.com/api/docs/models/gpt-realtime-mini",
+      "https://developers.openai.com/api/docs/models/gpt-4o-mini-realtime-preview",
+      "https://ai.google.dev/gemini-api/docs/changelog",
+      "https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini"
     ],
-    "finding": "December 14. The 49-system index displays 21 revised integer index values. No reasoning, first-audio or τ-Voice 2.0 input changed. The independent Arena has 32 systems, including Realtime1-Mini, plus five separate harnesses. Preserve sample counts and uncertainty ranges.",
-    "limits": "A configuration may lack a latency. Time to first audio is a workload-specific serving observation. The arena is a separate preference evaluation.",
+    "finding": "December 17. 52 configurations, 36 Arena rows. The rendered task column matches 29 tauVoiceV1 values. Read 27 current values from tauVoiceV2. Keep interaction subsets and the Arena separate.",
+    "limits": "The Google release and AA differ on one Gemini Live Duplex 1 interruption rate. Do not fill V2 from V1. Keep the Oct 2025 Mini, Dec 2024 4o mini and Sep 2025 Gemini previews separate. SOV-Omni-1-Mini requires a turn-based harness.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "tables": {
-        "aa-speech": "e18e0e8f7b3665d8bcdd31e86cd2894685dcce84a6067fab9f5766a849946867",
-        "aa-arena-current": "38e57f1a5100c62e786c762646b0da8c34c4ccaeadad52dd82cf5b346ab88d21",
-        "aa-arena-harnesses": "cc3786ab4e49fcd77a3811a1c970ed013bd903c6d0b3d3beebf1da0e40edd14b"
+        "aa-speech": "7014755a88b41fa9cf9243facbfdc3e8b73319da3ca7bdc731bc84801f3c1602",
+        "aa-arena-current": "914794ea0d8914f7d9db3aaebb52d323d0c7325a4f4b7c646aabc7ead5f4ef1b",
+        "aa-arena-harnesses": "cc3786ab4e49fcd77a3811a1c970ed013bd903c6d0b3d3beebf1da0e40edd14b",
+        "aa-voice-versions": "26b723f0929f21a7f13eb31a7862b174f183edf631ed508778c15217493d8d8c",
+        "aa-conversation-details": "b0cef2bb808c3580555a7b5f8bf9a3f8855157b011d1803fee8d1a4e6e53012d"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -65,10 +74,23 @@
       "https://github.com/sierra-research/tau2-bench/commits/main/web/leaderboard/public/submissions/manifest.json",
       "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/src/data",
       "https://sierra.ai/blog/tau-i18n",
-      "https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/manifest.json"
+      "https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/manifest.json",
+      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/manifest.json",
+      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16/benchmark-metadata.json",
+      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16/benchmark-submission.json",
+      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16_banking/benchmark-submission.json"
     ],
-    "finding": "At d92229001ad574251e4696545abcae1e74c3edaf the legacy Voice track contains 34 submissions. Atoms Electron 2.0 was added. The voice-v2 core and domain submissions were unchanged. Compare each listed submission, benchmark metadata, quality file and domain pass record at the same commit.",
-    "limits": "The core score equally weights language–domain cells. Interaction and generation have their own eligible calls. Intake uses crossed pass³. Legacy pass^k, costs and banking have distinct definitions."
+    "finding": "At c93a1616fa14a7a9fb1a4ff61bb426ba116b4199 the original speech track contains 34 submissions. Gemini Live 1 high adds six-language and banking submissions. Intake stays separate. No matching Duplex 1 submission in this manifest.",
+    "limits": "The core score equally weights language–domain cells. Interaction and generation have their own eligible calls. Intake uses crossed pass³. Legacy pass^k, costs and banking have distinct definitions.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "tau-voice": "a3715b7e31edc286c2dd7ef784cbc28149b3def4e7f9d83eac5d219d772b08be",
+        "tau-v2": "076af0aedd15a37a63db506e1a69887d29173a5068150d6a55c5140cc6a0d555",
+        "tau-domains": "7a3dfa18483d2b9100f763703b02d7c52b0a01f69825c2df747a94539347a1c2"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [
@@ -83,10 +105,23 @@
       "https://github.com/vllm-project/vllm-omni/pull/5228",
       "https://github.com/vllm-project/vllm-omni/pull/11710",
       "https://github.com/vllm-project/vllm-omni/pull/11863",
-      "https://raw.githubusercontent.com/vllm-project/vllm-omni/main/recipes/OpenBMB/MiniCPM-o-4_5.md"
+      "https://raw.githubusercontent.com/vllm-project/vllm-omni/main/recipes/OpenBMB/MiniCPM-o-4_5.md",
+      "https://arxiv.org/abs/2612.21977",
+      "https://arxiv.org/html/2612.21977v1",
+      "https://github.com/Hailong-Zou/llama.cpp-omni-smartphone",
+      "https://raw.githubusercontent.com/Hailong-Zou/llama.cpp-omni-smartphone/main/README.md"
     ],
-    "finding": "Recipe 69483edf1a0ec107f6b560881346dbb9e6dbdef2 records MRv2 Turn first-streamed-text timing with a fresh baseline. Keep two-device Ascend A3 C1–64 results and paired C1 Seed-TTS quality apart from the L20X CUDA duplex runs.",
-    "limits": "The two-GPU serving workload and the 4090/Spark calibration use different deployment conditions."
+    "finding": "Recipe 69483edf1a0ec107f6b560881346dbb9e6dbdef2 records MRv2 Turn first-streamed-text timing with a fresh baseline. Keep two-device Ascend A3 C1–64 results and paired C1 Seed-TTS quality apart from the L20X CUDA duplex runs. December 17 adds a Snapdragon 8 Elite Q4_0/FP16 replay. First waveform uses three SPEAK turns only.",
+    "limits": "The two-GPU serving workload and the 4090/Spark calibration use different deployment conditions.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "mini-phone-e2e": "d0556d1d543145369e345fb69c356d26ed1beaf76ce74934fece30845f09386c",
+        "mini-phone-modules": "79738982bd2632c07b91a12d4bdb84a33200ef65bc250895d78308504137fe5f",
+        "mini-phone-vision": "7d004bb6398c6a4115edc3d6aaa77de1466b23d0a271ca29dbbe6a40829e4b90"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [
@@ -106,10 +141,10 @@
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/gh-pages/qwen-audio-live/examples.json",
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/docs/METRICS.md"
     ],
-    "finding": "December 14. arXiv:2609.39446v1 and index.html at 2131702cdde686cf38d0e32ad6653224a3cc066f still agree on 286 values and 14 omissions for 12 systems. gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 adds 17 Qwen examples. Main 932b1af32f056984c197f2897d1313969324a156 revises recovery, interruption and in-session backchannel gates. Dataset f2ae3925ce22916a459116ad3f0642b29e03be71 retains 1,240 trials. Eight of 130 in-session timing annotations changed.",
+    "finding": "December 17. Paper 2609.39446v1 and the 2131702cdde686cf38d0e32ad6653224a3cc066f results at gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 still agree on 286 cells and 14 omissions across 12 systems. The HTML, 17 separate Qwen examples, main 932b1af32f056984c197f2897d1313969324a156 and dataset f2ae3925ce22916a459116ad3f0642b29e03be71 are unchanged since December 14. Earlier gate revisions and the eight timing edits have no new author rescore.",
     "limits": "Keep the four English-only systems separate. Fifty Chinese pre-session backchannels remain withheld. The Qwen gateway disables delegation and discloses a foreground model. Its examples provide no full-cohort score. Do not overwrite the earlier ranking with selected trials or merge with Dong et al.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-17",
       "tables": {
         "duplexact-release-scope": "441aac56ef987cbb8e71964f9809f793887d2aa816fec56d475294b5a65c7eaf",
         "duplexact-qwen-examples": "5387e362439933cc5e24848f8a45eed70888cab61a1b443b4185748df12cb8d0"

@@ -4,7 +4,9 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 import json
+import math
 from pathlib import Path
+import re
 import time
 from urllib.request import Request, urlopen
 
@@ -91,6 +93,68 @@ def aa_rows(html):
     return [[row[1], row[0], *map(number, row[2:])] for row in rows]
 
 
+def aa_panels(html):
+    """Resolve both task versions by name. The unversioned HTML column is legacy.
+
+    Read inert chart objects, never run scripts. A host may have more than one
+    deployment with the same display label, e.g. the StepAudio preview.
+    """
+    rows = aa_rows(html)
+    text = html.replace(r'\"', '"')
+    hosts = {}
+    for match in re.finditer(r'"tauVoiceV2"\s*:', text):
+        start = text.rfind('{"id":', 0, text.rfind('"model":', 0, match.start()))
+        record, end = json.JSONDecoder().raw_decode(text, start)
+        if end <= match.start() or "tauVoiceV1" not in record:
+            raise ValueError("Unrecognized AA chart payload")
+        if record != hosts.setdefault(record["id"], record):
+            raise ValueError("Conflicting host records for " + record["id"])
+    versions, pillars = [], []
+    seen = set()
+    for row in rows:
+        label = tuple(row[:2])
+        matches = [h for h in hosts.values() if (h["shortName"], h["host"]["name"]) == label]
+        if not matches or label in seen:
+            raise ValueError("Unresolved AA configuration " + str(label))
+        seen.add(label)
+        version_scores = []
+        for key in ("tauVoiceV1", "tauVoiceV2"):
+            values = [h[key] for h in matches if h[key] is not None]
+            if not values:
+                version_scores.append(None)
+                continue
+            if len(values) != 1:
+                raise ValueError("Ambiguous task deployment " + str(label))
+            test, = values
+            source, = [h for h in matches if h[key] is not None]
+            domains = [test["byDomain"][d] for d in DOMAINS]
+            if set(test["byDomain"]) != set(DOMAINS) or not all(0 <= v <= 1 for v in domains + [test["score"]]):
+                raise ValueError("Review AA domains " + str(label))
+            if key == "tauVoiceV2" and (test["numTrials"] != 3 or
+                    not math.isclose(sum(domains) / 3, test["score"], abs_tol=1e-8)):
+                raise ValueError("Review AA v2 trial count or domain weighting " + str(label))
+            versions.append([*label, source["slug"], key, test["numTrials"], pct(test["score"]),
+                             *map(pct, domains), test.get("meanAudioDurationSeconds")])
+            version_scores.append(pct(test["score"]))
+        legacy, current = version_scores
+        if (row[5] is None) != (legacy is None) or (legacy is not None and abs(row[5] - legacy) > 0.050001):
+            raise ValueError("AA summary column changed protocol: " + str(label))
+        row.append(current)
+        for host in matches:
+            details = host["fdbScoresDetail"]
+            if details is None and host["tauBankingScore"] is None and host["tauEntityScore"] is None:
+                continue
+            fields = ("pauseHandling", "turnTaking", "interruption", "backchannel")
+            if details and set(details) != set(fields):
+                raise ValueError("Review new AA behavior definitions")
+            pillars.append([*label, host["slug"], pct(host["fdbScore"]),
+                            *(pct((details or {}).get(k)) for k in fields),
+                            pct(host["tauBankingScore"]), pct(host["tauEntityScore"])])
+    if seen != {(h["shortName"], h["host"]["name"]) for h in hosts.values()}:
+        raise ValueError("New AA configurations outside the summary")
+    return {"aa-speech": rows, "aa-voice-versions": versions, "aa-conversation-details": pillars}
+
+
 def venus_rows(html):
     rows = dict(tables(html))
     header, sub, *body = rows["S7.T2"]
@@ -166,7 +230,7 @@ def sierra(cache, ref):
 
 
 def collect(cache=None, ref="main"):
-    return {"aa-speech": aa_rows(get(cache, "aa.html", AA)),
+    return {**aa_panels(get(cache, "aa.html", AA)),
             **venus_rows(get(cache, "venus.html", VENUS)), **sierra(cache, ref)}
 
 
@@ -179,6 +243,17 @@ def audit(cache, ref):
         if rows != table["rows"] or any(len(row) != len(table["columns"]) for row in rows):
             raise ValueError(key + ": source rows, columns or values differ")
         print(key, len(rows), "rows verified")
+    tasks = {r[0]: r for r in actual["aa-speech"]}
+    for run in data["runs"]:
+        if run.get("publishedTable") != "aa-speech":
+            continue
+        for row in run["rows"]:
+            raw = tasks[row["sourceTableName"]]
+            for k, i in (("aaSpeechReason", 3), ("firstAudio", 8), ("aaVoice2", 12), ("aaVoiceLegacy", 5)):
+                if k in run["metrics"] and row["values"][run["metrics"].index(k)] != raw[i]:
+                    raise ValueError(f"Incorrect AA source version: {row['model']} {k}")
+    if not any("aaVoice2" in r["metrics"] and r.get("publishedTable") == "aa-speech" for r in data["runs"]):
+        raise ValueError("No AA v2 measurements were audited")
     native = next(r for r in data["runs"] if r["id"] == "tau-i18n")
     measured = {r["submission"]: r["values"][native["metrics"].index("tau")] for r in native["rows"]}
     if measured != {r[1]: round(r[2], 1) for r in actual["tau-v2"]}:

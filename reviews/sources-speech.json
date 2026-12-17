@@ -17,10 +17,43 @@
       "https://amphionlive.github.io/",
       "https://live.fourhz.ai/app/info-report.js",
       "https://huggingface.co/AmphionLive/AmphionLive-1.0-Talker/commits/main/README.md",
-      "https://ttsnavi.com/blog/amphionlive-full-duplex-voice-agent-80ms-emiliaduplex-colab-run/"
+      "https://ttsnavi.com/blog/amphionlive-full-duplex-voice-agent-80ms-emiliaduplex-colab-run/",
+      "https://raw.githubusercontent.com/AmphionTeam/AmphionLive/main/harness/hosts/desktop/Tests/README.md",
+      "https://huggingface.co/AmphionLive/AmphionLive-VoiceControl-9B/raw/main/README.md",
+      "https://raw.githubusercontent.com/AmphionTeam/AmphionLive/main/model_serving/voice_control/README.md",
+      "https://huggingface.co/AmphionLive/AmphionLive-VoiceControl-9B-FP8/raw/main/README.md",
+      "https://huggingface.co/AmphionLive/AmphionLive-VoiceControl-9B-MLX-4bit/raw/main/README.md"
     ],
-    "finding": "The December 8 report measures four checkpoint sizes across FDB, spoken QA and voice-agent tasks. The project charts provide additional comparisons. The Talker model card reports single-session deployment memory. The December 10 TTS Navi run measures FP16 1.7B on a Colab T4 across two prompts, with first audio bytes at 1.41 s and 1.34 s from input end.",
-    "limits": "Match checkpoint, evaluator, task set and backend before admitting a score. The paper and project charts differ on delegated τ-Voice 2.0 results. Keep both dated sources. Keep the decision interval, reply onset, interruption stop time and deployment memory distinct."
+    "finding": "The December 8 report measures four checkpoint sizes across FDB, spoken QA and voice-agent tasks. The project charts provide additional comparisons. The Talker model card reports single-session deployment memory. The December 10 TTS Navi run measures FP16 1.7B on a Colab T4 across two prompts, with first audio bytes at 1.41 s and 1.34 s from input end. December 17. VoiceControl 9B has three desktop replay conditions on the same 78 turns. Separate the role override and fresh environment. FP8 and MLX cards do not establish equivalent timings.",
+    "limits": "Match checkpoint, evaluator, task set and backend before admitting a score. The paper and project charts differ on delegated τ-Voice 2.0 results. Keep both dated sources. Keep the decision interval, reply onset, interruption stop time and deployment memory distinct.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "amphion-fdb1": "94f3ccfb63f7cadea02ea74fcf8e1bb15eb2498894641254424ba1f7b4619926",
+        "amphion-fdb15": "95f989dc9678c348655d8258b670ac1507af3c4dac0ebfbecdca3b6aec661aa4",
+        "amphion-fdb3": "418817ce4f77a014afa820d92c7ef3ff748e46ca3f7b02a2b857983ad0952b4e",
+        "amphion-spoken-qa": "21a11ccf67abf2744de6e8ef41ae883687f7b86990a99e8785902e486b9b59d3",
+        "amphion-tau-voice": "2d75267ff14dbff5593be196d49d10a89f926d2e938324e3837a6aab5974badb",
+        "amphion-tau-v2": "af8419838632b6213448bf5c98739fbd186387c94ef5a2b0b17037edc768ce51",
+        "amphion-tau-both-tools": "f59115e3fd2e5405f9c01cf51efa091998baa395465e92a1759c9964c8e44197",
+        "amphion-spoken-delegation": "ab22a215676778966727a7704264825f3f8cd35cc21b68a9d04fe0f9ef062c7c",
+        "amphion-spoken-rules": "e0a53c4c081a6e07799b056855519b9d41abb8be5ee4e4da91db0bde98974178",
+        "amphion-latency-breakdown": "7d319ca8fdaba7154b55ae4e5ad843c9ddccfe103eb139d13f4aec6a8ec4cb57",
+        "amphion-turn-targets": "0e1964904a62a98ce98f47bc9547a7efa632203269c21dc45df887235c66df42",
+        "amphion-yield-head": "0b1eafaa6695b8362012fe4f9e52da977f1696c7a1b4a3361e1dae3db3a41837",
+        "amphion-text-thinker": "b7143cbba56faf123e8bf675c627de23cd2e79d545259dce9c1809a6498249a7",
+        "amphion-training-ablations": "c481edd4b46e7374c12afc7c1f67513e9942788397fe1ddfbdcd8effb2271f56",
+        "amphion-asr-initialization": "dbfb1a2cc383fc3691478a62e74f9f4f28e2a9411088e84f582304cf752e1e5f",
+        "amphion-site-turn": "d67712ac556c82f4e119d73838f7c4917c911b070689d37b8b7a6772dc8d8cc2",
+        "amphion-site-fdb3": "54d5e564fd88e5fe10c744c79cfe701c67053823896718552a8093aa3a790938",
+        "amphion-site-tau2": "7b84eb534bb340e63f41e9c1f71eb72fff377acdc0fe07480b3096ff105d2e25",
+        "amphion-site-tau": "839ff893d5da73aa295cf549ed285121efa3b0c10626b73c52b9a1e84631a134",
+        "amphion-memory-adapter": "e3514f35550e5afbd27d7a932df18da0fae01c39832dc699526525c0cedb46dc",
+        "amphion-memory-merged": "913eaaee86b1e758aec3598d0b46be26ef22c9e929a3cd294f5acdbaad10c515",
+        "amphion-voicecontrol": "f5d02855d39bb68c32f7d130d20e3533008ea5f9b2b2c379b59c911629fd60f1"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [
@@ -234,9 +267,23 @@
       "https://arxiv.org/abs/2612.11004",
       "https://arxiv.org/html/2612.11004v1",
       "https://github.com/SeerRay-Lab/AV-DuplexBench",
-      "https://api.github.com/repos/SeerRay-Lab/AV-DuplexBench/commits"
+      "https://api.github.com/repos/SeerRay-Lab/AV-DuplexBench/commits",
+      "https://seerray-lab.github.io/AV-DuplexBench/",
+      "https://raw.githubusercontent.com/SeerRay-Lab/AV-DuplexBench/main/README.md",
+      "https://huggingface.co/datasets/SeerRay-Lab/AV_DuplexBench/raw/main/README.md",
+      "https://arxiv.org/html/2612.11004v3",
+      "https://huggingface.co/datasets/SeerRay-Lab/AV_DuplexBench"
     ],
-    "finding": "December 7 v1 reports 14 task-level measures and five aggregate scores for 13 configurations across nine tasks and 845 clips. The project URL in the paper returned 404 to unauthenticated requests on December 10.",
-    "limits": "Speaking-state rates use only the cases where each model answered Q1. Parakeet-v2 words and GPT-5 semantic spans determine the event outcome. Preserve the source of audio versus visual cues, the VAD-assisted configurations and archive availability. Task frequencies do not measure seconds-to-stop."
+    "finding": "December 17. The v3 paper, project site and dataset are public. Repository 93780b632b1fa20407206e0de5d64878c0eb493a. The reported results for 13 configurations on nine tasks and 845 clips are unchanged. All 65 aggregate cells match the project page.",
+    "limits": "Speaking-state rates use only the cases where each model answered Q1. Parakeet-v2 words and GPT-5 semantic spans determine the event outcome. Preserve the source of audio versus visual cues, the VAD-assisted configurations and archive availability. Task frequencies do not measure seconds-to-stop.",
+    "snapshot": {
+      "checked": "2026-12-17",
+      "tables": {
+        "avduplex-design": "078aaa6d1a39d44df51e13920421ad388367be5503f96319b8311af53366ca42",
+        "avduplex-behavior": "7a10be3bccaf94fa6c39d2f1e9e7b85abdc2ed6ed664e96c8b642e9bd9869467",
+        "avduplex-aggregate": "3e00eadec82bb18e8f65bf1dde69c163997ea57eb081eb51175ea1dd517ebb2d"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   }
 ]

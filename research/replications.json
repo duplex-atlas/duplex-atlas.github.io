@@ -20,6 +20,35 @@
         },
         "evidence": ["adaptSetup", "listenProtocol", "listenVersions", "steerablefdb1Table", "kameWeights"],
         "note": "These are retrospective additions to coverage. Retain the release settings within each paper, including both different KAME backends. The raw measurement determines support, independently of prediction error."
+      },
+      {
+        "revision": "2026.12.17.1",
+        "runs": {
+          "f10-fish-atd": [
+            "fishRealtimeMini",
+            "rt21",
+            "higgs15",
+            "mossLive11",
+            "gem4"
+          ],
+          "f10-bridge-duplex": [
+            "moska",
+            "fActor",
+            "pers",
+            "kame",
+            "moshiRag"
+          ]
+        },
+        "evidence": [
+          "atdFdb1",
+          "atdConfig",
+          "bdFdb1",
+          "bdCheckpoints",
+          "bdMoshikaHistory",
+          "bdActor",
+          "bdMoshiRag"
+        ],
+        "note": "Fish and Bridge-Duplex supply paired official v1 pause results. Use the five original systems in Fish Tables 4–5 and the five identified control checkpoints in Bridge-Duplex Table 10. A cascade and KAME with an unspecified backend stay study-specific. Four citations and two unreleased bridge variants remain source-only. The model is frozen."
       }
     ]
   }

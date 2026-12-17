@@ -53,7 +53,14 @@
       "indic-pause-policy",
       "indic-pause-auc",
       "indic-pause-lang",
-      "indic-pause-codec"
+      "indic-pause-codec",
+      "fish-atd-events",
+      "fish-atd-languages",
+      "fish-atd-noise",
+      "turnbench-v2-submissions",
+      "realtimeturn-prediction",
+      "realtimeturn-policy",
+      "realtimeturn-dev"
     ]
   },
   {
@@ -90,7 +97,10 @@
       "heard-ready",
       "heard-payload",
       "ermis-v1",
-      "ermis-v3"
+      "ermis-v3",
+      "crm-voice-settings",
+      "hume-voiceeq-original",
+      "ihbench-mix"
     ]
   },
   {
@@ -102,7 +112,8 @@
     "tables": [
       "dya-coordination",
       "dya-channel",
-      "dya-goal"
+      "dya-goal",
+      "ihbench-audio"
     ]
   },
   {
@@ -202,7 +213,16 @@
       "roark-conditions",
       "ears-incomplete",
       "cekura-ck-task-counts",
-      "cekura-ck-task-tools"
+      "cekura-ck-task-tools",
+      "video-fdb-perception-v15",
+      "video-fdb-generation-v15",
+      "fish-atd-quiet",
+      "hume-voiceeq-method",
+      "gemini-aa-crosscheck",
+      "gemini-launch-sierra",
+      "gemini-launch-liveav",
+      "fish-mini-aa",
+      "streamrua-override"
     ]
   },
   {
@@ -246,7 +266,44 @@
       "reframe-efficiency",
       "duplexact-qwen-examples",
       "duplex-noise-modules",
-      "familiar-conversion"
+      "familiar-conversion",
+      "fish-atd-lines",
+      "bridge-duplex-judges",
+      "crm-voice-judges",
+      "liveav-diagnostics",
+      "fish-mini-v1",
+      "fish-mini-rubrics",
+      "ihbench-recovery",
+      "mini-phone-vision",
+      "duplexgui-2",
+      "duplexgui-3",
+      "duplexgui-4",
+      "duplexgui-6",
+      "duplexgui-7",
+      "duplexgui-8",
+      "duplexgui-9",
+      "duplexgui-10",
+      "duplexgui-11",
+      "duplexgui-12",
+      "duplexgui-13",
+      "duplexgui-14",
+      "duplexgui-15",
+      "duplexgui-16",
+      "duplexgui-17",
+      "duplexgui-18",
+      "duplexgui-19",
+      "duplexgui-20",
+      "amphion-voicecontrol",
+      "polyplex-audio",
+      "duplex-qwen-opener",
+      "plato-duplex",
+      "trelis-barge-dev",
+      "trelis-text-1-precision",
+      "trelis-text-1-probes",
+      "trelis-text-2-precision",
+      "trelis-text-2-probes",
+      "trelis-text-nano-precision",
+      "trelis-text-nano-probes"
     ]
   },
   {
@@ -269,7 +326,14 @@
       "q38-api-efficiency",
       "roark-clocks",
       "hiepvoice-stream",
-      "familiar-serving"
+      "familiar-serving",
+      "fish-atd-serving",
+      "mini-phone-e2e",
+      "mini-phone-modules",
+      "realtimeturn-cpu",
+      "duplexgui-5",
+      "streamrua-streaming",
+      "skydive-service"
     ]
   },
   {
@@ -283,7 +347,12 @@
       "asyncvoice-human-ci",
       "m3-chat-intervals",
       "m3-qa-intervals",
-      "roark-judges"
+      "roark-judges",
+      "fish-mini-judges",
+      "ihbench-raters",
+      "realtimeturn-listeners",
+      "duplexgui-21",
+      "duplexgui-22"
     ]
   },
   {
@@ -320,7 +389,12 @@
       "venus-vision",
       "ears-summary",
       "ears-accuracy",
-      "ears-calibration"
+      "ears-calibration",
+      "fish-mini-audio",
+      "fish-mini-challenge",
+      "skydive-emotion",
+      "skydive-asr",
+      "skydive-tts"
     ]
   },
   {
@@ -351,7 +425,8 @@
       "报告从多次尝试中择优，未指定 32B 的具体语音构建版本。无法推到单个权重版本。"
     ],
     "tables": [
-      "sophon-fdb-v3"
+      "sophon-fdb-v3",
+      "liveav-image-settings"
     ]
   },
   {
@@ -392,7 +467,14 @@
       "cekura-live-versions",
       "platin-listening-speaking",
       "tau-v2",
-      "tau-domains"
+      "tau-domains",
+      "aa-voice-versions",
+      "liveav-index",
+      "liveav-scenarios",
+      "gemini-launch-fdb",
+      "ihbench-summary",
+      "duplexgui-1",
+      "skydive-fdb3"
     ]
   }
 ]

@@ -6,7 +6,7 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 ## 怎样读主榜
 
-**版本 2026.12.14.1** · 74 个上榜系列 · 213 条有分配置 · 363 张来源表 · 103 条研究记录
+**版本 2026.12.17.1** · 79 个上榜系列 · 242 条有分配置 · 455 张来源表 · 105 条研究记录
 
 | 入口 | 可以查看什么 |
 | --- | --- |
@@ -18,28 +18,28 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 | [尺寸和受测设置](https://duplex-atlas.github.io/zh/?record=amphion-live-1-0#records) | 搜 `9B` 会排除 `29B`。输入 [GPT-Realtime-2](https://duplex-atlas.github.io/zh/?q=GPT-Realtime-2#leaderboard) 等完整版本名，优先显示该版本，点「展开相关结果」可扩大搜索范围。系列记录页可打开各配置的复算明细，或与主榜代表直接对比。名次属于系列，研究专用设置只在档案中展示。 |
 | [分享视图与下载 CSV](https://duplex-atlas.github.io/zh/?column=control&access=open#leaderboard) | 「分享 / CSV」生成的链接保留搜索词、筛选、排序、计分选项和勾选配置。链接展示最新数据，版本变化时会提示。CSV 保留下载当时的展示行、配置 ID、必备能力、证据类型、全榜名次对应的代表配置和分数，以及以秒为单位的计时口径，展开的子行不重复导出。按延迟排序时，同一文件内按计时组分别列出。 |
 | [复算分数](https://duplex-atlas.github.io/zh/?example=qaudio#score-example) | 先选系列，再选受测配置。逐项查看表现分、实测背书和计入综合分的分值。点能力名能回查原始证据。横线表示缺项，实测为零显示 0，总分使用未舍入数值计算。[GPT-Live-1](https://duplex-atlas.github.io/zh/?example=gptlive-openmoss#score-example) 还列出单独归档的 IndicFDB 接口结果和 3 项仅供查阅的实验。 |
-| [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.14.1#leaderboard) | 勾选第一行，点「查找模型」选择另一行，点「对比」直达同报告实测、跨报告同指标或逐项行为。同一型号的两个配置共用一个标题，各自完整标出测试条件。可试试 [Grok Voice 3.0 在 Speko 的两次测试](https://duplex-atlas.github.io/zh/?versus=grok3-speko-tasks,grok3-speko-dec04#leaderboard)。分享链接保留受测配置、计分选项和当前证据视图。 |
+| [双模型对比](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&basis=mixed&repeats=latest&revision=2026.12.17.1#leaderboard) | 勾选第一行，点「查找模型」选择另一行，点「对比」直达同报告实测、跨报告同指标或逐项行为。同一型号的两个配置共用一个标题，各自完整标出测试条件。可试试 [Grok Voice 3.0 在 Speko 的两次测试](https://duplex-atlas.github.io/zh/?versus=grok3-speko-tasks,grok3-speko-dec04#leaderboard)。分享链接保留受测配置、计分选项和当前证据视图。 |
 | [核对可比条件](https://duplex-atlas.github.io/zh/?versus=gem31,rt21&vsView=joint&vsStatus=matched#leaderboard) | 点「协议匹配」仅看同一实验、同一指标且已核实可比条件的实测。其他结果旁会列出限制、条件差异或缺少的证据。可以只看计时或指定实验，点数值查原始结果，浏览器返回时恢复对比。 |
 | [仅实测](https://duplex-atlas.github.io/zh/?basis=measured#leaderboard) · [含推算的系列](https://duplex-atlas.github.io/zh/?coverage=estimated#leaderboard) | 区分实测表现、推算值、未知项和一次性实测背书。 |
 | [权重试算](https://duplex-atlas.github.io/zh/?weight=tools&factor=2&wView=switched#weight-simulator) · [可靠性](https://duplex-atlas.github.io/zh/#reliability) | 沿用当前计分依据和复测方式，每次调整一项权重，在全榜试算。可搜索系列或只看名次、代表配置变化的系列。点击名称查看原分、同一配置按新权重的分数和新代表配置的分数。「分享试算」保留试算条件和搜索词。试算不改变主榜。 |
 | [作者原表](https://duplex-atlas.github.io/zh/#published) · [研究记录](https://duplex-atlas.github.io/zh/#records) | 查找公开结果与研究条件。可复制单表链接，或在 GitHub 打开预填了表名、作者原文链接和数据版本的纠错草稿。由你检查后决定是否提交。请只提供公开资料。 |
-| [榜单动态](https://duplex-atlas.github.io/zh/#news) · [分数变化](https://duplex-atlas.github.io/zh/?change=score#news) · [完整变化表](reviews/2026.12.14.1-rank-changes.csv) | 搜索本次更新，分别查看新上榜、分数变化和仅名次变化的系列，点击模型名直达对应系列。 |
+| [榜单动态](https://duplex-atlas.github.io/zh/#news) · [分数变化](https://duplex-atlas.github.io/zh/?change=score#news) · [完整变化表](reviews/2026.12.17.1-rank-changes.csv) | 搜索本次更新，分别查看新上榜、分数变化和仅名次变化的系列，点击模型名直达对应系列。 |
 
 多选必备能力时先筛选配置，再从同系列中选出满足全部条件的最高分配置。例如本版 [Qwen3.5-Omni Realtime](https://duplex-atlas.github.io/zh/?series=q35FlashRealtime&needs=interrupt,tools#leaderboard) 的实测打断表现分来自 Flash，任务执行表现分来自 Plus，没有单一配置同时达标。按「Atlas 综合分」对当前展示的分数排序，按「名次」对系列全榜名次排序。无匹配结果时可预览只放宽一项条件的影响。
 
-同一发布系列在主表占一行。按未舍入综合分选出得分最高的合格配置，**整行数据都取自该配置**。36 个系列可展开查看其余配置。不同代际保留各自的名次。筛选后保留全榜名次，匹配条件的配置可能与全榜代表不同。只有模型资料、没有合格评测的版本不上榜。60 个系列有表现项输入（含实测零值），另有 [14 个系列只有实测背书](https://duplex-atlas.github.io/zh/?coverage=credit#leaderboard)。
+同一发布系列在主表占一行。按未舍入综合分选出得分最高的合格配置，**整行数据都取自该配置**。42 个系列可展开查看其余配置。不同代际保留各自的名次。筛选后保留全榜名次，匹配条件的配置可能与全榜代表不同。只有模型资料、没有合格评测的版本不上榜。67 个系列有表现项输入（含实测零值），另有 [12 个系列只有实测背书](https://duplex-atlas.github.io/zh/?coverage=credit#leaderboard)。
 
 当前前三是 **Gemini 3.1 Flash Live Preview**（35.0）、**MiniCPM-o 4.5**（32.4）和 **Qwen Audio 3.1 Realtime**（32.2）。总分反映现有公开评测能够支持的表现及覆盖面。未知项没有表现分，阅读名次时应同时查看各项测试条件和覆盖情况。
 
 **重复报告的处理会改变榜首。** 改用[独立报告等权平均](https://duplex-atlas.github.io/zh/?repeats=mean#leaderboard)后，MiniCPM 以 35.1 分排第一，Gemini 以 35.0 分排第二。[AdaptDuplex](https://arxiv.org/html/2609.29217v3#A5.T18) 与 [Realtime-Venus](https://arxiv.org/html/2609.13814v3#S7.T6) 对打断与抗误打断的实测有差异。关闭跨榜推算后，两种口径各自的前两名保持不变。
 
-## 12 月 14 日有什么变化
+## 12 月 17 日有什么变化
 
-**Familiar-1 首次上榜，排第 47。GPT-Live 1.1 从第 69 升至第 48。** 两者在 [Familiar 的语音问答](https://familiar.io/blog/introducing-familiar-1) 中都使用 750 秒作答时限，Big Bench Audio 正确率分别为 87.4% 和 78.9%。[查看同场结果](https://duplex-atlas.github.io/zh/?sourceTable=familiar-qa#published) 可对照 120 秒成绩及书面基线。两者的五项能力都有实测背书，只有语音推理符合表现计分条件。
+**新增 5 个上榜系列。** MOSS-Live-1.1 第 14，Higgs Realtime 1.5 第 20，Gemini Live Duplex 1 第 39，Gemini Live 1 第 44，LingX-Live-1 第 47。[Fish Audio](https://arxiv.org/html/2612.21921v1#S5.T4) 单测了 Gemini 4 Live 快速档。该档与高推理档分列，成为本版代表配置，系列从第 44 升至第 23。[Bridge-Duplex](https://arxiv.org/html/2612.23558v1#A3.T10) 补充了停顿与打断复测，PersonaPlex 从第 8 升至第 5。
 
-**Fish Audio Realtime1-Mini 并列第 71。** [Speko](https://speko.com/benchmarks/s2s/fish-audio-realtime-1-mini) 的任务确认与两项延迟分两天测量。Cekura 的 Fish Agent Platform 使用另外的语言后端，单列为托管系统。[Roark 的 17 个配置](https://duplex-atlas.github.io/zh/?sourceTable=roark-overlap#published) 保留打断与附和的合并判定和各自事件数。前 46 名不变，另有 25 个系列分数不变、名次后移两位。
+**任务分取哪一列？** [Artificial Analysis](https://artificialanalysis.ai/speech-to-speech/) 网页上 Agentic performance 列的 29 个非空值都与旧版字段一致。本版只从明确标注的 `tauVoiceV2.score` 读取 2.0 成绩，共 27 个配置有值。其中 26 个可匹配语音配置，[Salesforce 的轮流对话模型](https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini)只留原表。[原表并列展示两个字段](https://duplex-atlas.github.io/zh/?sourceTable=aa-speech#published)。单看这项纠正，6 个已有系列的分数发生变化。七项权重和缺项处理规则不变。
 
-[本版核查与限制](reviews/2026.12.14.1.md) · [全部名次变化](reviews/2026.12.14.1-rank-changes.csv) · [本轮新增渠道](reviews/sources-live.json)
+[本版核查与限制](reviews/2026.12.17.1.md) · [名次与代表配置变化](reviews/2026.12.17.1-rank-changes.csv) · [新增来源](reviews/sources-december.json) · [上版核查](reviews/2026.12.14.1.md)
 
 ### 12 月 12 日的计算规则更新
 
@@ -79,15 +79,15 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 
 打开[逐来源复核](https://duplex-atlas.github.io/zh/#source-check)，或选择 [Qwen Audio 3.1 Realtime](https://duplex-atlas.github.io/zh/?candidate=qaudio#source-check)、[GPT-Realtime-2.1](https://duplex-atlas.github.io/zh/?candidate=rt21#source-check)、[GPT-Live-1](https://duplex-atlas.github.io/zh/?candidate=gptlive#source-check)。每次移除一个系列在一份来源中的全部结果和已登记的转载，重选合格代表配置，与其他系列的原分比较。表内模拟结果不影响正式排名。
 
-本版按 74 个系列完成 400 次模拟。60 个有直接表现分的系列中，30 个当前代表的直接表现输入来自单一来源。即使允许切换配置，仍有 25 个系列在分别移除某一来源时会失去全部表现输入。另有 5 个系列在某次模拟中得分更高。不同论文可能来自同一团队，同一仓库也可能承载多方提交。来源数不等于独立复测次数，模拟结果无法判断是否有人故意夸大。
+本版按 79 个系列完成 436 次模拟。67 个有直接表现分的系列中，36 个当前代表的直接表现输入来自单一来源。即使允许切换配置，仍有 30 个系列在分别移除某一来源时会失去全部表现输入。另有 5 个系列在某次模拟中得分更高。不同论文可能来自同一团队，同一仓库也可能承载多方提交。来源数不等于独立复测次数，模拟结果无法判断是否有人故意夸大。
 
 项目将送测申请、公开证据和独立复测分开核查。提交材料请标明实际测评方、与模型团队的关系、版本、失败与超时、试验选取规则以及可复核的公开依据。争议结果应先核查来源，不能只凭申请获得背书或成为推算依据。[复核流程](research/protocol.md#review-provenance-and-high-impact-claims) · [复算脚本](scripts/audit-source-dependence.cjs) · [机器可读结果](atlas-source-audit.js)
 
-### 同日的上一版
+### 12 月 12 日的早期版本
 
 版本 2026.12.12.3 补入 53 张来源表、51 组评测。新增 Human-1、KAME、AURA、L3Voice-4B、Hydra 1.1、Fullplex 1 与 Amazon Nova 2.5 Sonic，Qwen3.5-Omni 的 Flash 和 Plus 档可在同一系列下展开。原有系列中有 53 个名次变化、16 个代表分数变化。[AdaptDuplex 表 18](https://arxiv.org/html/2609.29217v3#A5.T18) 该版中，MiniCPM-o 4.5 默认排第 5，按独立报告等权平均排第 3。DuplexOmni 升至第 28。[上版复核](reviews/2026.12.12.3.md) · [历次记录](reviews/)
 
-**跨榜推算是否可靠？** 仅 Lychee-FD 和 BayLing-Duplex 的上榜分数含估计。沿用上一版公式，在三份补录报告的九套配置中，八套预测的平均绝对误差为 10.50 个百分点，高于直接沿用来源值的 9.37。一套超出参照范围。连同原来 20 套配置，合并误差为 7.56 对 10.40。新增研究未改善参照池，因此本次保留原预测并提示风险。未来同条件实测仍待验证。[研究稿](research/validation-study.md) · [补录研究复核](research/replication-study.md) · [研究数据](research/releases/2026.12.14.1.json) · [规则与来源敏感性](research/releases/2026.12.14.1-sensitivity.json)
+**跨榜推算是否可靠？** 本轮 10 套配置中有 9 套可回测，1 套超出参照范围。推算、沿用合成停顿值、取训练集目标均值的平均绝对误差分别为 16.74、16.97、13.07 个百分点。合并 11 份研究的 37 套配置后，三者分别为 9.23、11.59、22.25。参照池维持原样。仅两条代表配置含推算，切换到仅实测时，Lychee-FD 从第 16 降至第 19，BayLing-Duplex 从并列第 42 降至第 49。[研究稿](research/validation-study.md) · [补录研究复核](research/replication-study.md) · [研究数据](research/releases/2026.12.17.1.json) · [规则与来源敏感性](research/releases/2026.12.17.1-sensitivity.json)
 
 ## Atlas 综合分涵盖什么
 
@@ -127,7 +127,7 @@ Sierra 在六语言 Tau Voice v2 评测中报告 GPT Live 1 中等推理档为 7
 总分带 **≈** 表示至少使用了一项估计。每行列出实测和推算项数，点开总分可看每项的权重、来源与公式。目标指标实测优先，用来推算它的来源成绩只作为一次依据。切换「仅实测」后，沿用全套固定权重重新计算分数和名次。[估计方法与回测](https://duplex-atlas.github.io/zh/#transfer-method)
 
 - **Lychee-FD 在 Candor 真实对话中的停顿抢话率。** 公开的合成语音抢话率为 10%。七个共同模型中，来源成绩最接近的三个换到 Candor 后，抢话率分别上升 7.2、9.7、10.2 个百分点。加上中位差得到 **19.7%**，越低越好。七次留一回测平均误差为 **6.61 个百分点**，最大为 21.6。直接沿用来源分数的平均误差为 7.49 个百分点。此估计假设 Lychee 使用 FDB 推荐的停顿评分器。[查看估计明细](https://duplex-atlas.github.io/zh/?axis=turn&measure=transferCandorFromSynthetic#leaderboard)
-- **BayLing-Duplex** 的合成停顿成功率为 72.2%，取补数得到 27.8% 的抢话率。预测的自然停顿抢话率为 **37.5%**。移除推算后，它由第 38 降至第 41，Lychee-FD 由第 15 降至第 18。[D2 表 1](https://arxiv.org/html/2610.17124v1#S4.T1)
+- **BayLing-Duplex** 的合成停顿成功率为 72.2%，取补数得到 27.8% 的抢话率。预测的自然停顿抢话率为 **37.5%**。移除推算后，它由并列第 42 降至第 49，Lychee-FD 由第 16 降至第 19。[D2 表 1](https://arxiv.org/html/2610.17124v1#S4.T1)
 - **Grok Voice 3.0 和 Gemini 3.8 Live 在 FDB v3 单步题上的通过率。** 两者的 Joi 单工具题均为 96.67%。共同模型 GPT-Realtime-1.5 在 Joi 上为 100%，在 FDB 单步题上为 75%，所以两者都估为 **约 72%**。目前只有一个参照，这两项预测仅作探索展示，主榜表现分均为零。[查看两项探索性估计](https://duplex-atlas.github.io/zh/?axis=tools&measure=transferFdbEasyFromJoiSingle#leaderboard)
 
 维护时在 `transferSpecs` 登记两套数据、具体指标、原表、模型版本和适用条件。网站根据原始观测生成估计，目标实测收录后会自动优先展示实测。[跨数据集计算代码](./atlas-transfer.js)
@@ -154,7 +154,7 @@ OpenAI 报告中 GPT-Live-1 搭配 Terra 低推理档，实测 **87%**。其 Int
 
 **FDB 是 Full-Duplex-Bench 的缩写**，指全双工语音评测基准。v1.5 测重叠语音，v3 测口头工具任务。Duplex Atlas 使用这两项评测的公开结果，自行定义三项综合分的公式和权重。[FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [查看公式与算例](https://duplex-atlas.github.io/zh/#fdb-method)
 
-模型库含 112 个具名模型资料和 26 个研究或人类基线。4 个模型版本具备配套的 FDB 三项综合分。
+模型库含 132 个具名模型资料和 26 个研究或人类基线。4 个模型版本具备配套的 FDB 三项综合分。
 
 FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通过率 Pass@1 的等权平均。抗误打断率取附和、旁人交谈、背景人声三项继续率的等权平均。五个输入百分比须来自同一模型版本，并在同一报告系列的 FDB v1.5 与 v3 实验中匹配。例如，Qwen-Audio-3.1-Realtime 的综合分为 `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3`，保留一位小数后为 77.3。[重叠语音原表](https://arxiv.org/html/2609.25176v1#S6.T10) · [工具任务原表](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -170,7 +170,7 @@ FDB 综合分取真实打断应答率、抗误打断率和工具任务严格通�
 
 ## 话轮预测组件与语音网关回放
 
-TurnBench v2 在留出对话上比较独立检测器。双方静音 0.2 秒时，VAP 区分换人和续说的 AUC 为 0.822，语音活动基线为 0.718。双方重叠发声 0.2 秒时，WavLM Large Anchor 区分打断和附和的 AUC 最高，为 0.812。这两个时点都是评测器读取预测的时刻。12 月 3 日的审计发现，旧版允许检测器等对方已经开口再报出换人。[换人／续说表](https://duplex-atlas.github.io/zh/?sourceTable=turnbench-v2-eot#published) · [打断／附和表](https://duplex-atlas.github.io/zh/?sourceTable=turnbench-v2-int#published) · [评分审计](https://arxiv.org/html/2612.05869v1)
+TurnBench v2 按测试集 AUC 比较 17 个检测器。VAP-2 两项领先，双方静音 0.2 秒时区分换人和续说的 AUC 为 0.903，双方重叠发声 0.2 秒时区分打断和附和的 AUC 为 0.877。0.2 秒是评测读取预测的时点。整机停声耗时另测，组件不参与整机综合排名。[换人／续说表](https://duplex-atlas.github.io/zh/?sourceTable=turnbench-v2-eot#published) · [打断／附和表](https://duplex-atlas.github.io/zh/?sourceTable=turnbench-v2-int#published) · [评分审计](https://arxiv.org/html/2612.05869v1)
 
 Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任务网关。回放时，原回答何时停播、委派的任务如何结束、哪一版结果真正播出，各自都有对应的测量依据。[回放方法与两份接入说明](https://duplex-atlas.github.io/zh/#gateway-method)
 
@@ -186,7 +186,7 @@ Qwen Audio Agent 2.2.0 文档说明 Qwen Audio 3.1 Live 和 GPT-Live 1 共用任
 
 ## 数据与维护
 
-版本 `2026.12.14.1` 整理了 85 个场景协议族、230 组评测的 6,202 个数值。363 张来源表与场景数据有重叠。每周一和周四核查论文修订、官网、参赛提交、模型卡和项目更新。[维护流程](research/protocol.md) 说明如何发现遗漏、接入新模型和评测、验证推算、保存预测、发布和核对线上结果。[渠道登记](reviews/) · [新增来源](reviews/sources-live.json) · [推算取舍](research/candidate-decisions.json) · [候选筛查](research/releases/2026.12.14.1-screen.json)
+版本 `2026.12.17.1` 整理了 91 个场景协议族、246 组评测的 6,757 个数值。455 张来源表与场景数据有重叠。每周一和周四核查论文修订、官网、参赛提交、模型卡和项目更新。[维护流程](research/protocol.md) 说明如何发现遗漏、接入新模型和评测、验证推算、保存预测、发布和核对线上结果。[渠道登记](reviews/) · [新增来源](reviews/sources-december.json) · [推算取舍](research/candidate-decisions.json) · [候选筛查](research/releases/2026.12.17.1-screen.json)
 
 只读核查使用 Node.js 24，浏览器检查另需 Chrome 或 Edge。去掉第一条命令的 `--browser` 可只做数值和发布文件检查。
 

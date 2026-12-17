@@ -89,6 +89,10 @@ For a nearest-neighbor estimate, restrict the already held-out model and provide
 
 ## Release decisions and later targets
 
+Keep original paired rows separate from quoted controls. For [Fish ATD](https://arxiv.org/html/2612.21921v1#S5.T5) use the local cascade and four new API trials. For [Bridge-Duplex](https://arxiv.org/html/2612.23558v1#A3.T10) identify the five reference checkpoints by name, including the unspecified KAME setup only as a study condition. Check Synthetic and Candor column order independently for each paper. Report out-of-support abstentions and compare each new batch to both baselines using the same study weighting. The December 17 batch failed to beat the training mean. Keep the estimator frozen pending review.
+
+Never use the AA 1.0 summary as a proxy for an absent 2.0 cell. A shared model identifier does not reconcile the new caller, the item frame or the success checks. When a dashboard and a launch report disagree, retain both original fields, hold the disputed observation and seek a dated rerun before attempting calibration.
+
 The [active decision register](../../../../research/candidate-decisions.json) covers every missing target for each bridge's source observations. Record the exact raw value before complementation or direction reversal. The source citation must identify the observed cell. A passing prediction for a chunk-size sweep stays in research. A superseded decision leaves the active register only after the direct observation and dated release have preserved the provenance.
 
 The 2026.12.12.2 review used 20 external settings from six study groups and six lineages. It obtained 6.10 percentage points of study-balanced MAE against 10.91 for copying and 23.78 for the training target mean. Adding each external study in turn improved none of the six comparisons. Keep the pool frozen. For a new dataset, measure the incremental value on other held-out studies before changing the pool. Report support and loss on the intersection, including cases where the new study adds no distinct lineages. [Experiments and limitations](../../../../research/validation-study.md)

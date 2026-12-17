@@ -5,7 +5,29 @@ Public research supplement · Atlas `2026.12.12.3` · 12 December 2026
 
 [Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.12.3-sensitivity.json) · [Admission records](replications.json)
 
-### 中文摘要
+## December 17 replication update
+
+We tested the frozen rule on ten more paired configurations. Nine fall within the training range after removing the target lineage. For the Moshika checkpoint (reported as Moshi), the synthetic rate was 100% and the remaining anchors spanned 0–64.2%. We withheld that prediction. The table reports mean absolute errors in percentage points. Each study has equal weight, then each lineage within that study.
+
+| Evaluation set | Supported / attempted | Estimate | Copy synthetic | Training target mean |
+| --- | ---: | ---: | ---: | ---: |
+| [Fish ATD, Table 5](https://arxiv.org/html/2612.21921v1#S5.T5) | 5 / 5 | 6.54 | 10.20 | 20.74 |
+| [Bridge-Duplex, Table 10](https://arxiv.org/html/2612.23558v1#A3.T10) | 4 / 5 | 26.93 | 23.73 | 5.41 |
+| December 17 additions | 9 / 10 | 16.74 | 16.97 | 13.07 |
+| All five follow-up papers | 17 / 19 | 12.99 | 12.41 | 20.41 |
+| Original and follow-up studies | 37 / 39 | 9.23 | 11.59 | 22.25 |
+
+The two new studies point in different directions. For example, the frozen rule predicts 67.1% on real pauses for Bridge-Duplex’s KAME setting, which measured 26.3%. The 40.8-point error is specific to that deployment. Applying the reported result to other KAME backends would hide the discrepancy.
+
+Adding Fish as calibration data raised error from 9.50 to 9.70 on 32 common tests. Adding Bridge-Duplex raised it from 7.46 to 9.73 on 33 common tests. Neither addition improved coverage. The new batch fails against the training mean and all five follow-up studies together fail against copying. Keep the seven original references frozen and the warning visible. No new prediction was admitted.
+
+In the December 17 [ranking](releases/2026.12.17.1.json), switching from mixed to measured-only changes 13 ranks. Lychee-FD moves from #16 (22.82) to #19 (20.64), and BayLing-Duplex from joint #42 (8.31) to #49 (6.62). The other 11 shifts reflect those changes. [Reproducible batch, studies and candidate additions](releases/2026.12.17.1-sensitivity.json) · [Measured-only view](https://duplex-atlas.github.io/?basis=measured#leaderboard)
+
+**12 月 17 日复核。** 本轮新增 10 组同配置实测。Moshika（论文标作 Moshi）超出参照范围，另外 9 组按研究等权回测。Fish ATD 上推算优于两个对照，Bridge-Duplex 上劣于两个对照。两份报告合计平均绝对误差为 16.74 个百分点，直接沿用合成结果为 16.97，使用训练集目标均值为 13.07。两个新增来源分别加入参照池都会拉高其余样本的误差，本版不扩充参照。主榜仅 Lychee-FD 与 BayLing-Duplex 两条代表配置含推算，切换到仅实测后分别从第 16 到第 19、并列第 42 到第 49。
+
+The remaining sections document the original December 12 experiment, including the ranking at that cutoff.
+
+### 12 月 12 日研究摘要
 
 本研究检验一个具体问题。已知同一设置在合成停顿上的抢话率，能否预测它在真实对话停顿中的抢话率？沿用上一版的七个参照和原公式，补录三篇研究、九套配置。每次排除与待测系统同谱系的参照。八套配置在支持范围内，一套拒绝外推。按论文等权，再按论文内谱系等权，推算平均绝对误差为 10.50 个百分点，直接沿用合成值为 9.37。两者在合并的九组来源上分别为 7.56 和 10.40。只看原验证集未见过的模型，五套可推算配置的误差为 11.925 和 13.175。再排除已知谱系，仅剩一个样本。新论文数量无法代表新模型家族数量。
 

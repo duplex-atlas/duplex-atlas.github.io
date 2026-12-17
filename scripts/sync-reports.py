@@ -5,6 +5,7 @@ The default action compares source observations with the public dataset.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import gzip
 import json
 import re
 import subprocess
@@ -1159,7 +1160,7 @@ def additional_benchmarks(cache):
 
 # Sierra publishes the task scores and the interaction outcomes in the same
 # submission. Import only numeric results and explicit evaluation identifiers.
-SIERRA_REVISION = "d92229001ad574251e4696545abcae1e74c3edaf"
+SIERRA_REVISION = "c93a1616fa14a7a9fb1a4ff61bb426ba116b4199"
 SIERRA_FOLDER = "web/leaderboard/public/submissions/"
 SIERRA_WEB = "https://github.com/sierra-research/tau2-bench/tree/" + SIERRA_REVISION + "/" + SIERRA_FOLDER
 SIERRA_RAW = "https://raw.githubusercontent.com/sierra-research/tau2-bench/" + SIERRA_REVISION + "/" + SIERRA_FOLDER
@@ -1181,9 +1182,13 @@ def fetch_sierra(cache):
         name = key or "manifest"
         try:
             with urlopen(Request(url, headers={"User-Agent": "Duplex Atlas review"}), timeout=40) as r:
-                raw = r.read(4000001)
+                if r.headers.get("Content-Encoding", "").lower() == "gzip":
+                    with gzip.GzipFile(fileobj=r) as stream:
+                        raw = stream.read(4000001)
+                else:
+                    raw = r.read(4000001)
         except OSError:
-            raw = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
+            raw = subprocess.check_output(["curl", "--compressed", "--fail", "--silent", "--show-error", "--location",
                                            "--proto", "=https", "--retry", "3", "--retry-all-errors", "--max-time", "40", url])
         if len(raw) > 4000000 or not isinstance(json.loads(raw), dict):
             raise ValueError("Unexpected submission format")

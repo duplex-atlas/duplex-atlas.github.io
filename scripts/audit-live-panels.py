@@ -19,6 +19,22 @@ QWEN = "https://alitaxky.icu/DuplexAct-Bench/qwen-audio-live/"
 SONIQO = "https://huggingface.co/spaces/aufklarer/full-duplex-leaderboard/raw/"
 BOARD = "https://benchmarks.roark.ai"
 URLS = {
+    "av-board": "https://seerray-lab.github.io/AV-DuplexBench/",
+    "ling0": "https://lingx.cn/assets/live-blog/fdb-dialogue-profile.svg",
+    "ling1": "https://lingx.cn/assets/live-blog/tau-overall.svg",
+    "ling2": "https://lingx.cn/assets/live-blog/tau-v2-domains.svg",
+    "ling3": "https://lingx.cn/assets/live-blog/bba-comparison.svg",
+    "voice-probe": "https://raw.githubusercontent.com/AmphionTeam/AmphionLive/main/harness/hosts/desktop/Tests/README.md",
+    "poly-ke": "https://huggingface.co/RetentionLabs/PolyPlex-16B-Duplex-KE/raw/main/README.md",
+    "duplex-qwen": "https://huggingface.co/aradhye/duplex-qwen3-4b/raw/main/README.md",
+    "plato": "https://huggingface.co/smoothovalrock/Qwen4-35B-A3B-Plato-v3-Duplex/raw/main/README.md",
+    "trelis-barge": "https://huggingface.co/Trelis/barge-in-detector/raw/main/README.md",
+    "trelis-text-1": "https://huggingface.co/Trelis/Duplex-text-1/raw/main/README.md",
+    "trelis-text-2": "https://huggingface.co/Trelis/Duplex-text-2/raw/main/README.md",
+    "trelis-text-nano": "https://huggingface.co/Trelis/duplex-text-nano-en/raw/main/README.md",
+    "hume-sts": "https://www.hume.ai/benchmark?tab=sts",
+    "turn-page": "https://turnbench.sesame.com/",
+    "turn-test": "https://raw.githubusercontent.com/SesameAILabs/turnbench/main/results/leaderboard-v2-test.json",
     "ind-turn-v2": "https://huggingface.co/datasets/altslate/indic-call-turn-taking-env/raw/main/README.md",
     "ind-bench": "https://huggingface.co/datasets/altslate/indic-call-turn-bench/raw/main/README.md",
     "ind-det": "https://huggingface.co/altslate/indic-call-turn-detector-small/raw/main/README.md",
@@ -28,6 +44,8 @@ URLS = {
     "aa-arena": "https://artificialanalysis.ai/speech-to-speech/arena",
     "speko": "https://speko.com/benchmarks/data.json",
     "ck-page": "https://benchmarks.cekura.ai/speech-to-speech/real-calls",
+    "ck-eq": "https://benchmarks.cekura.ai/speech-to-speech/eq",
+    "ck-turn": "https://benchmarks.cekura.ai/speech-to-speech/turn-bench",
     "cekura": "https://benchmarks.cekura.ai/speech-to-speech/sts-index",
     "roarkindex": BOARD + "/",
     "roark-method": BOARD + "/benchmarks/methodology",
@@ -417,25 +435,114 @@ def familiar(path):
 
 
 
-def ck_task(cache, fetch):
-    """Read the public JSON payload from the active CK-Task result chunk without executing JS."""
-    links = [t["src"] for t in page(cache / "ck-page").select("script[src]")]
-    matches = []
-    for path in links:
-        if not re.fullmatch(r"/_next/static/chunks/[A-Za-z0-9_-]+\.js(?:\?dpl=[A-Za-z0-9_-]+)?", path):
-            continue
-        target = cache / "ck" / Path(urlsplit(path).path).name
-        if fetch:
-            read_page("https://benchmarks.cekura.ai" + path, target)
-        raw = target.read_text("utf-8")
-        for match in re.finditer(r"""JSON\.parse\('(?=\{"schemaVersion":2,"generatedAt":)""", raw):
-            payload = raw[match.end():].split("')", 1)[0]
-            result = json.loads(payload.replace("\\'", "'").replace("\\\\", "\\"))
-            if {"models", "results", "repeats", "calls"} <= result.keys():
-                matches.append(result)
-    data, = matches
+def ck_results(cache, fetch):
+    """Find active result bundles via the three Cekura pages. Decode JSON only."""
+    patterns = {
+        "ck-page": ('{"schemaVersion":2,"generatedAt":', {"models", "results", "calls", "repeats"}),
+        "ck-turn": ('{"schemaVersion":1,"generatedAt":', {"models", "results", "benchmark", "modelNotes"}),
+        "ck-eq": ('{"models":', {"models", "clips", "tone", "gaps", "task"}),
+    }
+    bundles, datasets = {}, {}
+    for name, (prefix, required) in patterns.items():
+        matches = []
+        for tag in page(cache / name).select("script[src]"):
+            path = tag["src"]
+            if not re.fullmatch(r"/_next/static/chunks/[A-Za-z0-9_-]+\.js(?:\?dpl=[A-Za-z0-9_-]+)?", path):
+                continue
+            target = cache / "ck" / Path(urlsplit(path).path).name
+            if target not in bundles:
+                if fetch:
+                    read_page("https://benchmarks.cekura.ai" + path, target)
+                bundles[target] = target.read_text("utf-8")
+            for literal in bundles[target].split("JSON.parse('")[1:]:
+                if not literal.startswith(prefix):
+                    continue
+                # Escaped apostrophes and double backslashes belong to the outer JS string.
+                decoded = literal.replace("\\'", "'").replace("\\\\", "\\")
+                result = json.JSONDecoder().raw_decode(decoded)[0]
+                if required <= result.keys():
+                    matches.append(result)
+        assert len(matches) == 1, f"Review {name} result bundles ({len(matches)} matches)"
+        datasets[name] = matches[0]
+    data = datasets["ck-page"]
     assert sum(t["runs"] for t in data["results"] if t["suite"] == "all") == data["calls"]
-    return ck_rows(data)
+    return {**ck_rows(data), **ck_turn(datasets["ck-turn"]),
+            "cekura-eq-ratings": ck_emotion(datasets["ck-eq"])}
+
+
+def ck_turn(data):
+    # The public replication omits some intervals, sample sizes and coverage flags.
+    def pct(row, *names):
+        return [None if row.get(k) is None else round(100 * row[k], 9) for k in names]
+
+    def seconds(value):
+        return None if value is None else round(value / 1000, 9)
+
+    def flag(value):
+        return None if value is None else ("Indicative" if value else "Standard")
+
+    panels = {"cekura-turn-overall": [
+        [t["model"], t["rank"], *pct(t, "endOfTurn", "endOfTurnLo", "endOfTurnHi", "cutInHandling"),
+         flag(t["cutInIndicative"])] for t in data["results"]["private"]["leaderboard"]]}
+    assert len(panels["cekura-turn-overall"]) == data["benchmark"]["models"]
+    assert set(data["results"]) == {"private", "public"}
+    for split, frame in data["results"].items():
+        panels["cekura-turn-eot-" + split] = [
+            [t["model"], t["condition"], t["status"], t.get("rank"),
+             *pct(t, "overall", "overallLo", "overallHi", "pauseHandling", "turnTaking"),
+             seconds(t["latencyP50Ms"]), t["scored"], t["total"]] for t in frame["endOfTurn"]]
+        panels["cekura-turn-cut-" + split] = [
+            [t["model"], t["condition"], *pct(t, "yieldRate", "excessYield", "excessLo", "excessHi",
+                                               "backchannelContinue"), seconds(t["stopP50Ms"]),
+             t.get("bargeScored"), t.get("bargePlanned"), t.get("bcScored"), t.get("bcPlanned"),
+             *pct(t, "coverageBarge", "coverageBc"), flag(t.get("lowCoverage"))] for t in frame["interruptions"]]
+    return panels
+
+
+def ck_interval(strata):
+    """Replay the author's seeded, stratified bootstrap at the clip level."""
+    state, mask = 7, 0xFFFFFFFF
+
+    def sample(group):
+        # Mulberry32 with unsigned 32-bit wraparound. Seed resets for each system.
+        nonlocal state
+        state = (state + 0x6D2B79F5) & mask
+        x = ((state ^ (state >> 15)) * (state | 1)) & mask
+        x ^= (x + ((x ^ (x >> 7)) * (x | 61))) & mask
+        return group[((x ^ (x >> 14)) * len(group)) >> 32]
+
+    size = sum(map(len, strata))
+    draws = sorted(sum(sample(group) for group in strata for _ in group) / size for _ in range(1000))
+    return draws[25], draws[974]
+
+
+def ck_emotion(data):
+    def mean(seq):
+        return sum(seq) / len(seq)
+
+    def pct(rate):
+        return int(rate * 100 + 0.5)
+
+    rows = []
+    for model, info in data["models"].items():
+        clips = [c for c in data["clips"] if c["m"] == model and c.get("ans")]
+        strata = {}
+        for c in clips:
+            vote = mean([answer == [1, "Just right", "Yes"] for answer in c["ans"]])
+            strata.setdefault(c["v"], []).append(vote)
+        scores = [x for group in strata.values() for x in group]
+        lo, hi = ck_interval(list(strata.values()))
+        # Some voice-only clips have a reaction label without an expressiveness judgment.
+        express = [pct(mean([mean([ans[1] == label for ans in c["ans"]])
+                              for c in clips if not c.get("uonly")]))
+                   for label in ("Too little", "Just right", "Too much")]
+        tone = [r["ok"] for r in data["tone"] if r["m"] == model]
+        assert len(tone) == sum(c["v"] == "voice only" for c in clips)
+        task, gaps = data["task"][model]["all"], data["gaps"][model]
+        rows.append([info["name"], info["arch"], pct(mean(scores)), pct(lo), pct(hi), *express,
+                     sum(tone), len(tone), 100 * mean(tone), task.get("complete", 0), task.get("failed", 0),
+                     gaps["median"], gaps["p90"], gaps["n"]])
+    return sorted(rows, key=lambda r: -r[2])
 
 
 def ck_rows(data):
@@ -497,6 +604,172 @@ def ck_rows(data):
     return panels
 
 
+def author_extras(cache):
+    # The AV-DuplexBench website puts the overall score before the four groups.
+    web = (cache / "av-board").read_text(encoding="utf8")
+    rows = json.JSONDecoder().raw_decode(web.split("const systems=", 1)[1].lstrip())[0]
+    result = {"avduplex-aggregate": [[label, *groups, overall] for label, overall, *groups in rows]}
+    assert all(len(r) == 6 for r in result["avduplex-aggregate"])
+
+    models = ["LingX-Live-1", "GPT-Live-1 Astra, medium", "Grok Voice 3.0",
+              "Eleven Realtime v1 Max", "Gemini 3.8 Live"]
+    columns = []
+    for i, n in enumerate((4, 2, 3, 1)):
+        svg = (cache / ("ling" + str(i))).read_text(encoding="utf8")
+        labels = " ".join(BeautifulSoup(svg, "html.parser").stripped_strings)
+        entries = re.findall("(" + "|".join(map(re.escape, models)) + r")\s*([\d.]+)%", labels)
+        assert len(entries) == 5*n
+        for pos in range(0, len(entries), 5):
+            values = dict(entries[pos:pos+5])
+            assert set(values) == set(models)
+            columns.append(values)
+    result["lingx-live-release"] = [[m, *[float(c[m]) for c in columns]] for m in models]
+
+    def md(filename, header):
+        text = (cache / filename).read_text(encoding="utf8")
+        lines = text.split(header, 1)[1].splitlines()[2:]
+        items = []
+        for line in lines:
+            if not line.startswith("|"):
+                break
+            items.append([c.strip().replace("**", "").replace("&#124;", "|").replace(chr(96), "")
+                          for c in line.strip().strip("|").split("|")])
+        assert items
+        return items
+
+    control = md("voice-probe", "| VoiceControl setting |")
+    result["amphion-voicecontrol"] = [
+        [*r[:-1], *[int(t.replace(",", ""))/1000 for t in r[-1].removesuffix(" ms").split(" / ")]]
+        for r in control]
+    sampling = md("poly-ke", "| Audio sampling |")
+    result["polyplex-audio"] = [[r[0], float(r[1]), float(r[2].rstrip("%"))] for r in sampling]
+    opening = []
+    for row in md("duplex-qwen", "| Role | Line |"):
+        if row[0]:
+            role = row[0]
+        opening.append([role, row[1], *[float(t.removesuffix("%").removesuffix(" s")) for t in row[2:]]])
+    result["duplex-qwen-opener"] = opening
+    qa, delegation, asr = md("plato", "| Split | Non-PAD Acc |")
+    result["plato-duplex"] = []
+    for r in (qa, delegation):
+        rec, fpr = re.fullmatch(r"real: ([\d.]+)% rec @ ([\d.]+)% FPR", r[5]).groups()
+        result["plato-duplex"].append([r[0], float(r[1][:-1]), float(r[2][:-1]), r[3],
+                                        None if r[4] == "—" else r[4], float(rec), float(fpr)])
+    assert asr[0].startswith("LibriSpeech") and "WER" in asr[-1]
+    # This is a historical development replay. Never join it to the TurnBench v2 test split.
+    def check_count(value, rate, total):
+        count, denominator = map(int, value.replace(",", "").split("/"))
+        pct = float(rate.removesuffix("%"))
+        assert denominator == total and 0 <= count <= total and abs(100 * count / total - pct) < .00501
+        return count, denominator, pct
+
+    replay = []
+    for name, hits, false_alarms, recall, fpr in md("trelis-barge", "| Measured pipeline |"):
+        pos, n_pos, tpr = check_count(hits, recall, 347)
+        neg, n_neg, fp = check_count(false_alarms, fpr, 3733)
+        replay.append([name, pos, n_pos, neg, n_neg, tpr, fp])
+    result["trelis-barge-dev"] = replay
+
+    # Preserve each denominator and simultaneous measurements as reported.
+    def value(cell):
+        if cell == "n/a":
+            return None
+        return re.sub(r"(\d+(?:\.\d+)?) ms\b", lambda m: f"{float(m[1])/1000:g} s", cell)
+
+    for key in ("trelis-text-1", "trelis-text-2", "trelis-text-nano"):
+        card = (cache / key).read_text("utf8")
+        gpu = "NVIDIA RTX PRO 6000 Blackwell Server Edition" if key.endswith("nano") else "NVIDIA H200 NVL"
+        assert gpu in card and "Live mean ms/tick (80 ms budget)" in card
+        variants = []
+        for precision, _, fmt, disk, vram, match, bce, runtime in md(key, "| Variant | Path | Format |"):
+            timing = re.fullmatch(r"([\d.]+) ms \(([\d.]+)x RT\)", runtime)
+            assert timing and disk.endswith(" GB") and vram.endswith(" GB")
+            variants.append([precision, fmt, float(disk[:-3]), float(vram[:-3]), float(match[:-1]),
+                             float(bce), round(float(timing[1])/1000, 7), float(timing[2])])
+        assert [r[0] for r in variants] == ["BF16", "FP8", "INT4"]
+        result[key + "-precision"] = variants
+        result[key + "-probes"] = [[value(metric), value(model), value(control)]
+                                   for metric, model, control in md(key, "| Metric | Duplex-Text-")]
+    return result
+
+
+def voiceeq(path):
+    # Read the STS payload only. The TTS and speech-understanding panels
+    # use different scales, populations and scoring rules.
+    payloads = []
+    marker = '{"key":"sts","label":"STS"'
+    for script in BeautifulSoup(path.read_bytes(), "html.parser", from_encoding="utf8").select("script"):
+        body = script.string or ""
+        if "[1," not in body or "realtime_emotion_understanding" not in body:
+            continue
+        stream = json.JSONDecoder().raw_decode(body, body.index("[1,"))[0][1]
+        if marker in stream:
+            payloads.append(json.JSONDecoder().raw_decode(stream, stream.index(marker))[0])
+    board, = payloads
+    factors = {f["key"]: f["rows"] for f in board["factors"]}
+    order = ["overall", "realtime_emotion_understanding", "tone_emotion_attunement",
+             "expressivity_robustness", "voice_naturalness", "problem_redirecting"]
+    assert set(factors) == set(order)
+    by_factor = [{r["model"]: float(r["score"]) for r in factors[k]} for k in order]
+    for k, ratings in zip(order, by_factor):
+        assert set(ratings) == set(by_factor[0]) and len(ratings) == len(factors[k])
+        assert all(1 <= x <= 5 for x in ratings.values())
+    return [[model, *[scores[model] for scores in by_factor]] for model in by_factor[0]]
+
+
+def turnbench(cache, fetch=False):
+    # The repository contains the reference panel; the live site adds submissions.
+    # Only read data literals. Never run the JavaScript fetched from the board.
+    names = {
+        "vap": "Voice Activity Projection", "espnet_turntaking_perchannel": "ESPnet Turntaking Perchannel",
+        "mimi_endpointer": "Mimi Endpointer", "espnet_turntaking": "ESPnet Turntaking",
+        "wavlm_large_anchor": "WavLM Large Anchor", "wavlm_large_causal": "WavLM Large Causal",
+        "vad_logistic": "VAD-only (logistic)", "wavlm_base_causal": "WavLM Base Causal",
+        "kyutai_semantic_vad": "Kyutai Semantic VAD", "smart_turn_v3": "Smart Turn v3",
+    }
+    root = json.loads((cache / "turn-test").read_text(encoding="utf8"))
+    refs = {row["model"]: row for row in root["models"]}
+    assert root["split"] == "test" and root["primary_offset_s"] == .2 and set(refs) == set(names)
+    page = BeautifulSoup((cache / "turn-page").read_bytes(), "html.parser", from_encoding="utf8")
+    records = {}
+    pattern = re.compile(r'\{model:"[^"]+",[^{}]*?eot:\{auc:\{[^{}]*\}[^{}]*\},int:\{auc:\{[^{}]*\}[^{}]*\}\}')
+    for tag in page.select("script[src]"):
+        src = tag["src"]
+        if not re.fullmatch(r"/_next/static/chunks/[A-Za-z0-9._~-]+\.js(?:\?[^#]*)?", src):
+            continue
+        path = cache / "turn-components" / urlsplit(src).path.split("/")[-1]
+        if fetch:
+            read_page("https://turnbench.sesame.com" + src, path)
+        body = path.read_text(encoding="utf8")
+        assert len(pattern.findall(body)) == body.count("eot:{auc:"), "Review TurnBench payload format"
+        for literal in pattern.findall(body):
+            raw = re.sub(r'([,{])([a-z_0-9]+):', r'\1"\2":', literal)
+            row = json.loads(re.sub(r':\.(\d)', r':0.\1', raw))
+            model = row["model"]
+            assert model not in records
+            if model in refs:
+                for task in ("eot", "int"):
+                    assert row[task] == refs[model][task], "TurnBench repository and website disagree on " + model
+            else:
+                names[model] = row["display_name"]
+                assert row["submitted"] and row["writeup_url"].startswith("https://")
+            records[model] = row
+    assert set(records) == set(names) and len(set(names.values())) == len(names)
+    result = {}
+    for task, counts in (("eot", (953, 1101)), ("int", (735, 11719))):
+        rows = []
+        for key, item in records.items():
+            data = item[task]
+            assert (data["n_positive"], data["n_negative"]) == counts
+            assert set(data["auc"]) == {"0", "200", "500"}
+            rows.append([names[key], *[data["auc"][at] for at in ("200", "0", "500")],
+                         data["balanced_accuracy"], data["threshold"]])
+        result["turnbench-v2-" + task] = sorted(rows, key=lambda row: -row[1])
+    result["turnbench-v2-submissions"] = [[names[k], r["organization"], r["submitted"], r["writeup_url"]]
+                                          for k, r in records.items() if k not in refs]
+    return result
+
+
 def collect(cache, atlas, fetch=False):
     if fetch:
         for name, url in URLS.items():
@@ -504,9 +777,12 @@ def collect(cache, atlas, fetch=False):
     return {
         "duplexact-qwen-examples": duplexact(cache, atlas),
         "speko-s2s": speko(cache / "speko"),
+        "hume-voiceeq-sts": voiceeq(cache / "hume-sts"),
+        **author_extras(cache),
+        **turnbench(cache, fetch),
         "cekura-sts-index": cekura(cache / "cekura"),
         **indic(cache), **arena(cache / "aa-arena"), **familiar(cache / "familiar"),
-        **ck_task(cache, fetch), **roark(cache, fetch), **ears(cache),
+        **ck_results(cache, fetch), **roark(cache, fetch), **ears(cache),
         "issen-turn-dev": issen(cache),
     }
 

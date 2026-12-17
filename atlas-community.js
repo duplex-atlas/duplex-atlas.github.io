@@ -193,6 +193,18 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
         t("On the additions the estimated error was "+number(a.prediction)+" points. The copy baseline had "+number(a.copy)+" points of error.",
           "补录样本上的推算误差为 "+number(a.prediction)+" 个百分点，直接沿用原值的误差为 "+number(a.copy)+" 个百分点。"));
       status.className="evidence-notice";
+      const batch=r.latest;
+      if(r.perBatch.length>1 && batch?.n && !batch.beatsBoth){
+        const comparison=batch.trainingMean<=batch.copy
+          ? t("the training mean","训练集目标均值")
+          : t("copying the synthetic rate","直接沿用合成停顿值");
+        const baseline=number(Math.min(batch.trainingMean,batch.copy));
+        status.append(" ",node("strong",t("Latest check · ","最近一轮复核 · ")+batch.revision+" "),
+          t("The rule covered "+batch.n+" of "+batch.attempted+" cases. Its mean absolute error was "+number(batch.prediction)+
+            " points, versus "+baseline+" for "+comparison+".",
+            "共 "+batch.attempted+" 组，可推算 "+batch.n+" 组。推算平均绝对误差为 "+number(batch.prediction)+
+            " 个百分点，"+comparison+"的误差为 "+baseline+" 个百分点。"));
+      }
       const columns=[t("Study set","研究范围"),t("Tests","配置"),t("Estimate","推算"),t("Copy","沿用原值"),t("Mean","训练均值")];
       const describe=(label,s)=>[label,s.n,number(s.prediction),number(s.copy),number(s.trainingMean)];
       check.append(status,dataGrid(columns,[
@@ -203,7 +215,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       ],t("Mean absolute error in percentage points · lower is better","平均绝对误差，单位为百分点，越低越好")));
       const detail=node("details");
       detail.className="method-fits";
-      const papers={"arxiv:2609.29217":"AdaptDuplex","arxiv:2610.12214":"DiffuPlex · Listen & Speak","arxiv:2610.12201":"SteerablePlex"};
+      const papers={"arxiv:2609.29217":"AdaptDuplex","arxiv:2610.12214":"DiffuPlex · Listen & Speak","arxiv:2610.12201":"SteerablePlex",
+        "arxiv:2612.21921":"Fish ATD","arxiv:2612.23558":"Bridge-Duplex"};
       detail.append(node("summary",t("Inspect each new study and the uncertainty","查看每篇论文及误差的不确定性")),
         dataGrid(columns,r.perStudy.map(x=>describe(link(papers[x.study]||x.study,x.url),x)),t("New papers · percentage points","新增论文 · 百分点")));
       if(r.freshCI&&a.studies>1){
