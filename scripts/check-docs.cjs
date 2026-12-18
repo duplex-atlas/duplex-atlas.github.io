@@ -35,7 +35,15 @@ for(const file of docs){
       if(!location.startsWith("https://duplex-atlas.github.io/"))continue;
       const target=new URL(location);
       const page=target.pathname==="/zh/"?"zh/index.html":"index.html";
-      if(fragment)assert.ok(read(page).includes('id="'+fragment+'"'),file+" invalid site fragment "+fragment);
+      if(fragment==="replication-results"){
+        // The replication section is rendered only when follow-up tests exist.
+        assert.ok(read(page).includes("atlas-community.js") && read(page).includes('id="reliability"'));
+        assert.ok(read("atlas-community.js").includes('check.id="replication-results"') &&
+          read("atlas.js").includes('"replication-results":"reliability"'));
+        const {followUps}=require("../research/releases/"+d.revision+"-sensitivity.json");
+        assert.ok(followUps.some(r=>r.bridge==="transferCandorFromSynthetic" && r.attempted>0));
+      }else if(fragment)assert.ok(read(page).includes('id="'+fragment+'"'),file+" invalid site fragment "+fragment);
+      if(target.searchParams.has("sourceTable"))assert.ok(d.publishedTables.some(t=>t.id===target.searchParams.get("sourceTable")),file+" missing table "+location);
       if(target.searchParams.has("run"))assert.ok(d.runs.some(r=>r.id===target.searchParams.get("run")),file+" missing run "+location);
     }else if(location){
       assert.ok(!location.includes(":")&&!path.isAbsolute(location));

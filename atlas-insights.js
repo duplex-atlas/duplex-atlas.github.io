@@ -519,13 +519,13 @@ globalThis.atlasInsights = {
       "此处保留报告的各配置及相关汇总。符合条件的观测按已登记的指标计一次。"
     ]
   },
-  "revision": "2026.12.17.1",
-  "previous": "2026.12.14.1",
+  "revision": "2026.12.18.1",
+  "previous": "2026.12.17.1",
   "summary": {
     "releases": 79,
     "coverageOnly": 12,
     "affectedByEstimates": 2,
-    "rerankedByEstimates": 13,
+    "rerankedByEstimates": 14,
     "affectedByRouteOrder": 18,
     "rerankedByRouteOrder": 33,
     "possibleRankChanges": 19,
@@ -533,637 +533,52 @@ globalThis.atlasInsights = {
     "affectScore": 60,
     "affectLeader": 4
   },
-  "newTables": 92,
-  "newRuns": 16,
+  "newTables": 0,
+  "newRuns": 0,
   "changes": [
     {
       "id": "pers",
       "name": "PersonaPlex-7B-v1",
-      "from": 8,
-      "to": 5,
-      "then": 28.128,
-      "now": 29.5756,
-      "group": null
-    },
-    {
-      "id": "rt2",
-      "name": "GPT-Realtime-2",
       "from": 5,
-      "to": 6,
-      "then": 28.9978,
-      "now": 28.9978,
-      "group": null
-    },
-    {
-      "id": "mossLive",
-      "name": "MOSS-Live",
-      "from": 6,
-      "to": 7,
-      "then": 28.6453,
-      "now": 28.6453,
-      "group": null
-    },
-    {
-      "id": "qao30",
-      "name": "Qwen Audio 3.0 Realtime",
-      "from": 7,
-      "to": 8,
-      "then": 28.4356,
-      "now": 28.4356,
-      "group": null
-    },
-    {
-      "id": "mossLive11",
-      "name": "MOSS-Live-1.1",
-      "from": null,
-      "to": 14,
-      "then": null,
-      "now": 24.1661,
-      "group": null
-    },
-    {
-      "id": "freeze",
-      "name": "Freeze-Omni",
-      "from": 14,
-      "to": 15,
-      "then": 23.405,
-      "now": 23.405,
-      "group": null
-    },
-    {
-      "id": "lychee",
-      "name": "Lychee-FD",
-      "from": 15,
-      "to": 16,
-      "then": 22.8184,
-      "now": 22.8184,
-      "group": null
-    },
-    {
-      "id": "amphion-live-1-0",
-      "name": "AmphionLive-1.0",
-      "from": 16,
-      "to": 17,
-      "then": 22.2907,
-      "now": 22.2907,
-      "group": null
-    },
-    {
-      "id": "nem11",
-      "name": "NVIDIA NemotronLabs VoiceChat-11B",
-      "from": 17,
-      "to": 18,
-      "then": 21.6486,
-      "now": 21.6486,
-      "group": null
-    },
-    {
-      "id": "personaRl",
-      "name": "PersonaPlex-RL (Seamless)",
-      "from": 18,
-      "to": 19,
-      "then": 20.8497,
-      "now": 20.8497,
-      "group": null
-    },
-    {
-      "id": "higgs15",
-      "name": "Higgs Realtime 1.5",
-      "from": null,
-      "to": 20,
-      "then": null,
-      "now": 20.5507,
+      "to": 5,
+      "then": 29.5756,
+      "now": 29.3503,
       "group": null
     },
     {
       "id": "moshiRag",
       "name": "MoshiRAG",
-      "from": 24,
-      "to": 21,
-      "then": 17.365,
-      "now": 20.4737,
-      "group": null
-    },
-    {
-      "id": "seedDuplex30",
-      "name": "SeedDuplex 3.0",
-      "from": 19,
-      "to": 22,
-      "then": 19.7423,
-      "now": 19.7423,
-      "group": null
-    },
-    {
-      "id": "gem4",
-      "name": "Gemini 4 Live",
-      "from": 44,
-      "to": 23,
-      "then": 5.7076,
-      "now": 19.0714,
-      "group": null
-    },
-    {
-      "id": "gem20",
-      "name": "Gemini 2.0 Flash Live",
-      "from": 20,
-      "to": 24,
-      "then": 18.79,
-      "now": 18.79,
-      "group": null
-    },
-    {
-      "id": "gemini-3-8-live",
-      "name": "Gemini 3.8 Live",
       "from": 21,
-      "to": 25,
-      "then": 18.6257,
-      "now": 18.6257,
-      "group": null
-    },
-    {
-      "id": "raonChat",
-      "name": "Raon-SpeechChat-9B",
-      "from": 22,
-      "to": 26,
-      "then": 18.2964,
-      "now": 18.2964,
+      "to": 21,
+      "then": 20.4737,
+      "now": 20.015,
       "group": null
     },
     {
       "id": "kyutai-moshi",
       "name": "Kyutai Moshi",
-      "from": 28,
+      "from": 27,
       "to": 27,
-      "then": 14.2386,
-      "now": 17.7726,
-      "group": null
-    },
-    {
-      "id": "rt15",
-      "name": "GPT-Realtime-1.5",
-      "from": 23,
-      "to": 28,
-      "then": 17.8159,
-      "now": 17.6666,
-      "group": null
-    },
-    {
-      "id": "duplexomni",
-      "name": "DuplexOmni",
-      "from": 25,
-      "to": 29,
-      "then": 16.7651,
-      "now": 16.7651,
-      "group": null
-    },
-    {
-      "id": "gem25",
-      "name": "Gemini 2.5 Native Audio",
-      "from": 26,
-      "to": 30,
-      "then": 16.0223,
-      "now": 16.0223,
-      "group": null
-    },
-    {
-      "id": "sonic",
-      "name": "Nova Sonic v1",
-      "from": 26,
-      "to": 30,
-      "then": 15.9952,
-      "now": 15.9952,
-      "group": null
-    },
-    {
-      "id": "awaken",
-      "name": "Awaken · Qwen3-Omni",
-      "from": 29,
-      "to": 32,
-      "then": 13.66,
-      "now": 13.66,
-      "group": null
-    },
-    {
-      "id": "vita15",
-      "name": "VITA-1.5",
-      "from": 30,
-      "to": 33,
-      "then": 12.4928,
-      "now": 12.4928,
-      "group": null
-    },
-    {
-      "id": "q35FlashRealtime",
-      "name": "Qwen3.5-Omni Realtime",
-      "from": 31,
-      "to": 34,
-      "then": 11.917,
-      "now": 11.917,
-      "group": null
-    },
-    {
-      "id": "gpt4o",
-      "name": "GPT-4o Realtime · 2024-12-17",
-      "from": 32,
-      "to": 35,
-      "then": 11.3471,
-      "now": 11.5881,
-      "group": null
-    },
-    {
-      "id": "grok3",
-      "name": "Grok Voice 3.0",
-      "from": 33,
-      "to": 36,
-      "then": 9.1904,
-      "now": 10.539,
-      "group": null
-    },
-    {
-      "id": "flmAudio",
-      "name": "FLM-Audio",
-      "from": 33,
-      "to": 37,
-      "then": 9.2018,
-      "now": 9.2018,
-      "group": null
-    },
-    {
-      "id": "phonic11",
-      "name": "Phonic 1.1",
-      "from": 35,
-      "to": 38,
-      "then": 8.8347,
-      "now": 8.8347,
-      "group": null
-    },
-    {
-      "id": "gemDuplex1",
-      "name": "Gemini Live Duplex 1",
-      "from": null,
-      "to": 39,
-      "then": null,
-      "now": 8.6598,
-      "group": null
-    },
-    {
-      "id": "phonic1",
-      "name": "Phonic 1",
-      "from": 36,
-      "to": 39,
-      "then": 8.6539,
-      "now": 8.6539,
-      "group": null
-    },
-    {
-      "id": "sophon29v2",
-      "name": "Sophon-Realtime v2 (29B)",
-      "from": 36,
-      "to": 39,
-      "then": 8.744,
-      "now": 8.744,
-      "group": null
-    },
-    {
-      "id": "bayling",
-      "name": "BayLing-Duplex",
-      "from": 38,
-      "to": 42,
-      "then": 8.312,
-      "now": 8.312,
-      "group": null
-    },
-    {
-      "id": "fActor",
-      "name": "F-Actor",
-      "from": 71,
-      "to": 42,
-      "then": 0.7143,
-      "now": 8.3097,
+      "then": 17.7726,
+      "now": 17.7536,
       "group": null
     },
     {
       "id": "gemLive1",
       "name": "Gemini Live 1",
-      "from": null,
-      "to": 44,
-      "then": null,
+      "from": 44,
+      "to": 43,
+      "then": 7.9704,
       "now": 7.9704,
       "group": null
     },
     {
-      "id": "lfm3fd",
-      "name": "LFM3-Audio-2B Full-Duplex · MAdel121",
-      "from": 39,
-      "to": 45,
-      "then": 7.2566,
-      "now": 7.2566,
-      "group": null
-    },
-    {
-      "id": "gpt-realtime-unsuffixed",
-      "name": "GPT-Realtime",
-      "from": 40,
-      "to": 46,
-      "then": 7.2457,
-      "now": 7.2457,
-      "group": null
-    },
-    {
-      "id": "lingLive1",
-      "name": "LingX-Live-1",
-      "from": null,
-      "to": 47,
-      "then": null,
-      "now": 7.1294,
-      "group": null
-    },
-    {
-      "id": "moshikaRl",
-      "name": "Moshika-RL (Seamless)",
-      "from": 41,
-      "to": 48,
-      "then": 6.915,
-      "now": 6.915,
-      "group": null
-    },
-    {
-      "id": "elevenRtMax",
-      "name": "Eleven Realtime v1",
-      "from": 50,
-      "to": 49,
-      "then": 4.4708,
-      "now": 6.7863,
-      "group": null
-    },
-    {
-      "id": "grokThink2",
-      "name": "Grok Voice Think Fast 2.0",
+      "id": "fActor",
+      "name": "F-Actor",
       "from": 42,
-      "to": 50,
-      "then": 6.5832,
-      "now": 6.5832,
-      "group": null
-    },
-    {
-      "id": "ultra",
-      "name": "Ultravox v0.7",
-      "from": 43,
-      "to": 51,
-      "then": 5.8411,
-      "now": 5.8411,
-      "group": null
-    },
-    {
-      "id": "avaZero",
-      "name": "Ava Zero",
-      "from": 44,
-      "to": 52,
-      "then": 5.6806,
-      "now": 5.6806,
-      "group": null
-    },
-    {
-      "id": "kame",
-      "name": "KAME",
-      "from": 46,
-      "to": 53,
-      "then": 5.6199,
-      "now": 5.6199,
-      "group": null
-    },
-    {
-      "id": "familiar1",
-      "name": "Familiar-1",
-      "from": 47,
-      "to": 54,
-      "then": 5.5483,
-      "now": 5.5483,
-      "group": null
-    },
-    {
-      "id": "opalCk",
-      "name": "Deepslate Opal",
-      "from": 51,
-      "to": 54,
-      "then": 4.3624,
-      "now": 5.494,
-      "group": null
-    },
-    {
-      "id": "gptlive11",
-      "name": "GPT-Live-1.1",
-      "from": 48,
-      "to": 56,
-      "then": 5.3561,
-      "now": 5.3561,
-      "group": null
-    },
-    {
-      "id": "fishRealtimeMini",
-      "name": "Fish Audio Realtime1-Mini",
-      "from": 71,
-      "to": 57,
-      "then": 0.7143,
-      "now": 5.0521,
-      "group": null
-    },
-    {
-      "id": "higgsRt",
-      "name": "Higgs Realtime",
-      "from": 56,
-      "to": 57,
-      "then": 4.0101,
-      "now": 5.1231,
-      "group": null
-    },
-    {
-      "id": "grokVtf1",
-      "name": "Grok Voice Think Fast 1.0",
-      "from": 49,
-      "to": 59,
-      "then": 4.7187,
-      "now": 4.7187,
-      "group": null
-    },
-    {
-      "id": "hydra11",
-      "name": "Hydra 1.1",
-      "from": 51,
-      "to": 60,
-      "then": 4.3705,
-      "now": 4.3705,
-      "group": null
-    },
-    {
-      "id": "fullplex1",
-      "name": "Fullplex 1",
-      "from": 53,
-      "to": 61,
-      "then": 4.3217,
-      "now": 4.3217,
-      "group": null
-    },
-    {
-      "id": "nova2sonic",
-      "name": "Amazon Nova 2 Sonic",
-      "from": 54,
-      "to": 62,
-      "then": 4.1356,
-      "now": 4.1356,
-      "group": null
-    },
-    {
-      "id": "sophon-realtime-flash",
-      "name": "Sophon-Realtime",
-      "from": 54,
-      "to": 62,
-      "then": 4.0971,
-      "now": 4.0971,
-      "group": null
-    },
-    {
-      "id": "duplexCascade",
-      "name": "DuplexCascade",
-      "from": 57,
-      "to": 64,
-      "then": 3.5714,
-      "now": 3.5714,
-      "group": null
-    },
-    {
-      "id": "q38",
-      "name": "Qwen3.8-Omni-Flash-Realtime",
-      "from": 58,
-      "to": 64,
-      "then": 2.8571,
-      "now": 3.5714,
-      "group": null
-    },
-    {
-      "id": "avSeed10",
-      "name": "Seed-Realtime-1.0",
-      "from": 58,
-      "to": 66,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "human1",
-      "name": "Human-1",
-      "from": 58,
-      "to": 66,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "jMoshi",
-      "name": "J-Moshi-ext",
-      "from": 58,
-      "to": 66,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "jpMoshi",
-      "name": "LLM-jp-Moshi-v1",
-      "from": 58,
-      "to": 66,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "nem3Api",
-      "name": "Nemotron 3 VoiceChat · API",
-      "from": 58,
-      "to": 66,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "haru4",
-      "name": "Haru-4B",
-      "from": 64,
-      "to": 71,
-      "then": 2.6314,
-      "now": 2.6314,
-      "group": null
-    },
-    {
-      "id": "miniOmni2",
-      "name": "Mini-Omni2",
-      "from": 65,
-      "to": 72,
-      "then": 2.3534,
-      "now": 2.3534,
-      "group": null
-    },
-    {
-      "id": "voilaAutonomous",
-      "name": "Voila-Autonomous Preview",
-      "from": 66,
-      "to": 73,
-      "then": 2.2786,
-      "now": 2.2786,
-      "group": null
-    },
-    {
-      "id": "aura",
-      "name": "AURA",
-      "from": 67,
-      "to": 74,
-      "then": 2.1429,
-      "now": 2.1429,
-      "group": null
-    },
-    {
-      "id": "synthExpressLive",
-      "name": "Synthesia Express-Live",
-      "from": 67,
-      "to": 74,
-      "then": 2.1429,
-      "now": 2.1429,
-      "group": null
-    },
-    {
-      "id": "rightNowV0",
-      "name": "RightNow Duplex v0",
-      "from": 69,
-      "to": 76,
-      "then": 1.6231,
-      "now": 1.6231,
-      "group": null
-    },
-    {
-      "id": "l3voice",
-      "name": "L3Voice-4B",
-      "from": 70,
-      "to": 77,
-      "then": 1.4286,
-      "now": 1.4286,
-      "group": null
-    },
-    {
-      "id": "fishLive3",
-      "name": "Fish Audio Live 3",
-      "from": 71,
-      "to": 78,
-      "then": 0.7143,
-      "now": 0.7143,
-      "group": null
-    },
-    {
-      "id": "nova25Sonic",
-      "name": "Amazon Nova 2.5 Sonic",
-      "from": 71,
-      "to": 78,
-      "then": 0.7143,
-      "now": 0.7143,
+      "to": 44,
+      "then": 8.3097,
+      "now": 7.5687,
       "group": null
     }
   ],
@@ -1172,10 +587,10 @@ globalThis.atlasInsights = {
     "oneBehavior": 14,
     "noPerformance": 12,
     "masks": 322,
-    "rewardedMasks": 150,
+    "rewardedMasks": 151,
     "rewardedReleases": 53,
     "fixedGains": 0,
-    "fixedTies": 10,
+    "fixedTies": 11,
     "medianBestGain": 6.31381,
     "maximumGain": 30.9225
   },
@@ -1344,31 +759,31 @@ globalThis.atlasInsights = {
         "n": 17,
         "studies": 5,
         "lineages": 9,
-        "prediction": 12.99467,
+        "prediction": 10.928,
         "copy": 12.40667,
-        "trainingMean": 20.40714,
-        "gain": -0.588,
-        "beatsBoth": false
+        "trainingMean": 25.13714,
+        "gain": 1.47867,
+        "beatsBoth": true
       },
       "combined": {
         "n": 37,
         "studies": 11,
         "lineages": 10,
-        "prediction": 9.23242,
+        "prediction": 8.29303,
         "copy": 11.59091,
-        "trainingMean": 22.2494,
-        "gain": 2.35848,
+        "trainingMean": 24.3994,
+        "gain": 3.29788,
         "beatsBoth": true
       },
       "byProvider": {
         "n": 17,
         "studies": 5,
         "lineages": 13,
-        "prediction": 12.41967,
+        "prediction": 10.22967,
         "copy": 11.53667,
-        "trainingMean": 18.55325,
-        "gain": -0.883,
-        "beatsBoth": false,
+        "trainingMean": 20.75897,
+        "gain": 1.307,
+        "beatsBoth": true,
         "abstentions": 2
       },
       "overlap": {
@@ -1389,11 +804,11 @@ globalThis.atlasInsights = {
           "n": 6,
           "studies": 4,
           "lineages": 2,
-          "prediction": 9.15,
+          "prediction": 5.175,
           "copy": 5.7,
-          "trainingMean": 22.91786,
-          "gain": -3.45,
-          "beatsBoth": false
+          "trainingMean": 26.00536,
+          "gain": 0.525,
+          "beatsBoth": true
         },
         "unseenModel": {
           "attempted": 13,
@@ -1415,10 +830,10 @@ globalThis.atlasInsights = {
           "n": 11,
           "studies": 4,
           "lineages": 8,
-          "prediction": 16.05,
+          "prediction": 13.525,
           "copy": 17.55625,
-          "trainingMean": 22.60283,
-          "gain": 1.50625,
+          "trainingMean": 30.42783,
+          "gain": 4.03125,
           "beatsBoth": true
         },
         "unseenLineage": {
@@ -1432,10 +847,10 @@ globalThis.atlasInsights = {
           "n": 4,
           "studies": 3,
           "lineages": 4,
-          "prediction": 19.01667,
+          "prediction": 17.35,
           "copy": 21.83333,
-          "trainingMean": 24.59286,
-          "gain": 2.81667,
+          "trainingMean": 33.69286,
+          "gain": 4.48333,
           "beatsBoth": true
         }
       },
@@ -1500,11 +915,11 @@ globalThis.atlasInsights = {
           "n": 4,
           "studies": 1,
           "lineages": 2,
-          "prediction": 26.93333,
+          "prediction": 16.6,
           "copy": 23.73333,
-          "trainingMean": 5.40595,
-          "gain": -3.2,
-          "beatsBoth": false
+          "trainingMean": 29.05595,
+          "gain": 7.13333,
+          "beatsBoth": true
         }
       ],
       "perBatch": [
@@ -1526,11 +941,11 @@ globalThis.atlasInsights = {
           "n": 9,
           "studies": 2,
           "lineages": 7,
-          "prediction": 16.73667,
+          "prediction": 11.57,
           "copy": 16.96667,
-          "trainingMean": 13.07321,
-          "gain": 0.23,
-          "beatsBoth": false
+          "trainingMean": 24.89821,
+          "gain": 5.39667,
+          "beatsBoth": true
         }
       ],
       "latest": {
@@ -1539,60 +954,60 @@ globalThis.atlasInsights = {
         "n": 9,
         "studies": 2,
         "lineages": 7,
-        "prediction": 16.73667,
+        "prediction": 11.57,
         "copy": 16.96667,
-        "trainingMean": 13.07321,
-        "gain": 0.23,
-        "beatsBoth": false
+        "trainingMean": 24.89821,
+        "gain": 5.39667,
+        "beatsBoth": true
       },
       "freshCI": [
-        -3.68,
-        2.464
+        -2.54,
+        5.012
       ],
       "pooledCI": [
-        -0.15121,
-        4.77091
+        0.84909,
+        5.53848
       ],
       "additions": [
         {
           "study": "f10-adapt",
           "url": "https://arxiv.org/html/2609.29217v3#A5.T18",
-          "before": 9.0957,
-          "after": 9.0957,
+          "before": 8.0623,
+          "after": 8.0623,
           "n": 35
         },
         {
           "study": "f10-listen",
           "url": "https://arxiv.org/html/2610.12214v1#S5.T1",
-          "before": 9.3757,
-          "after": 9.3757,
+          "before": 8.3423,
+          "after": 8.3423,
           "n": 35
         },
         {
           "study": "f10-steerable",
           "url": "https://arxiv.org/html/2610.12201v1#S3.T1",
-          "before": 8.8457,
-          "after": 8.8457,
+          "before": 7.8123,
+          "after": 7.8123,
           "n": 33
         },
         {
           "study": "f10-fish-atd",
           "url": "https://arxiv.org/html/2612.21921v1#S5.T5",
-          "before": 9.5017,
-          "after": 9.704,
+          "before": 8.4683,
+          "after": 8.6707,
           "n": 32
         },
         {
           "study": "f10-bridge-duplex",
           "url": "https://arxiv.org/html/2612.23558v1#A3.T10",
           "before": 7.4623,
-          "after": 9.7323,
+          "after": 7.3123,
           "n": 33
         }
       ]
     }
   ],
-  "repeatChanges": 9,
+  "repeatChanges": 10,
   "controls": [
     {
       "id": "amphion-fdb1",

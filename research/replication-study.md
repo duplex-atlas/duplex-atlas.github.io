@@ -1,31 +1,35 @@
 # Do pause-transfer estimates generalize to additional full-duplex voice studies?
 
 **A retrospective replication of the Duplex Atlas release-level evaluation**
-Public research supplement · Atlas `2026.12.12.3` · 12 December 2026
+Public research supplement · Atlas `2026.12.18.1` · 18 December 2026
 
-[Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.12.3-sensitivity.json) · [Admission records](replications.json)
+[Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.18.1-sensitivity.json) · [Admission records](replications.json)
 
-## December 17 replication update
+## December 18 correction to the December 17 replay
 
-We tested the frozen rule on ten more paired configurations. Nine fall within the training range after removing the target lineage. For the Moshika checkpoint (reported as Moshi), the synthetic rate was 100% and the remaining anchors spanned 0–64.2%. We withheld that prediction. The table reports mean absolute errors in percentage points. Each study has equal weight, then each lineage within that study.
+**Atlas transposed the two pause columns in Bridge-Duplex Table 10.** The [PDF, page 24](https://arxiv.org/pdf/2612.23558v1#page=24) and [structured HTML](https://arxiv.org/html/2612.23558v1#A3.T10) identify the first Candor heading as smooth turn-taking. The next two columns are synthetic and Candor pause handling respectively. The [correction log](../reviews/2026.12.18.1.md) gives the seven source rows and changes to each affected release. Both studies retain their original batch. The [original release](releases/2026.12.17.1-sensitivity.json) remains available for comparison.
+
+Nine of ten configurations added December 17 were in range. The Moshika checkpoint (reported as Moshi) had a synthetic takeover rate of 99.3%, outside the 0–64.2% range left after excluding its lineage. We withheld that prediction. The table reports mean absolute error in percentage points. Each study has equal weight, divided equally among its lineages.
 
 | Evaluation set | Supported / attempted | Estimate | Copy synthetic | Training target mean |
 | --- | ---: | ---: | ---: | ---: |
 | [Fish ATD, Table 5](https://arxiv.org/html/2612.21921v1#S5.T5) | 5 / 5 | 6.54 | 10.20 | 20.74 |
-| [Bridge-Duplex, Table 10](https://arxiv.org/html/2612.23558v1#A3.T10) | 4 / 5 | 26.93 | 23.73 | 5.41 |
-| December 17 additions | 9 / 10 | 16.74 | 16.97 | 13.07 |
-| All five follow-up papers | 17 / 19 | 12.99 | 12.41 | 20.41 |
-| Original and follow-up studies | 37 / 39 | 9.23 | 11.59 | 22.25 |
+| [Bridge-Duplex, Table 10](https://arxiv.org/html/2612.23558v1#A3.T10) | 4 / 5 | 16.60 | 23.73 | 29.06 |
+| December 17 additions, corrected | 9 / 10 | 11.57 | 16.97 | 24.90 |
+| All five follow-up papers | 17 / 19 | 10.93 | 12.41 | 25.14 |
+| Original and follow-up studies | 37 / 39 | 8.29 | 11.59 | 24.40 |
 
-The two new studies point in different directions. For example, the frozen rule predicts 67.1% on real pauses for Bridge-Duplex’s KAME setting, which measured 26.3%. The 40.8-point error is specific to that deployment. Applying the reported result to other KAME backends would hide the discrepancy.
+The latest two studies favor the frozen estimator on average. Individual errors can still be large. For the KAME setup with an unspecified knowledge backend, a synthetic rate of 26.3% gives a prediction of 36.0% against 61.6% measured. This 25.6-point miss applies to this setup only. F-Actor's error was 21.8 points and PersonaPlex's was 1.4. Averaging the four errors directly would give the three Moshi derivatives three times the influence of the F-Actor lineage. The study estimate is `(21.8 + (1.4 + 25.6 + 7.2) / 3) / 2 = 16.6`.
 
-Adding Fish as calibration data raised error from 9.50 to 9.70 on 32 common tests. Adding Bridge-Duplex raised it from 7.46 to 9.73 on 33 common tests. Neither addition improved coverage. The new batch fails against the training mean and all five follow-up studies together fail against copying. Keep the seven original references frozen and the warning visible. No new prediction was admitted.
+Across the five follow-ups, the study-weighted gain over copying was 1.48 points. Its 95% study bootstrap interval was −2.54 to +5.01 across all 3,125 resamples. The two-sided sign-flip test gave p = 0.50. Removing one study at a time left gains of 0.065 to 3.32 points. Two out-of-range cases still trigger review. The earlier comparison that favored the training mean was sensitive to which observations were assigned to the target column.
 
-In the December 17 [ranking](releases/2026.12.17.1.json), switching from mixed to measured-only changes 13 ranks. Lychee-FD moves from #16 (22.82) to #19 (20.64), and BayLing-Duplex from joint #42 (8.31) to #49 (6.62). The other 11 shifts reflect those changes. [Reproducible batch, studies and candidate additions](releases/2026.12.17.1-sensitivity.json) · [Measured-only view](https://duplex-atlas.github.io/?basis=measured#leaderboard)
+Adding Fish to the reference pool raised error from 8.47 to 8.67 on 32 other supported cases. Adding Bridge-Duplex reduced it from 7.46 to 7.31 on 33 cases, changing just one prediction. Neither added coverage. The original seven references, estimator and scoring weights remain fixed.
 
-**12 月 17 日复核。** 本轮新增 10 组同配置实测。Moshika（论文标作 Moshi）超出参照范围，另外 9 组按研究等权回测。Fish ATD 上推算优于两个对照，Bridge-Duplex 上劣于两个对照。两份报告合计平均绝对误差为 16.74 个百分点，直接沿用合成结果为 16.97，使用训练集目标均值为 13.07。两个新增来源分别加入参照池都会拉高其余样本的误差，本版不扩充参照。主榜仅 Lychee-FD 与 BayLing-Duplex 两条代表配置含推算，切换到仅实测后分别从第 16 到第 19、并列第 42 到第 49。
+In the [corrected ranking](releases/2026.12.18.1.json), switching to [measured only](https://duplex-atlas.github.io/?basis=measured#leaderboard) changes two scores and 14 ranks. Lychee-FD moves from #16 (22.82) to #19 (20.64) and BayLing-Duplex from #42 (8.31) to #49 (6.62). The two estimates are unchanged. Among 37 supported retrospective cases, one had the same three training neighbors as Lychee-FD and eleven shared BayLing's neighbor set. All eleven were from the Moshi lineage. The [per-case results](releases/2026.12.18.1-sensitivity.json) support these descriptive checks. They provide limited evidence for individual forecasts.
 
-The remaining sections document the original December 12 experiment, including the ranking at that cutoff.
+**12 月 18 日更正。** Atlas 将 [Bridge-Duplex 表 10](https://arxiv.org/pdf/2612.23558v1#page=24) 的合成与自然停顿抢话率录反。更正后，12 月 17 日补录的 9 组可推算配置平均误差为 11.57 个百分点，低于沿用原值的 16.97 和训练集目标均值的 24.90。5 份补录研究相对沿用原值的平均改善为 1.48 个百分点，95% 重采样区间为 −2.54 到 +5.01。另有 2 套配置超出可推算范围，保留复核提示。7 个参照模型与计分公式不变。[逐行更正和名次变化](../reviews/2026.12.18.1.md#本次更正)
+
+The sections below preserve the December 12 experiment, including its ranking and evidence cutoff.
 
 ### 12 月 12 日研究摘要
 

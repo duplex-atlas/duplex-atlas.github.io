@@ -209,7 +209,13 @@ assert.equal(selected("gemDuplex1","tau"),undefined,"no published multilingual s
 assert.ok(!members.get("gemDuplex1").abilities.interrupt.measuredEvidence.some(
   e=>e.runId==="aa-dynamics-speed"),"disputed AA/Google interruption must be held");
 assert.equal(selected("pers","interrupt").raw,93.5);
-assert.equal(selected("moshiRag","pauseCandorTOR").raw,29.9);
+// Table 10 has two Candor headers. The pause rate is the second one.
+for (const [id,rate] of [["moshiRag",46.8],["pers",32.4],["fActor",70.4],["moska",100]]) {
+  const pause=selected(id,"pauseCandorTOR");
+  assert.equal(pause.sourceRunId,"f10-bridge-duplex");
+  assert.equal(pause.raw,rate);
+  almost(pause.performancePoints,0.95*(100-rate)/35);
+}
 assert.equal(selected("mossLive11","side").raw,85);
 assert.equal(selected("higgs15","bg").raw,31);
 assert.equal(selected("gem4-atd","interrupt").raw,90);

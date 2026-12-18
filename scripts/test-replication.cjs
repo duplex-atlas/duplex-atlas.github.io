@@ -12,6 +12,41 @@ const change=(fn,pattern)=>{
   assert.throws(()=>replay(d,registry),pattern);
 };
 const real=replay(source,policy);
+// Bridge-Duplex, v1 PDF p. 24, Table 10. The first Candor label spans both
+// smooth turn-taking columns. Only the next two cells belong to pause handling.
+// Keep the published fractions independent of both Atlas copies of this table.
+{
+  const table=source.publishedTables.find(t=>t.id==="bridge-duplex-fdb1");
+  const trial=run(source,"f10-bridge-duplex");
+  const pairs=[
+    ["Moshi","moska",0.993,1.000],
+    ["F-Actor","fActor",0.431,0.704],
+    ["PersonaPlex","pers",0.241,0.324],
+    ["KAME","kame",0.263,0.616],
+    ["MoshiRAG","moshiRag",0.299,0.468],
+    ["Bridge-Duplex (F-Actor)",null,0.569,0.560],
+    ["Bridge-Duplex (Moshi)",null,0.329,0.282]
+  ];
+  const cells=["Synthetic TOR (%)","Candor TOR (%)"].map(label=>table.columns.findIndex(c=>c[0]===label));
+  const metrics=["pauseSynTOR","pauseCandorTOR"].map(key=>trial.metrics.indexOf(key));
+  const cases=[...real.tests,...real.abstentions].filter(p=>p.study==="arxiv:2612.23558");
+  assert.equal(table.rows.length,pairs.length);
+  assert.equal(cases.length,pairs.filter(p=>p[1]).length);
+  for(const [name,id,synthetic,candor] of pairs){
+    const expected=[synthetic,candor].map(p=>Number((100*p).toFixed(1)));
+    const row=table.rows.find(r=>r[0]===name);
+    assert.deepEqual(cells.map(i=>row[i]),expected,"Table 10 pause columns for "+name);
+    if(!id)continue;
+    const entry=trial.rows.find(r=>r.model===id);
+    assert.equal(entry.sourceTableName,name);
+    assert.deepEqual(metrics.map(i=>entry.values[i]),expected,"Rank input for "+name);
+    const test=cases.find(p=>p.model===id);
+    assert.deepEqual([test.source,test.target],expected,"Replication input for "+name);
+  }
+  assert.ok(real.abstentions.some(t=>t.id==="f10-bridge-duplex/moska"&&t.reason==="out of support"));
+  const batch=real.perBatch.find(b=>b.revision==="2026.12.17.1");
+  assert.deepEqual([batch.attempted,batch.n,batch.prediction,batch.copy,batch.trainingMean],[10,9,11.57,16.96667,24.89821]);
+}
 assert.equal(real.attempted,real.tests.length+real.abstentions.length);
 assert.ok(real.tests.every(p=>p.source>=p.trainRange[0] && p.source<=p.trainRange[1]));
 assert.ok(real.tests.every(p=>p.neighbors.every(n=>atlasTransferProtocol(source).lineage(n)!==p.lineage)));

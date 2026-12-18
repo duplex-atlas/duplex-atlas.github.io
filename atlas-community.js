@@ -205,6 +205,17 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
             "共 "+batch.attempted+" 组，可推算 "+batch.n+" 组。推算平均绝对误差为 "+number(batch.prediction)+
             " 个百分点，"+comparison+"的误差为 "+baseline+" 个百分点。"));
       }
+      if(r.perStudy.some(s=>s.study==="arxiv:2612.23558")){
+        status.append(" ",link(t("Correction to Bridge-Duplex Table 10","Bridge-Duplex 表 10 录入更正"),
+          reportBase+"reviews/2026.12.18.1.md"+(zh?"#本次更正":"")),
+          t(" · Atlas had swapped the synthetic and Candor pause rates. The table below replays the same studies with the corrected inputs.",
+            " · Atlas 曾将合成与自然停顿的抢话率录反。下表按更正后的数据重新计算，研究样本未变。"));
+      }
+      if(a.beatsBoth && batch?.beatsBoth && r.abstentions>0){
+        status.append(" ",t("The estimate had lower average error than both baselines in the latest batch and across all follow-ups. Review remains open because the rule withheld predictions for "+r.abstentions+
+          " configurations.",
+          "最近一批和全部补录样本中，推算误差均低于两种对照。仍有 "+r.abstentions+" 套配置未满足推算条件，保留复核提示。"));
+      }
       const columns=[t("Study set","研究范围"),t("Tests","配置"),t("Estimate","推算"),t("Copy","沿用原值"),t("Mean","训练均值")];
       const describe=(label,s)=>[label,s.n,number(s.prediction),number(s.copy),number(s.trainingMean)];
       check.append(status,dataGrid(columns,[

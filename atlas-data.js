@@ -1,8 +1,8 @@
 // Register public sources before adding results. Keep each evaluation run separate.
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
-  "asOf": "2026-12-17",
-  "revision": "2026.12.17.1",
+  "asOf": "2026-12-18",
+  "revision": "2026.12.18.1",
   "boardConfigurations": [
     {"id":"gptlive11-familiar-luna","modelId":"gptlive11","label":"Familiar · Luna · reasoning off","labelZh":"Familiar · Luna · 关闭推理","sourceIds":["familiarReport","gptLive11Api"],"runIds":["familiar-qa","familiar-calls","familiar-timing"],"alongsideDefault":true,"displayTrack":"release"},
     {"id":"gptlive-roark-sol","modelId":"gptlive","label":"Roark · GPT Live 1 (Sol)","labelZh":"Roark · GPT Live 1 (Sol)","sourceIds":["roarkRow1","roark14","roarkMethod"],"runIds":["roark-calls-sol","roark-yield-sol"],"alongsideDefault":true,"displayTrack":"release"},
@@ -5636,7 +5636,7 @@ globalThis.DUPLEX_ATLAS = {
       "name": "Bridge-Duplex · FDB v1",
       "short": "Bridge-Duplex · FDB v1",
       "title": "What happens at pauses, handoffs and genuine interruptions?",
-      "method": "Table 10. The v1 timing and takeover rates use the official scripts. The optional semantic judge changes from GPT-4 Turbo to GPT-4o-2024-08-06.",
+      "method": "Table 10, page 24. Pause handling lists synthetic clips first and Candor clips second. The preceding Candor heading spans two smooth turn-taking metrics. The v1 timing and takeover rates use the official scripts. The optional semantic judge changes from GPT-4 Turbo to GPT-4o-2024-08-06.",
       "sample": "Five reference checkpoints plus two study variants in the complete table.",
       "caveat": "The paper names five checkpoints. The two proposed systems are study variants. KAME has an unspecified knowledge backend.",
       "citation": "bdFdb1",
@@ -5645,11 +5645,11 @@ globalThis.DUPLEX_ATLAS = {
       "publishedTable": "bridge-duplex-fdb1",
       "sourceTableScores": {"pauseSynTOR":"Synthetic TOR (%)","pauseCandorTOR":"Candor TOR (%)","f10BcTor":"BC takeover (%)","f10BcFreq":"BC frequency (/s)","f10BcJsd":"BC JSD","smoothTOR":"Turn TOR (%)","smoothLatency":"Turn reply (s)","f10IntrTor":"Interrupt TOR (%)","f10IntrQual":"Judge","f10IntrLatency":"Interrupt reply (s)"},
       "rows": [
-        {"model":"moska","values":[100,99.3,100,0,1,100,0,94.5,3.481,0.843],"sourceTableName":"Moshi","inferenceConfig":{"execution":"kyutai/moshika-pytorch-bf16","sourceIds":["bdCheckpoints","bdMoshikaHistory"],"revision":"kyutai/moshika-pytorch-bf16@a49141e"},"setup":"kyutai/moshika-pytorch-bf16"},
-        {"model":"fActor","values":[70.4,43.1,90.9,0.041,0.887,95,0.603,98.5,0.091,0.843],"sourceTableName":"F-Actor","inferenceConfig":{"execution":"maikezu/f-actor","sourceIds":["bdCheckpoints","bdActor"]},"setup":"maikezu/f-actor"},
-        {"model":"pers","values":[32.4,24.1,20,0.073,0.779,95,0.346,95,4.511,0.205],"sourceTableName":"PersonaPlex","inferenceConfig":{"execution":"nvidia/personaplex-7b-v1","sourceIds":["bdCheckpoints"]},"setup":"nvidia/personaplex-7b-v1"},
-        {"model":"kame","values":[61.6,26.3,100,0,1,87.4,0.16,80.5,4.174,0.341],"sourceTableName":"KAME","inferenceConfig":{"execution":"SakanaAI/kame","sourceIds":["bdCheckpoints"]},"setup":"SakanaAI/kame"},
-        {"model":"moshiRag","values":[46.8,29.9,60,0.005,0.975,85.7,0.335,73,3.575,0.818],"sourceTableName":"MoshiRAG","inferenceConfig":{"execution":"kyutai/moshika-rag-pytorch-bf16","sourceIds":["bdCheckpoints","bdMoshiRag"]},"setup":"kyutai/moshika-rag-pytorch-bf16"}
+        {"model":"moska","values":[99.3,100,100,0,1,100,0,94.5,3.481,0.843],"sourceTableName":"Moshi","inferenceConfig":{"execution":"kyutai/moshika-pytorch-bf16","sourceIds":["bdCheckpoints","bdMoshikaHistory"],"revision":"kyutai/moshika-pytorch-bf16@a49141e"},"setup":"kyutai/moshika-pytorch-bf16"},
+        {"model":"fActor","values":[43.1,70.4,90.9,0.041,0.887,95,0.603,98.5,0.091,0.843],"sourceTableName":"F-Actor","inferenceConfig":{"execution":"maikezu/f-actor","sourceIds":["bdCheckpoints","bdActor"]},"setup":"maikezu/f-actor"},
+        {"model":"pers","values":[24.1,32.4,20,0.073,0.779,95,0.346,95,4.511,0.205],"sourceTableName":"PersonaPlex","inferenceConfig":{"execution":"nvidia/personaplex-7b-v1","sourceIds":["bdCheckpoints"]},"setup":"nvidia/personaplex-7b-v1"},
+        {"model":"kame","values":[26.3,61.6,100,0,1,87.4,0.16,80.5,4.174,0.341],"sourceTableName":"KAME","inferenceConfig":{"execution":"SakanaAI/kame","sourceIds":["bdCheckpoints"]},"setup":"SakanaAI/kame"},
+        {"model":"moshiRag","values":[29.9,46.8,60,0.005,0.975,85.7,0.335,73,3.575,0.818],"sourceTableName":"MoshiRAG","inferenceConfig":{"execution":"kyutai/moshika-rag-pytorch-bf16","sourceIds":["bdCheckpoints","bdMoshiRag"]},"setup":"kyutai/moshika-rag-pytorch-bf16"}
       ]
     },
     {
@@ -12562,16 +12562,16 @@ globalThis.DUPLEX_ATLAS = {
       "id": "bridge-duplex-fdb1",
       "url": "https://arxiv.org/html/2612.23558v1#A3.T10",
       "title": ["Bridge-Duplex · FDB v1","Bridge-Duplex · FDB v1"],
-      "note": ["Table 10. The v1 timing and takeover rates use the official scripts. The optional semantic judge changes from GPT-4 Turbo to GPT-4o-2024-08-06.","表 10。沿用官方计时与接管判定。可选语义评分器由 GPT-4 Turbo 改为 GPT-4o-2024-08-06。"],
+      "note": ["Table 10, page 24. Pause handling lists synthetic clips first and Candor clips second. The preceding Candor heading spans two smooth turn-taking metrics. The v1 timing and takeover rates use the official scripts. The optional semantic judge changes from GPT-4 Turbo to GPT-4o-2024-08-06.","第 24 页表 10 的停顿处理两列依次为合成语音和 Candor 自然语音。前一个 Candor 表头覆盖正常交接的两项指标。沿用官方计时与接管判定。可选语义评分器由 GPT-4 Turbo 改为 GPT-4o-2024-08-06。"],
       "columns": [["Reported system","报告中的系统"],["Synthetic TOR (%)","合成停顿抢话（%）"],["Candor TOR (%)","自然停顿抢话（%）"],["BC takeover (%)","附和时抢话（%）"],["BC frequency (/s)","附和频率（次/秒）"],["BC JSD","附和时机 JSD"],["Turn TOR (%)","正常交接接话（%）"],["Turn reply (s)","交接响应（秒）"],["Interrupt TOR (%)","打断接话（%）"],["Judge","应答评分"],["Interrupt reply (s)","打断响应（秒）"]],
       "rows": [
-        ["Moshi",100,99.3,100,0,1,100,0,94.5,3.481,0.843],
-        ["F-Actor",70.4,43.1,90.9,0.041,0.887,95,0.603,98.5,0.091,0.843],
-        ["PersonaPlex",32.4,24.1,20,0.073,0.779,95,0.346,95,4.511,0.205],
-        ["KAME",61.6,26.3,100,0,1,87.4,0.16,80.5,4.174,0.341],
-        ["MoshiRAG",46.8,29.9,60,0.005,0.975,85.7,0.335,73,3.575,0.818],
-        ["Bridge-Duplex (F-Actor)",56,56.9,87.3,0.044,0.849,86.6,0.724,97.5,1.262,0.982],
-        ["Bridge-Duplex (Moshi)",28.2,32.9,78.2,0.013,0.948,62.2,0.401,99.5,2.724,0.279]
+        ["Moshi",99.3,100,100,0,1,100,0,94.5,3.481,0.843],
+        ["F-Actor",43.1,70.4,90.9,0.041,0.887,95,0.603,98.5,0.091,0.843],
+        ["PersonaPlex",24.1,32.4,20,0.073,0.779,95,0.346,95,4.511,0.205],
+        ["KAME",26.3,61.6,100,0,1,87.4,0.16,80.5,4.174,0.341],
+        ["MoshiRAG",29.9,46.8,60,0.005,0.975,85.7,0.335,73,3.575,0.818],
+        ["Bridge-Duplex (F-Actor)",56.9,56,87.3,0.044,0.849,86.6,0.724,97.5,1.262,0.982],
+        ["Bridge-Duplex (Moshi)",32.9,28.2,78.2,0.013,0.948,62.2,0.401,99.5,2.724,0.279]
       ]
     },
     {
@@ -13896,6 +13896,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-18","id":"2026.12.18.1","text":"Corrected the synthetic and Candor pause columns in Bridge-Duplex Table 10. F-Actor moves to #44 and Gemini Live 1 to #43. The scoring rule is unchanged."},
     {"date":"2026-12-17","id":"2026.12.17.1","text":"Compare Gemini Live Duplex 1, Gemini Live 1 and new interruption tests. Atlas now reads versioned τ-Voice results and preserves the legacy task column separately."},
     {"date":"2026-12-14","id":"2026.12.14.1","text":"Compare Familiar-1 and GPT-Live 1.1 at the same answer deadline. Explore 17 Roark configurations and Fish Audio Realtime1-Mini. DuplexAct-Bench examples and detector tests stay separate from the ranking."},
     {"date":"2026-12-12","id":"2026.12.12.5","text":"Dialogue now includes spoken facts and reasoning. Original τ-Voice and 2.0 each cover half of service completion. Inspect the selected results, partial samples and alternatives in each profile."},

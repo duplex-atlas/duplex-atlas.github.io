@@ -1276,6 +1276,10 @@ async function main() {
         const widths=await ev("Array.from(document.querySelectorAll('#replication-results > .insight-table'), t=>[t.scrollWidth,t.clientWidth])");
         assert.ok(widths.length && widths.every(([sw,cw])=>sw<=cw+1),"replication summary should fit the viewport");
         const text=await read("#replication-results");
+        if(follow.perStudy.some(s=>s.study==="arxiv:2612.23558")){
+          assert.ok(await has('#replication-results .evidence-notice a[href*="reviews/2026.12.18.1.md"]'));
+          assert.ok(text.includes(follow.latest.prediction.toFixed(2)));
+        }
         if(follow.perBatch.length>1 && follow.latest?.n && !follow.latest.beatsBoth){
           const notice=await read("#replication-results .evidence-notice");
           const latest=follow.latest;
