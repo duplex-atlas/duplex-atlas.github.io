@@ -4,6 +4,17 @@
 (() => {
   const text = {
     "sources": {
+      "gptLive12Release":{"name":"OpenAI · GPT-Live-1.2 语音与流式视频评测"},
+      "gptLive12Card":{"name":"OpenAI · GPT-Live-1.2 与 Quip 系统卡"},
+      "gptLive12Api":{"name":"OpenAI · GPT-Live-1.2 API 型号"},
+      "tauGpt12":{"name":"Sierra · OpenAI 提交的高推理配置与模拟用户复核设置"},
+      "tauGpt12Trials":{"name":"Sierra · GPT-Live-1.2 六语种逐次结果"},
+      "tauGpt12Entity":{"name":"Sierra · GPT-Live-1.2 三种音频条件下的信息采集"},
+      "tauGemLiveEntity":{"name":"Sierra · Gemini Live 1 三种音频条件下的信息采集"},
+      "cekuraTaskLive12":{"name":"Cekura · GPT-Live-1.2 搭配中推理档 GPT-6.3 Astra"},
+      "museVoice":{"name":"Meta · Muse Realtime Voice 与 Ember 委派设置"},
+      "museVoiceApi":{"name":"Meta · Muse Realtime Voice API"},
+      "inklingInteraction":{"name":"Thinking Machines · Inkling Interaction 独立运行与委派配置"},
       "actQwen":{"name":"DuplexAct-Bench · Qwen-Audio-Live 示例"},
       "actQwenFile":{"name":"DuplexAct-Bench · 17 个样例判定"},
       "actDecScorer":{"name":"DuplexAct-Bench · 12 月 12 日判分规则"},
@@ -536,6 +547,10 @@
       "avDuplexDataset":{"name":"AV-DuplexBench · 数据集"}
     },
     "models": {
+      "gptlive12":{"access":"托管 API","scope":"实时音视频","input":"流式语音、文本、实时视频与屏幕共享","output":"语音与文本","feature":"说话时仍能跟踪摄像头画面或共享屏幕。高推理语音测试、中推理通话回放和未披露推理档的发布评测分别记录。"},
+      "gptlive12quip":{"access":"托管应用","scope":"ChatGPT 语音","input":"流式语音","output":"语音","feature":"面向 ChatGPT Free 和 Go 的纯语音模型。OpenAI 发布的评测搭配 Astra 6.3，无独立公开 API，也不接收实时视频。"},
+      "museVoice":{"access":"托管 API","scope":"实时语音","input":"流式语音","output":"语音与工具事件","feature":"语音模型可将任务委派给推理后端。AA 榜单使用 Muse Ember 1.0 最高推理档，Cekura 使用 Jade 声线。"},
+      "inkling":{"access":"托管 API","scope":"实时音视频","input":"流式语音、视频与屏幕共享","output":"语音和智能体动作","feature":"Thinking Machines 分别评测独立运行和委派给中推理档 Inkling 2 的配置。Interaction API 首批面向部分合作伙伴。"},
       "familiar1":{"access":"托管 API","scope":"全双工语音","feature":"27B 模型关闭推理，直接作答。发布报告分别列出语音问答时限与真人通话实测。","input":"WebRTC 音频","output":"流式语音","license":"托管服务，适用服务商条款。"},
       "fishRealtimeMini":{"access":"托管 API","scope":"全双工语音","feature":"Fish 说明托管系统使用 Live 3 进行语音交互，另行开放 35B-A3B 推理模型与话轮检测器。搭配 Drama 3 的本地级联测试单列。","input":"流式语音","output":"语音和工具调用","license":"托管服务，适用服务商条款。"},
       "haru122":{"access":"开放权重","scope":"全双工语音","feature":"研究预览版基于 Qwen3.5-122B-A10B，激活 10B 参数。作者提供 BF16、NVFP4 和 GGUF 版本，暂未核实同版本跑分。","input":"流式语音","output":"语音和文本","license":"Apache-2.0"},
@@ -1101,6 +1116,13 @@
       "higgs15":{"access":"托管 API","scope":"实时语音","input":"语音和文本","output":"语音","feature":"Fish Audio 使用公开的 1.5 服务，关闭推理并保留默认话轮检测。"}
     },
     "metrics": {
+      "livePair":{"label":"打断与附和均值","definition":"FDB 1.5 打断应答与听者附和后继续说话的等权均值。该报告未给出两项独立实测值。"},
+      "liveDistractors":{"label":"旁话与背景语音均值","definition":"FDB 1.5 用户与他人说话、背景有人说话时继续应答的等权均值。两项分值均未单列。"},
+      "livePauc":{"label":"ProactiveVideoQA · PAUC@0.5","definition":"流式主动视频问答全量评测的 PAUC@0.5。仅 WEB+EGO 的成绩单列。"},
+      "liveTemporal":{"label":"Charades · 平均时间交并比","definition":"预测与参考动作时段的交并比均值，沿用报告百分制。"},
+      "liveCount":{"label":"RepCount-A · 误差不超过一次","definition":"动作计数与真实次数相差不超过一次的比例。"},
+      "liveOmni":{"label":"OmniInteract · 全局 IA-QTF1","definition":"沿用作者百分制的全局 IA-QTF1 互动指标。"},
+      "liveSpeaker":{"label":"流式 AV-SpeakerBench","definition":"原视频与原音轨配合合成语音指令、问题和选项的流式选择题准确率。"},
       "famBba":{"label":"Big Bench Audio · 750 秒","definition":"共同 750 秒时限下的语音回答正确率。每题一次，由 gpt-6.1-sol 判分。"},
       "famMmsu":{"label":"语音 MMSU","definition":"语音多项选择正确率，限时 750 秒。"},
       "famGpqa":{"label":"语音 GPQA","definition":"语音科学问题正确率，限时 1,500 秒。"},
@@ -1782,6 +1804,10 @@
       "lingBba":{"label":"Big Bench Audio · 聆芯智语","definition":"开发方公布 1,000 道语音推理题的正确率。未提供同次时延数据。"}
     },
     "runs": {
+      "live12-tau":{"tier":"厂商报告","name":"OpenAI · 多语种 τ-Voice 2.0","short":"OpenAI · τ-Voice 2.0","title":"语音智能体能否跨语言完成客服任务？","method":"取发布表的多语种成绩。原表另列英语与信息采集。GPT-Live-1.2 和 Gemini Live 1 采用各自有明细的 Sierra 提交。","sample":"12 月 18 日，以下五组仅披露取整后的成功率，未列各语种次数。","caveat":"三项加星的外部模型由 OpenAI 测试，独立于其他来源的部署。Quip 未披露推理档位。"},
+      "live12-overlap":{"tier":"厂商报告","name":"OpenAI · FDB 1.5 成对均值","short":"OpenAI · FDB 1.5 均值","title":"智能体何时应接新问题，何时应继续说话？","method":"第一列等权平均打断应答率和附和后继续说话率。第二列等权平均旁话和背景语音下的继续说话率。","sample":"12 月 18 日，仅列 OpenAI 自测和标星复测。原表另含引用其他报告的结果。","caveat":"两项均值可确认受测范围。各行为分值、停止耗时和 FDB 三项综合分无法由均值还原。"},
+      "live12-video":{"tier":"厂商报告","name":"OpenAI · 流式视频与语音","short":"OpenAI · 视频","title":"模型能否跟随实时画面、计数并识别说话人？","method":"五组流式任务分别评测主动回答、时段定位、动作计数、交互问答和说话人理解。说话人测试同时播放合成问题与原始音轨。","sample":"12 月 18 日，Astra 6.3 未披露推理档。Gemini Live Duplex 1 使用中推理档和默认指令。","caveat":"原表单列 WEB+EGO 子集。这里的实测确认视觉能力覆盖，保留原分，音视频片段问答分仍独立。Quip 仅支持语音。"},
+      "aa-inkling-standalone":{"tier":"扩展评测","name":"Artificial Analysis · Inkling 独立运行","short":"AA · Inkling 独立运行","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 19 日，原表覆盖 56 种配置，未公布的成绩留空。","caveat":"另列的 Inkling 2 配置会委派给推理后端。两种配置归入同一版本，成绩分开计算。"},
       "familiar-qa":{"tier":"厂商报告","name":"Familiar · 语音问答","short":"Familiar · 问答","title":"相同时限下，哪些语音回答正确？","method":"两系统关闭推理，听题并用语音回答。每题一次，GPT-6.1 Sol 判分。","sample":"BBA、MMSU 和 IFEval 限时 750 秒，GPQA 1,500 秒，未披露各项题量。","caveat":"Familiar-1 发布图中的 89.5% 限时 120 秒。只有 87.4% 的复测与 GPT-Live 时限相同。其余题集未并入 BBA。","rows":{"familiar1":{"setup":"27B · 无委托 · 关闭推理"},"gptlive11":{"setup":"gpt-live-1.1 · gpt-6-luna · 关闭推理"}}},
       "familiar-calls":{"tier":"厂商报告","name":"Familiar · 真人销售电话","short":"Familiar · 电话","title":"智能体能否主动开场并听懂用户信号？","method":"人工按录音与转写复核预定的打断、附和和抢话。","sample":"12 月 6 日，每个模型 30 通，来电者和外呼提示相同。","caveat":"事件、话轮和通话的分母各不相同。仅计能力实测背书。听到附和后续讲与主动附和分开。","rows":{"familiar1":{"setup":"27B · 无委托 · 关闭推理"},"gptlive11":{"setup":"gpt-live-1.1 · gpt-6-luna · 关闭推理"}}},
       "familiar-timing":{"tier":"厂商报告","name":"Familiar · 回复与停声耗时","short":"Familiar · 耗时","title":"何时重新开口、何时停声？","method":"首词在弗吉尼亚同一客户端测量，GPT-Live 扣减中继时间。停播按服务端计时。","sample":"作者通话实测。停播与接话来自 60 通销售电话，首词测试未披露数量。","caveat":"服务端时钟不含客户端播放。听者侧近似值另加线路中位数，推理精度未披露。","rows":{"familiar1":{"setup":"27B · 无委托 · 关闭推理"},"gptlive11":{"setup":"gpt-live-1.1 · gpt-6-luna · 关闭推理"}}},
@@ -1910,7 +1936,7 @@
       "sophon-v2-bba": {"tier":"扩展评测","name":"Sophon v2 · Big Bench Audio","short":"Sophon v2 · 语音推理","title":"Sophon-Realtime v2 的语音推理得分是多少？","method":"作者在 12 月 7 日的发布说明中报告 Big Bench Audio 得分为 97.3。","sample":"Sophon-Realtime v2 29B · 作者发布报告","caveat":"发布说明未披露题目数、评判配置、推理精度或逐题输出。该成绩对应 29B 模型，未注明具体部署。"},
       "sophon-fdb-v1-coverage": {"name":"Sophon · 各配置的 FDB v1 四任务均值","short":"FDB v1 · Sophon 各配置","title":"哪些配置测了停顿、话轮交接和用户打断？","method":"作者跑完四项 FDB v1 测试，按配置公布一个跨任务均值。","sample":"两种停顿、一项话轮交接和一项真实打断。11 月 27 日的修订仅统计各任务窗口内的语音。","caveat":"可确定的配置在话轮和真实打断两项各获一次实测背书，混合均值只作记录。作者原表另列 32B 系列成绩和引用的系统成绩。"},
       "speko-task-calls":{"tier":"扩展评测","name":"Speko · 六场景工具通话","short":"Speko · 六场景通话","title":"服务能否等用户确认后再按正确细节执行？","method":"六个场景各五通。Speko 记录用户是否已确认，以及操作的具体信息是否正确。两个音频时钟都从用户说完算起。","sample":"每个配置 30 通，美国东部，评分器 v3.9。各行测量日期见原表。","caveat":"GPT-Live-1 于 11 月 20 日复测延迟。Gemini 4 Live 在 12 月 6 日测量，当天参照系统也更快。跨日期比较须考虑此差异。动作分可为受测配置的任务执行能力提供背书。","rows":{"gptlive":{"setup":"美国东部 · 任务 2026-11-05, 延迟 2026-11-20"},"grok3":{"setup":"美国东部 · 2026-11-05"},"gptlive11":{"setup":"美国东部 · 2026-11-20"},"phonic1":{"setup":"美国东部 · 2026-11-05"},"rtMiniSpeko":{"setup":"美国东部 · 2026-11-05"},"rt2":{"setup":"美国东部 · 2026-11-05"},"rt21":{"setup":"美国东部 · 2026-11-05"},"grokThink2":{"setup":"美国东部 · 2026-11-05"},"rtSpeko":{"setup":"美国东部 · 2026-11-05"},"elevenRtMax":{"setup":"美国东部 · 2026-11-05"},"rt21mini":{"setup":"美国东部 · 2026-11-05"},"gem4":{"setup":"美国东部 · 2026-12-06"},"gem38":{"setup":"美国东部 · 2026-11-05"},"gem38Extended":{"setup":"美国东部 · 2026-11-05"},"elevenRtMini":{"setup":"美国东部 · 2026-11-05"},"gem31":{"setup":"美国东部 · 2026-11-05"}}},
-      "ck-task-configurations":{"tier":"扩展评测","name":"Cekura CK-Task · 各部署的真人来电回放","short":"CK-Task · 服务配置","title":"各配置在同一批来电录音上完成了哪些任务？","method":"对银行和医疗任务的 70 位来电者各回放三次，评估工具执行、通话能力与回复时机。作者原表列出逐行设置和级联参照。","sample":"12 月 17 日核验，每个配置 70 位来电者，各重复三次。","caveat":"GPT-Live 两代已有独立的同配置对照。各参评系统使用的推理设置和话轮检测器可能不同。","rows":{"grok3":{"setup":"高推理 · eve · 服务端话轮检测"},"phonic11":{"setup":"英语＋西班牙语或印地语 · — · 服务端话轮检测"},"phonic1":{"setup":"英语＋西班牙语或印地语 · — · 服务端话轮检测"},"rt21":{"setup":"高推理 · marin · 服务端话轮检测"},"gem31High":{"setup":"高思考档 · Charon · 共享的本地话轮检测"},"azureCk":{"setup":"未设置推理档 · ava · 服务端话轮检测"},"grokThink2":{"setup":"高推理 · eve · 服务端话轮检测"},"elevenRtMax":{"setup":"未设置推理档 · brian · 服务端话轮检测"},"gem4":{"setup":"高思考档 · Charon · 服务端话轮检测"},"gem38Extended":{"setup":"高思考档 · Charon · 服务端话轮检测"},"gem38":{"setup":"未设置思考档 · Charon · 服务端话轮检测"},"elevenRtMini":{"setup":"未设置推理档 · brian · 服务端话轮检测"},"rt21mini":{"setup":"高推理 · marin · 服务端话轮检测"},"higgsRt":{"setup":"服务端 VAD，阈值 0.35、静音 1 秒、前置填充 0.3 秒 · default · 服务端话轮检测"},"nova2sonic":{"setup":"中等端点检测灵敏度 · matthew · 共享的本地话轮检测"},"opalCk":{"setup":"未设置推理档 · ElevenLabs 21m00Tcm4TlvDq8ikWAM · 服务端话轮检测"},"fishRealtimeMini":{"setup":"Fish 话轮检测 · 默认声线 · 服务端话轮检测"},"gemLive1":{"setup":"高推理档 · Charon · 服务端话轮检测"},"gemDuplex1":{"setup":"中推理档 · Fola · 全双工"}}},
+      "ck-task-configurations":{"tier":"扩展评测","name":"Cekura CK-Task · 各部署的真人来电回放","short":"CK-Task · 服务配置","title":"各配置在同一批来电录音上完成了哪些任务？","method":"对银行和医疗任务的 70 位来电者各回放三次，评估工具执行、通话能力与回复时机。作者原表列出逐行设置和级联参照。","sample":"12 月 19 日核验，每个配置 70 位来电者，各重复三次。","caveat":"GPT-Live 1 与 1.1 的同条件 Sol 测试单列。1.2 使用中推理档 Astra 6.3。不同部署的后端、推理档和话轮检测器可能不同。","rows":{"grok3":{"setup":"高推理 · eve · 服务端话轮检测"},"phonic11":{"setup":"英语＋西班牙语或印地语 · — · 服务端话轮检测"},"phonic1":{"setup":"英语＋西班牙语或印地语 · — · 服务端话轮检测"},"rt21":{"setup":"高推理 · marin · 服务端话轮检测"},"gem31High":{"setup":"高思考档 · Charon · 共享的本地话轮检测"},"azureCk":{"setup":"未设置推理档 · ava · 服务端话轮检测"},"grokThink2":{"setup":"高推理 · eve · 服务端话轮检测"},"elevenRtMax":{"setup":"未设置推理档 · brian · 服务端话轮检测"},"gem4":{"setup":"高思考档 · Charon · 服务端话轮检测"},"gem38Extended":{"setup":"高思考档 · Charon · 服务端话轮检测"},"gem38":{"setup":"未设置思考档 · Charon · 服务端话轮检测"},"elevenRtMini":{"setup":"未设置推理档 · brian · 服务端话轮检测"},"rt21mini":{"setup":"高推理 · marin · 服务端话轮检测"},"higgsRt":{"setup":"服务端 VAD，阈值 0.35、静音 1 秒、前置填充 0.3 秒 · default · 服务端话轮检测"},"nova2sonic":{"setup":"中等端点检测灵敏度 · matthew · 共享的本地话轮检测"},"opalCk":{"setup":"未设置推理档 · ElevenLabs 21m00Tcm4TlvDq8ikWAM · 服务端话轮检测"},"fishRealtimeMini":{"setup":"Fish 话轮检测 · 默认声线 · 服务端话轮检测"},"gemLive1":{"setup":"高推理档 · Charon · 服务端话轮检测"},"gemDuplex1":{"setup":"中推理档 · Fola · 全双工"},"gptlive12":{"setup":"Astra 6.3 中推理档 · Marin · 服务端话轮检测"},"museVoice":{"setup":"Muse Ember 1.0 最高推理档 · Jade · 服务端话轮检测"}}},
       "bridge-speaker-base": {"name":"DuplexAct · BRIDGE 原配置模型发言复测","short":"BRIDGE · 模型发言","title":"用户打断时，模型能否恢复、停播或继续发言？","method":"两折留出回放。后续达标率只使用符合条件且即时成功的样本。","sample":"2,291 段对话、12 种条件。表 9–12 列出各主干的适用样本数。","caveat":"此实验记录作者复测的原配置。作者原表同时给出门控配置和联合成功率。","rows":{"mini":{"setup":"作者复测原配置，音频块长 1 秒。"},"freeze":{"setup":"作者复测原配置，音频块长 0.16 秒。"},"mos":{"setup":"作者复测原配置，音频块长 0.08 秒。"},"lychee":{"setup":"作者复测原配置，音频块长 0.4 秒。"}}},
       "bridge-listener-base": {"name":"DuplexAct · BRIDGE 原配置用户发言复测","short":"BRIDGE · 用户发言","title":"模型能否接话、忽略旁人、等待或附和？","method":"两折留出回放，以即时动作是否符合要求为指标。","sample":"共 2,400 段对话，接话 600 次，主动打断 400 次，忽略 400 次，等待 600 次，附和 400 次。","caveat":"主动打断修订了评分窗口，参见原表与同场评分审计。","rows":{"mini":{"setup":"作者复测原配置，音频块长 1 秒。"},"freeze":{"setup":"作者复测原配置，音频块长 0.16 秒。"},"mos":{"setup":"作者复测原配置，音频块长 0.08 秒。"},"lychee":{"setup":"作者复测原配置，音频块长 0.4 秒。"}}},
       "daily-av-author": {"tier":"补充评测","name":"Daily-Omni · 音频与视频","short":"Daily-Omni · 音视频","title":"模型能否利用完整音视频片段回答问题？","method":"取作者音视频榜单中对应 Instruct 版本在选择题上的平均准确率。","sample":"Daily-Omni · 完整片段 · 音频与视频输入","caveat":"作者分别列出仅视频和仅音频结果，以及独立的 Thinking 模型。"},
@@ -2613,11 +2639,11 @@
         "caveat": "表 2 未逐一注明各模型在每个数据集上实际使用的输入模态。本站将这些结果作为视觉实测背书；音视频片段问答的表现分要求来源明确两种输入均已使用。",
         "short": "离线视觉"
       },
-      "aa-speech-alt": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与客服任务 · 低与最低档","short":"AA · 低与最低档","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 17 日，原表覆盖 52 种配置，未公布的成绩留空。","caveat":"总表的代理任务列对应旧版 τ-Voice 1.0，可证明测过任务执行。竞技场成功率单列，首音只与同次推理测试配对。"},
-      "aa-speech-medium": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与客服任务 · 中档","short":"AA · 中档","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 17 日，原表覆盖 52 种配置，未公布的成绩留空。","caveat":"总表的代理任务列对应旧版 τ-Voice 1.0，可证明测过任务执行。竞技场成功率单列，首音只与同次推理测试配对。"},
+      "aa-speech-alt": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与客服任务 · 低与最低档","short":"AA · 低与最低档","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 19 日，原表覆盖 56 种配置，未公布的成绩留空。","caveat":"总表的代理任务列对应旧版 τ-Voice 1.0，可证明测过任务执行。竞技场成功率单列，首音只与同次推理测试配对。"},
+      "aa-speech-medium": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与客服任务 · 中档","short":"AA · 中档","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 19 日，原表覆盖 56 种配置，未公布的成绩留空。","caveat":"总表的代理任务列对应旧版 τ-Voice 1.0，可证明测过任务执行。竞技场成功率单列，首音只与同次推理测试配对。"},
       "duplexomni-bba": {"tier":"扩展评测","name":"DuplexOmni · 语音推理","short":"DuplexOmni · BBA","title":"能否答对语音推理题？","method":"表 1 报告 Big Bench Audio 正确率。DuplexOmni 原生系统使用自带的 Thinker 和 Talker，与外接后端配置分开。","sample":"七行流式对照中匹配到三款系统。各系统的题数与裁判细节未披露。","caveat":"只接入名称可核实的系统。原表未指明豆包版本、Gemini 预览或思考设置及 Qwen3 Flash 具体检查点。FDB 均值不能拆成单项。"},
       "sophon4-bba-release": {"tier":"扩展评测","name":"Sophon 4B Flash · 发布版 BBA","short":"Sophon 4B · 全量 BBA","title":"发布版 4B 模型口头答对的比例是多少？","method":"Adventists AI 用同一转写答案裁判重新评定 v1.4 发布版的输出，全量结果与原先报告的 44.3% 一致。","sample":"全量 1,000 道 Big Bench Audio 题。四款系统的复测使用 500 道偶数编号题。","caveat":"完整成绩优先。500 题子集与全量重叠，不重复得分或追加背书。"},
-      "aa-speech-speed": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与客服任务","short":"AA · BBA 与 τ-Voice 2.0","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 17 日，原表覆盖 52 种配置，未公布的成绩留空。","caveat":"总表的代理任务列对应旧版 τ-Voice 1.0，可证明测过任务执行。竞技场成功率单列，首音只与同次推理测试配对。"},
+      "aa-speech-speed": {"tier":"扩展评测","name":"Artificial Analysis · 语音推理与客服任务","short":"AA · BBA 与 τ-Voice 2.0","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 19 日，原表覆盖 56 种配置，未公布的成绩留空。","caveat":"总表的代理任务列对应旧版 τ-Voice 1.0，可证明测过任务执行。竞技场成功率单列，首音只与同次推理测试配对。"},
       "ttfa": {
         "tier": "厂商披露",
         "name": "Gemini Live · 首段音频",
@@ -2630,7 +2656,7 @@
           "gem4": {"setup":"Big Bench Audio 实测 Gemini 4 Live 高思考档，Google 发布时也引用了该值。"}
         }
       },
-      "tau-i18n": {"tier":"补充评测","name":"Tau Voice v2 · Sierra 多语种评测","short":"Sierra · τ-i18n","title":"语音代理能否在六种语言中完成客服任务？","method":"按六种语言和三个服务领域的 18 个组合等权平均，每题运行一次。每行标明提交时的语音系统和参数。","sample":"每个系统计划 900 次通话，任务集为 regional-release-data-v16。","caveat":"来电方、声线和模型设置可随提交而异。本表按作者展示精度保留一位小数。作者原表列出各语言和领域、通话质量以及有效试次数，银行和信息采集采用独立任务集。","rows":{"gptlive":{"setup":"gpt-6-astra 中推理档，Marin 声线。900 次计划通话中有 891 次计分。","cohort":"六语种 voice-v2"},"grokThink2":{"setup":"高推理档。900 次计划通话中有 898 次计分。","cohort":"六语种 voice-v2"},"gem38Extended":{"setup":"高思考档，含更正后的英语电信场景复测。900 次计划通话中有 898 次计分。","cohort":"六语种 voice-v2"},"avaZero":{"setup":"WebRTC 托管代理，使用 GLM 5.3 前端及最高推理档的 DeepSeek V4.1 Flash 1017 后端。900 次计划通话中有 900 次计分。","cohort":"六语种 voice-v2"},"phonic1":{"setup":"原生语音端点，高智能档，使用提交方提供的来电者声线。900 次计划通话中有 900 次计分。","cohort":"六语种 voice-v2"},"phonic11":{"setup":"Phonic 1.1 原生语音端点，高智能档，使用提交方提供的来电者声线。900 次计划通话中有 900 次计分。","cohort":"六语种 voice-v2"},"gemLive1":{"setup":"Live Interactions API，高推理档，标准语音复杂度，种子 300。900 通全部计分。"}}},
+      "tau-i18n": {"tier":"补充评测","name":"Tau Voice v2 · Sierra 多语种评测","short":"Sierra · τ-i18n","title":"语音代理能否在六种语言中完成客服任务？","method":"按六种语言和三个服务领域的 18 个组合等权平均，每题运行一次。每行标明提交时的语音系统和参数。","sample":"每个系统计划 900 次通话，任务集为 regional-release-data-v16。","caveat":"来电方、声线和模型设置可随提交而异。本表按作者展示精度保留一位小数。作者原表列出各语言和领域、通话质量以及有效试次数，银行和信息采集采用独立任务集。","rows":{"gptlive":{"setup":"gpt-6-astra 中推理档，Marin 声线。900 次计划通话中有 891 次计分。","cohort":"六语种 voice-v2"},"grokThink2":{"setup":"高推理档。900 次计划通话中有 898 次计分。","cohort":"六语种 voice-v2"},"gem38Extended":{"setup":"高思考档，含更正后的英语电信场景复测。900 次计划通话中有 898 次计分。","cohort":"六语种 voice-v2"},"avaZero":{"setup":"WebRTC 托管代理，使用 GLM 5.3 前端及最高推理档的 DeepSeek V4.1 Flash 1017 后端。900 次计划通话中有 900 次计分。","cohort":"六语种 voice-v2"},"phonic1":{"setup":"原生语音端点，高智能档，使用提交方提供的来电者声线。900 次计划通话中有 900 次计分。","cohort":"六语种 voice-v2"},"phonic11":{"setup":"Phonic 1.1 原生语音端点，高智能档，使用提交方提供的来电者声线。900 次计划通话中有 900 次计分。","cohort":"六语种 voice-v2"},"gemLive1":{"setup":"Live Interactions API，高推理档，标准语音复杂度，种子 300。900 通全部计分。"},"gptlive12":{"setup":"高推理档、优先处理、原生音频。OpenAI 以 gpt-live-aji-alpha 标识提交，900 次通过 795 次。GPT-5.5 低推理档复核模拟用户的幻觉，可能影响重试。作者申请标准组，披露曾用公开任务调提示词并断点续测。","cohort":"六语种 voice-v2 评测"}}},
       "tau": {
         "tier": "厂商披露",
         "name": "Tau Voice v2 · Gemini 发布结果",
@@ -2643,9 +2669,9 @@
           "gem38": {"setup":"上一代参照，发布文字未说明同等思考档。","cohort":"档位未列"}
         }
       },
-      "aa-dynamics-speed":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 17 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
-      "aa-dynamics-alt":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 17 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
-      "aa-dynamics-medium":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 17 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
+      "aa-dynamics-speed":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
+      "aa-dynamics-alt":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
+      "aa-dynamics-medium":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
       "speko-dec17-calls":{"tier":"扩展评测","name":"Speko · Gemini Live 通话","short":"Speko · Gemini Live","title":"通话中的操作是否经过确认，用户何时听到回复？","method":"六种流程，每种五通。动作分采用 0–1 量表。首声和首个实质回复分别计时。","sample":"12 月 17 日，美国东部每个端点 30 通，评分器 v3.9。","caveat":"未披露推理档位，与 Google 和 Cekura 的配置分开。"},
       "speko-resia-task":{"tier":"扩展评测","name":"Speko · Fullplex 1 · 确认后执行","short":"确认后执行","title":"端点是否等到确认才操作？","method":"分别测量动作分和来电者停声后的回复时间中位数。","sample":"2026-12-11 · 美国东部 · 六种流程","caveat":"12 月 11 日的任务和 15 日的时延不可配对。Speko 没有注明是否使用与 Sierra 相同的后端。"},
       "speko-resia-time":{"tier":"扩展评测","name":"Speko · Fullplex 1 · 回复时间","short":"回复时间","title":"来电者何时听到实际回答？","method":"分别测量动作分和来电者停声后的回复时间中位数。","sample":"2026-12-15 · 美国东部 · 六种流程","caveat":"12 月 11 日的任务和 15 日的时延不可配对。Speko 没有注明是否使用与 Sierra 相同的后端。"},
@@ -2657,10 +2683,11 @@
       "crm-voice-calls":{"tier":"扩展评测","name":"CRMVoiceBench · 动态语音任务","short":"CRMVoiceBench","title":"语音服务能否一次完成业务任务？","method":"按公布的端点和声线记录。时延分母为观测到的完整回复，任务分母为案例。","sample":"每套系统 160 个案例。原表另含六套请求式或级联对照。","caveat":"同一系统内部也存在评分版本差异，仅作任务实测背书。ElevenLabs 未公开服务内部组件。"},
       "hume-voiceeq-sts":{"tier":"扩展评测","name":"Hume · Real World VoiceEQ","short":"Hume · VoiceEQ","title":"说话语气与字面意思不同时，模型能否听懂？","method":"人工评价对模糊语气和情绪的回应。两项作为情绪感知实测背书，五项原始结果均可查。","sample":"12 月 17 日官网共 11 个系统，七个可对应 Atlas 具体配置。","caveat":"不替代离散情绪识别或情绪语音生成测试。其他版本与级联方案保留在原表。"},
       "liveav-moments":{"tier":"扩展评测","name":"Google DeepMind · LiveAV-Bench","short":"LiveAV-Bench","title":"助手能否边看实时画面边回应，同时避免抢话？","method":"同步回放同一批音视频，分别评估话轮行为、视觉问答、拒答和主动提醒，首音另计。","sample":"542 个源视频，861 段回放，1,944 个事件。公开 15 段，其余 846 段留出。","caveat":"打断让话分不要求回答正确。273 次打断中，247 次进入视觉问答评分。仅计能力背书。"},
-      "aa-dynamics-sep":{"tier":"扩展评测","name":"Artificial Analysis · Gemini 2.5 九月预览版","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 17 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"2025 年九月预览版独立保留。打断实测为零，不借用十二月版推理成绩。"},
+      "aa-dynamics-sep":{"tier":"扩展评测","name":"Artificial Analysis · Gemini 2.5 九月预览版","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"2025 年九月预览版独立保留。打断实测为零，不借用十二月版推理成绩。"},
       "lingx-live-bba":{"tier":"厂商报告","name":"聆芯智语 · Big Bench Audio","short":"LingX · BBA","title":"模型正确回答了多少语音推理题？","method":"厂商报告原版 Big Bench Audio 成绩。其余四行转引 AA，本场景只取 LingX。","sample":"四类共 1,000 道语音题。","caveat":"AA 尚无独立推理分。78.09% 自测使用 τ-Voice 1.0，主榜任务表现取自 AA 2.0。"}
     },
     "changes": {
+      "2026.12.19.1":"新增 GPT-Live-1.2 和纯语音版 Quip。高推理语音、中推理通话和流式视频分开展示。同步 AA、Sierra 和 Cekura，补入 Muse Realtime Voice 与 Inkling Interaction。",
       "2026.12.18.1":"纠正 Bridge-Duplex 表 10 中录反的合成与自然停顿抢话率。F-Actor 调整至第 44 名，Gemini Live 1 升至第 43 名。评分规则不变。",
       "2026.12.17.1":"分开比较 Gemini Live Duplex 1 和 Gemini Live 1，新增打断与续讲实测。按版本读取 τ-Voice，旧版任务列单独保留。",
       "2026.12.14.1":"Familiar-1 与 GPT-Live 1.1 按相同答题时限对照。新增 Roark 的 17 个配置及 Fish Audio Realtime1-Mini。DuplexAct-Bench 示例与检测器测试单列，不参与排名。",

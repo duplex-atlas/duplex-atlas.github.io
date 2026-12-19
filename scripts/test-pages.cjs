@@ -1145,9 +1145,10 @@ async function main() {
       await click("#board-density");
       assert.equal(await ev("document.querySelector('#board-density').getAttribute('aria-pressed')"),"true");
       await click("#board-density");
-      for(const key of ["open","hosted"]){
+      for(const key of ["open","hosted","app"]){
         await click("#board-access-"+key);
         const list=await actualRows();
+        if(key==="app")assert.ok(list.some(r=>r.id==="gptlive12quip-release"));
         assert.ok(list.length>0 && list.length<releases && list.every(r=>local.find(v=>v.id===r.id).model.access===key));
       }
       await click("#board-access-all");

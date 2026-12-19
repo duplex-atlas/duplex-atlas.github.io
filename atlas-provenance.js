@@ -6,7 +6,7 @@
   // [reporting team (or host when the operator is unspecified), run IDs, model IDs by role]
   // No default role for new runs, rows or releases. Check ordered source IDs in the release audit.
   const reports = [
-    ["Artificial Analysis", "aa-dynamics-speed", {external:"gem4 gem38Extended gem38 raonChat gptlive rt15 grok3 step freeze pers higgsRt flmAudio opalCk elevenRtMax elevenRtMini gem31High gem31Min rtAugust25 rt2 rt21 rt21mini gpt4o gem25 qwen30PlusMoss qwen30FlashMoss gemLive1 gemDuplex1 lingLive1 rtMiniOct"}],
+    ["Artificial Analysis", "aa-dynamics-speed", {external:"gptlive12 museVoice gem4 gem38Extended gem38 raonChat gptlive rt15 grok3 step freeze pers higgsRt flmAudio opalCk elevenRtMax elevenRtMini gem31High gem31Min rtAugust25 rt2 rt21 rt21mini gpt4o gem25 qwen30PlusMoss qwen30FlashMoss gemLive1 gemDuplex1 lingLive1 rtMiniOct"}],
     ["Artificial Analysis", "aa-dynamics-alt", {external:"gptlive rt2 rt21 rt21mini"}],
     ["Artificial Analysis", "aa-dynamics-medium", {external:"rt2"}],
     ["Speko", "speko-dec17-calls", {external:"gemLive1 gemDuplex1"}],
@@ -43,7 +43,7 @@
     ["Sierra", "sierra-tasks-minimal sierra-events-minimal", {external:"rt2"}],
     ["Sierra", "sierra-tasks-v11 sierra-events-v11", {provider:"avaZero phonic11"}],
     ["Sierra", "sierra-tasks-gpt55 sierra-events-gpt55", {provider:"hydra11 phonic1", external:"rt2"}],
-    ["Sierra", "tau-i18n", {provider:"avaZero gemLive1 phonic1 phonic11", external:"gem38Extended gptlive grokThink2"}],
+    ["Sierra", "tau-i18n", {provider:"gptlive12 avaZero gemLive1 phonic1 phonic11", external:"gem38Extended gptlive grokThink2"}],
     ["DuplexLedger", "ledger-turns ledger-memory", {external:"freeze lychee mini mos pers"}],
     ["APEX-Voice", "apex-success apex-corrections", {external:"gem38 gptlive grokThink2 rt21 step"}],
     ["DuplexWorld", "duplexworld-main", {external:"gem31 grokVtf1 nova2sonic rt21 rt21mini"}],
@@ -91,7 +91,7 @@
     ["Amphion", "amphion-spoken-delegation", {provider:"amphionLive06b amphionLive17b amphionLive4b amphionLive9b", external:"gander gptlive nem11 va"}],
     ["Adventists AI", "sophon-fdb-v1-coverage", {provider:"sophon4E2E sophon4Flash sophon4Tag", external:"haru4"}],
     ["Adventists AI", "sophon4-voicebench", {provider:"sophon4Flash", external:"haru4 mosko pers"}],
-    ["Cekura", "ck-task-configurations", {external:"azureCk elevenRtMax elevenRtMini fishRealtimeMini gem31High gem38 gem38Extended gem4 gemDuplex1 gemLive1 grok3 grokThink2 higgsRt nova2sonic opalCk phonic1 phonic11 rt21 rt21mini"}],
+    ["Cekura", "ck-task-configurations", {external:"gptlive12 museVoice azureCk elevenRtMax elevenRtMini fishRealtimeMini gem31High gem38 gem38Extended gem4 gemDuplex1 gemLive1 grok3 grokThink2 higgsRt nova2sonic opalCk phonic1 phonic11 rt21 rt21mini"}],
     ["Cekura", "ck-task-live", {external:"gptlive gptlive11"}],
     ["Platin Digital", "platin-live-11", {external:"gptlive gptlive11"}],
     ["CellCog", "cellcog-live-11", {external:"gptlive gptlive11"}],
@@ -121,6 +121,10 @@
     ["MoshiRAG", "f10-moshirag f15-moshirag", {provider:"moshiRag moshiRagFt"}],
     ["JD.com", "f15-joy", {provider:"joyDuplex", external:"gem31"}],
     ["Full-Duplex-Bench", "f3-project-difference", {secondary:"cascadef"}],
+    ["OpenAI", "live12-tau", {provider:"gptlive11 gptlive12quip", external:"gem4 gemDuplex1 grok3"}],
+    ["OpenAI", "live12-overlap", {provider:"gptlive12 gptlive11 gptlive12quip", external:"gem4 gemDuplex1 gemLive1 grok3"}],
+    ["OpenAI", "live12-video", {provider:"gptlive12", external:"gemDuplex1"}],
+    ["Artificial Analysis", "aa-inkling-standalone", {external:"inkling"}],
     ["OpenAI", "f10-openai f15-openai f3-openai", {provider:"gptlive rt2 rt21"}],
     ["NVIDIA", "f10-personaplex-release", {provider:"pers"}],
     ["NVIDIA", "f10-diffuplex-raon", {secondary:"raonChat"}],
@@ -145,7 +149,7 @@
     ["StreamingBench", "streamingbench-er-author", {unknown:"vita15"}],
     ["Zhao et al. · ESD", "affect-generation", {external:"mini"}],
     ["Speko", "speko-duplex-20261120", {external:"gptlive gptlive11"}],
-    ["Artificial Analysis", "aa-speech-speed", {external:"elevenRtMax elevenRtMini fishRealtimeMini flmAudio freeze gem25 gem31High gem31Min gem38 gem38Extended gem4 gemDuplex1 gemLive1 gpt4o gpt4oMiniDec gptlive grok3 higgsRt lingLive1 nova2sonic opalCk pers phonic1 phonic11 q35FlashRealtime q35PlusRealtime qwen30FlashMoss qwen30PlusMoss raonChat rt15 rt2 rt21 rt21mini rtAugust25 rtMiniOct step"}],
+    ["Artificial Analysis", "aa-speech-speed", {external:"gptlive12 museVoice inkling elevenRtMax elevenRtMini fishRealtimeMini flmAudio freeze gem25 gem31High gem31Min gem38 gem38Extended gem4 gemDuplex1 gemLive1 gpt4o gpt4oMiniDec gptlive grok3 higgsRt lingLive1 nova2sonic opalCk pers phonic1 phonic11 q35FlashRealtime q35PlusRealtime qwen30FlashMoss qwen30PlusMoss raonChat rt15 rt2 rt21 rt21mini rtAugust25 rtMiniOct step"}],
     ["Artificial Analysis", "aa-speech-alt", {external:"gptlive rt2 rt21 rt21mini"}],
     ["Artificial Analysis", "aa-speech-medium", {external:"rt2"}],
     ["DuplexOmni", "duplexomni-bba", {provider:"avDuplexOmni", external:"mini q35FlashRealtime"}],
@@ -180,6 +184,7 @@
       "hydra11": "sierraHydra11"
     },
     "tau-i18n": {
+      "gptlive12": "tauGpt12",
       "gemLive1": "tauGemLive",
       "gptlive": "tauGptSetup",
       "grokThink2": "tauSubgrokThink2",

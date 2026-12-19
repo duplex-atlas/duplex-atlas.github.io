@@ -104,6 +104,7 @@ globalThis.atlasVariantFor = (() => {
 
 // Membership is explicit so a new source label cannot silently create a release.
 const atlasReleaseIds = new Set((
+  "gptlive12 gptlive12quip museVoice inkling " +
   "gemLive1 gemDuplex1 lingLive1 rtMiniOct gpt4oMiniDec mossLive11 higgs15 " +
   "familiar1 fishRealtimeMini haru122 hiepZV saturnDuplex " +
   "nova25Sonic fullplex1 hydra11 human1 l3voice kame aura q35PlusRealtime grokVtf1 rtAugust25 fActor qwen30PlusMoss qwen30FlashMoss qAudio4Preview synthExpressLive fishLive3 mossLive avDuplexOmni avSeed10 " +

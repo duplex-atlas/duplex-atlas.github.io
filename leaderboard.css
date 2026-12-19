@@ -164,6 +164,7 @@ th[aria-sort] .board-sort-arrow { color: #fff }
   font: 625 12px/1.45 var(--sans);
 }
 .board-scroll .board-open { background: #dbf2eb; color: #045c4a }
+.board-scroll .board-app { background: #ffeddd; color: #863510 }
 .board-scroll .board-hosted { background: #f0eaff; color: #51328a }
 .board-report-name, .board-coverage { margin-left: 6px; font: 450 12px/1.3 var(--sans); color: var(--muted) }
 .board-score-table td .board-inspect { min-width: 3ch; font-size: 17px; font-weight: 540 }

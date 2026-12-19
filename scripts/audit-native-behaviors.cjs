@@ -204,6 +204,48 @@ assert.ok(members.get("gpt4o").abilities.tools.measuredEvidence.some(e=>e.metric
 assert.ok(board.every(m=>m.inputs.every(i=>i.metricId!=="aaVoiceLegacy")),"legacy column cannot score as v2");
 assert.equal(selected("gemLive1","tau").raw,88);
 assert.equal(selected("gemLive1","tau").alternateRoutes[0].raw,86.888889);
+// OpenAI's December release, Sierra and the AA dashboard overlap. Only
+// the matched high-effort task route is selected, once per configuration.
+const liveHigh=members.get("gptlive12-high"), quip=members.get("gptlive12quip-release");
+assert.equal(liveHigh.model.access,"hosted");
+assert.equal(quip.model.access,"app");
+assert.equal(liveHigh.measuredAxisCount,5);
+assert.equal(liveHigh.estimatedCount,0);
+assert.equal(selected(liveHigh.id,"aaSpeechReason").raw,97.4);
+const liveTask=selected(liveHigh.id,"tau");
+assert.equal(liveTask.raw,88.3);
+assert.deepEqual(liveTask.alternateRoutes.map(t=>[t.metricId,t.raw]),[["aaVoice2",89.111111]]);
+assert.equal(liveHigh.inputs.length,2);
+assert.equal(liveHigh.abilities.extensions.score,null);
+assert.equal(liveHigh.model.fdb,null);
+assert.equal(selected(quip.id,"tau").raw,84.7);
+assert.equal(quip.inputs.length,1);
+assert.equal(quip.abilities.interrupt.score,5);
+assert.equal(quip.abilities.continuation.score,5);
+assert.equal(quip.abilities.extensions.score,null);
+assert.equal(members.get("gptlive12-release").abilities.extensions.measuredEvidence.length,5);
+assert.ok(members.get("gptlive12-ck-task").inputs.length===0);
+assert.ok(board.every(row=>row.inputs.every(i=>!runs.get(i.runId)?.family?.startsWith("live12"))));
+const liveVoice=tables.get("live12-voice"), liveVideo=tables.get("live12-video");
+assert.deepEqual(liveVoice.rows[0].slice(1,6),[88.3,91.3,60.8,95.5,94]);
+assert.deepEqual(liveVoice.rows[2].slice(1,6),[84.7,83.3,37.3,94.9,18.5]);
+assert.equal(liveVideo.rows[0][1],52.3);
+assert.equal(liveVideo.rows[0][6],50.6);
+assert.equal(liveVideo.rows[2][1],null);
+assert.equal(liveVideo.rows[2][6],49.8);
+for(const id of ["live12-video","live12-overlap","live12-tau"]){
+  const run=runs.get(id), table=tables.get(run.publishedTable);
+  for(const row of run.rows){
+    const raw=table.rows.find(r=>r[0]===row.sourceTableName);
+    for(const [i,metric] of run.metrics.entries()){
+      const col=table.columns.findIndex(c=>c[0]===run.sourceTableScores[metric]);
+      assert.ok(col>0);
+      const marked=table===liveVoice && data.models[row.model].provider!=="OpenAI";
+      const admitted=!marked || raw[6]?.split(", ").includes(table.columns[col][0].split(" · ")[0]);
+      assert.equal(row.values[i],admitted?raw[col]:null,id+" "+row.model+"/"+metric);
+    }
+  }
+}
 assert.equal(selected("gemDuplex1","aaVoice2").raw,84.666667);
 assert.equal(selected("gemDuplex1","tau"),undefined,"no published multilingual submission");
 assert.ok(!members.get("gemDuplex1").abilities.interrupt.measuredEvidence.some(

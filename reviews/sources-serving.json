@@ -47,18 +47,47 @@
       "https://developers.openai.com/api/docs/models/gpt-realtime-mini",
       "https://developers.openai.com/api/docs/models/gpt-4o-mini-realtime-preview",
       "https://ai.google.dev/gemini-api/docs/changelog",
-      "https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini"
+      "https://huggingface.co/salesforce-sovereign-intelligence/SOV-Omni-1-Mini",
+      "https://thinkingmachines.ai/news/inkling-interaction/",
+      "https://research.meta.ai/blog/muse-realtime-voice",
+      "https://dev.meta.ai/models/muse-realtime-voice",
+      "https://openai.com/index/introducing-gpt-live-1-2/"
     ],
-    "finding": "December 17. 52 configurations, 36 Arena rows. The rendered task column matches 29 tauVoiceV1 values. Read 27 current values from tauVoiceV2. Keep interaction subsets and the Arena separate.",
+    "finding": "December 19. All 29 populated Agentic performance entries still refer to legacy results. There are 31 separate tauVoiceV2 rows. The 56 speech configurations include GPT-Live-1.2 high, Muse and both Inkling settings. Arena has 40 systems.",
     "limits": "The Google release and AA differ on one Gemini Live Duplex 1 interruption rate. Do not fill V2 from V1. Keep the Oct 2025 Mini, Dec 2024 4o mini and Sep 2025 Gemini previews separate. SOV-Omni-1-Mini requires a turn-based harness.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-19",
       "tables": {
-        "aa-speech": "7014755a88b41fa9cf9243facbfdc3e8b73319da3ca7bdc731bc84801f3c1602",
-        "aa-arena-current": "914794ea0d8914f7d9db3aaebb52d323d0c7325a4f4b7c646aabc7ead5f4ef1b",
+        "aa-speech": "126e7787999afb5a9679c1e3d9b7e4d2c2ab403e4cc02583f88c0b9b6669866c",
+        "aa-arena-current": "c4fa23f133c2fa55372929fcba2d6207370937f7875ed1498d0acbca6f22ff6b",
         "aa-arena-harnesses": "cc3786ab4e49fcd77a3811a1c970ed013bd903c6d0b3d3beebf1da0e40edd14b",
-        "aa-voice-versions": "26b723f0929f21a7f13eb31a7862b174f183edf631ed508778c15217493d8d8c",
-        "aa-conversation-details": "b0cef2bb808c3580555a7b5f8bf9a3f8855157b011d1803fee8d1a4e6e53012d"
+        "aa-voice-versions": "2356f3834d1d105ac46e3b5365208536a5286a437e1ad522f5059d1f672a00ef",
+        "aa-conversation-details": "6eb1ee7c5a909718dcfb7a7fbb65cecea3e3a93b650b20597fedcf10c02dcfc1"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "live12"
+    ],
+    "name": "OpenAI · GPT-Live-1.2 and Quip launch evaluations",
+    "channels": [
+      "https://openai.com/index/introducing-gpt-live-1-2/",
+      "https://deploymentsafety.openai.com/gpt-live-1-2",
+      "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+      "https://artificialanalysis.ai/speech-to-speech/",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gpt-live-1-2_openai_2026-12-13/benchmark-submission.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gpt-live-1-2_openai_2026-12-13_entity/benchmark-pass3.json",
+      "https://thinkingmachines.ai/news/inkling-interaction/"
+    ],
+    "finding": "December 18 release. The first three task rates for GPT-Live-1.2 agree with Sierra. OpenAI marks reruns on other providers with an asterisk. Separate the full ProactiveVideoQA scores and WEB+EGO.",
+    "limits": "Only the paired FDB 1.5 means are disclosed. Keep individual rates unknown. The video and launch reports omit the Astra reasoning level. Quip is audio only in ChatGPT.",
+    "snapshot": {
+      "checked": "2026-12-19",
+      "tables": {
+        "live12-voice": "cd7f41c67e1e9cc164977e90cab5b966a9e1b50f2643de4475352ebfa7e8e3a3",
+        "live12-video": "8afac93b55f20eec29c60c82be0a721ddb9ce3558aa624ecb32241dd839bfc8f"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -75,19 +104,23 @@
       "https://github.com/sierra-research/tau2-bench/tree/main/web/leaderboard/src/data",
       "https://sierra.ai/blog/tau-i18n",
       "https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/manifest.json",
-      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/manifest.json",
-      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16/benchmark-metadata.json",
-      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16/benchmark-submission.json",
-      "https://github.com/sierra-research/tau2-bench/blob/c93a1616fa14a7a9fb1a4ff61bb426ba116b4199/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16_banking/benchmark-submission.json"
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/manifest.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16/benchmark-metadata.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16/benchmark-submission.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-16_banking/benchmark-submission.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gpt-live-1-2_openai_2026-12-13/benchmark-metadata.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gpt-live-1-2_openai_2026-12-13/benchmark-submission.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gpt-live-1-2_openai_2026-12-13_entity/benchmark-pass3.json",
+      "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-17_entity/benchmark-pass3.json"
     ],
-    "finding": "At c93a1616fa14a7a9fb1a4ff61bb426ba116b4199 the original speech track contains 34 submissions. Gemini Live 1 high adds six-language and banking submissions. Intake stays separate. No matching Duplex 1 submission in this manifest.",
+    "finding": "At 207d359b4e2859179b6805de3e2806c3858162eb the original track still has 34 submissions. GPT-Live-1.2 adds a six-language submission and an entity track. Gemini Live 1 adds an entity result. OpenAI used a different reviewer for caller hallucinations and requested Standard review.",
     "limits": "The core score equally weights language–domain cells. Interaction and generation have their own eligible calls. Intake uses crossed pass³. Legacy pass^k, costs and banking have distinct definitions.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-19",
       "tables": {
         "tau-voice": "a3715b7e31edc286c2dd7ef784cbc28149b3def4e7f9d83eac5d219d772b08be",
-        "tau-v2": "076af0aedd15a37a63db506e1a69887d29173a5068150d6a55c5140cc6a0d555",
-        "tau-domains": "7a3dfa18483d2b9100f763703b02d7c52b0a01f69825c2df747a94539347a1c2"
+        "tau-v2": "d63cb90e0608fcb2cbb7397a54c0bca188301e6d7a9ec2c910543f9766814904",
+        "tau-domains": "5cdec06eb88634389b96471dd9f7a96209cf467d175f32fcd0a4f549301ee76e"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

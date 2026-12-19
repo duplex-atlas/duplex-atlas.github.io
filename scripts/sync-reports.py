@@ -1160,7 +1160,7 @@ def additional_benchmarks(cache):
 
 # Sierra publishes the task scores and the interaction outcomes in the same
 # submission. Import only numeric results and explicit evaluation identifiers.
-SIERRA_REVISION = "c93a1616fa14a7a9fb1a4ff61bb426ba116b4199"
+SIERRA_REVISION = "207d359b4e2859179b6805de3e2806c3858162eb"
 SIERRA_FOLDER = "web/leaderboard/public/submissions/"
 SIERRA_WEB = "https://github.com/sierra-research/tau2-bench/tree/" + SIERRA_REVISION + "/" + SIERRA_FOLDER
 SIERRA_RAW = "https://raw.githubusercontent.com/sierra-research/tau2-bench/" + SIERRA_REVISION + "/" + SIERRA_FOLDER

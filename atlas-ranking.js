@@ -4,7 +4,7 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data), audit = {}) {
   const metricGroups = {
-    interrupt: ["aaInterruption","lavYield","famInterrupt","rkBarge",
+    interrupt: ["livePair","aaInterruption","lavYield","famInterrupt","rkBarge",
       "indicInt","tauOrigStopRate","fxYield",
       "toYieldRate","jpStop",
       "omniSpill","listenJudge","ledgerStop","apexYield","slaYield","mtrInterrupt","fdInterrupt","fdReply",
@@ -12,7 +12,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ckTurnYield", "interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
       "joiResumePause", "joiResumeInquiry", "ibAddressed", "bridgeShiftJoint", "daShiftJoint"],
-    continuation: ["aaKeep","lavKeep","lavSide","lavBackground","famContinue",
+    continuation: ["liveDistractors","aaKeep","lavKeep","lavSide","lavBackground","famContinue",
       "tauOrigBc","tauOrigTic","tauOrigOther","fxYieldBc",
       "toBc","toTic","toNon","jpKeep","jpSide","jpBg",
       "mtrBackground",
@@ -82,7 +82,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // scope. The main board has an additional independently scored ability.
   const boardCapabilities = [...capabilities, "extensions"];
   const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
-  metricGroups.extensions = ["humeUnderstand","humeAlign","lavVisual","lavAbstain","tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
+  metricGroups.extensions = ["livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker",
+      "humeUnderstand","humeAlign","lavVisual","lavAbstain","tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
       "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "dwPositive", "dwIgnore",
       "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
     "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
@@ -102,6 +103,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   ];
   const accessTypes = {
     "Open weights": "open", "开放权重": "open",
+    "Hosted app": "app", "托管应用": "app",
     "Hosted API": "hosted", "托管 API": "hosted",
     "Research baseline": "baseline", "研究基线": "baseline"
   };
@@ -474,7 +476,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
-    extensions: {voiceEQ:["humeUnderstand","humeAlign"], liveAV:["lavVisual","lavAbstain"], omniInteract:["omniNccs","omniIA"], qivd:["tmlQivd"], videoFDB:["vfGround"], omniStreaming:["omniDescribe"],
+    extensions: {live12:["livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker"],
+      voiceEQ:["humeUnderstand","humeAlign"], liveAV:["lavVisual","lavAbstain"], omniInteract:["omniNccs","omniIA"], qivd:["tmlQivd"], videoFDB:["vfGround"], omniStreaming:["omniDescribe"],
       avDuplex:["avVisualIsr","avVisualNqrr","avVisualFir","avVisualSrr","avVisualPrr","avVisualSprr"],
       ckEQ:["ckEqToneResponse"], dwOmni:["dwPositive","dwIgnore"],
       vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
@@ -496,6 +499,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     endorsementAxes.set("halluFdb/" + metric, axis);
   }
   endorsementAxes.set("sophonFdbV1/sophonFdbFourTaskMean", ["turn", "interrupt"]);
+  // OpenAI publishes two FDB 1.5 means. The component scores cannot be
+  // recovered. Each tested axis can receive evidence credit only once.
+  endorsementAxes.set("live12/livePair", ["interrupt", "continuation"]);
+  endorsementAxes.set("live12/liveDistractors", "continuation");
 
   function isAttributedCopy(reading, modelId) {
     const row = runs.get(reading.runId).rows.find(row => row.model === modelId);

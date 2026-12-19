@@ -152,7 +152,7 @@
     overall: ["interrupt", "bc", "side", "bg", "pass"],
     interrupt: ["interrupt"], continue: ["bc", "side", "bg"], tools: ["pass"]
   };
-  const accessNames = {all:t("All", "全部"), open:t("Open weights", "开放权重"), hosted:t("Hosted API", "托管 API")};
+  const accessNames = {all:t("All", "全部"), open:t("Open weights", "开放权重"), hosted:t("Hosted API", "托管 API"), app:t("Hosted app", "托管应用")};
   const defaults = {board:"atlas", basis:"mixed", repeats:"latest", access:"all", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:"", evidence:"all", needs:"", proof:"measured", related:""};
   const state = {...defaults};
   function atlasRows(basis = state.basis) {

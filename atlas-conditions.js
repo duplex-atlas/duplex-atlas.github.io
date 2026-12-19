@@ -48,8 +48,8 @@ globalThis.atlasConditions = (() => {
     speko: {gptlive:"api", gptlive11:"api"},
     platin: {gptlive:"api", gptlive11:"api"},
     cellcog: {gptlive:"api", gptlive11:"api"},
-    ckTask: {gptlive:"api", gptlive11:"api"},
-    "tau-i18n": {gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api",gemLive1:"api"},
+    ckTask: {gptlive:"api", gptlive11:"api", gptlive12:"api", museVoice:"api"},
+    "tau-i18n": {gptlive12:"api",gptlive:"api",gem38Extended:"api",grokThink2:"api",avaZero:"api",phonic1:"api",phonic11:"api",gemLive1:"api"},
     rightNowBba: {rightNowV0:"local"}, rightNowTurn: {rightNowV0:"local"},
     sophonFlashServing: {sophon32Flash:"local"}, ttfa: {gem4:"api"}
   };
@@ -103,7 +103,10 @@ globalThis.atlasConditions = (() => {
     visoff:["Offline video evaluation provides the complete sample. Each score uses the original dataset's criteria.", "离线视频评测提供完整样本，每个分数使用该数据集自己的标准。"],
     ttfa:["Google’s launch quotes the Artificial Analysis Big Bench Audio first-audio measurement. The author table lists additional configurations, each with its own reported settings.", "Google 发布时引用 Artificial Analysis 的 Big Bench Audio 首段音频实测。评测方原表另列多种配置及各自设置。"],
     "aa-speech-speed":["Big Bench Audio provides the reasoning score and first audio. Read τ-Voice 2.0 from its versioned field. The summary column matches 1.0 and can establish task coverage only.", "语音推理与首音取自 Big Bench Audio。τ-Voice 2.0 按版本字段读取。汇总表任务列对应 1.0，仅证明测过任务。"],
-    "tau-i18n":["Sierra’s voice-v2 task score covers six languages and three domains. GPT-Live-1 used gpt-6-astra at medium effort. Gemini Live 1 used high thinking with the Live Interactions API.", "Sierra 的 voice-v2 任务分覆盖六种语言与三个领域。GPT-Live-1 使用 gpt-6-astra 中推理档，Gemini Live 1 使用 Live Interactions API 高推理档。"],
+    "tau-i18n":["Sierra’s voice-v2 task score covers six languages and three domains. GPT-Live-1 used Astra medium. GPT-Live-1.2 used high reasoning and a different reviewer for simulated callers. Gemini Live 1 used the Live Interactions API at high effort.", "Sierra 的 voice-v2 任务分覆盖六种语言与三个领域。GPT-Live-1 使用 Astra 中推理档，GPT-Live-1.2 使用高推理档并更换模拟用户复核模型。Gemini Live 1 使用 Live Interactions API 高推理档。"],
+    "live12-tau":["OpenAI’s multilingual τ-Voice 2.0 results. English scores and entity pass³ appear separately in the release table.", "OpenAI 公布的多语种 τ-Voice 2.0 任务成绩。原表另列英语成绩和信息采集 pass³。"],
+    "live12-overlap":["Each column averages two FDB 1.5 rates. Individual behaviors cannot be read from these averages.", "两列分别为两项 FDB 1.5 成绩的均值，无法据此还原单项成绩。"],
+    "live12-video":["OpenAI streamed video and audio. ProactiveVideoQA uses the full set here. See the report for the WEB+EGO subset.", "OpenAI 流式输入音视频。这里采用 ProactiveVideoQA 全集，WEB+EGO 子集见原表。"],
     tau:["Vendor-reported Tau Voice v2 completion. High thinking is specified for Gemini 4 Live. An equivalent setting for the comparator is unconfirmed.", "厂商报告的 Tau Voice v2 任务完成成绩。Gemini 4 Live 明确采用高思考档。对照版本的对应设置尚未核实。"]
   };
   // Stable English keys refer to primary sources in the shared dataset.
@@ -117,6 +120,7 @@ globalThis.atlasConditions = (() => {
     interaction:["ibsetup","ibcriteria","ibtiming"], joi:["joisetup","joidefs"],
     multi:["mptsetup","mptconditions"], mtalk:["mtrubric"], ttfa:["gemreport"], tau:["gemreport"],
     "tau-i18n":["tauManifest","tauBoard"],
+    "live12-tau":["gptLive12Release"],
     "aa-speech-speed":["aaSpeech","aaMethod"]
   };
 
@@ -138,6 +142,8 @@ globalThis.atlasConditions = (() => {
     amphionFdb1: [["amphTimelyTake","amphNoResponse","amphEarlyCut","amphTurnWordLatency"],["amphCandorPause"],["amphSyntheticPause"]],
     amphionFdb15: [["interrupt","f15IntrResume","stop","reply"],["bc","f15BcRespond"],["side","f15SideRespond"],["bg","f15BgRespond"]],
     "aa-speech-speed": [["aaSpeechReason", "firstAudio"], ["aaVoice2"], ["aaVoiceLegacy"]],
+    "live12-overlap": [["livePair"], ["liveDistractors"]],
+    "live12-video": [["livePauc"], ["liveTemporal"], ["liveCount"], ["liveOmni"], ["liveSpeaker"]],
     aaDynamics: [["aaWait"], ["aaTake"], ["aaInterruption"], ["aaKeep"]],
     liveAV: [["lavPause"], ["lavYield"], ["lavKeep"], ["lavSide"], ["lavBackground"], ["lavCall"],
       ["lavVisual"], ["lavAbstain"], ["lavMedian","lavTail"]],
@@ -207,7 +213,7 @@ globalThis.atlasConditions = (() => {
     }
     return {...config,sourceIds:[...ids]};
   }
-  for (const id of ["aa-speech-alt","aa-speech-medium"]) {
+  for (const id of ["aa-speech-alt","aa-speech-medium","aa-inkling-standalone"]) {
     testConditions[id] = testConditions["aa-speech-speed"];
     protocolNotes[id] = protocolNotes["aa-speech-speed"];
     sourceIds[id] = sourceIds["aa-speech-speed"];

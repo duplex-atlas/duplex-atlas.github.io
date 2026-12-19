@@ -330,6 +330,7 @@ globalThis.atlasSearch = (() => {
   const matchText = globalThis.atlasSearch.test;
 
   function accessClass(access) {
+    if (access === label("Hosted app", "托管应用")) return "app";
     if (access === label("Hosted API", "托管 API")) return "hosted";
     if (access === label("Research baseline", "研究基线")) return "baseline";
     return "open";
