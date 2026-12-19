@@ -119,7 +119,43 @@ function auditRow(row, basis, policy) {
     if (credited) measuredAxes++;
     close(axis.coverageCredit, axisCredit, label);
     let used = 0, axisPoints = 0;
+    const grouped = new Set();
+    for (const i of axis.inputs.filter(input => input.combinedBehaviors)) {
+      const claim = row.means.find(c => c.id === i.scenarioId && c.status === "combined");
+      const policy = ranking.meanPolicies.find(p => p.runId === i.runId && p.metricId === i.metricId);
+      scoped(i.runId);
+      const key = JSON.stringify([i.sourceRunId,i.sourceMetricId]);
+      assert.ok(claim && policy && !sourceKeys.has(key) && evidenceKeys.has(key), label);
+      sourceKeys.add(key);
+      assert.equal(i.kind, "observed", label);
+      assert.equal(i.metricId, i.sourceMetricId, label);
+      assert.equal(i.runId, i.sourceRunId, label);
+      assert.deepEqual(i.combinedBehaviors, policy.behaviors, label);
+      for (const behavior of policy.behaviors) {
+        const s = axis.scenarios.find(t => t.id === behavior);
+        assert.ok(!grouped.has(behavior) && s?.combinedId === claim.id && counts[behavior] === 1, label);
+        assert.equal(s.inputs.length, 0, label);
+        assert.equal(s.score, null, label);
+        grouped.add(behavior);
+      }
+      const weight = behaviorWeight * policy.behaviors.length;
+      const raw = observed(modelId,i.runId,i.metricId);
+      const points = weight * performanceFraction * raw;
+      close(i.raw,raw,label);
+      close(i.score,raw,label);
+      close(i.weight,weight,label);
+      close(i.coveragePoints,0,label);
+      close(i.performancePoints,points,label);
+      close(i.contribution,points,label);
+      for (const endpoint of claim.limits) close(endpoint,points,label);
+      measured++;
+      measuredWeight += weight;
+      measuredPerformance += points;
+      axisPoints += points;
+      used += policy.behaviors.length;
+    }
     for (const scenario of axis.scenarios) {
+      assert.equal(!!scenario.combinedId,grouped.has(scenario.id),label);
       const testCount = counts[scenario.id];
       assert.equal(scenario.testCount, testCount, label);
       assert.ok(scenario.inputs.length <= testCount, label);
@@ -856,7 +892,10 @@ function explain(row, basis, policy) {
   for (const axis of ranking.boardScoreAxes) {
     const ability = row.abilities[axis];
     console.log(`  ${axis} ${fmt(ability.score)} · ${status(ability)} · ${ability.measuredEvidence.length} direct readings · ${ability.coveredScenarios}/${ability.scenarios.length} behaviors · ${ability.performancePoints.toFixed(3)} performance + ${ability.coverageCredit.toFixed(3)} credit`);
-    if (ability.coveredScenarios < ability.scenarios.length) console.log("    Unknown behaviors:", ability.scenarios.filter(s => !s.inputs.length).map(s => s.id).join(", "));
+    if (ability.coveredScenarios < ability.scenarios.length) console.log("    Unknown behaviors:", ability.scenarios.filter(s => !s.inputs.length && !s.combinedId).map(s => s.id).join(", "));
+    for (const c of row.means.filter(c => c.parts[0].axis === axis))
+      console.log("    Reported mean", c.metricId, c.raw, c.behaviors.join(" + "), c.status,
+        c.limits.map(n => n.toFixed(4)).join("–"), "points · individual results unavailable");
     for (const witness of ability.measuredEvidence) {
       const source = witness.supplement ? witness.supplement.sourceUrl : witness.runId + "/" + witness.metricId;
       console.log(`    direct ability evidence · ${source} · raw ${witness.raw}`);

@@ -24,6 +24,8 @@ node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs
 
 ## Process new measurements and benchmarks
 
+At every release, [resolve aggregate evidence](references/estimation-rules.md#aggregate-evidence-before-transfer) before matching anchors. Exclude unsplit measurements from transfer inputs, targets and validation. Check whether a new split supersedes a paired contribution, then run `node scripts/audit-reported-means.cjs` alongside both skill audits.
+
 Use the [release protocol](../../../research/protocol.md) at manual intake and on the Monday and Thursday checks. Revisit [official sources](../../../reviews), original reports and code history. Check each evaluator and deployment in the [V1 registry](../../../atlas-provenance.js). Apply the [discrepancy rules](../../../research/protocol.md#v1-attribution-and-rerun-decisions) equally to provider and independent tests. Exclude unresolved contradictions and unverified claims from training, prediction and external validation. A reprint cannot supply independent support. A source badge never certifies a prediction. Keep [private V2 items](../../../ROADMAP.md) out of V1.
 
 - **New observation.** Run `node scripts/review-intake.cjs` and preview a copy of [the example](../../../research/example-intake.json) with the model, actual source cell, bridge, citation and rationale. Verify any complement. Record the raw value and reason in [candidate decisions](../../../research/candidate-decisions.json). Use `rank`, `research`, `diagnostic` or `withhold`. Update the corresponding source runs, eligible IDs and candidate runs in `transferSpecs` after review. Retire a superseded decision once its observation and dated history are preserved.

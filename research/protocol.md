@@ -96,6 +96,10 @@ On both weekly reviews and every manual intake, edit [the evidence registry](../
 
 The audit checks declared relationships. It cannot find an undisclosed rerun or prove that a submission contains every trial. Run `node scripts/test-provenance.cjs` to test acceptance and rejection paths in isolation. Before publication compare both languages, the estimate-only inputs, the selected setup, and the export. Surface any material effect on the lead, ranks or a transfer rule.
 
+### Combined results at intake
+
+On manual and Monday/Thursday reviews, check every new or revised summary and look for original splits before fitting transfers. Register actual component behaviors, source weights, setting, evaluator, eligible sample and uncertainty. Apply the [scoring rule for reported pairs](../.agents/skills/duplex-atlas-scoring/references/scoring-rules.md#reported-pairs) and [estimation exclusions](../.agents/skills/duplex-atlas-estimates/references/estimation-rules.md#aggregate-evidence-before-transfer). A matched equal-weight group contributes once, with unknown individual values. A new direct component replaces the group. Withhold unresolved conflicts, avoid repeated credit and keep sensitivity ranges separate. Run `node scripts/audit-reported-means.cjs` across every view, review every representative switch, and publish the effect of removing reported aggregates alongside the source check.
+
 ## 4. Triage missing outcomes and new studies
 
 ```sh

@@ -67,6 +67,7 @@ for(const axis of Object.keys(summary)){
   stats.measures=screen.length;stats.performance=screen.filter(e=>e.behavior).length;
   for(const a of screen)for(const b of screen){
     if(!b.behavior || a.route===b.route)continue;
+    if (d.metrics[a.metric].aggregate || d.metrics[b.metric].aggregate) continue;
     const rates=archived?a.unit==="%"&&b.unit==="%":screenRate(a.metric)&&screenRate(b.metric);
     if(!rates || a.direction!==b.direction)continue;
     if(a.behavior && a.behavior!==b.behavior)continue;

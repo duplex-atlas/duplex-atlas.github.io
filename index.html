@@ -11,26 +11,26 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./leaderboard.css?ui=202612191">
-  <link rel="stylesheet" href="./release.css?ui=202612191">
-  <script src="./atlas-data.js?ui=202612191" defer></script>
-  <script src="./atlas-conditions.js?ui=202612191" defer></script>
-  <script src="./atlas-ranking.js?ui=202612191" defer></script>
+  <link rel="stylesheet" href="./leaderboard.css?ui=202612192">
+  <link rel="stylesheet" href="./release.css?ui=202612192">
+  <script src="./atlas-data.js?ui=202612192" defer></script>
+  <script src="./atlas-conditions.js?ui=202612192" defer></script>
+  <script src="./atlas-ranking.js?ui=202612192" defer></script>
   <script src="./atlas-estimates.js" defer></script>
   <script src="./atlas-transfer.js" defer></script>
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
-  <script src="./atlas-insights.js?ui=202612191" defer></script>
-  <script src="./atlas-provenance.js?ui=202612191" defer></script>
-  <script src="./atlas-evidence-view.js?ui=202612191" defer></script>
-  <script src="./atlas.js?ui=202612191" defer></script>
-  <script src="./atlas-families.js?ui=202612191" defer></script>
-  <script src="./atlas-radar.js?ui=202612191" defer></script>
-  <script src="./atlas-compare.js?ui=202612191" defer></script>
-  <script src="./atlas-source-audit.js?ui=202612191" defer></script>
-  <script src="./atlas-entry.js?ui=202612191" defer></script>
-  <script src="./atlas-community.js?ui=202612191" defer></script>
-  <script src="./leaderboard.js?ui=202612191" defer></script>
+  <script src="./atlas-insights.js?ui=202612192" defer></script>
+  <script src="./atlas-provenance.js?ui=202612192" defer></script>
+  <script src="./atlas-evidence-view.js?ui=202612192" defer></script>
+  <script src="./atlas.js?ui=202612192" defer></script>
+  <script src="./atlas-families.js?ui=202612192" defer></script>
+  <script src="./atlas-radar.js?ui=202612192" defer></script>
+  <script src="./atlas-compare.js?ui=202612192" defer></script>
+  <script src="./atlas-source-audit.js?ui=202612192" defer></script>
+  <script src="./atlas-entry.js?ui=202612192" defer></script>
+  <script src="./atlas-community.js?ui=202612192" defer></script>
+  <script src="./leaderboard.js?ui=202612192" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
@@ -150,6 +150,11 @@
       <dt>Interaction latency · reference only, zero weight</dt><dd>Atlas displays stop time, reply onset and tool completion in seconds (s). Each measurement retains its own timing boundary and clock. Hardware and serving paths vary across the FDB reports. The current release has no common calibration for stop time.</dd>
     </dl></details>
     <p>Atlas recognizes original measurements by benchmark protocol, metric, model version and ability. A published test can establish that an ability was measured even when its scale or task differs from the fixed performance tests. A transfer can contribute estimated performance. Its original source can independently qualify as a direct test of the ability. Models with compatible evidence enter one ranking. Ties at one decimal share a rank. <a href="?basis=measured#leaderboard">Measured-only ranking</a></p>
+    <details id="paired-evidence" class="index-input-list" open><summary>When can a reported average earn points?</summary>
+      <p><strong>One total for two equally weighted behaviors.</strong> A model should keep speaking when someone talks to a third person or when other voices are in the background. Each behavior carries 95/21 composite points. <a href="?sourceTable=live12-voice#published">OpenAI reports a 94% average</a> for GPT-Live-1.2. That determines one contribution of 94% × 2 × 95/21 ≈ <strong>8.505 points</strong>. Both individual rates remain unknown.</p>
+      <p>The measured pair is eligible on its reported setting only. A direct component, including a zero, takes precedence and blocks the pair. We exclude quotations and keep the reported mean out of cross-benchmark prediction. The trial counts and grader revision are undisclosed. <a href="?example=gptlive12-release#score-example">Check the calculation</a>.</p>
+      <p><strong>Different weights give a range.</strong> Responding to a real interruption carries 95/14 points. Continuing after an acknowledgment carries 95/21. The 95.5% mean allows contributions from 10.70 to 10.90 points at the reported precision. Neither bound enters the score. The <a href="?sourceTable=live12-video#published">streaming video tests</a> support multimedia evidence. The adapted speaker questions lack a verified scoring window and test population for complete-clip QA.</p>
+    </details>
     <details id="native-evidence" class="index-input-list"><summary>How do spoken questions and service tasks count?</summary>
       <p><strong>MiniCPM-o 4.5.</strong> The published <a href="?run=amphion-spoken-qa&amp;metric=amphVbSd&amp;a=mini#explore">SD-QA result is 51/100</a>. A <a href="?run=duplexomni-bba&amp;metric=duplexBba&amp;a=mini#explore">Big Bench Audio result of 36%</a> fills the other half of spoken QA. Its dialogue score is <strong>5 + 0.95 × (51 + 36)/6 = 18.775</strong>. Context and spoken tool delivery remain open. A 10.1% pass rate on 278 original τ-Voice tasks gives <strong>5 + 0.95 × 10.1/8 ≈ 6.199</strong> for task execution.</p>
       <p><strong>MOSS-Live.</strong> Spoken tool delivery scored 83/100. Big Bench Audio adds 88.4% for reasoning, so dialogue earns <strong>5 + 0.95 × (83 + 88.4/2)/3 = 45.28</strong>. The report does not identify the τ-Voice version for its 57.93% pass rate. Task execution keeps its direct credit. <a href="?versus=mini,mossLive&amp;vsView=radar#leaderboard">Compare the two profiles</a></p>
@@ -182,7 +187,7 @@
   </section>
   <section id="transfer-method" class="index-method">
     <h2>Estimating a score on a second dataset</h2>
-    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.19.1.md">Inspect this release’s evidence and rank changes</a></p>
+    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.19.2.md">Inspect this release’s evidence and rank changes</a></p>
     <p><strong>Seven shared models.</strong> FDB scores model speech on 137 synthetic clips and 216 natural Candor clips that contain mid-turn pauses. It detects takeovers from the transcript of each clip. Lychee-FD has a reported 10% synthetic takeover rate. Among seven calibration models, the three closest to 10% on synthetic speech saw their rates change by +10.2, +7.2 and +9.7 percentage points. The middle difference gives <strong>10 + 9.7 = 19.7%</strong> on Candor. Lower is better. The subset label comes from Diffuplex Table 2. Lychee’s own report describes the recommended settings and leaves its exact scoring thresholds unspecified. <a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">Inspect the seven reference models</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex Table 2</a></p>
     <details class="index-input-list"><summary>How accurate was the pause estimate on known results?</summary><p>Holding out each calibration model gave a mean absolute error of 6.61 points. Copying the synthetic rate gave 7.49, and predicting the other models’ mean Candor rate gave 25.45. The largest miss was 21.6 points. The two extreme source scores stay in this error calculation even though they fall outside the remaining models’ range. The calculation uses the raw predictions before any bounds check. Each anchor has a different lineage here, so both holdouts yield the same seven checks.</p><p>Tests on other reports hold out the evaluated lineage. A ranked prediction requires lower error than both baselines across at least two external study groups and two lineages. Every declared external case must be supported. Candidate source rates must fall inside both the calibration and external ranges. <a href="#reliability">See the current tests and errors</a></p></details>
     <p><strong>One shared model.</strong> GPT-Realtime-1.5 passed 100% of Joi-Bench single-tool cases and 75% of FDB v3 single-step cases. Grok Voice 3.0 and Gemini 3.8 Live each passed 58 of 60 Joi cases. Applying the shared model’s 25-point drop gives 96.67 − 25 ≈ <strong>72%</strong> for each on the FDB single-step subset. This single-anchor estimate is displayed for exploration and contributes zero performance points. Its perfect Joi score also limits the comparison near the top of the scale. <a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">Inspect both estimates</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi Table 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB Table 4</a></p>

@@ -60,15 +60,16 @@ function summarize(engine, groups) {
       const tests = abilities.map(a => a.scenarios[index]);
       assert.ok(tests.every(t => t.id === s.id));
       const maximum = engine.performanceBudget / (engine.boardScoreAxes.length * engine.boardScenarios[axis].length);
-      const weight = t => sum(t.inputs.map(i => i.weight)) * engine.performanceBudget;
-      const covered = tests.filter(t => t.inputs.length);
+      const weight = t => t.combinedId ? maximum : sum(t.inputs.map(i => i.weight)) * engine.performanceBudget;
+      const covered = tests.filter(t => t.inputs.length || t.combinedId);
       const all = covered.filter(t => Math.abs(weight(t) - maximum) < 1e-8);
       for (const test of tests) {
         assert.ok(weight(test) <= maximum + 1e-8, "excess weight " + s.id);
         assert.equal(test.score === null, !test.inputs.length, "zero versus unknown " + s.id);
       }
       return {id:s.id, maximum, any:covered.length, complete:all.length,
-        measured:tests.filter(t => t.inputs.some(i => i.kind === "observed")).length,
+        combinedOnly:tests.filter(t => t.combinedId).length,
+        measured:tests.filter(t => t.combinedId || t.inputs.some(i => i.kind === "observed")).length,
         estimated:tests.filter(t => t.inputs.some(i => i.kind === "estimated")).length,
         zero:covered.filter(t => t.score === 0).length};
     });
@@ -99,6 +100,19 @@ function checkContracts(engine, rows) {
   for (const row of rows) {
     const conditions = new Set();
     for (const i of row.inputs) {
+      if (i.combinedBehaviors) {
+        const rule = engine.meanPolicies.find(c => c.id === i.scenarioId && c.metricId === i.metricId && c.runId === i.runId);
+        assert.ok(rule && i.kind === "observed" && !routes.has(keyOf(i)), "invalid combined input " + i.metricId);
+        assert.deepEqual(i.combinedBehaviors, rule.behaviors);
+        for (const behavior of rule.behaviors) {
+          const key = i.axis + "/" + behavior + "/0";
+          const test = row.abilities[i.axis].scenarios.find(t => t.id === behavior);
+          assert.ok(!conditions.has(key) && test?.combinedId === rule.id && test.score === null && !test.inputs.length, key);
+          conditions.add(key);
+        }
+        close(i.weight, rule.behaviors.length / (engine.boardScoreAxes.length * engine.boardScenarios[i.axis].length), i.scenarioId);
+        continue;
+      }
       const route = routes.get(keyOf(i));
       assert.ok(route && route.axis === i.axis && route.behavior === i.scenarioId, "unregistered scored endpoint " + keyOf(i));
       assert.equal(i.conditionIndex, route.condition, "incorrect condition index for " + keyOf(i));
@@ -130,7 +144,8 @@ function trialPlan(engine, axis, ids) {
     const run = runs.get(runId), m = data.metrics[metricId];
     assert.ok(!extra.length && run?.metrics.includes(metricId), "unknown endpoint " + key);
     const route = run.family + "/" + metricId;
-    assert.ok(!routes.has(route) && engine.endorsementAxes.get(route) === axis, "use distinct, direct off-grid evidence " + key);
+    assert.ok(!routes.has(route) && !engine.meanPolicies.some(c => c.metricId === metricId) &&
+      engine.endorsementAxes.get(route) === axis, "use distinct, direct off-grid evidence " + key);
     assert.ok(["%", "/100"].includes(m.unit) && m.direction === "up", "requires a higher-is-better native 0–100 outcome " + key);
     const study = registry.studyKey(data.sources[run.metricSources?.[metricId] || run.citation].url);
     assert.ok(study && !studies.has(study), "one trial endpoint per study to avoid duplicating components " + key);

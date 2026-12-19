@@ -144,6 +144,10 @@ function gapReview(engine, {model, configurations=false, repeat="latest", basis=
         const meta = data.metrics[e.metricId];
         const source = {run:e.runId, metric:e.metricId, raw:e.raw};
         const key = e.runId ? e.runId + ":" + e.metricId : "table:" + e.family;
+        if (meta?.aggregate) {
+          skipped.push({key, reason:"a reported mean is not a measured component or transfer anchor"});
+          continue;
+        }
         if (!e.runId || !screenRate(e.metricId) || !["up","down"].includes(meta.direction)) {
           skipped.push({key, reason:"review native scale separately"});
           continue;

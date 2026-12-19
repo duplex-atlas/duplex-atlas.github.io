@@ -94,6 +94,8 @@
   };
   function sampleLabel(input) {
     const metric = input.metricId;
+    if (input.combinedBehaviors) return t("Reported mean · trial counts and grader revision undisclosed",
+      "发布方实测均值 · 有效样本数和评分器版本未披露");
     if (metric === "rnHeard") return t("100 of 1,000 questions · transcript, custom parser","100 / 1,000 题 · 语音转写，自定义解析器");
     if (metric === "d2Sdqa") return t("First 200 of 553 questions","前 200 / 553 题");
     if (metric === "famBba") return t("Same 750 s limit · one response per item · count undisclosed","同为 750 秒时限 · 每题一次 · 未披露题数");
@@ -607,6 +609,8 @@
     return (nativeNames[input.metricId] || families[input.family] || input.family) + " · " + (conditionLabels[input.metricId] || data.metrics[input.metricId].label);
   }
   function coverageText(ability) {
+    if (ability.inputs.some(i => i.combinedBehaviors)) return ability.coveredScenarios + "/" + ability.scenarios.length +
+      t(" behaviors · includes a pair scored together", " 个行为 · 含两项合计");
     return ability.coveredScenarios + "/" + ability.scenarios.length + t(" behaviors with performance data", " 个行为有表现数据");
   }
   function measuredAbilities(row) {
@@ -680,7 +684,7 @@
     const unit = lowest.metricId === "respQual" ? "/100" : "%";
     const value = estimateFormat.format(lowest.raw) + unit + (lowerIsBetter ? " ↓" : "");
     const text = t("Lowest · ", "最低实测 · ") + name + " " + value;
-    const line = lowest.repeatSelection || lowest.components?.length
+    const line = lowest.repeatSelection || lowest.components?.length || lowest.combinedBehaviors
       ? inspect(row.model, "atlas-ability", lowest.axis, text + (lowest.repeatSelection?.usedRunIds.length > 1 ? t(" (report mean)", "（报告平均）") : ""))
       : link(text, metricLink(lowest.runId, lowest.metricId, row.model.id));
     line.classList.add("board-lowest-result");
@@ -1567,6 +1571,8 @@
     labels.push(t("Required abilities","必备能力"),t("Evidence requirement","证据要求"),
       t("Overall representative ID","全榜代表记录 ID"),t("Overall representative score","全榜代表综合分"),
       t("Evidence sources","实测来源"),t("Open reviews","专项复核"),t("Reproduced metrics","独立复现指标"),
+      t("Combined measurements","合计实测"),t("Combined points included","计入的合计表现分"),
+      t("Contribution bounds excluded","未计入的贡献范围"),
       t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),t("Revision","数据版本"),
       t("Timing endpoint","计时口径"),t("Timing experiment","计时实验"),t("Timing group","计时分组"),
       t("Timing setting","计时设置"),t("Timing run ID","计时实验 ID"),t("Timing metric ID","计时指标 ID"),timingTitle);
@@ -1584,6 +1590,10 @@
       values.push(state.needs,state.needs?state.proof:"",variants.leader.id,fixed(variants.leader.score),
         originUI.sources(origin),origin.reviews.filter(x=>x.status==="open").map(x=>x.id).join(" / "),
         origin.awards.map(x=>x.metric).join(" / "),
+        row.inputs.filter(i=>i.combinedBehaviors).map(i=>i.runId+"/"+i.metricId+" "+i.raw+"%").join(" | "),
+        row.inputs.filter(i=>i.combinedBehaviors).map(i=>i.performancePoints.toFixed(4)).join(" | "),
+        row.means.filter(c=>c.status==="bounds").map(c=>c.runId+"/"+c.metricId+" "+c.raw+"% · "+
+          c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "),
         state.basis,state.repeats,state.column||"overall",tableDirection(),data.revision,
         timing?.metric.label,timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,
         timing?.runId,timing?.metricId,timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"");
@@ -2302,13 +2312,45 @@
     block.append(grid,more);
   }
 
+  function meanNote(row, claim) {
+    const panel = el("div","board-mean-note");
+    panel.dataset.meanMetric = claim.metricId;
+    panel.dataset.meanStatus = claim.status;
+    const included = claim.status === "combined";
+    const metric = data.metrics[claim.metricId];
+    panel.append(link(metric.label + " · " + number(claim.raw,metric), metricLink(claim.runId,claim.metricId,row.model.id)));
+    if (included) {
+      const input = row.inputs.find(i => i.scenarioId === claim.id);
+      panel.append(el("strong","",t("Included once · +","仅计一次 · +") +
+        pointsFormat.format(input.performancePoints) + t(" composite points"," 总分")));
+      panel.append(el("p","",t(
+        "Side talk and background speech each carry one third of the ability’s performance weight. Their mean earns both shares without assigning either rate.",
+        "旁话和背景语音各占抗误打断表现权重的三分之一。均值可确定两项合计贡献，单项成功率仍未知。")));
+    } else if (claim.status === "bounds") {
+      const limits = claim.limits.map(n => n.toFixed(2)).join("–");
+      panel.append(el("strong","",limits + t(" possible composite points · excluded"," 分的贡献范围 · 未计入")));
+      panel.append(el("p","",t(
+        "Interruption response weighs 1/2 of its ability and continuing after an acknowledgment weighs 1/3 of another. These limits use the printed mean and all possible splits from 0 to 100. Neither endpoint is a prediction.",
+        "打断应答占所属能力的 1/2，附和后续讲占另一项能力的 1/3。范围按公布均值和两项各 0–100% 的可能组合计算。上下界均不作为推算分。")));
+    } else {
+      panel.append(el("p","",t("A component or another report overlaps this pair. No extra points.",
+        "已有分项或另一报告与此均值重叠，不再加分。")));
+    }
+    return panel;
+  }
+
   function addScenarios(container, row, key) {
     const ability = row.abilities[key];
     const section = el("section", "board-scored-behaviors");
     section.dataset.axis = key;
     section.append(el("h3", "", dimensions[key] + " · " + coverageText(ability)));
     addMeasurementCredit(section, row, key);
+    for (const claim of row.means.filter(c => c.parts[0].axis === key)) {
+      section.append(meanNote(row,claim));
+      if (claim.status === "combined") addScoreInputs(section,row,ability.inputs.filter(i => i.scenarioId === claim.id));
+    }
     for (const scenario of ability.scenarios) {
+      if (scenario.combinedId) continue;
       const covered = Number.isFinite(scenario.score);
       const block = el("div", "board-scored-behavior");
       block.dataset.scenario = scenario.id;
@@ -2371,7 +2413,7 @@
   }
 
   // Both the worked example and score dialog read the same unrounded row.
-  function scoreLedger(row){
+  function scoreLedger(row, showMeans=true){
     const card=el("div","score-ledger");
     card.dataset.record=row.id;
     const total=el("div","ledger-sum");
@@ -2422,6 +2464,7 @@
       used+" of "+all+" behaviors scored. A dash means missing evidence and adds no points. Only the displayed values are rounded. Latency is separate.",
       all+" 个行为中有 "+used+" 个可计表现分。横线表示缺项，贡献为 0。使用完整精度相加后再四舍五入。延迟另列。"));
     card.append(total,note,table);
+    if (showMeans) for (const claim of row.means) card.append(meanNote(row,claim));
     return card;
   }
 
@@ -2641,7 +2684,7 @@
     }
     const profile=inspect(model,"radar","",t("View ability radar and averages","查看能力雷达图与均值"));
     profile.classList.add("profile-shortcut");
-    container.append(profile,languageResults(row),outsideScores(row.model.id),scoreLedger(row));
+    container.append(profile,languageResults(row),outsideScores(row.model.id),scoreLedger(row,false));
     if(row.estimatedCount)container.append(el("p","ledger-note",
       t("Performance includes ","表现分中有 ")+pointsFormat.format(row.measuredPerformance)+t(" measured points and "," 分来自实测，")+
       pointsFormat.format(row.estimatedPerformance)+t(" estimated points."," 分来自推算。")));
@@ -2659,7 +2702,7 @@
       container.append(detail);
     }
     container.append(weightSensitivity(row));
-    if (row.inputs.some(input => input.routeStatus === "alternate" && ["interrupt", "continuation"].includes(input.axis))) {
+    if (row.inputs.some(input => input.combinedBehaviors || input.routeStatus === "alternate" && ["interrupt", "continuation"].includes(input.axis))) {
       const overlap = ranking.atlasOverlapSensitivity(state.basis, state.repeats);
       const comparison = overlap.find(entry => entry.id === row.id);
       const detail = el("details", "board-coverage-sensitivity");

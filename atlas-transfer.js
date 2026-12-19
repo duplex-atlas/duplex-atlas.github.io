@@ -246,6 +246,8 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
   }
 
   function resolveEndpoint(endpoint) {
+    // A published group value is neither an individual label nor an anchor.
+    if (data.metrics?.[endpoint.metricId]?.aggregate) return null;
     const ids = endpoint.runIds || [endpoint.runId];
     const tables = ids.map(id => runs.get(id));
     if (!tables.length || new Set(ids).size !== ids.length ||

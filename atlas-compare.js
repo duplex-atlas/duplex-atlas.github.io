@@ -229,6 +229,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       const covered=Object.values(r.abilities).reduce((n,a)=>n+a.coveredScenarios,0);
       const total=Object.values(r.abilities).reduce((n,a)=>n+a.scenarios.length,0);
       cell.append(el("strong","",covered+" / "+total));
+      if (r.inputs.some(i=>i.combinedBehaviors))cell.append(el("small","",t("Includes two scored together","含两项合计")));
       if(r.estimatedCount)cell.append(el("small","",r.estimatedCount+t(" estimated inputs"," 个推算输入")));
     });
 
@@ -261,6 +262,26 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     details.append(el("summary","",t("Behavior scores and original reports","逐项行为得分和原始报告")));
     const detailTable=comparisonTable();
     const detailBody=detailTable.createTBody();
+    for(const policy of ranking.meanPolicies){
+      const claims=selected.map(r=>r.means.find(c=>c.id===policy.id));
+      if(!claims.some(Boolean))continue;
+      const tr=detailBody.insertRow();
+      tr.dataset.reportedMean=policy.metricId;
+      const label=el("th","",data.metrics[policy.metricId].label);
+      label.scope="row";
+      label.append(el("small","versus-diff",t("Reported mean","报告均值")));
+      tr.append(label);
+      claims.forEach((claim,i)=>{
+        const td=tr.insertCell();
+        if(!claim){td.textContent="—";return;}
+        td.append(link(number(claim.raw,data.metrics[claim.metricId]),
+          metricLink(claim.runId,claim.metricId,selected[i].model.id)));
+        const text=claim.status==="combined" ? "+"+claim.limits[0].toFixed(3)+t(" composite points once"," 分合计一次") :
+          claim.status==="bounds" ? claim.limits.map(n=>n.toFixed(2)).join("–")+t(" points · excluded"," 分 · 未计入") :
+          t("No additional points","不另加分");
+        td.append(el("small","",text));
+      });
+    }
     for(const axis of ranking.boardScoreAxes)for(const s of selected[0].abilities[axis].scenarios){
       const tr=detailBody.insertRow();
       const th=el("th","",t(...s.label));th.scope="row";tr.append(th);
@@ -285,6 +306,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       if(status)th.append(el("small","versus-diff",status));
       records.forEach((record,i)=>{
         const td=tr.insertCell();
+        if(record.combinedId){td.append(el("small","",t("Included in the pair only","仅按合计计入")));return;}
         if(!record.inputs.length){td.textContent="—";return;}
         td.append(el("strong","",scoreText(record.score,record.inputs.some(v=>v.kind==="estimated"))));
         for(const reading of record.inputs){

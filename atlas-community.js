@@ -166,8 +166,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       [s.affectLeader+" / "+s.sourceGroups,t("Source removals that change the leader","逐组移除来源后榜首发生变化")]]),nav);
     const m=audit.masking;
     const omit=heading(t("Can a score improve by hiding a weak result?","少报一项弱成绩，分数会更高吗？"),
-      t("For each measured-only representative with two or more scored behaviors, we hid each behavior once. We froze the configuration and evidence credit and disabled substitute tests. This isolates what happens when a score divides by the observed weight.",
-        "选择仅实测榜中至少有两项行为表现分的代表配置，每次去掉一项已测行为。固定配置与实测背书，不补替代测试，单独检验用已测权重做分母的后果。"));
+      t("For each measured-only representative with at least two separate results, we hid one scored behavior at a time. A reported pair was removed together. We kept the setting and test credit fixed and disabled substitute tests.",
+        "选取仅实测榜中至少有两组可单独计分结果的代表配置，每次移除一个行为的表现分。只有合计成绩的两个行为一起移除。保持配置和实测背书不变，不用其他测试补位。"));
     omit.append(facts([[String(m.testedReleases),t("Eligible releases","可检验系列")],
       [m.rewardedMasks+" / "+m.masks,t("Omissions that raise a measured-only average","按已测项加权平均时，缺报后涨分")],
       [m.fixedGains+" / "+m.masks,t("Omissions that raise the fixed-weight score","按固定权重时，缺报后涨分")]]));

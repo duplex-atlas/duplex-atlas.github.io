@@ -2,7 +2,7 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-19",
-  "revision": "2026.12.19.1",
+  "revision": "2026.12.19.2",
   "boardConfigurations": [
     {"id":"gptlive12-high","modelId":"gptlive12","label":"Astra · high · AA and Sierra","labelZh":"Astra · 高推理 · AA 与 Sierra","sourceIds":["aaSpeech","aaMethod","tauGpt12","tauGpt12Trials"],"runIds":["aa-speech-speed","aa-dynamics-speed","tau-i18n"],"displayTrack":"release"},
     {"id":"gptlive12-release","modelId":"gptlive12","label":"Astra 6.3 · effort unspecified · OpenAI","labelZh":"Astra 6.3 · 推理档未披露 · OpenAI","sourceIds":["gptLive12Release","gptLive12Card"],"runIds":["live12-overlap","live12-video"],"displayTrack":"release"},
@@ -1471,8 +1471,8 @@ globalThis.DUPLEX_ATLAS = {
     "higgs15":{"name":"Higgs Realtime 1.5","provider":"Boson AI","access":"Hosted API","scope":"Realtime speech","input":"Speech and text","output":"Speech","feature":"Fish Audio used the public 1.5 service with reasoning disabled and default turn detection.","sources":["higgs15Launch","fishAtdPaper","atdConfig"]}
   },
   "metrics": {
-    "livePair":{"label":"Interruption and backchannel mean","unit":"%","direction":"up","definition":"Equally weighted FDB 1.5 interruption response and backchannel continuation. The two individual rates are unknown in this report."},
-    "liveDistractors":{"label":"Side conversation and background mean","unit":"%","direction":"up","definition":"Mean of two FDB 1.5 continuation rates, one during side talk and one during background speech. Individual rates are unavailable."},
+    "livePair":{"aggregate":"equal-pair","label":"Interruption and backchannel mean","unit":"%","direction":"up","definition":"Equally weighted FDB 1.5 interruption response and backchannel continuation. The two individual rates are unknown in this report."},
+    "liveDistractors":{"aggregate":"equal-pair","label":"Side conversation and background mean","unit":"%","direction":"up","definition":"Mean of two FDB 1.5 continuation rates, one during side talk and one during background speech. Individual rates are unavailable."},
     "livePauc":{"label":"ProactiveVideoQA · PAUC@0.5","unit":"pts","direction":"up","definition":"Published proactive streaming video QA score at 0.5 on the full evaluation. The WEB+EGO result has a different scope."},
     "liveTemporal":{"label":"Charades · mean temporal IoU","unit":"pts","direction":"up","definition":"Mean overlap of predicted and reference action intervals on the published 100-point scale."},
     "liveCount":{"label":"RepCount-A · within one repetition","unit":"%","direction":"up","definition":"Share of repetition counts within one of the target."},
@@ -1733,7 +1733,7 @@ globalThis.DUPLEX_ATLAS = {
     "amphDelegatedCount": {"label":"Expected requests delegated","unit":"/57","direction":"up","definition":"Number of delegation-labeled requests actually dispatched to the backend out of 57."},
     "amphReportQuality": {"label":"Resolved spoken reports passed","unit":"%","direction":"up","definition":"Share of resolved spoken reports that conveyed the backend outcome to the caller under the paper’s non-blinded review."},
     "sophonBbaReported": {"label":"Big Bench Audio · reported score","unit":"points","direction":"up","definition":"Developer-reported speech reasoning score. The release policy with a documented full pass takes priority over a launch summary or partial replay."},
-    "sophonFdbFourTaskMean": {"label":"Four-task mean (coverage only)","unit":"%","direction":"up","definition":"One published mean for Candor pauses, synthetic pauses, turn-taking and interruption. It documents both tested abilities. The source does not give four separate performance percentages."},
+    "sophonFdbFourTaskMean": {"aggregate":"unsplit","label":"Four-task mean (coverage only)","unit":"%","direction":"up","definition":"One published mean for Candor pauses, synthetic pauses, turn-taking and interruption. It documents both tested abilities. The source does not give four separate performance percentages."},
     "spekoConfirmedAction":{"label":"Correct action after confirmation","unit":"/1","direction":"up","definition":"Speko’s action score from 0 to 1. The service must wait for confirmation and book or add with the correct details, including corrections made by the caller."},
     "sbEmotionAcc": {"label":"StreamingBench · audiovisual emotion recognition","unit":"%","direction":"up","definition":"Accuracy on the ER questions about a person's emotion in audiovisual clips."},
     "esdJudgeMean": {"label":"ESD · Atlas mean across three judges","unit":"%","direction":"up","definition":"Atlas averages the published emotion2vec+large, Qwen3-Omni and WavLM target-emotion match rates on the same converted utterances. Each rate already averages four target emotions."},
@@ -1956,7 +1956,7 @@ globalThis.DUPLEX_ATLAS = {
     "lycheePtor": {"label":"Pause takeover · unspecified subset","unit":"%","direction":"down","definition":"Lychee-FD Table 2, FDB v1.0 column. The source does not name the pause subset or give a unit for B-Freq."},
     "lycheeStop": {"label":"Interruption stop delay","unit":"ms","direction":"down","definition":"Lychee-FD Table 2, FDB v1.0 column. The source does not name the pause subset or give a unit for B-Freq."},
     "dfTurnV3": {"label":"Turn takeover · TOR-v3","unit":"%","direction":"up","definition":"Diffuplex reports TOR-v3 alongside the original TOR-v1 for the turn-ending task."},
-    "apiFdbInteractivity": {"label":"Interactivity · report aggregate","unit":"%","direction":"up","definition":"OpenAI’s aggregate over interruption, user backchannel, side speech and background speech. The publisher does not give a per-behavior breakdown in this chart."},
+    "apiFdbInteractivity": {"aggregate":"unsplit","label":"Interactivity · report aggregate","unit":"%","direction":"up","definition":"OpenAI’s aggregate over interruption, user backchannel, side speech and background speech. The publisher does not give a per-behavior breakdown in this chart."},
     "pauseCandorTOR": {"label":"Takeover on Candor pause trials","unit":"%","direction":"down","definition":"Share of natural Candor within-turn pause trials scored as premature takeovers. The public FDB scorer counts a trial when the model transcript spans at least one second or contains more than three word chunks. It checks the clip as a whole."},
     "raonPauseSynTOR": {"label":"Synthetic pause takeover · Raon evaluator","unit":"%","direction":"down","definition":"Premature takeover during a synthetic user pause under the Raon report’s turn-level evaluator with 1.5-second and five-word thresholds."},
     "raonPauseCandorTOR": {"label":"Candor pause takeover · Raon evaluator","unit":"%","direction":"down","definition":"Premature takeover during a Candor user pause under the Raon report’s turn-level evaluator with 1.5-second and five-word thresholds."},
@@ -2196,7 +2196,7 @@ globalThis.DUPLEX_ATLAS = {
       "title": "When should the agent answer a new request or keep speaking?",
       "method": "The first mean gives equal weight to interruption response and continuing after an acknowledgment. The second averages continuation during side conversations and background speech.",
       "sample": "December 18 · OpenAI results and starred reruns only. The source table includes comparisons quoted from other reports.",
-      "caveat": "These means confirm coverage. They cannot recover individual behavior scores, a stop delay or an FDB three-part composite.",
+      "caveat": "The side and background mean can earn one combined contribution. Interruption and backchannel weights differ, so their range stays outside the score. Trial counts and grader revision are undisclosed. No individual rates, delays or FDB composite are inferred.",
       "rows": [
         {"model":"gptlive12","values":[95.5,94],"sourceTableName":"GPT-Live-1.2 (Astra 6.3)","cohort":"GPT-Live-1.2 (Astra 6.3)","inferenceConfig":{"sourceIds":["gptLive12Release"],"execution":"GPT-Live-1.2 (Astra 6.3)","workload":"OpenAI · FDB 1.5 pairs"}},
         {"model":"gptlive11","values":[94.7,60],"sourceTableName":"GPT-Live-1.1 (Astra 6.0)","cohort":"GPT-Live-1.1 (Astra 6.0)","inferenceConfig":{"sourceIds":["gptLive12Release"],"execution":"GPT-Live-1.1 (Astra 6.0)","workload":"OpenAI · FDB 1.5 pairs"}},
@@ -14068,6 +14068,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-19","id":"2026.12.19.2","text":"Side conversations and background speech now count together when only their equal mean is available. Seven settings gain points. GPT-Live-1.2 moves from joint 45th to 37th. The interruption and backchannel mean shows a range only."},
     {"date":"2026-12-19","id":"2026.12.19.1","text":"Added GPT-Live-1.2 and audio-only Quip. Compare the high-effort voice tests, medium-effort calls and streaming video separately. Updated AA, Sierra and Cekura, including Muse Realtime Voice and Inkling Interaction."},
     {"date":"2026-12-18","id":"2026.12.18.1","text":"Corrected the synthetic and Candor pause columns in Bridge-Duplex Table 10. F-Actor moves to #44 and Gemini Live 1 to #43. The scoring rule is unchanged."},
     {"date":"2026-12-17","id":"2026.12.17.1","text":"Compare Gemini Live Duplex 1, Gemini Live 1 and new interruption tests. Atlas now reads versioned τ-Voice results and preserves the legacy task column separately."},

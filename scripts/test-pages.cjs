@@ -344,12 +344,13 @@ async function main() {
             urls[2].pathname,pair.get("versus"),pair.get("vsView"),pair.get("basis"),pair.get("repeats"),
             new URL(document.getElementById("language-switch").href).searchParams.get("candidate"),
             Array.from(document.querySelectorAll("#source-check .withdrawal-row"),li=>[li.dataset.study,li.dataset.source,
-              li.querySelector(".withdrawal-result strong").textContent,li.querySelector(".withdrawal-paper a").href])]);
+              li.querySelector(".withdrawal-result strong").textContent,li.querySelector(".withdrawal-paper a").href]),
+            document.querySelectorAll(".entry-checklist li").length]);
         }
         return out;
       `);
       const first=records[0][0];
-      for(const [id,release,record,rank,score,series,example,file,pair,view,basis,repeats,langId,sourceChecks] of records){
+      for(const [id,release,record,rank,score,series,example,file,pair,view,basis,repeats,langId,sourceChecks,gaps] of records){
         const g=groups.find(x=>x.id===id);
         assert.deepEqual([release,record,score,series,example,langId],[g.id,g.leader.id,g.leader.score.toFixed(1),g.id,g.leader.id,g.id]);
         assert.equal(file,"/research/releases/"+db.revision+".json");
@@ -357,6 +358,9 @@ async function main() {
         assert.equal(rank.startsWith("#"),!groups.some(x=>x.id!==id && x.rank===g.rank));
         assert.deepEqual(pair.split(","),[record,id===first?records[1][2]:records[0][2]]);
         assert.deepEqual([view,basis,repeats],["radar","mixed","latest"]);
+        const total=Object.values(g.leader.abilities).reduce((n,a)=>n+a.scenarios.length,0);
+        const direct=new Set(g.leader.inputs.filter(i=>i.kind==="observed").flatMap(i=>i.combinedBehaviors || [i.scenarioId]));
+        assert.equal(gaps,total-direct.size,lang+" checklist "+id);
         const check=atlasSourceAudit.output.find(t=>t.id===id);
         assert.deepEqual([check.record,check.rank,check.score,check.checks],[record,g.rank,Number(score),sourceChecks.length]);
         assert.equal(new Set(sourceChecks.map(t=>t[0])).size,sourceChecks.length);
@@ -395,6 +399,23 @@ async function main() {
       console.log(lang+": default rank cards, ties, source withdrawals, dated downloads and challenge links verified for all releases.");
     }
     async function checkExamples(prefix,lang){
+      await nav(prefix+"?example=gptlive12-release#score-example",lang,"#score-example");
+      const evidence="#score-example .score-ledger ";
+      assert.equal(await ev("document.getElementById('example-record').value"),"gptlive12-release");
+      assert.match(await read(evidence+'[data-mean-status="combined"]'),/94%[\s\S]*8\.505/);
+      assert.match(await read(evidence+'[data-mean-status="bounds"]'),/95\.5%[\s\S]*10\.70–10\.90/);
+      await widthOK();
+      await click("#score-example .example-audit");
+      assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=liveDistractors]').length"),1);
+      assert.ok(!await has("#board-evidence [data-input-metric=livePair]"));
+      assert.ok(!await has("#board-evidence [data-scenario=sideTalk], #board-evidence [data-scenario=backgroundSpeech]"));
+      await click("#board-evidence .board-close");
+      await nav(prefix+"?example=gptlive12-high#score-example",lang,"#score-example");
+      assert.ok(!await has("#score-example [data-mean-status]"));
+      await nav(prefix+"?versus=gptlive12-release,gptlive11-release#leaderboard",lang,"#leaderboard");
+      assert.match(await read("dialog[open] [data-reported-mean=liveDistractors]"),/8\.505/);
+      assert.match(await read("dialog[open] [data-reported-mean=livePair]"),/10\.70–10\.90/);
+      console.log(lang+": paired-measurement totals, unscored bounds and separate deployments verified.");
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
       await widthOK();
       assert.equal(await ev("document.getElementById('example-record').value"),"qaudio");
@@ -559,6 +580,11 @@ async function main() {
         const origin=atlasProvenance.describe(row);
         assert.equal(cells[offset+5],origin.reviews.filter(r=>r.status==="open").map(x=>x.id).join(" / "));
         assert.equal(cells[offset+6],origin.awards.map(a=>a.metric).join(" / "));
+        const grouped=row.inputs.filter(i=>i.combinedBehaviors);
+        assert.equal(cells[offset+7],grouped.map(i=>i.runId+"/"+i.metricId+" "+i.raw+"%").join(" | "));
+        assert.equal(cells[offset+8],grouped.map(i=>i.performancePoints.toFixed(4)).join(" | "));
+        assert.equal(cells[offset+9],row.means.filter(c=>c.status==="bounds").map(c=>c.runId+"/"+c.metricId+
+          " "+c.raw+"% · "+c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "));
         assert.match(head.at(-1),/Latency \(s\).*unscored|延迟（秒）.*不计分/);
         const owner=groupAtlasVariants(local,local).find(g=>g.members.some(member=>member.id===id));
         assert.deepEqual(cells.slice(offset,offset+4),[link.searchParams.get("needs")||"",

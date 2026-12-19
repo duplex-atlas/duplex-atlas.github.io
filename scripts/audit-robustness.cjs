@@ -227,7 +227,7 @@ function benchmarkAlternatives(population=audits.tests){
   });
   return {tests,common:common.length,comparisons,leaveTrainingStudyOut,overlapChecks};
 }
-// Remove one entire scored behavior from each direct-only representative in turn.
+// Hide one scored behavior at a time. An indivisible reported pair stays together.
 // Freeze the selected deployment, other inputs and evidence credit to isolate
 // the effect of changing the denominator. No fallback or estimate is inserted.
 function selectiveReporting(){

@@ -121,11 +121,14 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
   }
   function details(g){
     const checklist=box("details","entry-checklist");
-    const gaps=axes.map(key=>[key,g.leader.abilities[key].scenarios.filter(s=>!s.inputs.some(i=>i.kind==="observed"))]);
+    const gaps=axes.map(key=>[key,g.leader.abilities[key].scenarios.filter(s=>!s.combinedId && !s.inputs.some(i=>i.kind==="observed"))]);
     const count=gaps.reduce((total,[,list])=>total+list.length,0);
     const title=node("summary",t("Behaviors without a direct performance score","尚无直接表现分的行为")+" · "+count);
     checklist.append(title,node("p",t("These behaviors have no direct performance input for this record. Some have credit or an estimate. Each example links to a public test. Coverage and quality both matter, and a new result can change a score in either direction.",
       "仅列该记录尚无直接表现分的行为，其中可能已有实测背书或推算。每个示例都链接到公开测试。覆盖度和表现都影响总分，更新实测可能使分数升高或降低。")));
+    if(g.leader.inputs.some(i=>i.combinedBehaviors))checklist.append(node("p",
+      t("A reported mean already covers side conversations and background speech together. Publishing both separate rates would clarify their individual strengths.",
+        "旁话和背景语音已有合计表现分，因此未列入缺项。公开两项各自的成功率，才能区分具体强弱。")));
     for(const [key,list] of gaps){
       if(!list.length)continue;
       const section=node("section"),ul=node("ul");
