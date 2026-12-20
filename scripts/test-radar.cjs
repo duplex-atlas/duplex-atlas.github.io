@@ -70,7 +70,9 @@ for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
   for(const k of keys)if(record.abilities[k].measuredEvidence.length)counts[k]=record.abilities[k].measuredEvidence.length;
   assert.deepEqual(counts,{interrupt:10,turn:20,dialogue:10,control:30});
   assert.equal(record.measuredAxisCount,4);assert.equal(record.inputs.length,0);
-  near(record.coverageCredit,20/7);near(record.score,record.coverageCredit);
+  near(record.coverageCredit-record.versionCredit,20/7);
+  near(record.versionCredit,15/7);
+  near(record.score,record.coverageCredit);
 }
 // Report places describe a fixed published panel, including configurations
 // without an Atlas identity. They must never be used for the radar's mean.

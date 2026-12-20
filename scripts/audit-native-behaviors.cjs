@@ -2,7 +2,7 @@
 
 // Check the source-table extraction and the public leaderboard's native behavior selection.
 const assert = require("node:assert/strict");
-for (const file of ["data", "conditions", "transfer", "estimates", "extensions", "ranking"]) {
+for (const file of ["data", "conditions", "transfer", "estimates", "extensions", "ranking", "families"]) {
   require("../atlas-" + file + ".js");
 }
 const data = globalThis.DUPLEX_ATLAS;
@@ -215,21 +215,32 @@ assert.equal(selected(liveHigh.id,"aaSpeechReason").raw,97.4);
 const liveTask=selected(liveHigh.id,"tau");
 assert.equal(liveTask.raw,88.3);
 assert.deepEqual(liveTask.alternateRoutes.map(t=>[t.metricId,t.raw]),[["aaVoice2",89.111111]]);
-assert.equal(liveHigh.inputs.length,2);
+assert.equal(liveHigh.inputs.length,6);
+assert.deepEqual(liveHigh.inputs.slice(0,4).map(i=>[i.metricId,i.raw]),[
+  ["aaInterruption",94.974874],["aaKeep",95.876289],["aaWait",97.080292],["aaTake",87.288136]]);
+assert.equal(liveHigh.creditAxisCount,6);
+assert.deepEqual(liveHigh.abilities.extensions.otherRecords,["gptlive12-release"]);
 assert.equal(liveHigh.abilities.extensions.score,null);
 assert.equal(liveHigh.model.fdb,null);
 assert.equal(selected(quip.id,"tau").raw,84.7);
-assert.equal(quip.inputs.length,2);
-assert.equal(quip.abilities.interrupt.score,5);
-assert.ok(Math.abs(quip.abilities.continuation.score - (5+0.95*18.5*2/3))<1e-8);
+assert.equal(quip.inputs.length,3);
+const quipFloor=.95*(89.8/14+100/21);
+almost(quip.abilities.interrupt.score,5+7*quipFloor*3/5);
+almost(quip.abilities.continuation.score,5+7*quipFloor*2/5+0.95*18.5*2/3);
 assert.deepEqual(selected(quip.id,"liveDistractors").combinedBehaviors,["sideTalk","backgroundSpeech"]);
 assert.equal(quip.abilities.extensions.score,null);
 assert.equal(members.get("gptlive12-release").abilities.extensions.measuredEvidence.length,5);
-assert.ok(members.get("gptlive12-ck-task").inputs.length===0);
+assert.deepEqual(members.get("gptlive12-ck-task").inputs.map(i=>[i.metricId,i.raw]),[["ckTaskCompletion",90.5]]);
+for(const [id,v] of [["gptlive",81.9],["gptlive11",83.8],["gptlive12",90.5]]) {
+  const r = members.get(id+"-ck-task");
+  assert.equal(atlasRecordTrack(r.model),"release");
+  almost(selected(r.id,"ckTaskCompletion").performancePoints,.95*v/56);
+}
 const combined=board.flatMap(row=>row.inputs.filter(i=>runs.get(i.runId)?.family==="live12"));
-assert.equal(combined.length,7);
-assert.ok(combined.every(i=>i.runId==="live12-overlap" && i.metricId==="liveDistractors" &&
-  i.kind==="observed" && i.axis==="continuation" && i.combinedBehaviors?.length===2));
+assert.equal(combined.filter(i=>i.metricId==="liveDistractors" && !i.jointFloor).length,7);
+assert.equal(combined.filter(i=>i.metricId==="livePair" && i.jointFloor).length,4);
+assert.equal(combined.length,11);
+assert.ok(combined.every(i=>i.runId==="live12-overlap" && i.kind==="observed" && i.combinedBehaviors?.length===2));
 const liveVoice=tables.get("live12-voice"), liveVideo=tables.get("live12-video");
 assert.deepEqual(liveVoice.rows[0].slice(1,6),[88.3,91.3,60.8,95.5,94]);
 assert.deepEqual(liveVoice.rows[2].slice(1,6),[84.7,83.3,37.3,94.9,18.5]);

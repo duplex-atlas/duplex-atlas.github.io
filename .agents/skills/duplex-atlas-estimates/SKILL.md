@@ -24,7 +24,9 @@ node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs
 
 ## Process new measurements and benchmarks
 
-At every release, [resolve aggregate evidence](references/estimation-rules.md#aggregate-evidence-before-transfer) before matching anchors. Exclude unsplit measurements from transfer inputs, targets and validation. Check whether a new split supersedes a paired contribution, then run `node scripts/audit-reported-means.cjs` alongside both skill audits.
+Before matching anchors, [resolve group observations, settings and independent tests](references/estimation-rules.md#aggregate-evidence-before-transfer). Count an authorized joint minimum in the scoring ledger only. Component rates stay unknown. Block aggregate and `directOnly` fields as sources, targets, anchors and validation labels. A local split including zero supersedes the aggregate. A sibling setting can document participation only. Review `versionOnly` separately from true local credit-only cells.
+
+Run `node scripts/audit-reported-means.cjs` and `node scripts/audit-evidence-policy.cjs` alongside both skill audits. Refit accepted predictions on the four board views. Explain any addition, replacement or removal and check that direct test credit is identical in measured and mixed modes. Check the sibling records, native report priorities and source-withdrawal results before publishing a change.
 
 Use the [release protocol](../../../research/protocol.md) at manual intake and on the Monday and Thursday checks. Revisit [official sources](../../../reviews), original reports and code history. Check each evaluator and deployment in the [V1 registry](../../../atlas-provenance.js). Apply the [discrepancy rules](../../../research/protocol.md#v1-attribution-and-rerun-decisions) equally to provider and independent tests. Exclude unresolved contradictions and unverified claims from training, prediction and external validation. A reprint cannot supply independent support. A source badge never certifies a prediction. Keep [private V2 items](../../../ROADMAP.md) out of V1.
 

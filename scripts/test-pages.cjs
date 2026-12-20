@@ -403,19 +403,35 @@ async function main() {
       const evidence="#score-example .score-ledger ";
       assert.equal(await ev("document.getElementById('example-record').value"),"gptlive12-release");
       assert.match(await read(evidence+'[data-mean-status="combined"]'),/94%[\s\S]*8\.505/);
-      assert.match(await read(evidence+'[data-mean-status="bounds"]'),/95\.5%[\s\S]*10\.70–10\.90/);
+      assert.match(await read(evidence+'[data-mean-status="floor"]'),/95\.5%[\s\S]*10\.699[\s\S]*10\.70–10\.90/);
       await widthOK();
       await click("#score-example .example-audit");
       assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=liveDistractors]').length"),1);
-      assert.ok(!await has("#board-evidence [data-input-metric=livePair]"));
+      assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=livePair]').length"),1);
+      assert.equal(await ev("document.querySelectorAll('#board-evidence .floor-allocation').length"),2);
+      assert.ok(!await has("#board-evidence [data-scenario=newRequest],#board-evidence [data-scenario=acknowledgment]"));
       assert.ok(!await has("#board-evidence [data-scenario=sideTalk], #board-evidence [data-scenario=backgroundSpeech]"));
       await click("#board-evidence .board-close");
       await nav(prefix+"?example=gptlive12-high#score-example",lang,"#score-example");
       assert.ok(!await has("#score-example [data-mean-status]"));
+      assert.ok(await has("#score-example .ledger-version"));
+      await click("#score-example .example-audit");
+      for(const metric of ["aaInterruption","aaKeep","aaWait","aaTake","aaSpeechReason","tau"])
+        assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric="+metric+"]').length"),1);
+      assert.ok(!await has("#board-evidence [data-input-metric=livePair],#board-evidence [data-input-metric=ckTaskCompletion]"));
+      assert.ok(await has("#board-evidence [data-version-proof=extensions] [data-supporting-record=gptlive12-release] a"));
+      await click("#board-evidence [data-version-proof=extensions] [data-supporting-record=gptlive12-release] button");
+      assert.ok(await has("#board-evidence [data-endorsement=extensions]"));
+      await click("#board-evidence .board-close");
+      await nav(prefix+"?example=gptlive12-ck-task#score-example",lang,"#score-example");
+      await click("#score-example .example-audit");
+      assert.match(await read("#board-evidence [data-input-metric=ckTaskCompletion]"),/90\.5%/);
+      await widthOK();
+      await click("#board-evidence .board-close");
       await nav(prefix+"?versus=gptlive12-release,gptlive11-release#leaderboard",lang,"#leaderboard");
       assert.match(await read("dialog[open] [data-reported-mean=liveDistractors]"),/8\.505/);
       assert.match(await read("dialog[open] [data-reported-mean=livePair]"),/10\.70–10\.90/);
-      console.log(lang+": paired-measurement totals, unscored bounds and separate deployments verified.");
+      console.log(lang+": joint floors, direct panels, version credit and separate configurations verified.");
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
       await widthOK();
       assert.equal(await ev("document.getElementById('example-record').value"),"qaudio");
@@ -451,8 +467,8 @@ async function main() {
           const a=row.abilities[axis];
           const [performance,credit,points]=sample.abilities[axis];
           if(a.inputs.length)near(performance,a.performancePoints);else assert.equal(performance,null);
-          if(a.measuredEvidence.length)near(credit,a.coverageCredit);else assert.equal(credit,null);
-          near(points,a.performancePoints+a.coverageCredit);
+          if(a.measuredEvidence.length||a.versionCredit)near(credit,a.coverageCredit+a.versionCredit);else assert.equal(credit,null);
+          near(points,a.performancePoints+a.coverageCredit+a.versionCredit);
         }
       }
       await set("#example-release","qaudio");
@@ -576,6 +592,12 @@ async function main() {
         assert.equal(cells.length,head.length);
         assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
         assert.equal(cells.at(-8),db.revision);
+        assert.equal(cells[offset+10],row.means.filter(c=>c.status==="floor")
+          .map(c=>c.metricId+" "+c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "));
+        assert.equal(+cells[offset+11],row.creditAxisCount);
+        assert.equal(cells[offset+12],row.versionCredit.toFixed(4));
+        assert.equal(cells[offset+13],engine.boardScoreAxes.filter(k=>row.abilities[k].versionCredit)
+          .map(k=>k+"="+row.abilities[k].otherRecords.join(",")).join(" | "));
         assert.ok(cells[offset+4],"missing evidence type in CSV");
         const origin=atlasProvenance.describe(row);
         assert.equal(cells[offset+5],origin.reviews.filter(r=>r.status==="open").map(x=>x.id).join(" / "));

@@ -60,8 +60,10 @@ for (const basis of ["mixed","measured"]) for (const repeats of ["latest","mean"
       assert.equal(rec[col],item.raw);
       const key = [r.model.id,src.id,item.metricId].join("/");
       assert.ok(!sources.has(key),"reused "+key);sources.add(key);
-      const a = r.abilities[item.axis];
+      let budget = 0;
       for (const bh of item.combinedBehaviors) {
+        const a = Object.values(r.abilities).find(a=>a.scenarios.some(s=>s.id===bh));
+        budget += 1/(active.boardScoreAxes.length*a.scenarios.length);
         const component = a.scenarios.find(s=>s.id===bh);
         assert.ok(!seen.has(bh) && component.combinedId===item.scenarioId);
         seen.add(bh);
@@ -69,14 +71,19 @@ for (const basis of ["mixed","measured"]) for (const repeats of ["latest","mean"
         assert.equal(component.inputs.length,0);
         assert.equal(component.testCount,1);
       }
-      const basisWeight = 1 / (active.boardScoreAxes.length*a.scenarios.length);
-      near(item.weight,2*basisWeight);
-      near(item.performancePoints,active.performanceBudget*basisWeight*2*rec[col]/100);
+      near(item.weight,budget);
+      if (item.jointFloor) {
+        assert.equal(item.metricId,"livePair");
+        const pieces = Object.values(r.abilities).flatMap(a=>a.inputs).filter(i=>i.scenarioId===item.scenarioId);
+        assert.equal(pieces.length,2);
+        for(const part of pieces) near(part.performancePoints,item.performancePoints*part.weight/budget);
+        near(pieces.reduce((s,p)=>s+p.performancePoints,0),item.performancePoints);
+      } else near(item.performancePoints,active.performanceBudget*budget*rec[col]/100);
       earned += item.performancePoints;
     }
-    for (const c of r.means.filter(c=>c.status==="bounds")){
+    for (const c of r.means.filter(c=>c.status==="floor")){
       ranges++;
-      assert.ok(!observation(r,c.metricId));
+      near(observation(r,c.metricId).performancePoints,c.limits[0]);
       assert.equal(c.metricId,"livePair");
       const min = Math.max(0, 2*c.raw-100), max = Math.min(100, 2*c.raw);
       // Enumerate the two extreme feasible decompositions independently.
@@ -96,18 +103,16 @@ for (const basis of ["mixed","measured"]) for (const repeats of ["latest","mean"
   const changed = [...groups].filter(([id,g])=>g.leader.score!==peers.get(id).leader.score);
   const moved = [...groups].filter(([id,g])=>g.rank!==peers.get(id).rank);
   summaries.push({basis,repeats,series:groups.size,entries:eligible.length,
-    combined:sources.size,bounds:ranges,scoreChanges:changed.map(([id,g])=>[id,peers.get(id).rank,g.rank]),rankChanges:moved.length});
+    combined:sources.size-ranges,floors:ranges,scoreChanges:changed.map(([id,g])=>[id,peers.get(id).rank,g.rank]),rankChanges:moved.length});
   assert.equal(groups.size,peers.size);
-  if (data.revision==="2026.12.19.2"){
-    assert.equal(eligible.length,255);
-    assert.equal(sources.size,7);
+  if (data.revision==="2026.12.20.1"){
+    assert.equal(eligible.length,257);
+    assert.equal(sources.size,11);
     assert.equal(ranges,4);
-    assert.equal(moved.length,34);
-    assert.deepEqual(changed.map(([k])=>k).sort(),["gemDuplex1","gptlive11","gptlive12","gptlive12quip"]);
-    for(const [id,rank] of Object.entries({gemDuplex1:36,gptlive12:37,gptlive11:40,gptlive12quip:59,gptlive:12}))
-      assert.equal(groups.get(id).rank,rank);
-    near(rows.get("gptlive12-release").score,15/7+2*95/21*0.94);
-    assert.equal(groups.get("gptlive12").leader.id,"gptlive12-release");
+    assert.equal(moved.length,basis==="mixed"?45:46);
+    assert.deepEqual(changed.map(([k])=>k).sort(),["gptlive11","gptlive12quip"]);
+    near(rows.get("gptlive12-release").score,30/7 + .95*(91/14+100/21+2*94/21));
+    assert.equal(groups.get("gptlive12").leader.id,"gptlive12-high");
     assert.equal(rows.get("gptlive12-high").means.length,0);
     assert.equal(rows.get("gptlive12-release").abilities.extensions.inputs.length,0);
     assert.ok(!rows.get("gptlive12-release").inputs.some(i=>i.metricId==="tau"));
@@ -128,7 +133,7 @@ function variant(edit,id="gptlive12-release"){
 }
 const mean = r=>observation(r,"liveDistractors");
 for (const raw of [0,14,50,94,100]){
-  const r=variant(({row,record})=>{row.values[1]=record[5]=raw});
+  const r=variant(({row,record})=>{row.values[0]=record[4]=null; row.values[1]=record[5]=raw});
   assert.equal(mean(r).raw,raw);
   assert.equal(r.abilities.continuation.coveredScenarios,2);
   near(r.abilities.continuation.score,5+0.95*raw*2/3);
@@ -145,7 +150,8 @@ for (const edit of [
 ]) assert.equal(mean(variant(edit)),undefined);
 assert.equal(mean(variant(({record})=>{record[6]="τ-M"},"gemDuplex1-openai12")),undefined);
 for(const split of [["side",0],["bg",75]]){
-  const r=variant(({copy,cfg})=>{
+  const r=variant(({copy,cfg,row,record})=>{
+    row.values[0]=record[4]=null;
     const [metric,value]=split;
     copy.runs.push({id:"independent",family:"f15",citation:pairRun.citation,metrics:[metric],
       rows:[{model:cfg.modelId,values:[value]}]});
@@ -155,13 +161,51 @@ for(const split of [["side",0],["bg",75]]){
   assert.equal(observation(r,split[0]).raw,split[1]);
   assert.equal(r.abilities.continuation.coveredScenarios,1);
 }
+// The two reported percentages can range from 0 to 100 inclusive. Check
+// exact zeros, reversed sensitivity weights and all feasible endpoint splits.
+for (const raw of [0,14,50,94,95.5,100]) {
+  const r=variant(({row,record})=>{row.values[0]=record[4]=raw;});
+  const claim=r.means.find(c=>c.metricId==="livePair"), item=observation(r,"livePair");
+  assert.equal(claim.status,"floor");
+  assert.equal(item.raw,raw);
+  near(item.performancePoints,.95*(Math.max(2*raw-100,0)/14+Math.min(2*raw,100)/21));
+  for (const axis of ["interrupt","continuation"]) for (const multiplier of [0,.5,1,2]) {
+    const values=[];
+    for(let i=0;i<=1000;i++) {
+      const x=i/10,y=2*raw-x;
+      if(y<0||y>100)continue;
+      values.push(.95*(x*(axis==="interrupt"?multiplier:1)/14+y*(axis==="continuation"?multiplier:1)/21));
+    }
+    const range=active.jointLimits(raw,claim.parts,{[axis]:multiplier});
+    near(range[0],Math.min(...values));near(range[1],Math.max(...values));
+  }
+}
+for(const metric of ["interrupt","bc"]) {
+  const r=variant(({copy,cfg})=>{
+    copy.runs.push({id:"observed-zero",family:"f15",citation:pairRun.citation,metrics:[metric],
+      rows:[{model:cfg.modelId,values:[0]}]});
+    cfg.runIds.push("observed-zero");
+  });
+  assert.equal(observation(r,metric).raw,0);
+  assert.equal(observation(r,"livePair"),undefined);
+  assert.equal(r.means.find(c=>c.metricId==="livePair").status,"occupied");
+  assert.equal(mean(r).raw,94);
+}
+for(const edit of [
+  ({row})=>{row.cohort="wrong setting"},
+  ({row})=>{row.citedFromRun="another run"},
+  ({record})=>{record[4]=0},
+  ({row,record})=>{row.values[0]=record[4]=null},
+  ({row,record})=>{row.values[0]=record[4]=-1},
+  ({table,record})=>{table.rows.push([...record])}
+]) assert.equal(observation(variant(edit),"livePair"),undefined);
 // Recover the total, never the components, after hiding the split in other
 // studies. Exclude the reporting provider, copies and unranked setups.
 const roles = buildAtlasProvenance(data);
 const released = active.atlasBoard().filter(row=>Number.isFinite(row.score) && atlasRecordTrack(row.model)==="release");
 function mask(first,second,firstWeight,secondWeight){
   const reports = new Set(), means = [];
-  let largestError=0;
+  let largestError=0,totalSlack=0,maxSlack=0;
   for (const run of data.runs.filter(r=>has(r,first) && has(r,second))) for (const row of run.rows) {
     if (row.citedFromRun || data.models[row.model].provider==="OpenAI" ||
         !["provider","external"].includes(roles.forRow(run.id,row.model)?.role)) continue;
@@ -174,14 +218,16 @@ function mask(first,second,firstWeight,secondWeight){
     const value=x=>0.95*(firstWeight*x+secondWeight*(2*mean-x));
     const low=value(Math.max(0,2*mean-100)), high=value(Math.min(100,2*mean));
     assert.ok(actual>=low-1e-9 && actual<=high+1e-9);
+    totalSlack+=Math.max(0,actual-low);
+    maxSlack=Math.max(maxSlack,actual-low);
     const recovered=mean*(firstWeight+secondWeight)*0.95;
     largestError=Math.max(largestError,Math.abs(actual-recovered));
     if (firstWeight===secondWeight)near(actual,recovered);
   }
-  return {reports:reports.size,records:means.length,maxMean:Math.max(...means),maxErrorIfSplitEqually:largestError};
+  return {reports:reports.size,records:means.length,maxMean:Math.max(...means),maxErrorIfSplitEqually:largestError,meanFloorGap:totalSlack/means.length,maxFloorGap:maxSlack};
 }
 const masks={equal:mask("side","bg",1/21,1/21),unequal:mask("interrupt","bc",1/14,1/21)};
-if (data.revision==="2026.12.19.2") {
+if (data.revision==="2026.12.20.1") {
   assert.equal(masks.equal.records,42);
   assert.equal(masks.unequal.records,46);
   assert.equal(masks.unequal.maxMean,93);

@@ -97,6 +97,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
         const alternate=selected?setting({...g,leader:selected}):c.record;
         alt.append(node("span",c.record===x.record?t("Same record","配置不变"):t("Switch to ","改用 ")+alternate));
         if(!c.inputs)alt.append(node("small",t("Credit only","仅背书")));
+        if(c.credited!==x.credited)alt.append(node("small",t("Abilities credited · ","背书能力数 · ")+x.credited+" → "+c.credited));
       }
       line.append(publisher,alt);return line;
     };
@@ -104,7 +105,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     const more=box("details","withdrawal-more"),rest=box("ul","withdrawal-list");
     for(const c of x.changes){
       const important=x.provenance.includes(c.study)||x.estimatedFrom.includes(c.study)||
-        !c.rank||c.rank!==g.rank||c.record!==x.record||c.score!==x.score||c.coverage!==x.coverage||c.inputs!==x.inputs;
+        !c.rank||c.rank!==g.rank||c.record!==x.record||c.score!==x.score||c.coverage!==x.coverage||c.credited!==x.credited||c.inputs!==x.inputs;
       (important?list:rest).append(makeRow(c));
     }
     const headings=box("div","withdrawal-labels");
@@ -127,8 +128,8 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     checklist.append(title,node("p",t("These behaviors have no direct performance input for this record. Some have credit or an estimate. Each example links to a public test. Coverage and quality both matter, and a new result can change a score in either direction.",
       "仅列该记录尚无直接表现分的行为，其中可能已有实测背书或推算。每个示例都链接到公开测试。覆盖度和表现都影响总分，更新实测可能使分数升高或降低。")));
     if(g.leader.inputs.some(i=>i.combinedBehaviors))checklist.append(node("p",
-      t("A reported mean already covers side conversations and background speech together. Publishing both separate rates would clarify their individual strengths.",
-        "旁话和背景语音已有合计表现分，因此未列入缺项。公开两项各自的成功率，才能区分具体强弱。")));
+      t("Pairs covered by a reported mean are omitted here. Publish their individual rates to clarify performance and replace any joint minimum.",
+        "这里省略按均值合计的行为。公布各自的成功率后可以直接计分，并替换相应的合计下限。")));
     for(const [key,list] of gaps){
       if(!list.length)continue;
       const section=node("section"),ul=node("ul");
@@ -162,9 +163,11 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     status.append(standing,profile);
     const headline=box("div","entry-points");
     const measured=row.measuredAxisCount+"/"+axes.length;
-    const evidence=!row.inputs.length?t("Credit only","仅背书"):row.estimatedCount?t("Includes estimates","含推算"):t("Measured inputs","实测输入");
+    const evidence=!row.inputs.length?t("Credit only","仅背书"):row.estimatedCount?t("Includes estimates","含推算"):
+      row.inputs.some(i=>i.jointFloor)?t("Includes a joint floor","含合计下限"):t("Measured inputs","实测输入");
     headline.append(node("strong",fixed(row.score)),node("span",t("Atlas points","Atlas 综合分")),
-      node("span",measured+t(" tested"," 实测背书")),node("span",evidence));
+      node("span",measured+t(" tested here"," 本配置实测")),node("span",evidence));
+    if(row.versionCredit)headline.append(node("span",row.creditAxisCount+"/"+axes.length+t(" credited across version"," 同版背书")));
     const policy=box("p","entry-policy",t("Default board · latest reports · ","默认主榜 · 最新复测 · ")+data.revision);
     const open=link(t("Verify rank","核对名次"),boardUrl(g));
     const calc=link(t("Check score","复核计算"),local({example:row.id,...conditions},"score-example"));
@@ -206,10 +209,12 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       const ability=row.abilities[key];
       const cell=box("div","entry-axis");
       cell.dataset.key=key;
-      cell.dataset.proof=ability.inputs.length?"score":ability.measuredEvidence.length?"credit":"missing";
+      cell.dataset.proof=ability.inputs.length?"score":ability.measuredEvidence.length?"credit":ability.versionCredit?"version":"missing";
       const v=ability.inputs.length?(ability.inputs.some(i=>i.kind==="estimated")?"≈ ":"")+fixed(ability.score):
-        ability.measuredEvidence.length?t(fixed(ability.score)+" credit","背书 "+fixed(ability.score)):t("No score","缺测");
+        ability.measuredEvidence.length?t(fixed(ability.score)+" credit","背书 "+fixed(ability.score)):
+          ability.versionCredit?t("Other setting","同版背书"):t("No score","缺测");
       cell.append(node("span",labels[key]),node("strong",v));
+      if(ability.inputs.some(i=>i.jointFloor))cell.append(node("small",t("Share of joint floor","合计下限分摊")));
       grid.append(cell);
     }
     panel.append(grid,details(g));
@@ -279,7 +284,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     const stats=[
       [rank(g),t("of "+roster.length+" releases","共 "+roster.length+" 个系列")],
       [fixed(row.score),t("Atlas composite","Atlas 综合分")],
-      [measured,t("Directly tested","实测背书")]];
+      [measured,t("Tested here","本配置实测")]];
     stats.forEach(([value,label],i)=>{
       const left=62+i*376;
       write(value,left,368,96,340,i===0?accent:"#fff",690);

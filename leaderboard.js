@@ -58,8 +58,8 @@
     newRequest:t("New request", "打断后应答"), selectiveYield:t("Yield or continue", "打断与附和辨别"),
     acknowledgment:t("Backchannel", "听者附和"), sideTalk:t("Side talk", "旁人交谈"),
     backgroundSpeech:t("Background speech", "背景人声"),
-    replyWindow:t("Reply window", "接话窗口"), naturalPause:t("Candor pause", "自然停顿"),
-    naturalEnding:t("Candor turn end", "自然话轮结束"), scriptedPause:t("Inserted pause", "插入停顿"),
+    replyWindow:t("Reply window", "接话窗口"), naturalPause:t("Natural pause", "自然停顿"),
+    naturalEnding:t("Take turn", "说完后接话"), scriptedPause:t("Inserted pause", "插入停顿"),
     groupStart:t("Group handoff", "多人话轮交接"), grounding:t("Grounded reply", "上下文追问"),
     spokenResult:t("Judged spoken answer", "口头答复裁判分"), spokenQA:t("Spoken QA","语音问答"),
     strictCalls:t("FDB full task", "FDB 整题"), multiTool:t("Multi-tool", "多工具调用"),
@@ -77,6 +77,7 @@
     duplexActions:"DuplexAct", m3duplex:"M3-DuplexBench", voicebenchD2:"VoiceBench",
     familiarVoice:"Familiar", familiarClocks:"Familiar", roark14Calls:"Roark",
     ttfa:t("Speech tests", "语音测试"), tau:"Tau Voice v2", speko:"Speko", platin:"Platin Digital", cellcog:"CellCog", ckTask:"Cekura CK-Task",
+    aaDynamics:t("AA interaction subset","AA 交互子集"), ckTurn:"Cekura CK-Turn",
     visoff:t("Complete clip", "完整片段"), vislive:t("Streaming video", "流式视频"), streamingbenchER:"StreamingBench",
     miniMeld:"MELD", esdEmotionBaseline:t("ESD voice conversion", "ESD 语音转换"), miniAffectControl:t("OpenBMB expressive speech", "OpenBMB 表达性语音")
   };
@@ -90,10 +91,13 @@
   };
   const nativeConditions = {
     spokenQA:[t("Facts · VoiceBench SD-QA","事实题 · VoiceBench SD-QA"),t("Reasoning · Big Bench Audio","推理题 · Big Bench Audio")],
-    endToEndTask:["τ-Voice 2.0",t("Original τ-Voice","原版 τ-Voice")]
+    endToEndTask:[t("Service task · τ-Voice 2.0 or CK-Task","服务任务 · τ-Voice 2.0 或 CK-Task"),t("Original τ-Voice","原版 τ-Voice")]
   };
   function sampleLabel(input) {
     const metric = input.metricId;
+    if (input.family==="aaDynamics") return t("AA subset · trial count and grader revision undisclosed","AA 子集 · 题量、评分器版本未披露");
+    if (metric==="ckTaskCompletion") return t("Main task · 70 callers × 3 replays · tool checks","主要任务 · 70 名来电者各重放 3 次 · 工具核验");
+    if (metric==="ckTurnTake") return t("Quiet room · ranked endpoints · at least 90% of 36 calls scored","安静环境 · 正式入榜端点 · 36 通中至少 90% 有效");
     if (input.combinedBehaviors) return t("Reported mean · trial counts and grader revision undisclosed",
       "发布方实测均值 · 有效样本数和评分器版本未披露");
     if (metric === "rnHeard") return t("100 of 1,000 questions · transcript, custom parser","100 / 1,000 题 · 语音转写，自定义解析器");
@@ -609,12 +613,16 @@
     return (nativeNames[input.metricId] || families[input.family] || input.family) + " · " + (conditionLabels[input.metricId] || data.metrics[input.metricId].label);
   }
   function coverageText(ability) {
+    if (ability.inputs.some(i => i.jointFloor)) return ability.coveredScenarios + "/" + ability.scenarios.length +
+      t(" behaviors · includes a share of the joint floor", " 个行为 · 含合计下限分摊");
     if (ability.inputs.some(i => i.combinedBehaviors)) return ability.coveredScenarios + "/" + ability.scenarios.length +
       t(" behaviors · includes a pair scored together", " 个行为 · 含两项合计");
     return ability.coveredScenarios + "/" + ability.scenarios.length + t(" behaviors with performance data", " 个行为有表现数据");
   }
   function measuredAbilities(row) {
-    return row.measuredAxisCount + "/" + ranking.boardScoreAxes.length + t(" abilities directly tested", " 项能力有实测背书");
+    const count = ranking.boardScoreAxes.length;
+    return row.measuredAxisCount + "/" + count + t(" tested here", " 项本配置实测") + (row.versionCredit ?
+      t(" · "+row.creditAxisCount+"/"+count+" across this version"," · 同版合计 "+row.creditAxisCount+"/"+count+" 项") : "");
   }
   function coverageSummary(row) {
     const summary = el("div", "board-fixed-coverage");
@@ -638,6 +646,15 @@
   // Keep test credit visible without drawing a performance bar or radar point.
   function creditButton(row, key) {
     const a = row.abilities[key];
+    if (a.versionCredit && !a.inputs.length) {
+      const button = inspect(row.model, "atlas-ability", key, t("Other setting", "其他配置"));
+      button.classList.add("credit-reading","version-credit");
+      button.append(el("span","credit-count",t("Test credit ›","仅背书 ›")));
+      button.title = t("Tested on the same version. Only participation counts here.",
+        "同一版本的其他配置有实测，本配置只获背书。");
+      button.setAttribute("aria-label",[displayName(row.model),dimensions[key],button.title].join(" · "));
+      return button;
+    }
     const count = new Set(a.measuredEvidence.map(e => e.runId || e.supplement?.sourceUrl)).size;
     const value = scoreText(a.score, false);
     const label = t(value + " credit", "背书 " + value);
@@ -667,7 +684,7 @@
     return link(run.short + " · " + metric.label + " " + number(item.raw, metric), metricLink(run.id, item.metricId, modelId));
   }
   function lowestMeasurement(row) {
-    const inputs = row.inputs.filter(input => input.kind === "observed");
+    const inputs = row.inputs.filter(input => input.kind === "observed" && !input.jointFloor);
     if (!inputs.length) {
       const reading = ranking.boardScoreAxes.flatMap(key => row.abilities[key].measuredEvidence)[0];
       if (!reading) return null;
@@ -778,7 +795,12 @@
       tr.dataset.coveredScenarios = counts.used;
       tr.dataset.totalScenarios = counts.total;
       const coverage=el("small","board-atlas-coverage",measuredAbilities(row));
-      if(state.density==="compact")coverage.textContent=row.measuredAxisCount+"/"+ranking.boardScoreAxes.length+t(" tested"," 已测");
+      if(state.density==="compact"){
+        coverage.textContent=row.measuredAxisCount+"/"+ranking.boardScoreAxes.length+
+          (row.versionCredit?t(" here"," 本配置"):t(" tested"," 已测"));
+        if(row.versionCredit)coverage.append(el("span","coverage-supplement",
+          t(" · "+row.creditAxisCount+" in version"," · 同版 "+row.creditAxisCount+" 项")));
+      }
       coverage.title=measuredAbilities(row);
       identity.append(coverage,originButton(row));
       if (Number.isFinite(row.score)) {
@@ -809,6 +831,7 @@
           total.append(el("small", "board-credit-only", t("Evidence only", "仅实测背书")));
         } else {
           total.append(el("small","board-score-basis",t(behaviorCount+" behaviors",behaviorCount+" 个行为")));
+          if (row.inputs.some(i=>i.jointFloor)) total.append(el("small","board-score-basis floor-tag",t("Joint floor","含合计下限")));
           if (row.estimatedCount) total.append(el("small", "board-score-basis board-split-estimated",
             t(row.estimatedCount+" estimated inputs",row.estimatedCount+" 项推算输入")));
         }
@@ -860,6 +883,10 @@
             meter.style.setProperty("--share",Math.max(0,Math.min(100,ability.score))+"%");
             cell.append(button,meter);
           }
+        } else if (ability?.versionCredit) {
+          cell.dataset.status="unmeasured";
+          cell.dataset.evidence="version";
+          cell.append(creditButton(row,key));
         } else if (model.evidence[key]?.length) {
           cell.dataset.status = "raw-only";
           cell.append(inspect(model, "atlas-ability", key, statusText["raw-only"]));
@@ -876,7 +903,8 @@
         if (ability.scenarios.length) {
           cell.dataset.directlyTested = String(ability.measuredEvidence.length > 0);
           if (ability.inputs.length && Number.isFinite(ability.score)) {
-            const status = ability.inputs.some(v=>v.kind==="estimated") ? t("Includes estimate", "含推算") : t("Measured", "实测");
+            const status = ability.inputs.some(v=>v.jointFloor) ? t("Floor share", "下限分摊") :
+              ability.inputs.some(v=>v.kind==="estimated") ? t("Includes estimate", "含推算") : t("Measured", "实测");
             cell.append(el("small", "board-scenario-count", status));
           }
         }
@@ -1384,8 +1412,8 @@
       ?t("At least one scored behavior per ability, with no estimates. Measured zero counts.",
         "每项至少一个行为计入表现分，且该项不含推算。实测为零也算。")
       :proof==="direct"
-        ?t("An indexed direct test is enough, even if it earned no performance points.",
-          "该项有实测背书即可，包括没有计入表现分的实测。")
+        ?t("A direct test on this setting qualifies, even with no performance points. Other settings cannot satisfy this filter.",
+          "当前配置有直接实测即可，包括未计入表现分的实测。同版其他配置的背书不满足此筛选。")
         :state.basis==="measured"
           ?t("Estimates are off on this board. Only measured scores qualify.","当前榜单已关闭推算，仅计入实测表现分。")
           :t("At least one scored behavior per ability. Estimated inputs count.","每项至少一个行为计入表现分，推算也算。");
@@ -1573,6 +1601,8 @@
       t("Evidence sources","实测来源"),t("Open reviews","专项复核"),t("Reproduced metrics","独立复现指标"),
       t("Combined measurements","合计实测"),t("Combined points included","计入的合计表现分"),
       t("Contribution bounds excluded","未计入的贡献范围"),
+      t("Joint floors and ranges","合计下限及范围"),t("Abilities credited across version","同版本背书能力数"),
+      t("Other-setting credit (points)","其他配置背书分"),t("Supporting records by ability","各能力背书配置 ID"),
       t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),t("Revision","数据版本"),
       t("Timing endpoint","计时口径"),t("Timing experiment","计时实验"),t("Timing group","计时分组"),
       t("Timing setting","计时设置"),t("Timing run ID","计时实验 ID"),t("Timing metric ID","计时指标 ID"),timingTitle);
@@ -1594,6 +1624,9 @@
         row.inputs.filter(i=>i.combinedBehaviors).map(i=>i.performancePoints.toFixed(4)).join(" | "),
         row.means.filter(c=>c.status==="bounds").map(c=>c.runId+"/"+c.metricId+" "+c.raw+"% · "+
           c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "),
+        row.means.filter(c=>c.status==="floor").map(c=>c.metricId+" "+c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "),
+        row.creditAxisCount,row.versionCredit.toFixed(4),ranking.boardScoreAxes.filter(k=>row.abilities[k].versionCredit)
+          .map(k=>k+"="+row.abilities[k].otherRecords.join(",")).join(" | "),
         state.basis,state.repeats,state.column||"overall",tableDirection(),data.revision,
         timing?.metric.label,timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,
         timing?.runId,timing?.metricId,timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"");
@@ -2210,7 +2243,9 @@
       }
       if (isError) item.append(el("small", "", t("Higher-is-better score ", "换算成越高越好的得分 ") + expression));
       if (Number.isFinite(row.score)) {
-        const equation = pointsFormat.format(performanceBudget * input.weight) + " × " +
+        const equation = input.jointFloor ?
+          t("Minimum over all feasible splits · ","所有可能拆分中的最低贡献 · ")+pointsFormat.format(input.performancePoints)+t(" points"," 分") :
+          pointsFormat.format(performanceBudget * input.weight) + " × " +
           estimateFormat.format(input.score) + "% ≈ " + pointsFormat.format(input.performancePoints) +
           t(" performance points", " 表现分");
         item.append(el("small", "board-input-equation", equation));
@@ -2246,6 +2281,26 @@
 
   function addMeasurementCredit(container, row, key) {
     const evidence = row.abilities[key].measuredEvidence;
+    const ability = row.abilities[key];
+    if (ability.versionCredit) {
+      const box = el("div","board-mean-note board-setting-proof");
+      box.dataset.versionProof=key;
+      box.append(el("strong","",t("Tested in another setting · +","同版其他配置已测 · +")+
+        pointsFormat.format(ability.versionCredit)+t(" credit"," 背书分")),
+        el("p","",t("This version earns participation once. Scores, speed and filters use only the selected setting.",
+          "同版实测只给一次背书。表现分、速度和筛选均以当前配置为准。")));
+      const list = el("ul","board-sensitivity-list");
+      for (const id of ability.otherRecords) {
+        const peer = atlasRows().get(id), item = el("li");
+        item.dataset.supportingRecord=id;
+        item.append(inspect(peer.model,"atlas-ability",key,displayName(peer.model)), " · ",
+          creditResultLink(peer.abilities[key].measuredEvidence[0],peer.model.id));
+        list.append(item);
+      }
+      box.append(list);
+      container.append(box);
+      return;
+    }
     if (!evidence.length) {
       container.append(el("p", "board-intro", t("Direct ability credit pending an accepted measurement.",
         "尚无认可的直接实测，本项能力暂未取得实测分。")));
@@ -2304,8 +2359,8 @@
     more.append(el("p","",scenario.id === "spokenQA" ?
       t("Facts and reasoning have equal weight. Neither measures recall across turns or spoken delivery of a tool result.",
         "事实题和推理题各占一半。上下文追问和口头交付工具结果另行计分。") :
-      t("The two versions use different task frames and judges. Each has a fixed half. An unversioned result can earn test credit only.",
-        "两个版本的题集和裁判有差异，各占固定的一半。未注明版本的成绩只能获得实测背书。")));
+      t("Service completion uses one τ-Voice 2.0 result, then CK-Task if needed. Original τ-Voice keeps the other half. A call pass, three successes or a skill rating cannot fill either half.",
+        "服务任务优先采用一项 τ-Voice 2.0 结果，缺失时用 CK-Task 主任务完成率。另一半留给原版 τ-Voice。通话合格率、三次全过率和技能评分均不填入。")));
     more.append(el("p","",t("One direct result per half, using this order. Known subsets receive their sample fraction. Missing weight stays open.",
       "每一半按下列顺序选一份实测。已知子集按题量折算，缺项份额保留。")));
     scenario.routeOrders.forEach((order,index) => more.append(el("small","",names[index] + " · " + order.map(nativeProtocol).join(" → "))));
@@ -2326,6 +2381,14 @@
       panel.append(el("p","",t(
         "Side talk and background speech each carry one third of the ability’s performance weight. Their mean earns both shares without assigning either rate.",
         "旁话和背景语音各占抗误打断表现权重的三分之一。均值可确定两项合计贡献，单项成功率仍未知。")));
+    } else if (claim.status === "floor") {
+      const range=claim.limits.map(n=>n.toFixed(2)).join("–");
+      panel.append(el("strong","",t("Joint floor · +","合计下限 · +")+pointsFormat.format(claim.limits[0])+
+        t(" points once"," 分，仅计一次")),
+        el("p","",t("Possible contribution "+range+" points. The two percentages sum to "+estimateFormat.format(2*claim.raw)+
+          ". We take the smallest weighted total and allocate it 3∶2 by budget. Neither individual rate is known.",
+          "可能贡献 "+range+" 分。两项百分数的和为 "+estimateFormat.format(2*claim.raw)+
+          "。取加权总分的最低值，按预算 3∶2 分摊。两个单项实测值均未知。")));
     } else if (claim.status === "bounds") {
       const limits = claim.limits.map(n => n.toFixed(2)).join("–");
       panel.append(el("strong","",limits + t(" possible composite points · excluded"," 分的贡献范围 · 未计入")));
@@ -2339,15 +2402,25 @@
     return panel;
   }
 
-  function addScenarios(container, row, key) {
+  function addScenarios(container, row, key, full = false) {
     const ability = row.abilities[key];
     const section = el("section", "board-scored-behaviors");
     section.dataset.axis = key;
     section.append(el("h3", "", dimensions[key] + " · " + coverageText(ability)));
     addMeasurementCredit(section, row, key);
-    for (const claim of row.means.filter(c => c.parts[0].axis === key)) {
-      section.append(meanNote(row,claim));
-      if (claim.status === "combined") addScoreInputs(section,row,ability.inputs.filter(i => i.scenarioId === claim.id));
+    for (const claim of row.means.filter(c => c.parts.some(p=>p.axis===key))) {
+      const first = claim.parts[0].axis===key;
+      if (first || !full) {
+        section.append(meanNote(row,claim));
+        if (["combined","floor"].includes(claim.status))
+          addScoreInputs(section,row,row.inputs.filter(i=>i.scenarioId===claim.id));
+      }
+      if (claim.status==="floor") {
+        const share=ability.inputs.find(i=>i.scenarioId===claim.id);
+        section.append(el("p","ledger-note floor-allocation",
+          t("Allocated here from the joint minimum · ","本项从合计下限中分得 · ")+pointsFormat.format(share.performancePoints)+
+          t(" points. The pair counts once across both abilities."," 分。两项能力合计仅计一次。")));
+      }
     }
     for (const scenario of ability.scenarios) {
       if (scenario.combinedId) continue;
@@ -2444,12 +2517,14 @@
       const ability=inspect(row.model,"atlas-ability",axis,axis==="control"?t("Initiative & control","主动交互与控制"):dimensions[axis]);
       const estimated=a.inputs.some(v=>v.kind==="estimated");
       const note= !a.inputs.length ?
+        a.versionCredit?t("Other setting · credit only","其他配置 · 仅背书"):
         a.measuredEvidence.length?t("Test credit only","仅计实测背书"):t("No score","暂无可比分") :
-        a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")+(estimated?t(" · estimate"," · 含推算"):"");
+        a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")+(estimated?t(" · estimate"," · 含推算"):"")+
+          (a.inputs.some(i=>i.jointFloor)?t(" · floor share"," · 下限分摊"):"");
       label.append(ability,el("small",estimated?"ledger-estimate":"",note));tr.append(label);
       const performance=a.inputs.length?a.performancePoints:null;
-      const credit=a.measuredEvidence.length?a.coverageCredit:null;
-      for(const value of [performance,credit,a.performancePoints+a.coverageCredit]){
+      const credit=a.coverageCredit || a.versionCredit || null;
+      for(const value of [performance,credit,a.performancePoints+(credit||0)]){
         const cell=tr.insertCell();
         if(value==null){
           cell.textContent="—";
@@ -2464,6 +2539,9 @@
       used+" of "+all+" behaviors scored. A dash means missing evidence and adds no points. Only the displayed values are rounded. Latency is separate.",
       all+" 个行为中有 "+used+" 个可计表现分。横线表示缺项，贡献为 0。使用完整精度相加后再四舍五入。延迟另列。"));
     card.append(total,note,table);
+    if (row.versionCredit) card.append(el("p","ledger-note ledger-version",t("Includes ","含 ")+
+      pointsFormat.format(row.versionCredit)+t(" credit from other verified settings of this version. Select an ability to see the source.",
+        " 分来自同一版本其他配置的实测背书。点击能力查看来源。")));
     if (showMeans) for (const claim of row.means) card.append(meanNote(row,claim));
     return card;
   }
@@ -2715,7 +2793,11 @@
           "https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.05.9.md"));
       container.append(detail);
     }
-    for (const axis of covered) addScenarios(container, row, axis);
+    for (const axis of covered) addScenarios(container,row,axis,true);
+    for (const key of ranking.boardScoreAxes.filter(k=>row.abilities[k].versionCredit && !covered.includes(k))) {
+      container.append(el("h3","board-related-title",dimensions[key]));
+      addMeasurementCredit(container,row,key);
+    }
     const missing = ranking.boardScoreAxes.filter(axis => !Number.isFinite(row.abilities[axis].score));
     if (missing.length) container.append(el("p", "board-intro",
       t("Abilities without a score · ", "本模型尚无可比分数的能力 · ") + missing.map(axis => dimensions[axis]).join(t(", ", "、"))));

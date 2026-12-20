@@ -224,6 +224,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     },"versus-summary");
     line(t("Performance + credit","表现分＋背书分"),(cell,r)=>{
       cell.textContent=(r.measuredPerformance+r.estimatedPerformance).toFixed(3)+" + "+r.coverageCredit.toFixed(3);
+      if (r.versionCredit) cell.append(el("small","",r.versionCredit.toFixed(3)+t(" credit from other settings"," 分来自同版其他配置背书")));
     });
     line(t("Scored behaviors","可计分行为"),(cell,r)=>{
       const covered=Object.values(r.abilities).reduce((n,a)=>n+a.coveredScenarios,0);
@@ -236,10 +237,11 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     for(const axis of ranking.boardScoreAxes){
       line(dimensions[axis],(cell,r)=>{
         const a=r.abilities[axis];
+        if(a.versionCredit && !a.inputs.length){cell.append(api.creditButton(r,axis));return;}
         if(!Number.isFinite(a.score)){cell.append("—",el("small","",t("No score","暂无分数")));return;}
         if(!a.inputs.length){cell.append(api.creditButton(r,axis));return;}
         const estimated=a.inputs.some(i=>i.kind==="estimated");
-        const label=estimated?t("Includes estimate","含推算"):t("Measured","实测");
+        const label=a.inputs.some(i=>i.jointFloor)?t("Floor share","下限分摊"):estimated?t("Includes estimate","含推算"):t("Measured","实测");
         cell.append(inspect(r.model,"atlas-ability",axis,scoreText(a.score,estimated)),el("small","",label+" · "+a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")));
         const meter=el("span","versus-meter");
         meter.style.setProperty("--share",Math.max(0,Math.min(100,a.score))+"%");
@@ -277,6 +279,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
         td.append(link(number(claim.raw,data.metrics[claim.metricId]),
           metricLink(claim.runId,claim.metricId,selected[i].model.id)));
         const text=claim.status==="combined" ? "+"+claim.limits[0].toFixed(3)+t(" composite points once"," 分合计一次") :
+          claim.status==="floor" ? claim.limits.map(n=>n.toFixed(2)).join("–")+t(" · floor counted once +"," · 合计下限仅计一次 +")+claim.limits[0].toFixed(3) :
           claim.status==="bounds" ? claim.limits.map(n=>n.toFixed(2)).join("–")+t(" points · excluded"," 分 · 未计入") :
           t("No additional points","不另加分");
         td.append(el("small","",text));

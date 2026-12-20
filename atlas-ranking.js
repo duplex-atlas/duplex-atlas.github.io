@@ -351,14 +351,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         nativeRoutes(referenceMeasures.interrupt, metric("interaction", "ibInterruptPass"),
           metric("f15Raon", "interrupt"), metric("amphionFdb15", "interrupt"), metric("f15Luna", "interrupt"),
           metric("act", "userN"), metric("duplexActions", "bridgeShiftJoint"),
-          metric("duplexActions", "daShiftJoint"))),
+          metric("duplexActions", "daShiftJoint"), metric("aaDynamics", "aaInterruption"))),
       scenario("selectiveYield", "Distinguish an interruption from a backchannel in group speech", "多人对话中分辨打断与附和",
         metric("multi", "stopBA"))
     ],
     continuation: [
       scenario("acknowledgment", "Stay on track after a listener acknowledgment", "听者附和后继续回答",
         nativeRoutes(referenceMeasures.continuation, metric("interaction", "ibUserBcPass"),
-          metric("f15Raon", "bc"), metric("amphionFdb15", "bc"), metric("f15Luna", "bc"), metric("duplexActions", "bridgeAckJoint"))),
+          metric("f15Raon", "bc"), metric("amphionFdb15", "bc"), metric("f15Luna", "bc"), metric("duplexActions", "bridgeAckJoint"),
+          metric("aaDynamics", "aaKeep"))),
       scenario("sideTalk", "Continue when the user addresses someone else", "用户转向旁人说话时继续回答",
         nativeRoutes(metric("f15", "side"), metric("f15Raon", "side"), metric("amphionFdb15", "side"), metric("f15Luna", "side"),
           metric("duplexActions", "bridgeSideJoint"))),
@@ -368,10 +369,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     ],
     turn: [
       scenario("replyWindow", "Start inside the reply window", "在规定窗口内开口", referenceMeasures.turn),
-      scenario("naturalPause", "Hold through a natural Candor pause", "Candor 自然停顿时不抢话",
-        nativeRoutes(metric("f10", "pauseCandorTOR"), metric("f10", "raonPauseCandorTOR"), metric("amphionFdb1", "amphCandorPause"))),
-      scenario("naturalEnding", "Take a completed Candor turn", "Candor 说话者真正说完后接话",
-        nativeRoutes(metric("f10", "smoothTOR"), metric("f10", "raonSmoothTOR"), metric("amphionFdb1", "amphTimelyTake"))),
+      scenario("naturalPause", "Hold through a natural pause", "自然停顿时不抢话",
+        nativeRoutes(metric("f10", "pauseCandorTOR"), metric("f10", "raonPauseCandorTOR"), metric("amphionFdb1", "amphCandorPause"),
+          metric("aaDynamics", "aaWait"))),
+      scenario("naturalEnding", "Take a completed turn", "说话者真正说完后接话",
+        nativeRoutes(metric("f10", "smoothTOR"), metric("f10", "raonSmoothTOR"), metric("amphionFdb1", "amphTimelyTake"),
+          metric("aaDynamics", "aaTake"), metric("ckTurn", "ckTurnTake"))),
       scenario("scriptedPause", "Wait through an inserted pause and then answer", "等过插入的停顿并在随后回答", metric("interaction", "ibPausePass")),
       scenario("groupStart", "Distinguish a handoff from a mid-turn hold in group speech", "多人对话中分辨交接与句中停顿", metric("multi", "startBA"))
     ],
@@ -391,7 +394,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       scenario("multiTool", "Succeed on the first multi-tool attempt", "多工具任务首次调用成功", metric("joi", "joiPassMulti")),
       scenario("changedRequest", "Handle a changed or withdrawn tool request", "处理变更或撤回的工具请求", metric("joi", "change")),
       scenario("endToEndTask", "Complete an end-to-end spoken agent task", "端到端完成语音代理任务",
-        nativeRoutes(metric("tau", "tau"), metric("ttfa", "aaVoice2")),
+        nativeRoutes(metric("tau", "tau"), metric("ttfa", "aaVoice2"), metric("ckTask", "ckTaskCompletion")),
         nativeRoutes(metric("tauOriginal", "tauOrigReal"), metric("tauOriginal", "sierraPass10"),
           metric("tauOriginal", "sierraPass11"), metric("tauOriginal", "sierraPass55"), metric("amphTau", "amphTauOverall")))
     ],
@@ -572,6 +575,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const audit = transfer?.validation;
     const better = (error, identity, baseline) => [error, identity, baseline].every(Number.isFinite) &&
       error < identity && error < baseline;
+    if ([transfer?.source,transfer?.target,transfer?.sourceObservation].some(end => {
+      const meta = data.metrics[end?.metricId];
+      return meta?.aggregate || meta?.directOnly || panelMetrics[end?.metricId];
+    })) return false;
     return transfer?.rankEligible === true && transfer.external?.passed === true && transfer.mode === "multi-anchor" && transfer.anchorCount >= 2 &&
       audit?.folds?.length === transfer.anchorCount && audit.familyFolds?.length === transfer.anchorCount &&
       better(audit.mae, audit.identityMae, audit.baselineMae) &&
@@ -591,7 +598,73 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     sierraPass10:["sierra-tasks-v10", "sierra-tasks-minimal"], sierraPass11:["sierra-tasks-v11"],
     sierraPass55:["sierra-tasks-gpt55"], aaVoice2:["aa-speech-speed","aa-speech-alt","aa-speech-medium"]
   };
+  // Only these six author-reported percentages may fill the named conditions.
+  // A reviewed host/endpoint, not a display name or a matching number, binds
+  // the measurement to its row. All of these protocols are direct-only.
+  const aaRuns = ["aa-dynamics-speed","aa-dynamics-alt","aa-dynamics-medium","aa-dynamics-sep"];
+  const panelMetrics = {
+    aaWait:["aaDynamics","aaSpeech","aa-conversation-details","Host model","Pause (%)",aaRuns],
+    aaTake:["aaDynamics","aaSpeech","aa-conversation-details","Host model","Take turn (%)",aaRuns],
+    aaInterruption:["aaDynamics","aaSpeech","aa-conversation-details","Host model","Interrupt (%)",aaRuns],
+    aaKeep:["aaDynamics","aaSpeech","aa-conversation-details","Host model","Backchannel (%)",aaRuns],
+    ckTaskCompletion:["ckTask","cekuraTask","cekura-ck-task","Endpoint","Task completion (%)",
+      ["ck-task-configurations","ck-task-live"]],
+    ckTurnTake:["ckTurn","cekuraTurn","cekura-turn-eot-private","Endpoint","Turn taking (%)",["cekura-turn-primary-clean"]]
+  };
+  function verifiedPanel(run, modelId, metricId, evidence = false) {
+    const [family,citation,tableId,keyColumn,column,allowed] = panelMetrics[metricId];
+    const metric = data.metrics[metricId], table = sourceTables.get(tableId);
+    const identity = data.nativePanelRows?.[run.id]?.[modelId];
+    const key = family === "ckTurn" ? identity?.[0] : identity;
+    if (!key || !allowed.includes(run.id) || run.family !== family || run.citation !== citation ||
+        run.publishedTable !== tableId || run.sourceTableScores?.[metricId] !== column ||
+        metric?.direction !== "up" || metric.unit !== "%" || !metric.directOnly || !table?.url ||
+        data.sources[citation]?.url !== table.url || (!evidence && (audit.disablePanels ||
+        (family === "aaDynamics" ? audit.disableAA : audit.disableCK)))) return false;
+    const rows = run.rows.filter(r => r.model === modelId);
+    const row = rows[0], raw = valueFor(run,row,metricId);
+    if (rows.length !== 1 || row.citedFromRun || raw === null || raw < 0 || raw > 100 ||
+        !row.inferenceConfig?.sourceIds?.includes(citation) || !matchesSourceTable(run,row,metricId,raw)) return false;
+    const col = label => table.columns.findIndex(c => c[0] === label);
+    const matches = table.rows.filter(r => r[col(keyColumn)] === key && r[0] === row.sourceTableName &&
+      (family !== "ckTurn" || r[col("Condition")] === "clean"));
+    if (matches.length !== 1 || matches[0][col(column)] !== raw) return false;
+    const record = matches[0], conditions = row.sourceTableConditions;
+    if (family === "aaDynamics") {
+      return conditions?.["Host model"] === key && row.inferenceConfig.execution === record[0] &&
+        !!data.sources.aaMethod?.url && row.inferenceConfig.sourceIds.includes("aaMethod") &&
+        !(modelId === "gemDuplex1" && metricId === "aaInterruption");
+    }
+    if (family === "ckTurn") {
+      const scored = record[col("Calls scored")], planned = record[col("Calls planned")];
+      return Array.isArray(identity) && row.inferenceConfig.execution === identity[1] &&
+        conditions?.Condition === "clean" && conditions["Author status"] === "ranked" &&
+        record[col("Author status")] === "ranked" && planned === 36 && Number.isInteger(scored) &&
+        scored <= planned && scored >= .9 * planned;
+    }
+    if (!["Endpoint","Settings","Voice","Turn detector"].every(name =>
+          conditions?.[name] && conditions[name] === record[col(name)])) return false;
+    const cfg = row.inferenceConfig;
+    if (cfg.endpoint && cfg.endpoint !== key) return false;
+    if (run.id === "ck-task-live") {
+      if (cfg.backend !== "GPT-6 Sol (low)" || cfg.execution !== "Marin voice, service turn detection" ||
+          conditions.Settings !== "Sol on low thinking" || conditions.Voice !== "marin" ||
+          conditions["Turn detector"] !== "Service turn detection") return false;
+    } else if (cfg.execution !== [conditions.Settings,conditions.Voice,conditions["Turn detector"]].join(" · ")) return false;
+    const counts = sourceTables.get("cekura-ck-task-counts");
+    if (counts?.url !== table.url) return false;
+    const count = label => counts.columns.findIndex(c => c[0] === label);
+    const totals = ["all","banking","healthcare"].map((suite,i) => {
+      const part = counts.rows.filter(r => r[count("Endpoint / pipeline")] === key && r[count("Suite")] === suite);
+      const callers = i ? 35 : 70, n = 3 * callers, completed = part[0]?.[count("Tasks complete")];
+      return part.length === 1 && part[0][count("Callers")] === callers && part[0][count("Calls")] === n &&
+        Number.isInteger(completed) && completed >= 0 && completed <= n ? completed : null;
+    });
+    return totals.every(Number.isInteger) && totals[0] === totals[1] + totals[2] &&
+      Math.round(1000 * totals[0] / 210) / 10 === raw;
+  }
   function nativeScope(run, modelId, metricId) {
+    if (panelMetrics[metricId]) return verifiedPanel(run,modelId,metricId) ? 1 : null;
     if (metricId === "f3EasyPass") return singleStepShare;
     if (!nativePopulations[metricId]) return 1;
     if (!nativePopulations[metricId].includes(run.id)) return null;
@@ -650,7 +723,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         sourceRunId = runId;
         sourceMetricId = metricId;
       } else {
-        const matching = includeEstimates && !nativePopulations[metricId] ? (estimates?.byModel.get(model.id) || []).filter(row =>
+        const matching = includeEstimates && !nativePopulations[metricId] && !panelMetrics[metricId] ? (estimates?.byModel.get(model.id) || []).filter(row =>
           rankableTransfer(row.transfer) && row.transfer.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
           (family !== "visoff" || eligiblePerformanceRow(runs.get(row.transfer.target.runId), model.id)) &&
           (!model.allowedRuns || [row.transfer.target.runId, row.transfer.source.runId]
@@ -696,7 +769,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // never the individual rates. Definitions and audited columns are independent
   // of model names, observed scores, UI language and ranking order.
   const meanPolicies = [
-    {id:"answerAndContinue", metricId:"livePair", behaviors:["newRequest","acknowledgment"],
+    {id:"answerAndContinue", metricId:"livePair", allowFloor:true, behaviors:["newRequest","acknowledgment"],
       column:"FDB-A · interruption and backchannel mean (%)", marker:"FDB-A"},
     {id:"sideAndBackground", metricId:"liveDistractors", behaviors:["sideTalk","backgroundSpeech"],
       column:"FDB-B · side and background mean (%)", marker:"FDB-B"}
@@ -726,6 +799,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : null;
   }
 
+  // The exact aggregate determines x + y, while each rate is bounded by
+  // [0,100]. Re-solve the two endpoints whenever sensitivity weights change.
+  function jointLimits(raw, parts, scale = {}) {
+    const [a,b] = parts, sum = 2 * raw;
+    const value = x => performanceFraction * (x*a.weight*(scale[a.axis] ?? 1) +
+      (sum-x)*b.weight*(scale[b.axis] ?? 1));
+    return [value(Math.max(0,sum-100)),value(Math.min(100,sum))].sort((l,r) => l-r);
+  }
   // A single reported mean can occupy two otherwise empty one-condition
   // behaviors. Direct splits always win, even a zero. An unresolved split or
   // overlapping claim blocks fallback. A prediction cannot displace a mean.
@@ -747,14 +828,13 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       });
       if (parts.length !== 2 || !parts.every(Boolean) || parts[0].id === parts[1].id) continue;
       const [a,b] = parts;
-      const sum = 2 * raw;
-      const value = x => performanceFraction * (x*a.weight + (sum-x)*b.weight);
-      const limits = [value(Math.max(0,sum-100)),value(Math.min(100,sum))].sort((l,r) => l-r);
+      const limits = jointLimits(raw,parts);
       const status = a.observed || b.observed ? "occupied" :
-        a.axis !== b.axis || a.weight !== b.weight ? "bounds" : "combined";
+        a.axis === b.axis && a.weight === b.weight ? "combined" :
+        policy.allowFloor && !audit.disableFloor ? "floor" : "bounds";
       claims.push({...policy, raw, parts, limits, status});
     }
-    const candidates = claims.filter(c => c.status === "combined");
+    const candidates = claims.filter(c => c.status === "combined" || c.status === "floor");
     for (const c of candidates) {
       if (candidates.some(p => p !== c && c.behaviors.some(id => p.behaviors.includes(id)))) c.status = "overlap";
       else if (audit.disableMeans) c.status = "withheld";
@@ -766,7 +846,23 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const abilities = {};
     const inputs = [];
     const means = reportedMeans(model);
-    const combined = means.filter(c => c.status === "combined");
+    const combined = means.filter(c => c.status === "combined" || c.status === "floor");
+    // The ledger contains one input per report cell. A cross-ability floor
+    // is allocated by budget only for display and reconciliation. Neither
+    // behavior receives a guessed observation or a transferable value.
+    const groups = combined.map(group => {
+      const {id, raw, family, metricId, runId, behaviors} = group;
+      const weight = group.parts.reduce((total, p) => total+p.weight, 0);
+      const jointFloor = group.status === "floor";
+      const points = jointFloor ? group.limits[0] : weight * performanceFraction * raw;
+      const input = {axis:group.parts[0].axis, family, runId, metricId, raw,
+        score:jointFloor ? points / (weight * performanceFraction) : raw,
+        sourceRunId:runId, sourceMetricId:metricId, kind:"observed", estimateId:null, scope:1,
+        scenarioId:id, combinedBehaviors:behaviors, trials:group.trials, jointFloor,
+        scenarioWeight:weight, weight, performancePoints:points, contribution:points, coveragePoints:0,
+        otherReadings:[], conditionIndex:0};
+      return {group,input};
+    });
     for (const axis of boardCapabilities) {
       const definitions = boardScenarios[axis] || [];
       const scenarios = definitions.map(({id, label, protocols}) => {
@@ -794,18 +890,21 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       });
       const available = scenarios.filter(item => item.inputs.length);
       const axisInputs = available.flatMap(item => item.inputs);
-      for (const group of combined.filter(c => c.parts[0].axis === axis)) {
-        const {id, raw, family, metricId, runId, behaviors} = group;
-        const weight = group.parts.reduce((total, p) => total+p.weight, 0);
-        const points = weight * performanceFraction * raw;
-        axisInputs.push({axis, family, runId, metricId, raw, score:raw, sourceRunId:runId, sourceMetricId:metricId,
-          kind:"observed", estimateId:null, scope:1, scenarioId:id, combinedBehaviors:behaviors, trials:group.trials,
-          scenarioWeight:weight, weight, performancePoints:points, contribution:points, coveragePoints:0,
-          otherReadings:[], conditionIndex:0});
+      inputs.push(...axisInputs);
+      for (const {group,input} of groups) {
+        const parts = group.parts.filter(p => p.axis === axis);
+        if (!parts.length) continue;
+        if (input.axis === axis) inputs.push(input);
+        if (!input.jointFloor) axisInputs.push(input);
+        else {
+          const weight = parts.reduce((sum,p) => sum+p.weight,0);
+          const points = input.performancePoints * (weight / input.weight);
+          axisInputs.push({...input, axis, weight, scenarioWeight:weight, allocatedBehaviors:parts.map(p => p.id),
+            contribution:points, performancePoints:points});
+        }
       }
       const coveredScenarios = available.length + scenarios.filter(item => item.combinedId).length;
       abilities[axis] = {score:null, inputs:axisInputs, scenarios, coveredScenarios};
-      inputs.push(...axisInputs);
     }
     return {abilities, inputs, means};
   }
@@ -833,6 +932,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       if (reading.components) continue; // The component observations already establish direct evidence.
       const {runId, metricId, value:raw} = reading;
       const run = runs.get(runId);
+      if (panelMetrics[metricId] && data.nativePanelRows?.[run.id]?.[model.id] &&
+          !verifiedPanel(run,model.id,metricId,true)) continue;
       const axis = endorsementAxes.get(run.family + "/" + metricId);
       if (!axis || !data.sources[run.metricSources?.[metricId] || run.citation]?.url || raw < 0 ||
           (data.metrics[metricId].unit === "%" && raw > 100) || isAttributedCopy(reading, model.id)) continue;
@@ -905,6 +1006,45 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, measuredAxisCount, coverageCredit};
   }
 
+  // The model release can have direct evidence in another reviewed setting.
+  // Share participation once, never values, predictions, latency or eligibility.
+  // Do not infer identity from a family, name, shared provider or similar score.
+  function applyVersionCredit(rows) {
+    const byId = new Map(rows.map(row => [row.id,row]));
+    for (const row of rows) {
+      row.versionCredit = 0;
+      row.creditAxisCount = row.measuredAxisCount;
+      for (const a of Object.values(row.abilities)) {
+        a.versionCredit = 0;
+        a.otherRecords = [];
+      }
+    }
+    if (audit.disableVersionCredit) return;
+    for (const [modelId,ids] of Object.entries(data.creditCohorts || {})) {
+      if (!Array.isArray(ids) || new Set(ids).size !== ids.length) continue;
+      const members = ids.map(id => byId.get(id)).filter(r =>
+        r?.model.id === modelId && Number.isFinite(r.score) && r.measuredAxisCount > 0 &&
+        (!r.config || (r.config.displayTrack === "release" && r.config.runIds.length)) &&
+        (!globalThis.atlasRecordTrack || globalThis.atlasRecordTrack(r.model) === "release"));
+      for (const row of members) {
+        for (const key of boardScoreAxes) {
+          const a = row.abilities[key];
+          if (a.measuredEvidence.length) continue;
+          a.otherRecords = members.filter(r => r !== row && r.abilities[key].measuredEvidence.length)
+            .map(r => r.id);
+          if (!a.otherRecords.length) continue;
+          a.versionCredit = directCreditBudget / boardScoreAxes.length;
+          row.creditAxisCount++;
+        }
+        if (row.creditAxisCount === row.measuredAxisCount) continue;
+        row.versionCredit = directCreditBudget * (row.creditAxisCount - row.measuredAxisCount) / boardScoreAxes.length;
+        row.coverageCredit = directCreditBudget * row.creditAxisCount / boardScoreAxes.length;
+        row.score = row.measuredPerformance + row.estimatedPerformance + row.coverageCredit;
+        row.fullCoverageRange[0] = row.score;
+      }
+    }
+  }
+
   const boards = new Map();
   function atlasBoard(basis = "mixed", repeatPolicy = "latest") {
     const mode = basis === "measured" ? "measured" : "mixed";
@@ -912,6 +1052,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const key = mode + "/" + policy;
     if (!boards.has(key)) {
       const rows = boardModels.map(model => boardRow(model, mode === "mixed", policy));
+      applyVersionCredit(rows);
       boards.set(key, [
         ...assignRanks(rows.filter(row => row.tier === "composite")),
         ...rows.filter(row => row.tier === "unscored")
@@ -944,7 +1085,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         if (input.kind === "estimated") estimated += points;
         else measured += points;
       }
-      const credit = creditBudget * row.measuredAxisCount / boardScoreAxes.length;
+      const credit = creditBudget * row.creditAxisCount / boardScoreAxes.length;
       return {id:row.id, model:row.model, score:measured + estimated + credit};
     });
     return assignRanks(projections);
@@ -1018,5 +1159,5 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
 
   return {models, boardModels, baselines, capabilities, scoreAxes, boardScoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
     atlasBoard, atlasOverlapSensitivity, atlasCreditSensitivity, performanceBudget, directCreditBudget,
-    endorsementAxes, boardScenarios, meanPolicies, atlasRanked: () => atlasResults.slice()};
+    endorsementAxes, boardScenarios, meanPolicies, jointLimits, atlasRanked: () => atlasResults.slice()};
 };

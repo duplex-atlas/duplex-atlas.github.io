@@ -569,6 +569,7 @@ html {scroll-padding-top:4.5rem}
   .compact .board-atlas-table tr:not(.card-open) .board-active-metric .ability-meter{display:none}
   .compact .board-atlas-table tr:not(.card-open) .board-model {padding-inline:.3rem .38rem}
   .compact .board-atlas-table tr:not(.card-open) .board-model .board-atlas-coverage{display:inline-block;margin:0 0 0 .38rem;vertical-align:baseline}
+  .compact .board-atlas-table tr:not(.card-open) .coverage-supplement{display:none}
   .compact .board-atlas-table tr:not(.card-open) .board-model .board-variant-toggle{display:block}
   .compact .board-atlas-table tr:not(.card-open) .board-model .board-variant-toggle::before{display:inline-block;margin:0 .38rem .07rem 0}
   .compact .board-atlas-table tr:not(.card-open) .board-model .board-variant-count{display:inline-block;margin-inline-start:.35rem}
@@ -1231,6 +1232,8 @@ html {scroll-padding-top:4.5rem}
 .ability-profile .profile-table td .board-inspect:hover{text-decoration-style:solid}
 .ability-profile .profile-table td[data-state=credit] .board-inspect,.ability-profile .profile-table td[data-state=missing]{font:570 .8rem/1.2 var(--sans);color:#4b5a78}
 /* A test credit carries no comparable performance value. */
+.board-atlas-table td[data-evidence=version] button.version-credit,
+.ability-profile .profile-table td[data-state=missing] button.version-credit,
 .board-atlas-table td[data-evidence=credit] button.credit-reading,
 .versus-table td button.credit-reading,
 .ability-profile .profile-table td[data-state=credit] button.credit-reading {
@@ -1241,6 +1244,10 @@ html {scroll-padding-top:4.5rem}
   display:block;margin-top:.14rem;color:#694b31;font:530 .75rem/1.28 var(--sans);
   text-decoration:underline dotted;text-underline-offset:.14rem
 }
+.board-atlas-table td[data-evidence=version] button.version-credit,
+.ability-profile .profile-table td[data-state=missing] button.version-credit,
+.versus-table td button.version-credit,
+.version-credit .credit-count,.ledger-version,.board-atlas-table .floor-tag {color:#39538a}
 .credit-reading:hover .credit-count,.credit-reading:focus-visible .credit-count {color:#1941a0;text-decoration-style:solid}
 .credit-panel {margin-bottom:1.1rem}
 .credit-panel>h3 {color:#78430e}

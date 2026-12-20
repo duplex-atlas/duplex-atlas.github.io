@@ -78,12 +78,12 @@ const performanceFraction = performanceBudget / 100;
 assert.equal(ranking.performanceBudget, performanceBudget);
 assert.equal(ranking.directCreditBudget, directCreditBudget);
 
-function auditRow(row, basis, policy) {
+function auditRow(row, basis, policy, all) {
   const label = `${basis}/${policy}/${row.id}`;
   const modelId = row.model.id;
   const scoped = runId => assert.ok(!row.config || row.config.runIds.includes(runId), `${label} used ${runId} outside its deployment`);
   const sourceKeys = new Set(), sourceFamilies = new Set();
-  let measured = 0, estimated = 0, axesUsed = 0, measuredAxes = 0;
+  let measured = 0, estimated = 0, axesUsed = 0, measuredAxes = 0, sharedAxes = 0;
   let measuredWeight = 0, estimatedWeight = 0, measuredPerformance = 0, estimatedPerformance = 0;
   for (const [id, counts] of Object.entries(testsPerBehavior)) {
     const axis = row.abilities[id];
@@ -118,41 +118,67 @@ function auditRow(row, basis, policy) {
     const axisCredit = credited ? directCreditBudget / axes : 0;
     if (credited) measuredAxes++;
     close(axis.coverageCredit, axisCredit, label);
+    const ids = data.creditCohorts?.[modelId] || [];
+    const cohort = !credited && ids.includes(row.id) && Number.isFinite(row.score) && row.measuredAxisCount &&
+      atlasRecordTrack(row.model) === "release" ? ids : [];
+    const expected = cohort.filter(rid => {
+      const peer = all.get(rid);
+      return peer && peer.model.id === modelId && Number.isFinite(peer.score) &&
+        atlasRecordTrack(peer.model) === "release" && peer.abilities[id].measuredEvidence.length;
+    });
+    assert.deepEqual(axis.otherRecords, expected, label);
+    close(axis.versionCredit, expected.length ? directCreditBudget / axes : 0, label);
+    if (expected.length) sharedAxes++;
     let used = 0, axisPoints = 0;
     const grouped = new Set();
     for (const i of axis.inputs.filter(input => input.combinedBehaviors)) {
-      const claim = row.means.find(c => c.id === i.scenarioId && c.status === "combined");
+      const claim = row.means.find(c => c.id === i.scenarioId && c.status === (i.jointFloor ? "floor" : "combined"));
       const policy = ranking.meanPolicies.find(p => p.runId === i.runId && p.metricId === i.metricId);
       scoped(i.runId);
       const key = JSON.stringify([i.sourceRunId,i.sourceMetricId]);
-      assert.ok(claim && policy && !sourceKeys.has(key) && evidenceKeys.has(key), label);
-      sourceKeys.add(key);
+      const ledger = row.inputs.filter(item => item.sourceRunId === i.runId && item.sourceMetricId === i.metricId);
+      assert.ok(claim && policy && ledger.length === 1 && evidenceKeys.has(key), label);
+      const primary = ledger[0].axis === id;
+      if (primary) {
+        assert.ok(!sourceKeys.has(key), label);
+        sourceKeys.add(key);
+        measured++;
+      }
       assert.equal(i.kind, "observed", label);
       assert.equal(i.metricId, i.sourceMetricId, label);
       assert.equal(i.runId, i.sourceRunId, label);
       assert.deepEqual(i.combinedBehaviors, policy.behaviors, label);
-      for (const behavior of policy.behaviors) {
+      const here = policy.behaviors.filter(behavior => Object.hasOwn(counts, behavior));
+      assert.deepEqual(i.allocatedBehaviors || i.combinedBehaviors, here, label);
+      for (const behavior of here) {
         const s = axis.scenarios.find(t => t.id === behavior);
         assert.ok(!grouped.has(behavior) && s?.combinedId === claim.id && counts[behavior] === 1, label);
         assert.equal(s.inputs.length, 0, label);
         assert.equal(s.score, null, label);
         grouped.add(behavior);
       }
-      const weight = behaviorWeight * policy.behaviors.length;
+      const weights = policy.behaviors.map(behavior => 1 / (axes *
+        Object.keys(Object.values(testsPerBehavior).find(t => Object.hasOwn(t, behavior))).length));
+      const weight = behaviorWeight * here.length, budget = weights[0]+weights[1];
       const raw = observed(modelId,i.runId,i.metricId);
-      const points = weight * performanceFraction * raw;
+      const high = Math.min(100,2*raw), low = Math.max(0,2*raw - 100);
+      const min = performanceFraction * (Math.min(...weights)*high + Math.max(...weights)*low);
+      const max = performanceFraction * (Math.max(...weights)*high + Math.min(...weights)*low);
+      const points = min * weight / budget;
       close(i.raw,raw,label);
-      close(i.score,raw,label);
+      close(i.score,min/(budget*performanceFraction),label);
       close(i.weight,weight,label);
       close(i.coveragePoints,0,label);
       close(i.performancePoints,points,label);
       close(i.contribution,points,label);
-      for (const endpoint of claim.limits) close(endpoint,points,label);
-      measured++;
+      close(claim.limits[0],min,label);
+      close(claim.limits[1],max,label);
+      close(ledger[0].performancePoints,min,label);
+      close(ledger[0].weight,budget,label);
       measuredWeight += weight;
       measuredPerformance += points;
       axisPoints += points;
-      used += policy.behaviors.length;
+      used += here.length;
     }
     for (const scenario of axis.scenarios) {
       assert.equal(!!scenario.combinedId,grouped.has(scenario.id),label);
@@ -285,7 +311,9 @@ function auditRow(row, basis, policy) {
   assert.ok(unknownWeight >= -1e-8, label);
   close(row.measuredPerformance, measuredPerformance, label);
   close(row.estimatedPerformance, estimatedPerformance, label);
-  const coverageCredit = directCreditBudget * measuredAxes / axes;
+  assert.equal(row.creditAxisCount, measuredAxes + sharedAxes, label);
+  close(row.versionCredit, directCreditBudget * sharedAxes / axes, label);
+  const coverageCredit = directCreditBudget * (measuredAxes + sharedAxes) / axes;
   close(row.coverageCredit, coverageCredit, label);
   if (!axesUsed || row.configurationConflict) {
     assert.equal(row.tier, "unscored", label);
@@ -865,8 +893,10 @@ function auditPairedVoiceReports() {
     for (const [report, creditedAxes] of [["speko", ["turn"]], ["cellcog", ["tools","control"]], ["platin", ["dialogue"]], ["ck-task", ["turn","tools"]]]) {
       const row = ranking.atlasBoard().find(row => row.id === id + "-" + report);
       assert.deepEqual(ranking.boardScoreAxes.filter(axis => row.abilities[axis].measuredEvidence.length), creditedAxes);
-      assert.equal(row.inputs.length, 0, "native paired-call endpoints establish evidence only");
-      close(row.score, creditedAxes.length * directCreditBudget / axes, id + "/" + report);
+      const service = report === "ck-task";
+      assert.deepEqual(row.inputs.map(i => i.metricId), service ? ["ckTaskCompletion"] : []);
+      const earned = service ? performanceFraction * observed(id,"ck-task-live","ckTaskCompletion") / 56 : 0;
+      close(row.score - row.versionCredit, earned + creditedAxes.length * directCreditBudget / axes, id + "/" + report);
       if (report === "ck-task") {
         assert.ok(row.model.evidence.latency.some(reading => reading.metricId === "ckTaskP50"));
         for (const metric of ["ckTaskHearing", "ckTaskSpeaking"]) {
@@ -885,13 +915,14 @@ function explain(row, basis, policy) {
   console.log(`Sources: ${row.observedCount} observed, ${row.estimatedCount} estimated; tested protocols: ${row.sourceFamilies.join(", ") || "—"}`);
   if (row.configurationConflict) console.log("Conflicting reported configurations suppress the composite.");
   if (row.fullCoverageRange) {
-    console.log(`Performance: ${fmt(row.measuredPerformance)} measured + ${fmt(row.estimatedPerformance)} estimated; ability credit: ${fmt(row.coverageCredit)} points (${row.measuredAxisCount}/${axes} directly evidenced)`);
+    console.log(`Performance: ${fmt(row.measuredPerformance)} measured + ${fmt(row.estimatedPerformance)} estimated; ability credit: ${fmt(row.coverageCredit)} points (${row.measuredAxisCount}/${axes} here, ${row.creditAxisCount}/${axes} in this release)`);
     console.log(`Fixed performance-test weight: ${fmt(100 * row.measuredWeight)}% measured, ${fmt(100 * row.estimatedWeight)}% estimated, ${fmt(100 * row.unknownWeight)}% unknown`);
     console.log("Current total to perfect results on unknown tests and evidence for every remaining ability:", row.fullCoverageRange.map(fmt).join(" to "));
   }
   for (const axis of ranking.boardScoreAxes) {
     const ability = row.abilities[axis];
     console.log(`  ${axis} ${fmt(ability.score)} · ${status(ability)} · ${ability.measuredEvidence.length} direct readings · ${ability.coveredScenarios}/${ability.scenarios.length} behaviors · ${ability.performancePoints.toFixed(3)} performance + ${ability.coverageCredit.toFixed(3)} credit`);
+    if (ability.versionCredit) console.log("    Participation only", ability.versionCredit.toFixed(4), "from", ability.otherRecords.join(", "));
     if (ability.coveredScenarios < ability.scenarios.length) console.log("    Unknown behaviors:", ability.scenarios.filter(s => !s.inputs.length && !s.combinedId).map(s => s.id).join(", "));
     for (const c of row.means.filter(c => c.parts[0].axis === axis))
       console.log("    Reported mean", c.metricId, c.raw, c.behaviors.join(" + "), c.status,
@@ -901,6 +932,10 @@ function explain(row, basis, policy) {
       console.log(`    direct ability evidence · ${source} · raw ${witness.raw}`);
     }
     for (const item of ability.inputs) {
+      if (item.jointFloor) {
+        console.log("    Joint floor, allocated by budget", item.performancePoints.toFixed(4), "points · no split rate");
+        continue;
+      }
       const source = item.estimateId ? ` from ${item.sourceRunId}/${item.sourceMetricId} via ${item.estimateId}` : "";
       console.log(`    ${item.scenarioId} · ${item.runId}/${item.metricId} · ${item.kind}${source} · raw ${item.raw} · score ${fmt(item.score)} · weight ${(100 * item.weight).toFixed(2)}% · points ${item.contribution.toFixed(3)}`);
       if (item.repeatSelection) {
@@ -933,8 +968,25 @@ const reports = coverage(ranking).reports;
   assert.throws(() => trialPlan(ranking, "dialogue", ["ledger-memory:ledgerStale"]), /higher-is-better/);
   const trial = coverage(ranking, {axis:"dialogue", plan:trialPlan(ranking, "dialogue", [hall, latest])});
   const snapshot = trial.reports[0].experiment;
+  if (data.revision === "2026.12.20.1") {
+    // Counterfactual only. Adding one interruption behavior makes the two
+    // unequal shares equal, so the minimum must become the exact mean total.
+    const test = coverage(ranking,{axis:"interrupt",
+      plan:trialPlan(ranking,"interrupt",["cekura-turn-primary-clean:ckTurnYield"])});
+    const q = test.reports[0].experiment.changes.find(x=>x.record==="gptlive12quip-release");
+    close(q.score,15/7 + .95*(2*(94.9+18.5)/21 + 84.7/56),"reweighted paired minimum");
+  }
   assert.equal(snapshot.before, reports[0].axes.dialogue.performance);
-  assert.ok(snapshot.after >= snapshot.before && snapshot.complete <= snapshot.after);
+  const gained = snapshot.changes.filter(c => !c.wasCovered && c.covered);
+  const lost = snapshot.changes.filter(c => c.wasCovered && !c.covered);
+  // Adding a condition dilutes the old tests and can switch the winning record.
+  assert.ok(lost.every(c => c.record !== c.oldRecord));
+  assert.equal(snapshot.after, snapshot.before + gained.length - lost.length);
+  assert.ok(snapshot.complete <= snapshot.after);
+  if (data.revision === "2026.12.20.1") {
+    assert.deepEqual(gained.map(c=>c.id), ["lychee"]);
+    assert.deepEqual(lost.map(c=>c.id).sort(), ["gptlive12","nova2sonic"]);
+  }
   close(snapshot.changes.find(x => x.record === "mini").gain, 95 / 35 * (0.418 + 0.043), "two separate outcomes");
   close(snapshot.changes.find(x => x.record === "mossLive").dilution, 95 * (1 / 21 - 1 / 35) * (0.83 + 0.884 / 2), "existing weight lost");
   assert.deepEqual(coverage(ranking).reports, reports, "trial cannot modify the production board");
@@ -952,7 +1004,8 @@ for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean
   auditCollapsedBoard(rows);
   assert.deepEqual(new Set(rows.map(row => row.id)), new Set(boardIds));
   assert.equal(rows.length, boardIds.length);
-  for (const row of rows) auditRow(row, basis, policy);
+  const all = new Map(rows.map(r => [r.id,r]));
+  for (const row of rows) auditRow(row, basis, policy, all);
   auditRanks(rows.filter(row => row.tier === "composite"));
   const eligible = new Map(rows.filter(row => row.rank).map(row => [row.id, row]));
   for (const credit of [directCreditBudget, 10, 15]) {
@@ -961,7 +1014,7 @@ for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean
     for (const projection of projected) {
       const row = eligible.get(projection.id);
       const performance = (row.measuredPerformance + row.estimatedPerformance) / performanceBudget;
-      close(projection.score, (100 - credit) * performance + credit * row.measuredAxisCount / axes, row.id);
+      close(projection.score, (100 - credit) * performance + credit * row.creditAxisCount / axes, row.id);
       if (credit === directCreditBudget) assert.equal(projection.rank, row.rank, row.id);
     }
     auditRanks(projected);

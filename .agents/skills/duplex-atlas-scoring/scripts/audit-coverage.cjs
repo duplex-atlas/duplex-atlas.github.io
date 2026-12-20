@@ -45,7 +45,7 @@ function sortedGroups(rows) {
 }
 
 function status(ability) {
-  if (!ability.inputs.length) return ability.measuredEvidence.length ? "credit-only" : "unmeasured";
+  if (!ability.inputs.length) return ability.measuredEvidence.length ? "credit-only" : ability.versionCredit ? "version-only" : "unmeasured";
   const measured = ability.inputs.some(i => i.kind === "observed");
   const predicted = ability.inputs.some(i => i.kind === "estimated");
   return predicted ? (measured ? "mixed" : "estimated") : "observed";
@@ -77,8 +77,9 @@ function summarize(engine, groups) {
     const measured = count(a => a.measuredEvidence.length);
     const performance = count(a => a.inputs.length);
     const unknown = count(a => status(a) === "unmeasured");
+    const versionOnly = count(a => status(a) === "version-only");
     const complete = count(a => Math.abs(sum(a.inputs.map(i => i.weight)) * engine.boardScoreAxes.length - 1) < 1e-8);
-    assert.equal(creditOnly + unknown + performance, groups.length, axis);
+    assert.equal(creditOnly + versionOnly + unknown + performance, groups.length, axis);
     const creditRecords = groups.filter(g => status(g.leader.abilities[axis]) === "credit-only");
     const sources = new Map();
     for (const {leader:row} of creditRecords) {
@@ -90,7 +91,7 @@ function summarize(engine, groups) {
     }
     const endpoints = [...sources].map(([endpoint, ids]) => ({endpoint, records:[...ids]}))
       .sort((a,b) => b.records.length - a.records.length || a.endpoint.localeCompare(b.endpoint, "en"));
-    axes[axis] = {measured, performance, creditOnly, unknown, complete, behaviors, endpoints};
+    axes[axis] = {measured, performance, creditOnly, versionOnly, unknown, complete, behaviors, endpoints};
   }
   return axes;
 }
@@ -104,13 +105,16 @@ function checkContracts(engine, rows) {
         const rule = engine.meanPolicies.find(c => c.id === i.scenarioId && c.metricId === i.metricId && c.runId === i.runId);
         assert.ok(rule && i.kind === "observed" && !routes.has(keyOf(i)), "invalid combined input " + i.metricId);
         assert.deepEqual(i.combinedBehaviors, rule.behaviors);
+        let budget = 0;
         for (const behavior of rule.behaviors) {
-          const key = i.axis + "/" + behavior + "/0";
-          const test = row.abilities[i.axis].scenarios.find(t => t.id === behavior);
+          const axis = engine.boardScoreAxes.find(id => engine.boardScenarios[id].some(s => s.id === behavior));
+          const key = axis + "/" + behavior + "/0";
+          const test = row.abilities[axis].scenarios.find(t => t.id === behavior);
           assert.ok(!conditions.has(key) && test?.combinedId === rule.id && test.score === null && !test.inputs.length, key);
           conditions.add(key);
+          budget += 1 / (engine.boardScoreAxes.length * engine.boardScenarios[axis].length);
         }
-        close(i.weight, rule.behaviors.length / (engine.boardScoreAxes.length * engine.boardScenarios[i.axis].length), i.scenarioId);
+        close(i.weight, budget, i.scenarioId);
         continue;
       }
       const route = routes.get(keyOf(i));
@@ -124,6 +128,12 @@ function checkContracts(engine, rows) {
     if (!Number.isFinite(row.score)) continue;
     for (const axis of engine.boardScoreAxes) {
       const a = row.abilities[axis];
+      if (status(a) === "version-only") {
+        assert.equal(a.score,null);
+        assert.ok(!a.measuredEvidence.length && a.otherRecords.length);
+        close(a.versionCredit,engine.directCreditBudget/engine.boardScoreAxes.length,row.id);
+        close(a.performancePoints,0,row.id);
+      }
       if (status(a) === "credit-only") {
         close(a.score, engine.directCreditBudget, row.id + " credit-only score");
         close(a.performancePoints, 0, row.id + " unmeasured performance");
@@ -175,11 +185,20 @@ function simulate(engine, rows, axis, plan) {
       assert.ok(!row.inputs.some(i => i.sourceRunId === runId && i.sourceMetricId === metricId), "already used by a score " + row.id);
       hits.push({runId, metricId, raw:source.value, points:budget * source.value / (100 * count)});
     }
-    const dilution = a.performancePoints * plan.length / count;
+    // A new behavior changes the relative weights of unequal reported pairs.
+    // Re-solve the minimum rather than scaling its old ledger allocation.
+    const multiplier = oldCount / count;
+    const ungrouped = row.inputs.filter(i => !i.jointFloor);
+    let dilution = sum(ungrouped.filter(i => i.axis===axis).map(i => i.performancePoints)) * (1-multiplier);
+    let retained = sum(ungrouped.map(i => i.performancePoints * (i.axis===axis ? multiplier : 1)));
+    for (const claim of row.means.filter(c => c.status==="floor")) {
+      const minimum = engine.jointLimits(claim.raw,claim.parts,{[axis]:multiplier})[0];
+      dilution += claim.limits[0] - minimum;
+      retained += minimum;
+    }
     const gain = sum(hits.map(h => h.points));
     const score = row.score - dilution + gain;
-    const rest = sum(row.inputs.filter(i => i.axis !== axis).map(i => i.performancePoints));
-    close(score, row.coverageCredit + rest + a.performancePoints * oldCount / count + gain, "budget " + row.id);
+    close(score, row.coverageCredit + retained + gain, "budget " + row.id);
     extra.set(row.id, {hits, dilution, gain});
     return {...row, score};
   });
@@ -211,11 +230,11 @@ function coverage(engine, trial) {
     const groups = sortedGroups(rows);
     const axes = summarize(engine, groups);
     const records = groups.map(g => ({id:g.id, name:g.name, record:g.leader.id, rank:g.rank, score:g.leader.score,
-      measuredWeight:g.leader.measuredWeight, estimatedWeight:g.leader.estimatedWeight,
+      versionCredit:g.leader.versionCredit, measuredWeight:g.leader.measuredWeight, estimatedWeight:g.leader.estimatedWeight,
       axes:Object.fromEntries(engine.boardScoreAxes.map(axis => [axis, status(g.leader.abilities[axis])]))}));
     const experiment = trial ? simulate(engine, rows, trial.axis, trial.plan) : undefined;
     reports.push({basis, repeat, series:groups.length, configurations:sum(groups.map(g => g.members.length)),
-      routes:routes.size, creditOnly:sum(Object.values(axes).map(a => a.creditOnly)), axes, records, experiment});
+      routes:routes.size, creditOnly:sum(Object.values(axes).map(a => a.creditOnly)), versionOnly:sum(Object.values(axes).map(a=>a.versionOnly)), axes, records, experiment});
   }
   return {revision:data.revision, reports};
 }
@@ -237,7 +256,7 @@ if (require.main === module) {
     console.log(result.revision, r.basis, r.repeat, "series", r.series, "configurations", r.configurations,
       "scoring endpoints", r.routes, "credit-only ability cells", r.creditOnly);
     if (r === result.reports[0]) console.table(Object.entries(r.axes).map(([axis, a]) =>
-      ({axis, measured:a.measured, performance:a.performance, creditOnly:a.creditOnly, unknown:a.unknown, complete:a.complete})));
+      ({axis, measured:a.measured, performance:a.performance, creditOnly:a.creditOnly, versionOnly:a.versionOnly, unknown:a.unknown, complete:a.complete})));
     if (r.experiment) {
       const {changes, plan, ...summary} = r.experiment;
       console.log("Offline trial", summary);

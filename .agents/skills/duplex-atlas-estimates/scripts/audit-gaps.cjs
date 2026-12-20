@@ -122,13 +122,18 @@ function gapReview(engine, {model, configurations=false, repeat="latest", basis=
       rangeSupported:panels.some(p => p.lineages.length >= 4 && p.inRange), panels};
   }
 
-  const gaps = [];
+  const gaps = [], versionOnly = [];
   let records = 0;
   for (const g of groups) for (const row of configurations ? g.members : [g.leader]) {
     if (model && ![g.id, row.id, row.model.id].includes(model)) continue;
     records++;
     for (const axis of engine.boardScoreAxes) {
       const ability = row.abilities[axis];
+      if (status(ability) === "version-only") {
+        assert.ok(ability.otherRecords.length && !ability.inputs.length && !ability.measuredEvidence.length);
+        versionOnly.push({series:g.id,record:row.id,axis,supportingRecords:ability.otherRecords,
+          reason:"participation only, no local source measurement"});
+      }
       if (status(ability) !== "credit-only") continue;
       const overlaps = [], observedTargets = [], skipped = [];
       const candidates = targets.filter(t => t.axis === axis);
@@ -144,6 +149,10 @@ function gapReview(engine, {model, configurations=false, repeat="latest", basis=
         const meta = data.metrics[e.metricId];
         const source = {run:e.runId, metric:e.metricId, raw:e.raw};
         const key = e.runId ? e.runId + ":" + e.metricId : "table:" + e.family;
+        if (meta?.directOnly) {
+          skipped.push({key, reason:"a reviewed direct-only protocol cannot train a transfer"});
+          continue;
+        }
         if (meta?.aggregate) {
           skipped.push({key, reason:"a reported mean is not a measured component or transfer anchor"});
           continue;
@@ -152,7 +161,7 @@ function gapReview(engine, {model, configurations=false, repeat="latest", basis=
           skipped.push({key, reason:"review native scale separately"});
           continue;
         }
-        const eligible = candidates.filter(t => !blocked.has(t.route) && screenRate(t.metric)
+        const eligible = candidates.filter(t => !blocked.has(t.route) && !data.metrics[t.metric].directOnly && screenRate(t.metric)
           && meta.direction === data.metrics[t.metric].direction);
         if (!eligible.length) skipped.push({key, reason:"no unobserved, direction-matched percentage target"});
         else {
@@ -168,6 +177,7 @@ function gapReview(engine, {model, configurations=false, repeat="latest", basis=
   }
   assert.ok(records, "No matching release. Choose its representative or use --configurations with a record ID.");
   return {revision:data.revision, basis, repeat, records, creditOnly:gaps.length,
+    versionOnlyCells:versionOnly.length,versionOnly,
     measuredTargetReview:gaps.filter(g => g.observedTargets.length).length,
     fourLineages:gaps.filter(g => g.maxLineages >= 4).length,
     inRange:gaps.filter(g => g.rangeSupported).length,

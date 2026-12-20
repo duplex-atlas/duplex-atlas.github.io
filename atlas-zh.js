@@ -1805,7 +1805,7 @@
     },
     "runs": {
       "live12-tau":{"tier":"厂商报告","name":"OpenAI · 多语种 τ-Voice 2.0","short":"OpenAI · τ-Voice 2.0","title":"语音智能体能否跨语言完成客服任务？","method":"取发布表的多语种成绩。原表另列英语与信息采集。GPT-Live-1.2 和 Gemini Live 1 采用各自有明细的 Sierra 提交。","sample":"12 月 18 日，以下五组仅披露取整后的成功率，未列各语种次数。","caveat":"三项加星的外部模型由 OpenAI 测试，独立于其他来源的部署。Quip 未披露推理档位。"},
-      "live12-overlap":{"tier":"厂商报告","name":"OpenAI · FDB 1.5 成对均值","short":"OpenAI · FDB 1.5 均值","title":"智能体何时应接新问题，何时应继续说话？","method":"第一列等权平均打断应答率和附和后继续说话率。第二列等权平均旁话和背景语音下的继续说话率。","sample":"12 月 18 日，仅列 OpenAI 自测和标星复测。原表另含引用其他报告的结果。","caveat":"旁话与背景语音的均值可合计一次。打断与附和的权重不同，只展示贡献范围，不计表现分。有效样本数和评分器版本未披露。均值不用于还原单项、推算延迟或计算 FDB 三项综合分。"},
+      "live12-overlap":{"tier":"厂商报告","name":"OpenAI · FDB 1.5 成对均值","short":"OpenAI · FDB 1.5 均值","title":"智能体何时应接新问题，何时应继续说话？","method":"第一列等权平均打断应答率和附和后继续说话率。第二列等权平均旁话和背景语音下的继续说话率。","sample":"12 月 18 日，仅列 OpenAI 自测和标星复测。原表另含引用其他报告的结果。","caveat":"旁话与背景语音的均值可合计一次。打断应答与附和后续讲的权重不同，按加权合计的最低值计一次。有效样本数和评分器版本未披露。均值不用于还原单项、推算延迟或计算 FDB 三项综合分。"},
       "live12-video":{"tier":"厂商报告","name":"OpenAI · 流式视频与语音","short":"OpenAI · 视频","title":"模型能否跟随实时画面、计数并识别说话人？","method":"五组流式任务分别评测主动回答、时段定位、动作计数、交互问答和说话人理解。说话人测试同时播放合成问题与原始音轨。","sample":"12 月 18 日，Astra 6.3 未披露推理档。Gemini Live Duplex 1 使用中推理档和默认指令。","caveat":"原表单列 WEB+EGO 子集。这里的实测确认视觉能力覆盖，保留原分，音视频片段问答分仍独立。Quip 仅支持语音。"},
       "aa-inkling-standalone":{"tier":"扩展评测","name":"Artificial Analysis · Inkling 独立运行","short":"AA · Inkling 独立运行","title":"这套语音配置能否答对问题并完成客服任务？","method":"Big Bench Audio 包含 1,000 道语音题并记录首音时间。客服任务另测。仅 2.0 字段可补入 150 题英语任务表现，每题测三轮。","sample":"2026 年 12 月 19 日，原表覆盖 56 种配置，未公布的成绩留空。","caveat":"另列的 Inkling 2 配置会委派给推理后端。两种配置归入同一版本，成绩分开计算。"},
       "familiar-qa":{"tier":"厂商报告","name":"Familiar · 语音问答","short":"Familiar · 问答","title":"相同时限下，哪些语音回答正确？","method":"两系统关闭推理，听题并用语音回答。每题一次，GPT-6.1 Sol 判分。","sample":"BBA、MMSU 和 IFEval 限时 750 秒，GPQA 1,500 秒，未披露各项题量。","caveat":"Familiar-1 发布图中的 89.5% 限时 120 秒。只有 87.4% 的复测与 GPT-Live 时限相同。其余题集未并入 BBA。","rows":{"familiar1":{"setup":"27B · 无委托 · 关闭推理"},"gptlive11":{"setup":"gpt-live-1.1 · gpt-6-luna · 关闭推理"}}},
@@ -2669,9 +2669,9 @@
           "gem38": {"setup":"上一代参照，发布文字未说明同等思考档。","cohort":"档位未列"}
         }
       },
-      "aa-dynamics-speed":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
-      "aa-dynamics-alt":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
-      "aa-dynamics-medium":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"不折算为表现分。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
+      "aa-dynamics-speed":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"各分项可在优先协议缺测时填入对应行为。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
+      "aa-dynamics-alt":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"各分项可在优先协议缺测时填入对应行为。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
+      "aa-dynamics-medium":{"tier":"扩展评测","name":"Artificial Analysis · 交互子集","short":"AA · 对话交互","title":"系统能否等候、接话、回应打断和忽略附和？","method":"从作者榜单数据中提取四项比率，作为对应配置的实测证据。","sample":"12 月 19 日，FDB v1 与 v1.5 子集。各配置的实际样本数与评分器版本未披露。","caveat":"各分项可在优先协议缺测时填入对应行为。Gemini Live Duplex 1 的打断结果在榜单为 92.5%，在 Google 报告为 82.5%。该项暂不进场景计分。"},
       "speko-dec17-calls":{"tier":"扩展评测","name":"Speko · Gemini Live 通话","short":"Speko · Gemini Live","title":"通话中的操作是否经过确认，用户何时听到回复？","method":"六种流程，每种五通。动作分采用 0–1 量表。首声和首个实质回复分别计时。","sample":"12 月 17 日，美国东部每个端点 30 通，评分器 v3.9。","caveat":"未披露推理档位，与 Google 和 Cekura 的配置分开。"},
       "speko-resia-task":{"tier":"扩展评测","name":"Speko · Fullplex 1 · 确认后执行","short":"确认后执行","title":"端点是否等到确认才操作？","method":"分别测量动作分和来电者停声后的回复时间中位数。","sample":"2026-12-11 · 美国东部 · 六种流程","caveat":"12 月 11 日的任务和 15 日的时延不可配对。Speko 没有注明是否使用与 Sierra 相同的后端。"},
       "speko-resia-time":{"tier":"扩展评测","name":"Speko · Fullplex 1 · 回复时间","short":"回复时间","title":"来电者何时听到实际回答？","method":"分别测量动作分和来电者停声后的回复时间中位数。","sample":"2026-12-15 · 美国东部 · 六种流程","caveat":"12 月 11 日的任务和 15 日的时延不可配对。Speko 没有注明是否使用与 Sierra 相同的后端。"},
@@ -2687,6 +2687,7 @@
       "lingx-live-bba":{"tier":"厂商报告","name":"聆芯智语 · Big Bench Audio","short":"LingX · BBA","title":"模型正确回答了多少语音推理题？","method":"厂商报告原版 Big Bench Audio 成绩。其余四行转引 AA，本场景只取 LingX。","sample":"四类共 1,000 道语音题。","caveat":"AA 尚无独立推理分。78.09% 自测使用 τ-Voice 1.0，主榜任务表现取自 AA 2.0。"}
     },
     "changes": {
+      "2026.12.20.1":"83 个系列按三项新规则回测。符合条件的合并指标计入保守下限，同版跨配置共享实测背书，AA 和 Cekura 新增六项可计分指标。GPT-Live-1.2 由高推理配置代表，从第 37 升至第 20。",
       "2026.12.19.2":"旁话与背景语音只有等权均值时，按合计贡献计一次。7 条配置获得表现分，GPT-Live-1.2 从并列第 45 名升至第 37 名。打断与附和的均值仅展示贡献范围。",
       "2026.12.19.1":"新增 GPT-Live-1.2 和纯语音版 Quip。高推理语音、中推理通话和流式视频分开展示。同步 AA、Sierra 和 Cekura，补入 Muse Realtime Voice 与 Inkling Interaction。",
       "2026.12.18.1":"纠正 Bridge-Duplex 表 10 中录反的合成与自然停顿抢话率。F-Actor 调整至第 44 名，Gemini Live 1 升至第 43 名。评分规则不变。",

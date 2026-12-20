@@ -7,6 +7,22 @@
     ]
   },
   {
+    "code": "ckTurnEvents",
+    "reason": "A pause is an unfinished turn. A correct handoff requires a completed turn. Both published rates use the same recordings and no target in this overlap is missing.",
+    "pairs": [
+      "cekura-turn-primary-clean:ckTurnHold/cekura-turn-primary-clean:ckTurnTake"
+    ]
+  },
+  {
+    "code": "ckCallPopulations",
+    "reason": "The paper requires success on three attempts, a full-call pass over 246 calls, or tool checks on 237 eligible calls. CK-Task scores the main task in 210 replays of 70 callers. Different events and denominators preclude transfer even when a within-provider diagnostic improves. No shared target is missing.",
+    "pairs": [
+      "cekura-repeat:ckPaperTriple/ck-task-configurations:ckTaskCompletion",
+      "cekura-repeat:ckPaperCall/ck-task-configurations:ckTaskCompletion",
+      "cekura-repeat:ckPaperTool/ck-task-configurations:ckTaskCompletion"
+    ]
+  },
+  {
     "code": "atdTakeover",
     "reason": "Fish used v1 timing without the optional semantic judge. A takeover in the streaming trace does not establish v1.5 Respond under the overlap judge. The two measurements come from the same study.",
     "pairs": [

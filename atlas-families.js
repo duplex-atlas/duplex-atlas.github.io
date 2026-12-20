@@ -199,8 +199,16 @@ globalThis.atlasWeightScenario = function atlasWeightScenario(engine,rows,policy
     const {axis,multiplier}=policy;
     if(!axes.includes(axis)||![0,0.5,1,2].includes(multiplier))throw Error("Unsupported ability weight");
     projection=rows.filter(r=>Number.isFinite(r.score)).map(row=>{
-      const item=row.abilities[axis],points=item.performancePoints+item.coverageCredit;
-      const score=(row.score+(multiplier-1)*points)*axes.length/(axes.length+multiplier-1);
+      const item=row.abilities[axis];
+      let value=row.score+(multiplier-1)*(item.performancePoints+item.coverageCredit+item.versionCredit);
+      // A joint floor depends on both budgets. Replace the display allocation
+      // with the exact minimum at the requested weights before renormalizing.
+      for(const claim of row.means.filter(c=>c.status==="floor"&&c.parts.some(p=>p.axis===axis))){
+        const allocation=item.inputs.find(i=>i.jointFloor&&i.scenarioId===claim.id);
+        value+=engine.jointLimits(claim.raw,claim.parts,{[axis]:multiplier})[0]-claim.limits[0]-
+          (multiplier-1)*allocation.performancePoints;
+      }
+      const score=value*axes.length/(axes.length+multiplier-1);
       if(!Number.isFinite(score)||score< -1e-9||score>100+1e-9)throw Error("Invalid sensitivity score");
       return {id:row.id,model:row.model,score:Math.max(0,score),rank:row.rank};
     });

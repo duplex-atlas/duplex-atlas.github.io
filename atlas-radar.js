@@ -202,15 +202,18 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
         rows.forEach((r,j)=>{
           const a=r.abilities[key],td=tr.insertCell(),kind=axisState(a),value=atlasRadarValue(a.score,ref,useRelative);
           td.dataset.state=kind;
-          if(kind==="missing")td.append(el("span","",t("N/A","缺测")));
+          if(kind==="missing" && a.versionCredit)td.append(creditButton(r,key));
+          else if(kind==="missing")td.append(el("span","",t("N/A","缺测")));
           else if(kind==="credit")td.append(creditButton(r,key));
           else{
             const x=(kind==="estimate"?"≈":"")+fmt(value);
             const b=inspect(r.model,"atlas-ability",key,x);
-            b.title=dimensions[key]+" · "+status[kind]+" · "+fmt(a.score)+" / 100";
+            const joint=a.inputs.some(i=>i.jointFloor);
+            b.title=dimensions[key]+" · "+(joint?t("Joint floor allocation","合计下限分摊"):status[kind])+" · "+fmt(a.score)+" / 100";
             b.setAttribute("aria-label",x+" · "+names[j]+" · "+displayName(r.model)+" · "+b.title);
             td.append(b);
             if(useRelative)td.append(el("small","",fmt(a.score)+t(" pts"," 分")));
+            if(joint)td.append(el("small","",t("Floor share","下限分摊")));
             else if(kind==="estimate")td.append(el("small","",status.estimate));
           }
         });

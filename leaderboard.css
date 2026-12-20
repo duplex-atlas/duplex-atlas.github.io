@@ -269,6 +269,12 @@ th[aria-sort] .board-sort-arrow { color: #fff }
   background:#eef8f5; color:var(--ink); font:500 .9rem/1.5 var(--sans);
   overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
 }
+.board-mean-note[data-mean-status="floor"],.board-setting-proof {
+  background:#f0f5ff; border-inline-start-color:#3761af; color:#1f3971
+}
+.board-setting-proof .board-sensitivity-list {flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+.board-setting-proof button {color:#254998;text-decoration:underline dotted;white-space:normal;text-align:start}
+.board-setting-proof li+li {margin-top:.45rem}
 .board-mean-note[data-mean-status="bounds"] { background:#f3f5fc; border-inline-start-color:#526598 }
 .board-mean-note > strong { font-weight:650 }
 .board-mean-note > a { color:#174078; text-decoration:underline; text-underline-offset:.15em }

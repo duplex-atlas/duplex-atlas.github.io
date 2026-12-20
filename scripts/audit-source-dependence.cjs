@@ -40,12 +40,18 @@ for(const run of runs.values())for(const r of run.rows){
   const list=run.metrics.map((metric,i)=>Number.isFinite(r.values[i])?findStudy(run,r.model,metric):null);
   cells.set(r,list);
 }
-function traces(row){
+function traces(row,pool=rows){
   const direct=new Set(),reference=new Set(),estimates=new Set();
   const performanceLinks=new Map(),evidenceLinks=new Map();
   for(const axis of ranking.boardScoreAxes){
     const a=row.abilities[axis];
-    for(const e of a.measuredEvidence){
+    const evidence = [...a.measuredEvidence];
+    for(const id of a.otherRecords){
+      const sibling = pool.find(r=>r.id===id);
+      assert.equal(sibling.model.id,row.model.id);
+      evidence.push(...sibling.abilities[axis].measuredEvidence);
+    }
+    for(const e of evidence){
       const label=e.runId?findStudy(runs.get(e.runId),row.model.id,e.metricId,evidenceLinks):key(e.supplement.sourceUrl);
       reference.add(label);
     }
@@ -101,7 +107,7 @@ function assess(g){
     const eligible=reduced.filter(r=>ids.has(r.model.id)&&r.rank>0&&atlasRecordTrack(r.model)==="release"&&atlasVariantFor(r.model).id===g.id);
     const next=eligible.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0];
     if(next){
-      const remaining=traces(next);
+      const remaining=traces(next,reduced);
       for(const s of [remaining.direct,remaining.reference,remaining.estimates])
         assert.ok(!s.has(src),g.id+" "+src+" survived withdrawal");
     }
@@ -113,11 +119,11 @@ function assess(g){
     assert.ok(url && key(url)===src && url.startsWith("https://"),"missing citation "+src);
     const tied=!!next && board.some(x=>x!==g&&fixed(x.leader.score)===fixed(next.score));
     changes.push({study:src,citation:primary||null,...(extra.length?{extra}:{}),...(primary?{}:{url}),record:next?.id||null,rank,tied,
-      score:next?fixed(next.score):null,inputs:next?.inputs.length??0,coverage:next?.measuredAxisCount??0});
+      score:next?fixed(next.score):null,inputs:next?.inputs.length??0,coverage:next?.measuredAxisCount??0,credited:next?.creditAxisCount??0});
   }
   changes.sort((a,b)=>(a.score??-1)-(b.score??-1)||a.study.localeCompare(b.study,"en"));
   return {id:g.id,name:g.name,record:g.leader.id,rank:g.rank,score:fixed(g.leader.score),
-    inputs:g.leader.inputs.length,coverage:g.leader.measuredAxisCount,
+    inputs:g.leader.inputs.length,coverage:g.leader.measuredAxisCount,credited:g.leader.creditAxisCount,
     performanceSources:observed.direct.size,provenance:[...observed.direct].sort(),estimatedFrom:[...observed.estimates].sort(),
     directEvidenceSources:observed.reference.size,checks:sources.size,changes};
 }

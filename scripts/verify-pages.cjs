@@ -8,6 +8,8 @@ const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-r
   "leaderboard.js","atlas-radar.js","atlas-compare.js","atlas-insights.js","release.css","styles.css","leaderboard.css",
   ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
   "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+".md",
+  ...(fs.existsSync(path.join(root,"reviews/"+DUPLEX_ATLAS.revision+"-rule-replay.csv")) ?
+    ["reviews/"+DUPLEX_ATLAS.revision+"-rule-replay.csv"] : []),
   "research/validation-study.md","research/replication-study.md","research/replications.json",
   ...cp.execFileSync("git",["ls-tree","-r","--name-only","HEAD","--","reviews/"],{cwd:root,encoding:"utf8"})
     .split(/\r?\n/).filter(f=>/^reviews\/sources-[\w-]+\.json$/.test(f)),
