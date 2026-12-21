@@ -109,13 +109,17 @@ def speko(path):
     for row in board["rows"]:
         c = row["cells"]
         action_dates = {c[k].get("measured", row["measured"]) for k in ("score", "action", "early", "reliab", "cap")}
-        latency_dates = {c[k].get("measured", row["firstMeasured"] if "Measured " in c[k].get("note", "")
-                                  and "firstMeasured" in row else row["measured"]) for k in ("lat", "answer")}
-        assert len(action_dates) == len(latency_dates) == 1
+        # firstMeasured records the service's debut. In December the same
+        # GPT-Live-1.1 endpoint was measured again for both clocks.
+        latency_dates = set()
         for key in ("lat", "answer"):
-            date = re.search(r"Measured (\d{4}-\d{2}-\d{2})", c[key].get("note", ""))
-            if date:
-                assert date[1] in latency_dates, row["id"]
+            note = c[key].get("note", "")
+            date = re.search(r"Measured (?:on )?(\d{4}-\d{2}-\d{2})", note)
+            assert "Measured " not in note or date, row["id"]
+            when = c[key].get("measured") or (date[1] if date else row["measured"])
+            assert not date or date[1] == when, row["id"]
+            latency_dates.add(when)
+        assert len(action_dates) == len(latency_dates) == 1, row["id"]
         ci = re.search(r"95% CI ([.\d]+)[–-]([.\d]+)", row["meta"])
         prompt = re.search(r"pinned date only: ([0-9]+\.[0-9]+)", c["score"].get("note", ""))
         out.append([row["id"], action_dates.pop(), latency_dates.pop(),
@@ -732,7 +736,8 @@ def turnbench(cache, fetch=False):
     assert root["split"] == "test" and root["primary_offset_s"] == .2 and set(refs) == set(names)
     page = BeautifulSoup((cache / "turn-page").read_bytes(), "html.parser", from_encoding="utf8")
     records = {}
-    pattern = re.compile(r'\{model:"[^"]+",[^{}]*?eot:\{auc:\{[^{}]*\}[^{}]*\},int:\{auc:\{[^{}]*\}[^{}]*\}\}')
+    track = r'(?:null|\{auc:\{[^{}]*\}[^{}]*\})'
+    pattern = re.compile(r'\{model:"[^"]+",[^{}]*?eot:' + track + ',int:' + track + r'\}')
     for tag in page.select("script[src]"):
         src = tag["src"]
         if not re.fullmatch(r"/_next/static/chunks/[A-Za-z0-9._~-]+\.js(?:\?[^#]*)?", src):
@@ -741,12 +746,16 @@ def turnbench(cache, fetch=False):
         if fetch:
             read_page("https://turnbench.sesame.com" + src, path)
         body = path.read_text(encoding="utf8")
-        assert len(pattern.findall(body)) == body.count("eot:{auc:"), "Review TurnBench payload format"
-        for literal in pattern.findall(body):
+        literals = pattern.findall(body)
+        for task in ("eot", "int"):
+            marker = task + ":{auc:"
+            assert sum(marker in r for r in literals) == body.count(marker), "Review TurnBench payload format"
+        for literal in literals:
             raw = re.sub(r'([,{])([a-z_0-9]+):', r'\1"\2":', literal)
             row = json.loads(re.sub(r':\.(\d)', r':0.\1', raw))
             model = row["model"]
             assert model not in records
+            assert row["eot"] or row["int"], "Submission has no scored track"
             if model in refs:
                 for task in ("eot", "int"):
                     assert row[task] == refs[model][task], "TurnBench repository and website disagree on " + model
@@ -760,6 +769,8 @@ def turnbench(cache, fetch=False):
         rows = []
         for key, item in records.items():
             data = item[task]
+            if data is None:  # e.g. ISSEN-EOT + Silero submits only the EOT track
+                continue
             assert (data["n_positive"], data["n_negative"]) == counts
             assert set(data["auc"]) == {"0", "200", "500"}
             rows.append([names[key], *[data["auc"][at] for at in ("200", "0", "500")],
@@ -801,9 +812,14 @@ def main():
     errors = []
     for key, fresh in actual.items():
         old = panels[key]["rows"]
+        if key == "duplex-qwen-opener":
+            # The card publishes seven columns. The paper adds three ablation
+            # fields. audit-december-21.py independently checks all ten.
+            assert len(panels[key]["columns"]) == 10 and all(len(r) == 7 for r in fresh)
+            old = [r[:7] for r in old]
         if key == "cekura-ck-task":
             old, fresh = sorted(old), sorted(fresh)
-        if fresh != old or any(len(r) != len(panels[key]["columns"]) for r in fresh):
+        if fresh != old or any(len(r) != (7 if key == "duplex-qwen-opener" else len(panels[key]["columns"])) for r in fresh):
             errors.append((key, len(old), len(fresh), [r[0] for r in fresh if r not in old][:10]))
     for key in ("ears-accuracy", "ears-calibration"):
         assert [c[0] for c in panels[key]["columns"][3:]] == [r[0] for r in actual["ears-summary"]]

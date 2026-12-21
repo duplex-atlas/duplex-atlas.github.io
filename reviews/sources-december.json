@@ -81,12 +81,14 @@
       "https://arxiv.org/html/2612.23753v1",
       "https://github.com/SalesforceAIResearch/CRMVoiceBench",
       "https://arxiv.org/html/2612.23753v1#S5.T3",
-      "https://arxiv.org/html/2612.23753v1#A1.T5"
+      "https://arxiv.org/html/2612.23753v1#A1.T5",
+      "https://github.com/SalesforceAIResearch/CRMVoiceBench/commits/main",
+      "https://raw.githubusercontent.com/SalesforceAIResearch/CRMVoiceBench/main/README.md"
     ],
-    "finding": "2612.23753v1. Eleven rows in the capability, timing, component and historical judge tables. Five named realtime deployments have scenario records.",
-    "limits": "The linked repository returned 404. Retry it. Do not pool case-judge versions, input delivery paths, managed cascades or speech denominators.",
+    "finding": "2612.23753v1. Eleven rows in the capability, timing, component and historical judge tables. Five named realtime deployments have scenario records. Repository access recovered on December 21 at f404614fb9ed49a35a035b259122651140e41ee7. It describes scoring and deployment without a replacement results table.",
+    "limits": "Do not pool case-judge versions, input delivery paths, managed cascades or speech denominators.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
         "crm-voice-results": "dfc15a9388c2623fa024ac80f6f19119236c700e6e4243fdbac58981642b1946",
         "crm-voice-settings": "b959969f9fb8f6106e13d15d6bbc8d2d5eb98b4220d760a7e862c652929cd41e",
@@ -183,7 +185,8 @@
   {
     "family": [
       "fishMiniPaper",
-      "ttfa"
+      "ttfa",
+      "fishTws"
     ],
     "name": "Fish Audio · Realtime1-Mini",
     "channels": [
@@ -193,19 +196,26 @@
       "https://huggingface.co/collections/fishaudio/fish-audio-realtime1-mini",
       "https://huggingface.co/fishaudio/realtime1-mini-thinker",
       "https://github.com/fishaudio/fish-realtime",
-      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/README.md"
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/README.md",
+      "https://github.com/fishaudio/fish-realtime/commits/main/think_while_speaking",
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/think_while_speaking/README.md",
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/think_while_speaking/bench/score_public_suite.py",
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/think_while_speaking/bench/run_public_suite.py"
     ],
-    "finding": "2612.21664v1. Separate the public hosted voice tests, standalone Thinker, ATD and release snapshots. The original task average is a developer reproduction.",
-    "limits": "Minor changes to the 1.0 endpoint and voices between trials prevent using the mean as one pinned deployment. The 2.0 result uses AA.",
+    "finding": "2612.21664v1. Separate the public hosted voice tests, standalone Thinker, ATD and release snapshots. The original task average is a developer reproduction. The experimental runtime suite at ceea83b62f9d3e9fa6ca435959dae453dea0077c compares four modes on 2,306 speech items and 1,000 isolated MMAR questions.",
+    "limits": "Minor changes to the 1.0 endpoint and voices between trials prevent using the mean as one pinned deployment. The 2.0 result uses AA. The separate Thinker runtime adds 0.15 seconds of simulated buffering to different events. Preserve first play and substantive onset separately.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
         "fish-mini-aa": "497c21744bc2ffe408a9a3f6743a18d1105df4f568566aa97596dcd61f4a8951",
         "fish-mini-v1": "23c786e48338695b33f0d744745332bec5dec3fafa8b363e2d860823fe10d252",
         "fish-mini-audio": "8182a44bf3634c7e1ebb3bbe1cd168d41898d2c4a9b9e692f52f020d3fdf5539",
         "fish-mini-challenge": "22655fe64cb0cae7b751fefdc12bb9756c8940bdba416d806c15d742e0f98698",
         "fish-mini-judges": "67f21a5c2342778c35b66b2b867789a7a9a00f1862d694c01e60b7d9fddff8fc",
-        "fish-mini-rubrics": "ac22b1017b986ea849b6fe7890e9b0e6a78792eb72bed27abefe65d9384db731"
+        "fish-mini-rubrics": "ac22b1017b986ea849b6fe7890e9b0e6a78792eb72bed27abefe65d9384db731",
+        "fish-tws-quality": "146a43336ad85aaafb15d44af0afed6054dd921f67ccf2a553f941caedfb25b1",
+        "fish-tws-timing": "7b4f8261b19c66a2479b0ba8b2717f485f52245b1074456a7546cd68ef742a83",
+        "fish-tws-workloads": "ddfb4f1079349669c5e08ee976f020f08d56ec184d0c8b8ed450202108368126"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -356,16 +366,21 @@
     "channels": [
       "https://huggingface.co/RetentionLabs/PolyPlex-16B-Duplex-KE/raw/main/README.md",
       "https://huggingface.co/aradhye/duplex-qwen3-4b/raw/main/README.md",
-      "https://huggingface.co/smoothovalrock/Qwen4-35B-A3B-Plato-v3-Duplex/raw/main/README.md"
+      "https://huggingface.co/smoothovalrock/Qwen4-35B-A3B-Plato-v3-Duplex/raw/main/README.md",
+      "https://arxiv.org/abs/2612.28729",
+      "https://arxiv.org/html/2612.28729v1",
+      "https://huggingface.co/datasets/aradhye/duplex-conversations",
+      "https://huggingface.co/datasets/aradhye/duplex-frames"
     ],
-    "finding": "Three author cards describe scripted English rendering, self-play openings and a token-level validation split. Keep each test and its denominators separately.",
+    "finding": "December 21. Duplex-Qwen3-4B Table 9 reproduces all six card rows, adds three ablation columns and Table 10 adds collision controls. Treat the paper and card as one replay. Other cards remain separate.",
     "limits": "No equivalent public system-level protocol. Do not transfer results to parent models or to live audio.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
         "polyplex-audio": "f1ca7449e233e3dacad2abab85138b462080e3e70ecfa9fd0bd4bf621c0fcf37",
-        "duplex-qwen-opener": "d349582b89bfe0fcae2058e075b3ddf3d0e5bd6968540b43299eaafa81dba9d3",
-        "plato-duplex": "7016b8471454c18d7f58bc4c953fbe13fa7291a74cc39fd725f609af032daeeb"
+        "duplex-qwen-opener": "33e1e09e53a7e860f6c847167faf2606403d3205151b058b5933cf04df9da836",
+        "plato-duplex": "7016b8471454c18d7f58bc4c953fbe13fa7291a74cc39fd725f609af032daeeb",
+        "duplex-qwen-collision": "336f0f030536c1701a7885ce89ac38c53ff5faaddefad7e6eef39e4e869a147b"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

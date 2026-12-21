@@ -4,7 +4,7 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data), audit = {}) {
   const metricGroups = {
-    interrupt: ["livePair","aaInterruption","lavYield","famInterrupt","rkBarge",
+    interrupt: ["ja119Stop","livePair","aaInterruption","lavYield","famInterrupt","rkBarge",
       "indicInt","tauOrigStopRate","fxYield",
       "toYieldRate","jpStop",
       "omniSpill","listenJudge","ledgerStop","apexYield","slaYield","mtrInterrupt","fdInterrupt","fdReply",
@@ -12,7 +12,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ckTurnYield", "interrupt", "raonIntrQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual", "userN", "yield", "resume", "ibInterruptPass", "ibYield", "bayStop2s", "bayQ2Quality",
       "d2InterruptTor", "d2InterruptQuality", "hwYield", "hdInterrupt", "daStopI", "daStopS", "daRecoverI", "daRecoverS",
       "joiResumePause", "joiResumeInquiry", "ibAddressed", "bridgeShiftJoint", "daShiftJoint"],
-    continuation: ["liveDistractors","aaKeep","lavKeep","lavSide","lavBackground","famContinue",
+    continuation: ["f15PooledResume","ja119Keep","liveDistractors","aaKeep","lavKeep","lavSide","lavBackground","famContinue",
       "tauOrigBc","tauOrigTic","tauOrigOther","fxYieldBc",
       "toBc","toTic","toNon","jpKeep","jpSide","jpBg",
       "mtrBackground",
@@ -20,7 +20,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "ckTurnContinue", "dwSbc", "sophonMmhmTakeover", "bc", "side", "bg", "resistN", "actResistP", "actResistInterpI", "actResistSingI", "falseYield", "ibUserBcPass", "ibDerail",
       "f15BcRespond", "f15BcUncertain", "f15BcUnknown", "hwFalseStop", "daHoldI", "daHoldS",
       "mtLiveAck", "mtLiveSide", "bridgeAckJoint", "bridgeSideJoint", "bridgeBackgroundJoint"],
-    turn: ["aaWait","aaTake","lavPause","famEarly","rkCutoff",
+    turn: ["ja119Pause","aliceTT","aaWait","aaTake","lavPause","famEarly","rkCutoff",
       "indicPause","indicTurn","tauOrigCleanR","tauOrigR","tauOrigCleanI","tauOrigI","fxTake","fxJir","fxPause",
       "toReplyRate","toIntFreq","jpStart","jpPause",
       "mpTake","ledgerPause","worldTT","vfTOR","intentEarly","slaNormal","slaHesitation","mtrSmooth","mtrPause","fdEarly",
@@ -42,11 +42,11 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
       "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency", "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50",
       "mtLiveOnset", "mtLiveStop"],
-    dialogue: ["bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc","famBba","famMmsu","famGpqa","famIfeval","rkInstruction",
+    dialogue: ["aliceIF","aliceTask","aliceBbaAcc","ja119Topic","sageLlama","sageAlpaca","bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc","famBba","famMmsu","famGpqa","famIfeval","rkInstruction",
       "vbSdqa","amphVbSd","d2Sdqa","aaSpeechReason","sophonBbaReported","mossBbaAcc","duplexBba","lingBba","sophon4Bba","rnHeard",
       "indicAnswer","fxTopic",
       "jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup",
-      "l3Obqa","mpUnderstand","mpAppropriate","omniPaq","hallContent","hallNHR","hallACC","hallUnknown","hallConditional","hallJoint","ledgerLatest","ledgerStale","worldCP","dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5","vfFlow",
+      "tasteAnswer","l3Obqa","mpUnderstand","mpAppropriate","omniPaq","hallContent","hallNHR","hallACC","hallUnknown","hallConditional","hallJoint","ledgerLatest","ledgerStale","worldCP","dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5","vfFlow",
       "jarvisNaturalness", "mossMultiInstruction", "mossEntityCorrSafety",
       "avQuality", "avFollow", "mpeConditionalAnswer", "task", "f2Entity", "f2Correction", "ground", "cohere", "whisper", "mtEN", "mtZH", "mtWho", "mtNoise", "mtTotal",
       "bayReplyQuality", "bayLlamaQa", "bayWebQa", "daWaitS", "daIgnoreS", "daTakeS", "d2Alpaca", "d2Common", "d2Wild", "vbAlpaca", "vbCommon", "vbWild",
@@ -60,8 +60,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "mtIntegrate", "mtDisagreement", "mtAwareness", "mtRole", "mtFacilitator",
       "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
       "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
-    tools: ["rkTask","rkTool",
-      "aaVoice2","aaVoiceLegacy","crmTask","sierraPass10","sierraPass11","sierraPass55","tauOrigClean","tauOrigReal",
+    tools: ["aliceVoicePass","sageDailyF1","sageDelegatedQual","sageTimeF1","rkTask","rkTool",
+      "aaVoice2","aaVoiceLegacy","muWith","ckEqActions","crmTask","sierraPass10","sierraPass11","sierraPass55","tauOrigClean","tauOrigReal",
       "toAir","toRetail","toTele","slurpHead","slurpFar","slurpArgs","slurpFalse",
       "l3pass","l3func","l3arg","ckPaperTriple","ckPaperCall","ckPaperTool","apexPass","apexReliable","apexCorrected","apexOther","worldPass","worldState",
       "jarvisTaskElo", "jarvisAirlineSuccess", "mossTauPass",
@@ -82,9 +82,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // scope. The main board has an additional independently scored ability.
   const boardCapabilities = [...capabilities, "extensions"];
   const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
-  metricGroups.extensions = ["livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker",
+  metricGroups.extensions = ["sageGround","sagePauc","sageStream","sageAV","sageWorld","livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker",
       "humeUnderstand","humeAlign","lavVisual","lavAbstain","tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
-      "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "dwPositive", "dwIgnore",
+      "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "ckEqUnderstanding", "ckEqExpression", "dwPositive", "dwIgnore",
       "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
     "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
   const capabilityFor = new Map();
@@ -385,7 +385,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         nativeRoutes(metric("voicebenchOfficial", "vbSdqa"), metric("amphSpokenQA", "amphVbSd"), metric("voicebenchD2", "d2Sdqa")),
         nativeRoutes(metric("ttfa", "aaSpeechReason"), metric("sophonBba", "sophonBbaReported"),
           metric("mossBba", "mossBbaAcc"), metric("duplexBba", "duplexBba"),
-          metric("familiarVoice", "famBba"), metric("lingBba", "lingBba"), metric("voicebenchOfficial", "sophon4Bba"),
+          metric("familiarVoice", "famBba"), metric("lingBba", "lingBba"), metric("aliceAudio", "aliceBbaAcc"),
+          metric("voicebenchOfficial", "sophon4Bba"),
           metric("rightNowBba", "rnHeard")))
     ],
     tools: [
@@ -396,7 +397,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       scenario("endToEndTask", "Complete an end-to-end spoken agent task", "端到端完成语音代理任务",
         nativeRoutes(metric("tau", "tau"), metric("ttfa", "aaVoice2"), metric("ckTask", "ckTaskCompletion")),
         nativeRoutes(metric("tauOriginal", "tauOrigReal"), metric("tauOriginal", "sierraPass10"),
-          metric("tauOriginal", "sierraPass11"), metric("tauOriginal", "sierraPass55"), metric("amphTau", "amphTauOverall")))
+          metric("tauOriginal", "sierraPass11"), metric("tauOriginal", "sierraPass55"), metric("amphTau", "amphTauOverall"),
+          metric("aliceVoice", "aliceVoicePass")))
     ],
     control: [
       scenario("instructedSilence", "Stay silent on request", "按要求保持静默", metric("act", "silentP"), metric("act", "silentI")),
@@ -432,7 +434,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   }
   const additionalEvidence = {
     // Roark pools yield and continuation into one decision. Count its evidence once.
-    interrupt: {aaDynamics:["aaInterruption"], liveAV:["lavYield"], familiarVoice:["famInterrupt"], roark14Calls:["rkBarge"],
+    interrupt: {aliceJa:["ja119Stop"], aaDynamics:["aaInterruption"], liveAV:["lavYield"], familiarVoice:["famInterrupt"], roark14Calls:["rkBarge"],
       indic:["indicInt"], tauOriginal:["tauOrigStopRate","toYieldRate"], flexi:["fxYield"], jpConversation:["jpStop"],
       omniInteract:["omniSpill"], duplexLedger:["ledgerStop"], apexVoice:["apexYield"], duplexSLA:["slaYield"], mtrDuplex:["mtrInterrupt"], fdBench:["fdInterrupt","fdReply"],
       avDuplex:["avAudioIsr","avAudioNqrr"], mossTau:["mossTauYield"],
@@ -440,50 +442,54 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       act:["userN"], interaction:["ibYield"], multi:["yield"], joi:["resume"],
       instructS2S:["bayStop2s", "bayQ2Quality"], f10:["d2InterruptTor", "d2InterruptQuality", "f10IntrTor", "f10IntrQual", "f10LfmQual"],
       humdialWindow:["hwYield"], humdialChallenge:["hdInterrupt"], duplexActions:["daStopI", "daStopS", "daRecoverI", "daRecoverS"]},
-    continuation: {familiarVoice:["famContinue"], tauOriginal:["tauOrigBc","tauOrigTic","tauOrigOther","toBc","toTic","toNon"], flexi:["fxYieldBc"], jpConversation:["jpKeep","jpSide","jpBg"],
+    continuation: {aliceJa:["ja119Keep"], familiarVoice:["famContinue"], tauOriginal:["tauOrigBc","tauOrigTic","tauOrigOther","toBc","toTic","toNon"], flexi:["fxYieldBc"], jpConversation:["jpKeep","jpSide","jpBg"],
       aaDynamics:["aaKeep"], liveAV:["lavKeep","lavSide","lavBackground"], mtrDuplex:["mtrBackground"],
       avDuplex:["avBcFir","avBcSrr","avBgFir","avBgSrr"], mossTau:["mossTauBc","mossTauTic","mossTauOther"],
       ckTurn:["ckTurnContinue"], dwOmni:["dwSbc"], f10:["sophonMmhmTakeover"],
-      act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond"],
+      act:["resistN", "actResistP", "actResistInterpI", "actResistSingI"], interaction:["ibDerail"], multi:["falseYield"], f15:["f15BcRespond","f15PooledResume"],
       mtalk:["mtLiveAck", "mtLiveSide"], humdialWindow:["hwFalseStop"], duplexActions:["daHoldI", "daHoldS"]},
-    turn: {aaDynamics:["aaWait","aaTake"], liveAV:["lavPause"], familiarVoice:["famEarly"], roark14Calls:["rkCutoff"],
+    turn: {aliceJa:["ja119Pause"], aaDynamics:["aaWait","aaTake"], liveAV:["lavPause"], familiarVoice:["famEarly"], roark14Calls:["rkCutoff"],
       indic:["indicPause","indicTurn"], tauOriginal:["tauOrigCleanR","tauOrigR","tauOrigCleanI","tauOrigI","toReplyRate","toIntFreq"], flexi:["fxTake","fxJir","fxPause"], jpConversation:["jpStart","jpPause"],
       mpBench:["mpTake"], duplexLedger:["ledgerPause"], duplexWorld:["worldTT"], videoFDB:["vfTOR"], lateIntent:["intentEarly"], duplexSLA:["slaNormal","slaHesitation"], mtrDuplex:["mtrSmooth","mtrPause"], fdBench:["fdEarly"],
       avDuplex:["avTurnTtr","avPauseBir"], mossFdb2:["mossTurnFluency"], mossTau:["mossTauResponse","mossTauIntr"],
       ckTurn:["ckTurnHold","ckTurnTake"], duplexMpe:["mpeFreshOnset"], dwOmni:["dwTor2"],
-      amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
+      amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["aliceTT","f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {bridgeDuplex:["bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc"],
+    dialogue: {aliceJa:["ja119Topic"], sageKnowledge:["sageLlama","sageAlpaca"],
+      bridgeDuplex:["bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc"],
       familiarVoice:["famMmsu","famGpqa","famIfeval"], roark14Calls:["rkInstruction"],
       indic:["indicAnswer"], flexi:["fxTopic"], jpConversation:["jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup"],
-      mpBench:["mpUnderstand","mpAppropriate"], l3VoiceBench:["l3Obqa"], omniInteract:["omniPaq"], duplexLedger:["ledgerLatest","ledgerStale"], duplexWorld:["worldCP"], dsbDG:["dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5"], videoFDB:["vfFlow"],
+      tasteQuestions:["tasteAnswer"], mpBench:["mpUnderstand","mpAppropriate"], l3VoiceBench:["l3Obqa"], omniInteract:["omniPaq"], duplexLedger:["ledgerLatest","ledgerStale"], duplexWorld:["worldCP"], dsbDG:["dgAccuracy1","dgAccuracy2","dgAccuracy3","dgAccuracy4","dgAccuracy5"], videoFDB:["vfFlow"],
       jarvisBench:["jarvisNaturalness"], mossFdb2:["mossMultiInstruction","mossEntityCorrSafety"],
       duplexMpe:["mpeConditionalAnswer"], asyncVoice:["avQuality","avFollow"],
-      f2:["f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
+      f2:["aliceIF","aliceTask","f2Entity","f2Correction"], act:["actAgentContent", "actUserContent", "actResistContent", "actInitContent", "actBcContent"],
       interaction:["cohere"], mtalk:["mtWho"], joi:["omit"], instructS2S:["bayReplyQuality"], spokenQA:["bayLlamaQa", "bayWebQa"],
       platin:["platinHeard", "platinName", "platinNumber", "platinSpoken"],
       amphSpokenQA:["amphVbAlpaca", "amphVbCommon", "amphOabLlama", "amphOabWeb"], amphDelegation:["amphReportQuality"],
       voicebenchD2:["d2Alpaca", "d2Common", "d2Wild"], voicebenchOfficial:["vbAlpaca", "vbCommon", "vbWild"],
       duplexActions:["daWaitS", "daIgnoreS", "daTakeS"], m3duplex:["m3ChatRelevance", "m3ChatConsistency", "m3QaRelevance", "m3QaConsistency", "m3QaScore"]},
-    tools: {roark14Calls:["rkTask","rkTool"], tauOriginal:["tauOrigClean","tauOrigReal","toAir","toRetail","toTele"], slurpVoice:["slurpHead","slurpFar","slurpArgs","slurpFalse"],
+    tools: {sageDelegation:["sageDailyF1","sageDelegatedQual","sageTimeF1"],
+      roark14Calls:["rkTask","rkTool"], tauOriginal:["tauOrigClean","tauOrigReal","toAir","toRetail","toTele"], slurpVoice:["slurpHead","slurpFar","slurpArgs","slurpFalse"],
       spokenBFCL:["l3pass","l3func","l3arg"], ckPaper:["ckPaperTriple","ckPaperCall","ckPaperTool"], apexVoice:["apexPass","apexReliable","apexCorrected","apexOther"], duplexWorld:["worldPass","worldState"],
       jarvisBench:["jarvisTaskElo","jarvisAirlineSuccess"], mossTau:["mossTauPass"],
       shenExactTools:["toolf1","shenExactArgs","shenExactPass"], asyncVoice:["avTool","avArgs","avPass"], dwOmni:["dwTask"],
       f3:["toolf1", "args", "f3MediumPass", "f3HardPass"], joi:["joiPassSingle", "finish"],
       cellcog:["cellDirect", "cellEarlyHandoff", "cellLateHandoff"], ckTask:["ckTaskCompletion", "ckTaskHandling"],
-      ttfa:["aaVoiceLegacy"], crmVoice:["crmTask"], spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
+      mossMu:["muWith"], ckEQ:["ckEqActions"], ttfa:["aaVoiceLegacy"], crmVoice:["crmTask"], spekoTasks:["spekoConfirmedAction"], amphTau:["amphTauOverall"]},
     control: {familiarVoice:["famOpen"], indic:["indicNoTake","indicJsd","indicFrequency"], flexi:["fxEmergency","fxEds","fxAgentTake","fxBc","fxJsd"],
       liveAV:["lavCall"], omniStreaming:["omniRemind"],
       dsbIFEval:["dsbFloorL2"], duplexMpe:["mpeSilence"],
       f10:["f10BcFreq", "f10BcJsd"], act:["actInitP", "actAgentP", "actAgentI", "actAgentN", "actBcP", "actBcI", "actBcN", "actBcBas"],
       interaction:["ibFloorTake", "ibSpokenQuiet", "ibSpokenKeyword", "ibSpokenGrammar"], cellcog:["cellAmbientSilent"],
       duplexActions:["daBackchannelI", "daBackchannelS", "daInterruptI", "daInterruptS"]},
-    extensions: {live12:["livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker"],
+    extensions: {sageVideo:["sageGround","sagePauc","sageStream","sageAV","sageWorld"],
+      live12:["livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker"],
       voiceEQ:["humeUnderstand","humeAlign"], liveAV:["lavVisual","lavAbstain"], omniInteract:["omniNccs","omniIA"], qivd:["tmlQivd"], videoFDB:["vfGround"], omniStreaming:["omniDescribe"],
       avDuplex:["avVisualIsr","avVisualNqrr","avVisualFir","avVisualSrr","avVisualPrr","avVisualSprr"],
-      ckEQ:["ckEqToneResponse"], dwOmni:["dwPositive","dwIgnore"],
+      ckEQ:["ckEqToneResponse","ckEqUnderstanding","ckEqExpression"], dwOmni:["dwPositive","dwIgnore"],
       vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
+      tasteVstyle:["tasteHappy","tasteSad","tasteSurprise","tasteFear","tasteAngry"],
       miniMeld:["meldEmotion"], miniAffectControl:["esdControl"], esdEmotionBaseline:esdJudges}
   };
   for (const [axis, families] of Object.entries(additionalEvidence)) {
@@ -588,7 +594,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // These endpoints are native measurements only. A new run needs an explicit
   // population review even if it uses the same short metric name.
   const nativePopulations = {
-    vbSdqa:["voicebench-official", "sophon29-voicebench", "sophon-voicebench", "sophon4-voicebench"],
+    aliceBbaAcc:["alice-thinking-bba"], aliceVoicePass:["alice-voice-paper"],
+    vbSdqa:["voicebench-official", "sophon29-voicebench", "sophon-voicebench", "sophon4-voicebench", "lws-voicebench-spoken"],
     amphVbSd:["amphion-spoken-qa"], d2Sdqa:["d2-voicebench"],
     aaSpeechReason:["aa-speech-speed","aa-speech-alt","aa-speech-medium"],
     sophonBbaReported:["sophon29-bba-release", "sophon4-bba-release"],
@@ -663,11 +670,58 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return totals.every(Number.isInteger) && totals[0] === totals[1] + totals[2] &&
       Math.round(1000 * totals[0] / 210) / 10 === raw;
   }
+  // The paper's thinking and hosted runs are separate from local FDB.
+  // The official submission manifest may later repeat the hosted run.
+  // A reprint must not become an additional observation.
+  function verifiedAlicization(run, modelId, metricId) {
+    const bba = metricId === "aliceBbaAcc";
+    const key = bba ? "alice-audio" : "alice-tau", table = sourceTables.get(key);
+    const row = run.rows.find(w => w.model === modelId);
+    const name = row?.sourceTableName;
+    if (!table?.url || run.publishedTable !== key || run.citation !== (bba ? "aliceBba" : "aliceVoice") ||
+        !name || !row.inferenceConfig?.sourceIds?.includes(run.citation)) return false;
+    const value = valueFor(run, row, metricId);
+    if (!matchesSourceTable(run, row, metricId, value)) return false;
+    const matches = table.rows.filter(r => r[0] === name);
+    if (matches.length !== 1 || row.citedFromRun || !Number.isFinite(value)) return false;
+    const record = matches[0];
+    const cell = label => record?.[table.columns.findIndex(c => c[0] === label)];
+    if (bba) {
+      const subjects = {aliceLive:"ALICE-Live", sophon29v2:"Sophon-Realtime v2",
+        higgs15:"Higgs Realtime 1.5", sageInteraction:"Sage-Interaction"};
+      return name === subjects[modelId] && row.inferenceConfig.execution === "Thinking · no external delegation" &&
+        row.sourceTableConditions?.["BBA items"] === 1000 && cell("BBA items") === 1000 &&
+        run.sourceTableScores?.[metricId] === "BBA (%)" && value >= 0 && value <= 100;
+    }
+    const successes = [cell("Passed /50"), cell("Retail /114"), cell("Telecom /114")];
+    return modelId === "aliceLive" && name === "ALICE-Live" && row.inferenceConfig.backend === "deepseek-flash" &&
+      row.inferenceConfig.execution === "reasoning_effort=max" && run.sourceTableScores?.[metricId] === "Pooled pass (%)" &&
+      row.sourceTableConditions?.Tasks === 278 && row.sourceTableConditions?.["Trials per task"] === 1 &&
+      cell("Tasks") === 278 && cell("Trials per task") === 1 &&
+      successes.every((v,i) => Number.isInteger(v) && v >= 0 && v <= [50,114,114][i]) &&
+      ["Airline (%)","Retail (%)","Telecom (%)"].every((label,i) =>
+        cell(label) === Math.round(1000 * successes[i] / [50,114,114][i])/10) &&
+      successes.reduce((sum,v) => sum+v, 0) === cell("Passed /278") && value === 100 * cell("Passed /278") / 278;
+  }
   function nativeScope(run, modelId, metricId) {
     if (panelMetrics[metricId]) return verifiedPanel(run,modelId,metricId) ? 1 : null;
     if (metricId === "f3EasyPass") return singleStepShare;
     if (!nativePopulations[metricId]) return 1;
     if (!nativePopulations[metricId].includes(run.id)) return null;
+    if (metricId === "aliceBbaAcc" || metricId === "aliceVoicePass")
+      return verifiedAlicization(run,modelId,metricId) ? 1 : null;
+    if (run.id === "lws-voicebench-spoken") {
+      // Both rows originate from one execution. The combined field also
+      // includes the written answer, which the listener need not hear.
+      const row = run.rows[0];
+      if (modelId !== "lws" || run.rows.length !== 1 || row.model !== modelId ||
+          row.sourceTableName !== "LWS (speak only)" || run.citation !== "lwsVoice" ||
+          run.family !== "voicebenchOfficial" || run.publishedTable !== "lws-voicebench" ||
+          run.sourceTableScores?.[metricId] !== "SD-QA (%)" || row.citedFromRun ||
+          !row.inferenceConfig?.sourceIds?.includes(run.citation) ||
+          !matchesSourceTable(run, row, metricId, valueFor(run, row, metricId))) return null;
+      return 1;
+    }
     if (metricId === "d2Sdqa") return 200 / 553;
     if (metricId === "sophon4Bba") return 500 / 1000;
     if (metricId === "rnHeard") return 100 / 1000;
@@ -775,6 +829,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       column:"FDB-B · side and background mean (%)", marker:"FDB-B"}
   ].map(policy => ({...policy, runId:"live12-overlap", family:"live12", table:"live12-voice",
     citation:"gptLive12Release", evaluator:"OpenAI", trials:null}));
+  // Two equal-sized FDB splits. C_RESPOND is not the complement of
+  // C_RESUME. Use only the reported pooled count with exhaustive outcomes.
+  meanPolicies.push({id:"pooledNonAddressed", metricId:"f15PooledResume",
+    behaviors:["sideTalk","backgroundSpeech"], column:"Pooled resume (%)",
+    runId:"f15-alice", family:"f15", table:"alice-overlap", citation:"aliceOverlap",
+    evaluator:"Project Alicization", execution:"thinking off", trials:200});
   function eligibleMean(model, policy) {
     const {runId, family, metricId, table, citation, column, marker, evaluator} = policy;
     const run = runs.get(runId), source = sourceTables.get(table);
@@ -788,11 +848,38 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     if (records.length !== 1) return null;
     const record = records[0];
     if (record.citedFromRun || record.cohort !== record.sourceTableName ||
-        record.inferenceConfig?.execution !== record.sourceTableName) return null;
-    const match = source.rows.find(row => row[0] === record.sourceTableName);
-    const markers = source.columns.findIndex(c => c[0] === "OpenAI runs on other providers (*)");
-    if (!match || markers < 0 || (model.profile.provider !== evaluator &&
-        !String(match[markers] || "").split(/,\s*/).includes(marker))) return null;
+        record.inferenceConfig?.execution !== (policy.execution ?? record.sourceTableName)) return null;
+    const matches = source.rows.filter(row => row[0] === record.sourceTableName);
+    if (matches.length !== 1) return null;
+    const cell = label => matches[0][source.columns.findIndex(c => c[0] === label)];
+    if (policy.id === "pooledNonAddressed") {
+      const n = cell("Non-addressed trials"), kept = cell("Resumed");
+      const failed = cell("False responses"), other = cell("Other failures");
+      const inventory = sourceTables.get("fdb-backchannel-count");
+      const falseRates = [cell("Side false response (%)"),cell("Background false response (%)")];
+      const responded = cell("Interrupt successes"), bc = cell("BC successes");
+      if (model.profile.provider !== evaluator || record.sourceTableName !== "ALICE-Live" ||
+          !record.inferenceConfig.sourceIds?.includes(citation) ||
+          !inventory?.url || inventory.url !== data.sources.fdbInventory?.url ||
+          inventory.rows.length !== 1 || inventory.rows[0][0] !== "user_backchannel" ||
+          inventory.columns[2]?.[0] !== "Distributed inputs" || inventory.rows[0][2] !== 98 ||
+          cell("BC trials") !== 98 || cell("Interrupt trials") !== 200 ||
+          !Number.isInteger(bc) || bc < 0 || bc > 98 || Math.round(1000 * bc / 98)/10 !== cell("BC resume (%)") ||
+          !Number.isInteger(responded) || responded < 0 || responded > 200 || responded/2 !== cell("Interrupt response (%)") ||
+          !model.boardConfig.sourceIds.includes("fdbInventory") || !data.sources.fdbInventory?.url ||
+          record.inferenceConfig.backend !== "Qwen3.8-27B" || record.inferenceConfig.precision !== "BF16" ||
+          n !== policy.trials || cell("Side trials") !== n/2 || cell("Background trials") !== n/2 ||
+          ![kept,failed,other].every(x => Number.isInteger(x) && x >= 0) ||
+          kept + failed + other !== n || cell(column) !== 100 * kept / n ||
+          !falseRates.every(x => Number.isInteger(x) && x >= 0 && x <= n/2) ||
+          falseRates[0] + falseRates[1] !== failed ||
+          cell("Interrupt successes") + cell("BC successes") + kept !== cell("All successes") ||
+          cell("Interrupt trials") + cell("BC trials") + n !== cell("All trials")) return null;
+    } else {
+      const markers = cell("OpenAI runs on other providers (*)");
+      if (markers === undefined || (model.profile.provider !== evaluator &&
+          !String(markers || "").split(/,\s*/).includes(marker))) return null;
+    }
     const evidence = model.evidence[capabilityFor.get(metricId)].filter(e => e.metricId === metricId);
     if (evidence.length !== 1 || evidence[0].runId !== runId) return null;
     const raw = evidence[0].value;

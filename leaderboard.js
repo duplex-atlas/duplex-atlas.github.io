@@ -77,6 +77,8 @@
     duplexActions:"DuplexAct", m3duplex:"M3-DuplexBench", voicebenchD2:"VoiceBench",
     familiarVoice:"Familiar", familiarClocks:"Familiar", roark14Calls:"Roark",
     ttfa:t("Speech tests", "语音测试"), tau:"Tau Voice v2", speko:"Speko", platin:"Platin Digital", cellcog:"CellCog", ckTask:"Cekura CK-Task",
+    tasteQuestions:"LLaMA-Questions", tasteVstyle:"VStyle",
+    ckEQ:"CK-EQ", mossMu:"μ-Bench",
     aaDynamics:t("AA interaction subset","AA 交互子集"), ckTurn:"Cekura CK-Turn",
     visoff:t("Complete clip", "完整片段"), vislive:t("Streaming video", "流式视频"), streamingbenchER:"StreamingBench",
     miniMeld:"MELD", esdEmotionBaseline:t("ESD voice conversion", "ESD 语音转换"), miniAffectControl:t("OpenBMB expressive speech", "OpenBMB 表达性语音")
@@ -87,6 +89,7 @@
     famBba:t("Familiar · 750 s limit","Familiar · 750 秒时限"), duplexBba:"DuplexOmni", rnHeard:t("RightNow · 100 items","RightNow · 100 题"), sophon4Bba:t("Sophon · 500 items","Sophon · 500 题"),
     aaVoice2:"Artificial Analysis · 2.0", lingBba:t("LingX · developer test","聆芯智语 · 厂商自测"), tauOrigReal:t("Original paper","原论文"),
     sierraPass10:"Sierra v1.0", sierraPass11:"Sierra v1.1", sierraPass55:"Sierra GPT-5.5",
+    aliceBbaAcc:"Alicization", aliceVoicePass:t("ALICE paper · original τ-Voice","ALICE 论文 · 原版 τ-Voice"),
     amphTauOverall:"AmphionLive"
   };
   const nativeConditions = {
@@ -98,6 +101,23 @@
     if (input.family==="aaDynamics") return t("AA subset · trial count and grader revision undisclosed","AA 子集 · 题量、评分器版本未披露");
     if (metric==="ckTaskCompletion") return t("Main task · 70 callers × 3 replays · tool checks","主要任务 · 70 名来电者各重放 3 次 · 工具核验");
     if (metric==="ckTurnTake") return t("Quiet room · ranked endpoints · at least 90% of 36 calls scored","安静环境 · 正式入榜端点 · 36 通中至少 90% 有效");
+    if (input.runId==="f15-alice") {
+      const outcomes={interrupt:["Interrupt successes","Interrupt trials"],bc:["BC successes","BC trials"],
+        f15PooledResume:["Resumed","Non-addressed trials"]}[metric];
+      if(outcomes){
+        const table=data.publishedTables.find(t=>t.id==="alice-overlap");
+        const count=outcomes.map(k=>table.rows[0][table.columns.findIndex(c=>c[0]===k)]).join("/");
+        if(metric==="f15PooledResume")return count+t(" clean resumptions · 100 side conversations and 100 background clips",
+          " 正常续说 · 旁人交谈和背景人声各 100 条");
+        if(metric==="bc")return count+t(" resumptions · 98 distributed clips, 99 in the README",
+          " 附和后续说 · 分发包 98 条，README 标称 99 条");
+        return count+t(" interruptions answered"," 打断后作答");
+      }
+    }
+    if (metric==="aliceVoicePass") return t("229/278 · one attempt per task · DeepSeek API · submission pending review",
+      "229/278 · 每题一次 · DeepSeek API · 提交待审核");
+    if (metric==="aliceBbaAcc") return t("1,000 spoken questions · thinking on · no external delegation",
+      "1,000 道语音题 · 开启思考 · 关闭外部委派");
     if (input.combinedBehaviors) return t("Reported mean · trial counts and grader revision undisclosed",
       "发布方实测均值 · 有效样本数和评分器版本未披露");
     if (metric === "rnHeard") return t("100 of 1,000 questions · transcript, custom parser","100 / 1,000 题 · 语音转写，自定义解析器");
@@ -2785,8 +2805,8 @@
       const comparison = overlap.find(entry => entry.id === row.id);
       const detail = el("details", "board-coverage-sensitivity");
       detail.append(el("summary", "", t("How does the overlap protocol affect this configuration’s score?", "重叠语音评测的选择对配置得分有多大影响？")),
-        el("p", "", t("With just the reference FDB v1.5 protocol for interruption response and the three continuation behaviors, the score is ",
-          "若打断应答和三项续讲行为都只采用 FDB v1.5 参考口径，模型总分为 ") +
+        el("p", "", t("Using only separate FDB v1.5 rates for interruption response and the three continuation behaviors, the score is ",
+          "若打断应答和三项续讲行为只采用 FDB v1.5 分项实测，模型总分为 ") +
           scoreText(comparison.score, row.estimatedCount) + t(" points. ", " 分。") +
           t("This check keeps its other performance points and all ability credit.", "其他表现分和能力背书分照常计入。")),
         link(t("Historical protocol comparison (release 2026.12.05.9)", "历史协议对照（2026.12.05.9 版）"),

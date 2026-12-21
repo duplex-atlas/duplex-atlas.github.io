@@ -60,7 +60,20 @@
       "turnbench-v2-submissions",
       "realtimeturn-prediction",
       "realtimeturn-policy",
-      "realtimeturn-dev"
+      "realtimeturn-dev",
+      "duplexturn-21",
+      "duplexturn-echo",
+      "duplexturn-oto",
+      "duplexturn-21-dev",
+      "oak-decisions",
+      "oak-stops",
+      "oak-asr",
+      "noise-fastreflex",
+      "noise-fdb",
+      "rwkv-control",
+      "rightnow-runtime",
+      "rightnow-parity",
+      "rightnow-replay"
     ]
   },
   {
@@ -100,7 +113,18 @@
       "ermis-v3",
       "crm-voice-settings",
       "hume-voiceeq-original",
-      "ihbench-mix"
+      "ihbench-mix",
+      "aicc-fixed",
+      "aicc-behavior",
+      "aicc-schedule",
+      "movens-joint",
+      "fish-tws-quality",
+      "lws-reason",
+      "lws-writing",
+      "alice-agent-tests",
+      "c3-sglang",
+      "c3-vllm",
+      "venus-tool-memory"
     ]
   },
   {
@@ -113,7 +137,8 @@
       "dya-coordination",
       "dya-channel",
       "dya-goal",
-      "ihbench-audio"
+      "ihbench-audio",
+      "duplex-qwen-collision"
     ]
   },
   {
@@ -222,7 +247,19 @@
       "gemini-launch-sierra",
       "gemini-launch-liveav",
       "fish-mini-aa",
-      "streamrua-override"
+      "streamrua-override",
+      "fdb-backchannel-count",
+      "alice-dialogue",
+      "alice-audio-splits",
+      "aicc-followups",
+      "aicc-cutoffs",
+      "dual-audio-branch",
+      "dual-audio-conditions",
+      "movens-speech-n",
+      "movens-motion-n",
+      "movens-answers",
+      "c3-counts",
+      "c3-mini"
     ]
   },
   {
@@ -303,7 +340,23 @@
       "trelis-text-2-precision",
       "trelis-text-2-probes",
       "trelis-text-nano-precision",
-      "trelis-text-nano-probes"
+      "trelis-text-nano-probes",
+      "alice-companion",
+      "alice-precision",
+      "duplexkv-policies",
+      "duplexkv-backbone",
+      "duplexkv-memory",
+      "dual-audio-state",
+      "dual-audio-oracle",
+      "noise-focus",
+      "noise-tse",
+      "cekura-red-audit",
+      "lws-uro",
+      "alice-components",
+      "c3-context",
+      "mini-910c-tail",
+      "mini-910c-wer",
+      "mini-910c-memory"
     ]
   },
   {
@@ -333,7 +386,15 @@
       "realtimeturn-cpu",
       "duplexgui-5",
       "streamrua-streaming",
-      "skydive-service"
+      "skydive-service",
+      "babel-wan",
+      "oak-timing",
+      "fish-tws-timing",
+      "fish-tws-workloads",
+      "cekura-red-timing",
+      "taste-ttfa",
+      "mini-910c-stream",
+      "mini-duplex-clock"
     ]
   },
   {
@@ -394,7 +455,10 @@
       "fish-mini-challenge",
       "skydive-emotion",
       "skydive-asr",
-      "skydive-tts"
+      "skydive-tts",
+      "alice-tts",
+      "alice-tts-ja",
+      "alice-intensity"
     ]
   },
   {
@@ -415,7 +479,8 @@
       "m3-scoring-comparison",
       "spoken-qa-moshi",
       "voicebench-nemotron",
-      "venus-memory"
+      "venus-memory",
+      "c3-judges"
     ]
   },
   {
@@ -474,7 +539,11 @@
       "gemini-launch-fdb",
       "ihbench-summary",
       "duplexgui-1",
-      "skydive-fdb3"
+      "skydive-fdb3",
+      "movens-speech",
+      "movens-motion",
+      "higgs-preview",
+      "c3-full"
     ]
   }
 ]

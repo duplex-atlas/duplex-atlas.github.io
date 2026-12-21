@@ -319,6 +319,73 @@ function perturbed(edit) {
   const records=buildAtlasRanking(copy).atlasBoard("measured");
   return (id,metric)=>records.find(r=>r.id===id).inputs.find(i=>i.metricId===metric);
 }
+// Only the generated speech field belongs to the full VoiceBench spoken run.
+// A field swap must fail even if an importer also replaces all the scores.
+const lwsQA=selected("lws","vbSdqa");
+assert.equal(lwsQA.raw,48.23);
+almost(lwsQA.weight,1/42);
+for(const cause of ["writing","wrong heading","source","duplicate"]){
+  const check=perturbed((rs,ts)=>{
+    const r=rs.find(s=>s.id==="lws-voicebench-spoken");
+    const t=ts.find(s=>s.id==="lws-voicebench"), row=r.rows[0];
+    if(cause==="writing"){
+      row.sourceTableName=t.rows[0][0];
+      row.values=t.rows[0].slice(1);
+    }
+    if(cause==="wrong heading")r.sourceTableScores.vbSdqa="Overall (%)";
+    if(cause==="source")row.inferenceConfig.sourceIds=[];
+    if(cause==="duplicate")t.rows.push(structuredClone(t.rows[1]));
+  });
+  assert.equal(check("lws","vbSdqa"),undefined,cause);
+}
+assert.equal(selected("lws","pauseCandorTOR").raw,1);
+for(const [kind,pause,smooth] of [["merge",38.9,90.8],["direct",31.9,84]]){
+  const id="taste2-"+kind, run=runs.get("f10-taste-"+kind);
+  assert.equal(selected(id,"pauseCandorTOR").raw,pause);
+  assert.equal(selected(id,"smoothTOR").raw,smooth);
+  assert.deepEqual(run.rows[0].values.slice(2,5),[null,null,null]);
+  assert.equal(members.get(id).abilities.extensions.score,5);
+  assert.equal(members.get(id).abilities.dialogue.score,5);
+  assert.equal(members.get(id).inputs.length,2);
+}
+// Compare headers to source order and exercise the zero-valued Qwen rows.
+for(const id of ["f15-sage","f15-sage-xhigh"]){
+  const report=runs.get(id), t=tables.get("sage-audio");
+  assert.deepEqual(t.columns.slice(5,7).map(c=>c[0]),["Background resume (%)","Side resume (%)"]);
+  for(const w of report.rows){
+    const ref=t.rows.find(r=>r[0]===w.sourceTableName);
+    assert.equal(observed(report,w,"side"),ref[6]);
+    assert.equal(observed(report,w,"bg"),ref[5]);
+    almost(observed(report,w,"interrupt"),ref[3]);
+    almost(observed(report,w,"bc"),ref[4]);
+  }
+}
+for(const metric of ["bg","side"])assert.equal(selected("q38-sage",metric).raw,0);
+for(const [id,value] of [["aliceLive",96.4],["higgs15",95.9],["sophon29v2",97.7],["sageInteraction",58.3]]){
+  const bba=selected(id+"-alice-bba","aliceBbaAcc");
+  assert.equal(bba.raw,value);
+  almost(bba.weight,1/42);
+}
+assert.equal(members.get("aliceLive-voice-v1").creditAxisCount,1);
+almost(selected("aliceLive-voice-v1","aliceVoicePass").raw,22900/278);
+for(const field of ["aliceVoicePass","aliceBbaAcc"])assert.equal(selected("aliceLive-fdb",field),undefined);
+for(const bad of ["wrong backend","wrong trial count","wrong pass count","swapped domains","wrong scope"]){
+  const check=perturbed((rs,ts)=>{
+    const voice=rs.find(r=>r.id==="alice-voice-paper").rows[0];
+    const tau=ts.find(t=>t.id==="alice-tau").rows[0];
+    const bba=rs.find(r=>r.id==="alice-thinking-bba").rows.find(w=>w.model==="aliceLive");
+    if(bad==="wrong backend") voice.inferenceConfig.backend="Qwen3.8-27B";
+    if(bad==="wrong trial count") tau[6]=2;
+    if(bad==="wrong pass count") tau[7]=null;
+    if(bad==="swapped domains") [tau[8],tau[9]]=[tau[9],tau[8]];
+    if(bad==="wrong scope"){
+      bba.sourceTableConditions["BBA items"]=500;
+      ts.find(t=>t.id==="alice-audio").rows.find(r=>r[0]==="ALICE-Live")[7]=500;
+    }
+  });
+  if(bad==="wrong scope") assert.equal(check("aliceLive-alice-bba","aliceBbaAcc"),undefined);
+  else assert.equal(check("aliceLive-voice-v1","aliceVoicePass"),undefined,bad);
+}
 for(const corrupt of ["wrong version","wrong provider","duplicate","wrong domains","wrong trial count","wrong field"]){
   const check=perturbed((rs,ts)=>{
     const r=rs.find(r=>r.id==="aa-speech-speed"), row=r.rows.find(w=>w.model==="lingLive1");

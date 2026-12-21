@@ -2,7 +2,10 @@
   {
     "reference": "2026.12.12.2",
     "bridge": "transferCandorFromSynthetic",
-    "metrics": ["pauseSynTOR", "pauseCandorTOR"],
+    "metrics": [
+      "pauseSynTOR",
+      "pauseCandorTOR"
+    ],
     "historicalAliases": {
       "kyutai-fdb1/PersonaPlex": "pers",
       "kyutai-fdb1/PersonaPlex + RL (Seamless)": "personaRl"
@@ -12,13 +15,33 @@
       {
         "revision": "2026.12.12.3",
         "runs": {
-          "f10-adapt": ["mini", "avDuplexOmni"],
-          "f10-listen": ["mosko", "pers", "personaRl"],
-          "f10-steerable": ["raonChat", "pers"],
-          "f10-kame-nano": ["kame"],
-          "f10-kame-gemma": ["kame"]
+          "f10-adapt": [
+            "mini",
+            "avDuplexOmni"
+          ],
+          "f10-listen": [
+            "mosko",
+            "pers",
+            "personaRl"
+          ],
+          "f10-steerable": [
+            "raonChat",
+            "pers"
+          ],
+          "f10-kame-nano": [
+            "kame"
+          ],
+          "f10-kame-gemma": [
+            "kame"
+          ]
         },
-        "evidence": ["adaptSetup", "listenProtocol", "listenVersions", "steerablefdb1Table", "kameWeights"],
+        "evidence": [
+          "adaptSetup",
+          "listenProtocol",
+          "listenVersions",
+          "steerablefdb1Table",
+          "kameWeights"
+        ],
         "note": "These are retrospective additions to coverage. Retain the release settings within each paper, including both different KAME backends. The raw measurement determines support, independently of prediction error."
       },
       {
@@ -49,6 +72,36 @@
           "bdMoshiRag"
         ],
         "note": "Fish and Bridge-Duplex supply paired official v1 pause results. Use the five original systems in Fish Tables 4–5 and the five identified control checkpoints in Bridge-Duplex Table 10. A cascade and KAME with an unspecified backend stay study-specific. Four citations and two unreleased bridge variants remain source-only. The model is frozen. Atlas 2026.12.18.1 corrects the December 17 transcription of Table 10. The two pause columns on page 24 are Synthetic followed by Candor. Keep these observations in their original batch."
+      },
+      {
+        "revision": "2026.12.21.1",
+        "runs": {
+          "f10-alice": [
+            "aliceLive"
+          ],
+          "f10-taste-merge": [
+            "taste2"
+          ],
+          "f10-taste-direct": [
+            "taste2"
+          ],
+          "f10-lws": [
+            "lws"
+          ]
+        },
+        "evidence": [
+          "aliceFdb",
+          "aliceDetails",
+          "aliceCode",
+          "aliceOverlap",
+          "tasteFdb",
+          "tasteMerge",
+          "tasteDirect",
+          "lwsFdb",
+          "lwsCode",
+          "lwsWeights"
+        ],
+        "note": "Alicization Table 2 explicitly identifies synthetic pauses. Appendix A.3 supplies the natural Candor result for the same non-thinking local BF16 system. The new stack belongs to the Qwen lineage. Exclude the earlier precision sweep in E.1 and every attributed comparison. Keep the prediction rule frozen. TASTE2 Table 3 gives two released English checkpoints in one study. Listen-Write-Speak v2 Table 6 gives the full system. Both use Qwen backbones. Keep the two TASTE2 results in the same study block and omit the reprinted comparisons."
       }
     ]
   }

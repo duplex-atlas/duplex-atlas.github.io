@@ -122,14 +122,43 @@ assert.deepEqual(active.ranked().map(r=>[r.id,r.score]),separate.ranked().map(r=
 
 // Counterexamples use isolated copies. Preserve measured zero and reject a missing,
 // duplicated, copied, unresolved or configuration-incompatible claim.
-function variant(edit,id="gptlive12-release"){
-  const copy=structuredClone(data), run=copy.runs.find(r=>r.id===pairRun.id);
+function variant(edit,id="gptlive12-release",runId=pairRun.id){
+  const copy=structuredClone(data), run=copy.runs.find(r=>r.id===runId);
   const cfg=copy.boardConfigurations.find(c=>c.id===id);
   const row=run.rows.find(r=>r.model===cfg.modelId);
   const table=copy.publishedTables.find(t=>t.id===run.publishedTable);
   const record=table.rows.find(r=>r[0]===row.sourceTableName);
   edit({copy,cfg,run,row,table,record});
   return buildAtlasRanking(copy).atlasBoard().find(r=>r.id===id);
+}
+// ALICE reports the number of clean resumptions, not individual rates.
+// Exhaustive outcomes and equal populations are necessary to allocate the pair.
+const pooled = r=>observation(r,"f15PooledResume");
+const replayAlice = edit=>variant(edit,"aliceLive-fdb","f15-alice");
+const pooledInput = pooled(replayAlice(()=>{}));
+assert.equal(pooledInput.raw,83.5);
+near(pooledInput.performancePoints,.95 * 2 * 83.5 / 21);
+assert.deepEqual(pooledInput.combinedBehaviors,["sideTalk","backgroundSpeech"]);
+for(const edit of [
+  ({record})=>{record[16]=99;record[17]=101;},
+  ({record})=>{record[3]=null;record[4]=18;},
+  ({record})=>{record[15]=null;},
+  ({record})=>{record[10]=168;record[15]=14;record[12]=445;},
+  ({record})=>{record[8]=95;record[12]=443;},
+  ({record})=>{record[12]=445;},
+  ({copy})=>{copy.publishedTables.find(t=>t.id==="fdb-backchannel-count").rows[0][2]=99;},
+  ({row})=>{row.inferenceConfig.execution="thinking on";},
+  ({row})=>{row.inferenceConfig.backend="deepseek-flash";},
+  ({table,record})=>{table.rows.push([...record]);}
+]) assert.equal(pooled(replayAlice(edit)),undefined);
+for(const metric of ["side","bg"]){
+  const r=replayAlice(({copy,cfg,run})=>{
+    copy.runs.push({id:"individual",family:"f15",citation:run.citation,
+      metrics:[metric],rows:[{model:cfg.modelId,values:[0]}]});
+    cfg.runIds.push("individual");
+  });
+  assert.equal(pooled(r),undefined);
+  assert.equal(observation(r,metric).raw,0);
 }
 const mean = r=>observation(r,"liveDistractors");
 for (const raw of [0,14,50,94,100]){

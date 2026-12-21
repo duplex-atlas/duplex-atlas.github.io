@@ -64,10 +64,20 @@
       "https://arxiv.org/abs/2609.13814",
       "https://arxiv.org/abs/2611.14774",
       "https://arxiv.org/abs/2609.25176",
-      "https://arxiv.org/abs/2609.21967"
+      "https://arxiv.org/abs/2609.21967",
+      "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v1_v1.5/dataset/README.md",
+      "https://drive.google.com/drive/folders/1ReqGkU-oGC1CCm_U9boPqH5jRt0PNJAs",
+      "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/raw/main/README.md"
     ],
-    "finding": "2026-12-05: the authors’ original tables give 24 overlap outcomes and six prosodic changes for each of five models. Atlas includes these measurements and expanded Qwen, Venus and Awaken reports. The full Raon distribution and positive-latency means are identified with their original valid denominators. Two rows in the Venus paper trace to original JoyAI tests. A MoshiRAG comparator traces to the model authors’ full v1.5 report.",
-    "limits": "The official v1/v1.5 README currently publishes a live v1.0 results table only. Raon’s GPT-5.2 judge and timing pipeline are a separate protocol. Unknown and Uncertain are separate outcome categories. Differences in timing protocol or a dated model version cannot be inferred from shared names."
+    "finding": "December 21. The authors’ README and paper specify 99 user backchannels. The author archive contains 98 input.wav files (IDs 1–98). The 23,179,469-byte original has the same SHA-256 as the mirror. Preserve report-specific counts. 2026-12-05: the authors’ original tables give 24 overlap outcomes and six prosodic changes for each of five models. Atlas includes these measurements and expanded Qwen, Venus and Awaken reports. The full Raon distribution and positive-latency means are identified with their original valid denominators. Two rows in the Venus paper trace to original JoyAI tests. A MoshiRAG comparator traces to the model authors’ full v1.5 report.",
+    "limits": "The official v1/v1.5 README currently publishes a live v1.0 results table only. Raon’s GPT-5.2 judge and timing pipeline are a separate protocol. Unknown and Uncertain are separate outcome categories. Differences in timing protocol or a dated model version cannot be inferred from shared names.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "fdb-backchannel-count": "431a78176bd17b802eee4d3acc96235508c100c2767b93a259366013aa2fda55"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

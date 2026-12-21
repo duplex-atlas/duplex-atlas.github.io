@@ -5,6 +5,8 @@ description: Audit and maintain the Duplex Atlas leaderboard, ability and behavi
 
 # Duplex Atlas scoring
 
+Run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Check the FDB backchannel archive against the documented count. Keep thinking, local dialogue and remote task settings separate. Verify each pooled numerator, group size and failure class before assigning a joint contribution. Check spoken and written answer fields separately. Distinguish valid generations from emotion ratings and research previews from published endpoints.
+
 Work from the existing Duplex Atlas checkout. Use its public sources and scripts. Keep private material and review scratch files outside it. For questions about the current score, start with the published revision and its actual representative. Keep rubric experiments separate from an evidence refresh.
 
 ## Explain or audit a score

@@ -4,6 +4,8 @@
 
 This is the operating procedure for manual reviews and the Monday and Thursday source checks. It is intended for the existing `duplex-atlas/duplex-atlas.github.io` checkout on `main`. All examples run from that checkout. Use public primary measurements and public metadata. Leave downloaded HTML, caches, correspondence, personal credentials and working notes outside the repository. The source checks read public channels. Only an explicit reviewed Git push publishes a change.
 
+The release gate writes a default rank comparison and a second CSV covering both evidence bases under both repeat policies. The four-view file records each representative, direct points, estimated points, breadth credit and input count on both sides. Recalculate it with `node scripts/compare-releases.cjs PREVIOUS_SHA --views`. The release gate compares every current view and, when the prior Git object is available, both sides of the export.
+
 ## 1. Establish the reference
 
 Check the branch, remote, status and previous successful Pages deployment. Record its full commit as `PREVIOUS_SHA`. Compare the live dataset with the checked-out deployment before edits. Preserve unrelated changes. The numerical checks use Node.js 24 with no runtime packages. The browser test launches Chrome or Edge in an isolated temporary profile. Override `ATLAS_CHROME` with an executable path if needed.
@@ -32,6 +34,8 @@ python scripts/sync-reports.py --cache ../atlas-cache/reports
 python scripts/audit-live-panels.py --cache ../atlas-cache/live --fetch
 python scripts/audit-live-panels.py --cache ../atlas-cache/live
 python scripts/audit-december-reports.py --cache ../atlas-cache/december-papers
+python scripts/audit-december-21.py --cache ../atlas-cache/dec21 --fetch
+python scripts/audit-december-21.py --cache ../atlas-cache/dec21
 ```
 
 Use a dated external discovery directory for each review. `--since YYYY-MM-DD --until YYYY-MM-DD` selects inclusive UTC dates. By default the search begins seven days before the latest published cutoff and ends today. Use the same flags to replay cached feeds against the updated registry. The [discovery script](../scripts/discover-public.py) uses the [arXiv API](https://info.arxiv.org/help/api/user-manual.html) ordered by last update, public [Hub metadata](https://huggingface.co/docs/hub/api) and a revision-pinned [Fullduplex-ai catalogue](https://huggingface.co/datasets/Fullduplex-ai/catalog) for link discovery. Catalogue entries are reviewed across all dates. Cite the original experiment for every score.
@@ -47,6 +51,16 @@ For [live panels](../reviews/sources-live.json), replay the public payloads offl
 For [Artificial Analysis](https://artificialanalysis.ai/speech-to-speech/), compare the displayed task column to both versioned objects, even when the label and published methodology have stayed the same. Match the exact host, provider and configuration. The English 2.0 input must agree with the `tauVoiceV2` entry, its three trials and the mean of airline, retail and telecom. Preserve legacy-only values separately. Stop on ambiguous hosts, changed denominators or a field that cannot be reconciled. Keep Arena, banking and entity outcomes separate. When comparing the dynamics panel against a launch report, identify any conflicting component before selecting evidence.
 
 For [GPT-Live-1.2 and Quip](https://openai.com/index/introducing-gpt-live-1-2/), run `python scripts/audit-live12.py`. For offline checks, use `--cache DIR` with the English launch page saved as `live12.html` alongside the same `tau/` tree used by `audit-published.py`. The adapter compares both charts, including the WEB+EGO footnote and stars identifying OpenAI reruns, then recounts the 900 voice trials and 1,200 entity triples. Check the high-effort host identifier and read the current submission notes before grouping results. Leave paired FDB rates intact. Keep the [ChatGPT-only model](https://deploymentsafety.openai.com/gpt-live-1-2), API settings and undisclosed effort separate. A change in the published field or caller review requires a new check.
+
+For [the December 21 sources](../reviews/sources-2026-12-21.json), use Beautiful Soup and pypdf. The [parser](../scripts/audit-december-21.py) checks 87 tables against 55 inputs. The 87 include the previously indexed Duplex-Qwen opener. Check the two live TurnBench tracks separately with the live panels parser. Keep public caches outside the site. Re-read the latest paper, code, model card and archive before updating pinned versions. The replay counts the distributed backchannel inputs in the author archive and compares its digest with the pinned mirror manifest. If that package changes, compare both archives and their input IDs again. Preserve each original report’s denominator.
+
+For C3 match the author’s bilingual boards to the full-paper table and record each model revision, judge and item limit for C3-Auto. Preserve partial completions and separate the 42-item check. Read the vLLM-Omni serving reports as data only. Check the HBM scope, per-round versus pooled p99, per-frame versus audible reply clock, runtime changes and separate WER execution.
+
+For LWS verify the tri-channel weights on ModelScope, check the latest revision of Table 5 and preserve both output fields. Withhold the spoken SD-QA result in a sensitivity run because the accent mix and count are undisclosed. For TASTE2 check both English research checkpoints, the actual model cards and the three missing FDB backchannel columns. Human ratings are conditional on valid outputs. Keep the two recipes in one study with separate performance records. For Higgs Realtime Duplex require a published service identity before mapping a preview to a shipping endpoint.
+
+Check the Sage column order and precision against the PDF and project site. Report changes in the leader under both repeat policies. Reconcile a future official ALICE submission against the paper by backend, seed, protocol, trial count and domain pass counts. Keep the hosted backend out of the local credit group. An identified rescore of the same transcripts cannot serve as an independent test. Check parser validity counts and the grader together. For AICC preserve the caller schedule, retrieval method, question denominators and first-voice sample separately. Revisit [the December 21 review](../reviews/2026.12.21.1.md) for exclusions.
+
+Follow the bilingual OpenMOSS μ-Bench text, Fish Think-While-Speaking benchmark directory and both CK-EQ and CK-Red results folders as well as the live panels. Read the latest commit before comparing with the pin. Recompute CK-EQ from the released per-moment ratings, including the ten excluded expression labels, and verify per-system task denominators. Do not count the same calls again when the live site displays them. Preserve the simulated timing definitions in the Fish suite. Record only public aggregate results from the CK-Red evaluation.
 
 For [the additional reports](../reviews/sources-december.json), the December parser checks 62 panels from ten pinned papers. It fetches missing HTML and reuses existing copies. Run it again offline on the saved files. Check paper revisions separately, including column order and reused baselines. Keep a local research system, a hosted service and a release with a named inference setting distinct unless their serving paths are publicly matched. Review LiveAV-Bench against the PDF, its released examples and the leaderboard. Report-only cards and component tests must stay outside the ranked system scores.
 
@@ -165,6 +179,7 @@ For a data, ranking or evidence-policy change set a new dated `revision`, `asOf`
 ```sh
 node scripts/review-intake.cjs --check
 node scripts/check-release.cjs --prepare PREVIOUS_SHA --browser
+node scripts/compare-releases.cjs PREVIOUS_SHA --views
 node scripts/check-release.cjs --browser
 git diff --check
 ```

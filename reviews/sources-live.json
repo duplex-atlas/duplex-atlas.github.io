@@ -98,15 +98,21 @@
     "channels": [
       "https://github.com/rittim/DuplexTurn",
       "https://github.com/rittim/DuplexTurn/commits/main",
-      "https://huggingface.co/neilonix88/DuplexTurn"
+      "https://huggingface.co/neilonix88/DuplexTurn",
+      "https://raw.githubusercontent.com/rittim/DuplexTurn/main/MODEL_CARD.md",
+      "https://huggingface.co/neilonix88/DuplexTurn/commits/main"
     ],
-    "finding": "December 14, a8c8d46da704bc427bacd3c748d16fddfa11d102. Three sizes with 14-condition eot-bench v1.1 means, blind echo detection and causal hv-en TurnBench dev measurements.",
-    "limits": "Keep Nano INT8 and PyTorch separate. Do not treat a detector runtime as end-to-end service latency.",
+    "finding": "December 21. v2.1 at e319ff1332d104205861b93df723a25bb608e490 adds EoU, streaming echo, otoSpeech and dev tests. The previous development panel stays pinned to a8c8d46da704bc427bacd3c748d16fddfa11d102.",
+    "limits": "v2.1 has no Nano TurnBench dev result. Distinguish the detector tick and operating point from live stop time, and preserve session overlap warnings.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-21",
       "tables": {
         "duplexturn-eot": "5d27242ec6378e1c4ae4be4612cf37d62d6c65e8409c1161e57c2d693415fd59",
-        "duplexturn-dev": "eee47d3900fe861280a4b2bbf73bc4b8edb14536d111c04baa8482fbc4da7327"
+        "duplexturn-dev": "eee47d3900fe861280a4b2bbf73bc4b8edb14536d111c04baa8482fbc4da7327",
+        "duplexturn-21": "e4c2f812dc167fc9090b2cca2e65d9e1ad7f229e08f0f3f52d67d6d1d230cd39",
+        "duplexturn-echo": "e9198107bf9158aad4c1da56064b4092197245dd564826303986c554922b694e",
+        "duplexturn-oto": "4257b9c7f05ebbe2153dc39ab1ed829d416acf7ce5334f14364e4385fb6f2d70",
+        "duplexturn-21-dev": "f86487c1e32c5870f55907c3902465648be1cdd2f9e5fe266e1356f546414872"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -119,14 +125,22 @@
     "channels": [
       "https://github.com/Shiyao-Huang/duplex-noise-bench",
       "https://github.com/Shiyao-Huang/duplex-noise-bench/commits/main",
-      "https://huggingface.co/datasets/swmt/duplex-noise-bench"
+      "https://huggingface.co/datasets/swmt/duplex-noise-bench",
+      "https://huggingface.co/swmt/duplex-noise-bench-heads",
+      "https://huggingface.co/swmt/duplex-noise-bench-heads/commits/main",
+      "https://huggingface.co/swmt/duplex-noise-bench-heads/raw/main/results/audited_summary.json",
+      "https://huggingface.co/swmt/duplex-noise-bench-heads/raw/main/REPORT.md"
     ],
-    "finding": "December 14, 148f7a951a1d707a5094ce3aac6b1f0b3bf1a670. Four isolated interventions. The addressee experiment uses 498 FDB v1.5 scenarios.",
+    "finding": "December 21. Pinned module summary 8576d0c3a5d61769f7efd42183794cf9568531e7 supplies the two FDB interventions, four FastReflex conditions and per-SIR p50 values. The README’s 0.00222 s module time is less specific than the file’s 0.002343 and 0.002224 s at 0 and 3 dB.",
     "limits": "Task-specific head tests and adaptation results do not identify a released model score.",
     "snapshot": {
-      "checked": "2026-12-14",
+      "checked": "2026-12-21",
       "tables": {
-        "duplex-noise-modules": "ad4435c9a59c888f3a594be369f0c6dc9bd7e08b20e14e2d4d81269e435dc672"
+        "duplex-noise-modules": "ad4435c9a59c888f3a594be369f0c6dc9bd7e08b20e14e2d4d81269e435dc672",
+        "noise-fastreflex": "3e03bb998dc8a212ecf02900e9c5c02d1220aa41228c9e49715c2a4320fb7844",
+        "noise-focus": "15cf2ac439015f2d66be31e941bf774162a2c14035b8295d31887d922051745d",
+        "noise-tse": "dda22e67b3cd17e59a2c0c7361ef7203aa0169818afb748fb25110018977737e",
+        "noise-fdb": "f3712389bab98220b413685c1bb0e02eb9963cff45c7ad399ec1fb5aa8b07652"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

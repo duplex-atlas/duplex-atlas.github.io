@@ -77,6 +77,12 @@ def fish(fig):
 
 
 def bridge(fig):
+    # The first Candor spans both smooth-turn columns. Under Pause Handling
+    # the next two single columns are Synthetic, then Candor (Table 10).
+    assert fig["A3.T10"][:2] == [
+        ["Model", "Smooth Turn Taking", "Pause Handling", "User Interruption", "Backchannel"],
+        ["Candor", "Synthetic", "Candor", "Synthetic", "ICC"]]
+    assert fig["A3.T10"][2][2:4] == ["TOR ↓", "TOR ↓"]
     f10 = fig["A3.T10"][3:]
     f15 = fig["A3.T11"]
     assert len(f10) == 7 and len(f15) == 25
@@ -85,7 +91,7 @@ def bridge(fig):
     assert [r[-8].split()[0] for r in f15[1:]] == ["Respond", "Resume", "Uncertain", "Unknown", "Stop", "Response"] * 4
     # Appendix 10 columns and Appendix 11 rows use different orders.
     turns = [[label, *[number(values[i], 100 if i in (0, 2, 3, 4, 7) else 1)
-                       for i in [3, 2, 7, 8, 9, 0, 1, 4, 6, 5]]] for label, *values in f10]
+                       for i in [2, 3, 7, 8, 9, 0, 1, 4, 6, 5]]] for label, *values in f10]
     overlaps = [[label, *[number(r[-7 + col], 100 if i % 6 < 4 else 1)
                          for i, r in enumerate(f15[1:])]] for col, label in enumerate(f15[0][2:])]
     by_model = {row[0]: row[1:5] for row in overlaps}
@@ -254,6 +260,15 @@ PARSERS = {"fishatd": fish, "bridge": bridge, "crm": crm, "mini": fish_mini, "ph
 
 
 def parse(key, body):
+    if key == "bridge":
+        table = BeautifulSoup(body, "html.parser", from_encoding="utf8").find(id="A3.T10")
+        assert table is not None
+        for tr, expected in zip(table.select("tr,span.ltx_tr")[:2], ([1, 2, 2, 3, 3], [2, 1, 1, 3, 3]), strict=True):
+            spans = []
+            for cell in tr.select("th,td,span.ltx_td"):
+                span = next((c.removeprefix("ltx_colspan_") for c in cell.get("class", []) if c.startswith("ltx_colspan_")), "1")
+                spans.append(int(cell.get("colspan", span)))
+            assert spans == expected, "Reconcile Bridge-Duplex Table 10 column spans before parsing"
     return PARSERS[key](figures(body))
 
 

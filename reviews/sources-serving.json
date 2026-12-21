@@ -53,10 +53,10 @@
       "https://dev.meta.ai/models/muse-realtime-voice",
       "https://openai.com/index/introducing-gpt-live-1-2/"
     ],
-    "finding": "December 19. All 29 populated Agentic performance entries still refer to legacy results. There are 31 separate tauVoiceV2 rows. The 56 speech configurations include GPT-Live-1.2 high, Muse and both Inkling settings. Arena has 40 systems.",
+    "finding": "December 21. All 29 populated Agentic performance entries still refer to legacy results. There are 31 separate tauVoiceV2 rows. The 56 speech configurations include GPT-Live-1.2 high, Muse and both Inkling settings. Arena has 40 systems.",
     "limits": "The Google release and AA differ on one Gemini Live Duplex 1 interruption rate. Do not fill V2 from V1. Keep the Oct 2025 Mini, Dec 2024 4o mini and Sep 2025 Gemini previews separate. SOV-Omni-1-Mini requires a turn-based harness.",
     "snapshot": {
-      "checked": "2026-12-19",
+      "checked": "2026-12-21",
       "tables": {
         "aa-speech": "126e7787999afb5a9679c1e3d9b7e4d2c2ab403e4cc02583f88c0b9b6669866c",
         "aa-arena-current": "c4fa23f133c2fa55372929fcba2d6207370937f7875ed1498d0acbca6f22ff6b",
@@ -84,7 +84,7 @@
     "finding": "December 18 release. The first three task rates for GPT-Live-1.2 agree with Sierra. OpenAI marks reruns on other providers with an asterisk. Separate the full ProactiveVideoQA scores and WEB+EGO.",
     "limits": "Only the paired FDB 1.5 means are disclosed. Keep individual rates unknown. The video and launch reports omit the Astra reasoning level. Quip is audio only in ChatGPT.",
     "snapshot": {
-      "checked": "2026-12-19",
+      "checked": "2026-12-21",
       "tables": {
         "live12-voice": "cd7f41c67e1e9cc164977e90cab5b966a9e1b50f2643de4475352ebfa7e8e3a3",
         "live12-video": "8afac93b55f20eec29c60c82be0a721ddb9ce3558aa624ecb32241dd839bfc8f"
@@ -113,10 +113,10 @@
       "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gpt-live-1-2_openai_2026-12-13_entity/benchmark-pass3.json",
       "https://github.com/sierra-research/tau2-bench/blob/207d359b4e2859179b6805de3e2806c3858162eb/web/leaderboard/public/submissions/gemini-live-1_google_2026-12-17_entity/benchmark-pass3.json"
     ],
-    "finding": "At 207d359b4e2859179b6805de3e2806c3858162eb the original track still has 34 submissions. GPT-Live-1.2 adds a six-language submission and an entity track. Gemini Live 1 adds an entity result. OpenAI used a different reviewer for caller hallucinations and requested Standard review.",
+    "finding": "December 21. Main at 9daa383b5fe51615248e320759c86a9e100ba5fa matches the pinned manifest and all 81 checked result files. At 207d359b4e2859179b6805de3e2806c3858162eb the original track still has 34 submissions. GPT-Live-1.2 adds a six-language submission and an entity track. Gemini Live 1 adds an entity result. OpenAI used a different reviewer for caller hallucinations and requested Standard review.",
     "limits": "The core score equally weights language–domain cells. Interaction and generation have their own eligible calls. Intake uses crossed pass³. Legacy pass^k, costs and banking have distinct definitions.",
     "snapshot": {
-      "checked": "2026-12-19",
+      "checked": "2026-12-21",
       "tables": {
         "tau-voice": "a3715b7e31edc286c2dd7ef784cbc28149b3def4e7f9d83eac5d219d772b08be",
         "tau-v2": "d63cb90e0608fcb2cbb7397a54c0bca188301e6d7a9ec2c910543f9766814904",
@@ -147,7 +147,7 @@
     "finding": "Recipe 69483edf1a0ec107f6b560881346dbb9e6dbdef2 records MRv2 Turn first-streamed-text timing with a fresh baseline. Keep two-device Ascend A3 C1–64 results and paired C1 Seed-TTS quality apart from the L20X CUDA duplex runs. December 17 adds a Snapdragon 8 Elite Q4_0/FP16 replay. First waveform uses three SPEAK turns only.",
     "limits": "The two-GPU serving workload and the 4090/Spark calibration use different deployment conditions.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
         "mini-phone-e2e": "d0556d1d543145369e345fb69c356d26ed1beaf76ce74934fece30845f09386c",
         "mini-phone-modules": "79738982bd2632c07b91a12d4bdb84a33200ef65bc250895d78308504137fe5f",
@@ -174,10 +174,10 @@
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/gh-pages/qwen-audio-live/examples.json",
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/docs/METRICS.md"
     ],
-    "finding": "December 17. Paper 2609.39446v1 and the 2131702cdde686cf38d0e32ad6653224a3cc066f results at gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 still agree on 286 cells and 14 omissions across 12 systems. The HTML, 17 separate Qwen examples, main 932b1af32f056984c197f2897d1313969324a156 and dataset f2ae3925ce22916a459116ad3f0642b29e03be71 are unchanged since December 14. Earlier gate revisions and the eight timing edits have no new author rescore.",
+    "finding": "December 21. Paper 2609.39446v1 and the 2131702cdde686cf38d0e32ad6653224a3cc066f results at gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 still agree on 286 cells and 14 omissions across 12 systems. The HTML, 17 separate Qwen examples, main 932b1af32f056984c197f2897d1313969324a156 and dataset f2ae3925ce22916a459116ad3f0642b29e03be71 are unchanged since December 17. Earlier gate revisions and the eight timing edits have no new author rescore.",
     "limits": "Keep the four English-only systems separate. Fifty Chinese pre-session backchannels remain withheld. The Qwen gateway disables delegation and discloses a foreground model. Its examples provide no full-cohort score. Do not overwrite the earlier ranking with selected trials or merge with Dong et al.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
         "duplexact-release-scope": "441aac56ef987cbb8e71964f9809f793887d2aa816fec56d475294b5a65c7eaf",
         "duplexact-qwen-examples": "5387e362439933cc5e24848f8a45eed70888cab61a1b443b4185748df12cb8d0"

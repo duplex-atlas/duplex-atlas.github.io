@@ -65,13 +65,20 @@
       "https://speko.com/benchmarks/s2s/gemini-gemini-live-1",
       "https://speko.com/benchmarks/s2s/gemini-gemini-live-duplex-1",
       "https://speko.com/benchmarks/s2s/resia-resia-fullplex-1",
-      "https://speko.com/benchmarks/s2s/urun-voice-agent-cascade"
+      "https://speko.com/benchmarks/s2s/urun-voice-agent-cascade",
+      "https://speko.com/benchmarks/s2s/openai-gpt-live-1",
+      "https://speko.com/benchmarks/s2s/openai-gpt-live-1-1",
+      "https://speko.com/benchmarks/s2s/openai-gpt-live-1-2",
+      "https://speko.com/benchmarks/s2s/meta-muse-realtime-voice-1-0",
+      "https://speko.com/benchmarks/s2s/rime-prism",
+      "https://www.rime.ai/prism",
+      "https://www.rime.ai/resources/prism-first-speech-to-speech-for-enterprise"
     ],
-    "finding": "December 17. The 22 services include two Gemini Live endpoints, Resia Fullplex 1 and a uRun cascade. Task and timing dates differ for Resia. Keep the prior snapshot intact.",
+    "finding": "December 21. The current file has 25 systems. The December 19 rows replace two November GPT-Live calls and add version 1.2. Meta Muse Realtime Voice 1.0 and Rime Prism are dated December 18. The earlier snapshot preserves the prior targets, inference path and clocks.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
-        "speko-s2s": "f7daded194df77bac724fedc612a736b2c28fcca11f0885b2dbf3de8ffaed6a8"
+        "speko-s2s": "d0e546ff64e5e94d190f4cd333e25b8d945f79f9f65d5de49ded69968c0a1b34"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     },

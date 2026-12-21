@@ -412,6 +412,24 @@ async function main() {
       assert.ok(!await has("#board-evidence [data-scenario=newRequest],#board-evidence [data-scenario=acknowledgment]"));
       assert.ok(!await has("#board-evidence [data-scenario=sideTalk], #board-evidence [data-scenario=backgroundSpeech]"));
       await click("#board-evidence .board-close");
+      await nav(prefix+"?example=aliceLive-fdb#score-example",lang,"#score-example");
+      assert.match(await read(evidence+'[data-mean-status="combined"]'),/83\.5%[\s\S]*7\.555/);
+      await click("#score-example .example-audit");
+      const sample=metric=>read("#board-evidence [data-input-metric="+metric+"] .board-input-sample");
+      assert.match(await sample("f15PooledResume"),/167\/200/);
+      assert.match(await sample("bc"),/96\/98.*99/);
+      assert.match(await sample("interrupt"),/181\/200/);
+      assert.ok(!await has("#board-evidence [data-scenario=sideTalk], #board-evidence [data-scenario=backgroundSpeech]"));
+      await widthOK();
+      await click("#board-evidence .board-close");
+      for(const [setting,metric,expected] of [["aliceLive-voice-v1","aliceVoicePass",/229\/278/],
+        ["aliceLive-alice-bba","aliceBbaAcc",/1,000/]]){
+        await nav(prefix+"?example="+setting+"#score-example",lang,"#score-example");
+        await click("#score-example .example-audit");
+        assert.match(await sample(metric),expected);
+        assert.ok(!await has("#board-evidence [data-input-metric=f15PooledResume]"));
+        await click("#board-evidence .board-close");
+      }
       await nav(prefix+"?example=gptlive12-high#score-example",lang,"#score-example");
       assert.ok(!await has("#score-example [data-mean-status]"));
       assert.ok(await has("#score-example .ledger-version"));
@@ -706,11 +724,16 @@ async function main() {
         return new URL(await ev("document.getElementById('weight-url').value"));
       };
       const state=async()=>ev("[document.getElementById('weight-ability').value,document.getElementById('weight-level').value,document.getElementById('weight-view').value,document.getElementById('weight-find').value]");
-      const firstPolicy=atlasWeightScenario(engine,local,{axis:"tools",multiplier:2});
       const before=new Map(groupAtlasVariants(local,local).map(g=>[g.id,g]));
-      const switches=firstPolicy.filter(g=>g.leader.id!==before.get(g.id).leader.id);
-      await nav(prefix+"?weight=tools&factor=2&wView=switched"+anchor,lang,anchor);
-      assert.deepEqual(await state(),["tools","2","switched",""]);
+      // A new report may eliminate the last change of leader on any single axis.
+      const scenario=engine.boardScoreAxes.map(axis=>({
+        axis,switches:atlasWeightScenario(engine,local,{axis,multiplier:2})
+          .filter(g=>g.leader.id!==before.get(g.id).leader.id)
+      })).find(s=>s.switches.length && !s.switches.some(g=>g.id==="rt2"));
+      assert.ok(scenario,"need a double-weight trial with a changed leader and a fixed control");
+      const {axis,switches}=scenario;
+      await nav(prefix+"?weight="+axis+"&factor=2&wView=switched"+anchor,lang,anchor);
+      assert.deepEqual(await state(),[axis,"2","switched",""]);
       await poll(()=>ev("Math.abs(document.querySelector('#weight-simulator').getBoundingClientRect().top)<115"),"trial anchor");
       assert.equal(await count(".weight-table tr[data-series]:not([hidden])"),switches.length);
       for(const series of switches){
@@ -927,9 +950,12 @@ async function main() {
       assert.deepEqual((await ids()).sort(),groups.map(g=>g.representative.id).sort());
       await click("#board-count .board-clear");
       assert.equal((await ids()).length,groupAtlasVariants(local,local).length);
+      // The Plus endpoint has both of these scores. Flash still has no tools score.
+      await nav(prefix+"?series=q35FlashRealtime&proof=scored&needs=interrupt,tools#leaderboard",lang,"#leaderboard");
+      assert.deepEqual(await ids(),["q35PlusRealtime"]);
       // Deliberately choose a release where two desired tests belong to
       // different settings. Derive the expectation from the latest snapshot.
-      for(const [id,a,b] of [["q35FlashRealtime","interrupt","tools"],["sophon29v2","turn","tools"]]){
+      for(const [id,a,b] of [["q35FlashRealtime","control","tools"],["sophon29v2","turn","tools"]]){
         const group=groupAtlasVariants(local,local).find(g=>g.id===id);
         const scored=(row,key)=>row.abilities[key].coveredScenarios>0;
         if(!group || ![a,b].every(k=>group.members.some(row=>scored(row,k))) ||
@@ -1303,6 +1329,10 @@ async function main() {
       assert.ok(await ev("Array.from(document.querySelectorAll('#record-list tr th')).every(e=>e.textContent.includes('MiniCPM-o 4.5'))"));
       for(const [id,needle] of [["dsb-ias","F-Actor"],["ledger-memory",""],["rocs-mean","0.493"],["hallufdb-en-content","64.7"],
         ["familiar-qa","89.5"],["roark-overlap","Phonic 1"],["cekura-ck-task-managed","Fish Agent Platform"],
+        ["c3-full","Moshi"],["c3-vllm","452/538"],["mini-910c-wer","2.5508"],
+        ["sage-audio","Gander"],["alice-overlap","83.5"],["taste-vstyle","TASTE2 (Direct)"],
+        ["lws-voicebench","48.23"],["higgs-preview","98.9"],["moss-mu-bench","63.5"],["aicc-fixed","MoshiRAG"],
+        ["speko-s2s","openai:gpt-live-1.2"],["turnbench-v2-eot","MaAI-v3 large"],
         ["duplexact-qwen-examples",""],["ears-accuracy","turn_taking_answers"]]){
         await nav(prefix+"?sourceTable="+id+"#published",lang,"#published",id);await widthOK();
         assert.ok((await read("#published-grid")).includes(needle),id);

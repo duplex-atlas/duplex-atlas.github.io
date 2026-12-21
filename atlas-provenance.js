@@ -6,6 +6,15 @@
   // [reporting team (or host when the operator is unspecified), run IDs, model IDs by role]
   // No default role for new runs, rows or releases. Check ordered source IDs in the release audit.
   const reports = [
+    ["Project Alicization", "f10-alice f15-alice f2-alice f3-alice", {provider:"aliceLive"}],
+    ["Project Alicization", "alice-thinking-bba", {provider:"aliceLive", external:"sophon29v2 higgs15 sageInteraction"}],
+    ["Project Alicization", "alice-voice-paper", {provider:"aliceLive"}],
+    ["Project Alicization", "alice-japanese", {provider:"aliceLive", external:"jMoshi jpMoshi pers"}],
+    ["Xu et al. · Sage-Interaction", "f10-sage f15-sage knowledge-sage", {provider:"sageInteraction", external:"q35PlusRealtime q35FlashRealtime q38 rt2 rt21 mini gander va vo"}],
+    ["Xu et al. · Sage-Interaction", "f10-sage-xhigh f15-sage-xhigh knowledge-sage-xhigh", {external:"rt2"}],
+    ["Xu et al. · Sage-Interaction", "sage-delegate", {provider:"sageInteraction", external:"rt21mini rt21 q35PlusRealtime q38 vo"}],
+    ["Xu et al. · Sage-Interaction", "sage-visual", {provider:"sageInteraction", external:"mini vo"}],
+    ["Speko", "speko-dec19-calls", {external:"gptlive gptlive11 gptlive12 museVoice rimePrism"}],
     ["Artificial Analysis", "aa-dynamics-speed", {external:"gptlive12 museVoice gem4 gem38Extended gem38 raonChat gptlive rt15 grok3 step freeze pers higgsRt flmAudio opalCk elevenRtMax elevenRtMini gem31High gem31Min rtAugust25 rt2 rt21 rt21mini gpt4o gem25 qwen30PlusMoss qwen30FlashMoss gemLive1 gemDuplex1 lingLive1 rtMiniOct"}],
     ["Artificial Analysis", "aa-dynamics-alt", {external:"gptlive rt2 rt21 rt21mini"}],
     ["Artificial Analysis", "aa-dynamics-medium", {external:"rt2"}],
@@ -75,7 +84,10 @@
     ["Speko", "speko-dec04-calls", {external:"fishLive3 grok3"}],
     ["Speko", "speko-task-calls", {external:"elevenRtMax elevenRtMini gem31 gem38 gem38Extended gem4 gptlive gptlive11 grok3 grokThink2 phonic1 rt2 rt21 rt21mini rtMiniSpeko rtSpeko"}],
     ["Cekura", "cekura-turn-primary-clean", {external:"azureCk gem31 gem38 gem38Extended gptlive grok3 grokThink2 higgsRt nova2sonic opalCk phonic11 rt21 rt21mini synthExpressLive"}],
-    ["Cekura", "cekura-eq-tone", {external:"elevenRtMini gem38 gptlive11 grok3 phonic11 rt21"}],
+    ["Chen et al. · TASTE2", "f10-taste-merge f10-taste-direct taste-questions-merge taste-questions-direct taste-vstyle-merge taste-vstyle-direct", {provider:"taste2"}],
+    ["Zhang et al. · LWS", "f10-lws lws-voicebench-spoken", {provider:"lws"}],
+    ["OpenMOSS", "moss-mu-tasks", {provider:"mossLive11"}],
+    ["Cekura", "cekura-eq-tone cekura-eq-human", {external:"elevenRtMini gem38 gptlive11 grok3 phonic11 rt21"}],
     ["Shen et al. · DuplexAgent-RSI", "shen-executable-tools", {external:"gander mini mos moshiRag nem11 qao30 vo"}],
     ["Shen et al. · DuplexAgent-RSI", "shen-standalone-venus", {external:"vo"}],
     ["Shen et al. · DuplexAgent-RSI", "shen-qwen-agent-tools shen-duplex-agent-tools", {external:"nem11 qao30"}],

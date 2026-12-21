@@ -5,6 +5,29 @@ Public research supplement · Atlas `2026.12.18.1` · 18 December 2026
 
 [Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.18.1-sensitivity.json) · [Admission records](replications.json)
 
+## December 21 follow-up
+
+Four newly indexed pairs from three reports tested the frozen synthetic-to-Candor rule. All four use Qwen backbones. Excluding related references leaves six of the seven training references. Each report contributes once to the mean absolute error (MAE). Merge and Direct share one report. The measurements were available together, so none resolves a prospective forecast.
+
+| Model and source | Synthetic TOR (%) | Predicted Candor TOR (%) | Measured Candor TOR (%) | Absolute error (points) |
+| --- | ---: | ---: | ---: | ---: |
+| [ALICE-Live](https://arxiv.org/html/2612.28911v1#A1.T3) | 3.7 | 10.9 | 7.9 | 3.0 |
+| [TASTE2 Merge](https://arxiv.org/html/2609.08956v1#S5.T3) | 14.6 | 21.8 | 38.9 | 17.1 |
+| [TASTE2 Direct](https://arxiv.org/html/2609.08956v1#S5.T3) | 16.1 | 23.3 | 31.9 | 8.6 |
+| [Listen-Write-Speak](https://arxiv.org/html/2606.07547v2#S5.T6) | 1.0 | 8.2 | 1.0 | 7.2 |
+
+TOR here measures premature takeovers during pauses. Lower is better. The public ranking uses the measured Candor rate for all four settings.
+
+| Fixed evaluation | Supported / attempted | Rule MAE | Copy MAE | Training mean MAE |
+| --- | ---: | ---: | ---: | ---: |
+| December 21 additions, three studies | 4 / 4 | 7.68 | 8.08 | 22.36 |
+| All follow-ups, eight studies | 21 / 23 | 9.71 | 10.79 | 24.09 |
+| All fourteen studies | 41 / 43 | 8.16 | 10.84 | 23.96 |
+
+**The follow-ups still leave the gain uncertain.** The 1.07 percentage point reduction relative to copying has a 95% study bootstrap interval of −2.505 to 4.358 points across 100,000 draws. The exact two-sided sign-flip test gives p = 0.5625. Five studies favor the frozen predictor, two favor copying and one ties. The December 21 additions span a single lineage. One offset severely understates the TASTE2 Merge pause rate and overstates the LWS rate. Keep the estimator frozen and seek independent paired tests on the two ranked targets. [Frozen predictions and uncertainty](releases/2026.12.21.1-sensitivity.json) · [Intake review](../reviews/2026.12.21.1.md)
+
+**12 月 21 日复核。** 三份报告新增四组配对，均属于 Qwen 谱系。剔除同谱系后，六个参照仍在训练范围。TASTE2 两种配置按同一研究处理。八份后续研究中有 21/23 条配置可推算，平均绝对误差为 9.71 个百分点，比直接沿用合成结果低 1.07 个百分点。按报告重采样的 95% 区间为 −2.505 至 4.358，仍包含零。Merge 低估 17.1 个百分点，LWS 高估 7.2 个百分点。四条配置均使用自然停顿实测。前瞻验证继续等待目标模型的独立实测。下方保留历史结果。
+
 ## December 18 correction to the December 17 replay
 
 **Atlas transposed the two pause columns in Bridge-Duplex Table 10.** The [PDF, page 24](https://arxiv.org/pdf/2612.23558v1#page=24) and [structured HTML](https://arxiv.org/html/2612.23558v1#A3.T10) identify the first Candor heading as smooth turn-taking. The next two columns are synthetic and Candor pause handling respectively. The [correction log](../reviews/2026.12.18.1.md) gives the seven source rows and changes to each affected release. Both studies retain their original batch. The [original release](releases/2026.12.17.1-sensitivity.json) remains available for comparison.

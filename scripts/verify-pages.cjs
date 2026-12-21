@@ -7,7 +7,8 @@ const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-r
   "atlas-conditions.js","atlas-estimates.js","atlas-extensions.js","atlas-calibration.js","atlas-community.js","atlas-entry.js","atlas-source-audit.js","atlas-provenance.js","atlas-evidence-view.js","atlas.js",
   "leaderboard.js","atlas-radar.js","atlas-compare.js","atlas-insights.js","release.css","styles.css","leaderboard.css",
   ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
-  "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+".md",
+  "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+"-views.csv",
+  "reviews/"+DUPLEX_ATLAS.revision+".md",
   ...(fs.existsSync(path.join(root,"reviews/"+DUPLEX_ATLAS.revision+"-rule-replay.csv")) ?
     ["reviews/"+DUPLEX_ATLAS.revision+"-rule-replay.csv"] : []),
   "research/validation-study.md","research/replication-study.md","research/replications.json",

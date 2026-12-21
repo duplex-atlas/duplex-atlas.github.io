@@ -11,27 +11,27 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../leaderboard.css?ui=202612201">
-  <link rel="stylesheet" href="../release.css?ui=202612201">
-  <script src="../atlas-data.js?ui=202612201" defer></script>
-  <script src="../atlas-zh.js?ui=202612201" defer></script>
-  <script src="../atlas-conditions.js?ui=202612201" defer></script>
-  <script src="../atlas-ranking.js?ui=202612201" defer></script>
+  <link rel="stylesheet" href="../leaderboard.css?ui=202612211">
+  <link rel="stylesheet" href="../release.css?ui=202612211">
+  <script src="../atlas-data.js?ui=202612211" defer></script>
+  <script src="../atlas-zh.js?ui=202612211" defer></script>
+  <script src="../atlas-conditions.js?ui=202612211" defer></script>
+  <script src="../atlas-ranking.js?ui=202612211" defer></script>
   <script src="../atlas-estimates.js" defer></script>
   <script src="../atlas-transfer.js" defer></script>
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
-  <script src="../atlas-insights.js?ui=202612201" defer></script>
-  <script src="../atlas-provenance.js?ui=202612201" defer></script>
-  <script src="../atlas-evidence-view.js?ui=202612201" defer></script>
-  <script src="../atlas.js?ui=202612201" defer></script>
-  <script src="../atlas-families.js?ui=202612201" defer></script>
-  <script src="../atlas-radar.js?ui=202612201" defer></script>
-  <script src="../atlas-compare.js?ui=202612201" defer></script>
-  <script src="../atlas-source-audit.js?ui=202612201" defer></script>
-  <script src="../atlas-entry.js?ui=202612201" defer></script>
-  <script src="../atlas-community.js?ui=202612201" defer></script>
-  <script src="../leaderboard.js?ui=202612201" defer></script>
+  <script src="../atlas-insights.js?ui=202612211" defer></script>
+  <script src="../atlas-provenance.js?ui=202612211" defer></script>
+  <script src="../atlas-evidence-view.js?ui=202612211" defer></script>
+  <script src="../atlas.js?ui=202612211" defer></script>
+  <script src="../atlas-families.js?ui=202612211" defer></script>
+  <script src="../atlas-radar.js?ui=202612211" defer></script>
+  <script src="../atlas-compare.js?ui=202612211" defer></script>
+  <script src="../atlas-source-audit.js?ui=202612211" defer></script>
+  <script src="../atlas-entry.js?ui=202612211" defer></script>
+  <script src="../atlas-community.js?ui=202612211" defer></script>
+  <script src="../leaderboard.js?ui=202612211" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -156,6 +156,7 @@
       <p>均值仅适用于报告中的受测配置。任一分项已有直接实测就优先用分项，实测为零也一样。转引不再计分，均值不用于跨榜推算。该报告未披露有效样本数和评分器版本。<a href="?example=gptlive12-release#score-example">查看完整算式</a>。</p>
       <p><strong>权重不同，取合计下限。</strong>95.5% 的均值意味着两个百分数之和为 191。打断应答的预算为 95/14 分，附和后续讲为 95/21 分。按公布精度，合计最低为 0.95 × (91/14 + 100/21) ≈ <strong>10.699 分</strong>，最高为 10.902 分。最低值只计一次，按预算 3∶2 分摊。91 和 100 只用于求边界，两项真实成功率仍未知，也不参与跨榜推算。</p>
       <p><strong>GPT-Live-1.2 选哪个配置？</strong><a href="?example=gptlive12-release#score-example">发布表未披露推理档位的配置</a>得 23.489 分，<a href="?example=gptlive12-high#score-example">高推理配置</a>以 23.773 分成为代表行。表现分各算各的。<a href="?sourceTable=live12-video#published">流式视频测试</a>无法与整段音视频问答对齐样本和评分窗口，仅提供多模态背书。</p>
+      <p><strong>已知成功次数时怎样计分？</strong><a href="?sourceTable=alice-overlap#published">ALICE-Live 在旁人交谈和背景人声各 100 条音频中</a>正常续说 167 次，另有 18 次误答、15 次其他失败。两组等大，按 167/200 合计计入 <strong>7.555 分</strong>。不能只扣除误答，也无法拆出各组续说率。<a href="?example=aliceLive-fdb#score-example">复算这条配置</a> · <a href="?sourceTable=fdb-backchannel-count#published">核对附和样本数</a></p>
     </details>
     <details id="independent-panels" class="index-input-list"><summary>AA 和 Cekura 的哪些实测能计分？</summary>
       <p>六项直接实测只补对应条件的空缺。先用原有合格实测，再用这六项，最后才考虑推算。按固定顺序取一项，不取最高值，不叠加，不用这些数据推算其他测试。</p>
@@ -166,7 +167,7 @@
     <details id="native-evidence" class="index-input-list"><summary>语音问答和端到端任务如何计分？</summary>
       <p><strong>MiniCPM-o 4.5</strong> 的<a href="?run=amphion-spoken-qa&amp;metric=amphVbSd&amp;a=mini#explore">语音事实题为 51/100</a>，<a href="?run=duplexomni-bba&amp;metric=duplexBba&amp;a=mini#explore">语音推理为 36%</a>。对话质量得 <strong>5 + 0.95 × (51 + 36)/6 = 18.775 分</strong>。上下文追问和工具结果口头交付仍缺测。原版 τ-Voice 的 278 道任务首次成功率为 10.1%，任务执行得 <strong>5 + 0.95 × 10.1/8 ≈ 6.199 分</strong>。</p>
       <p><strong>MOSS-Live</strong> 口头交付工具结果得 83/100，Big Bench Audio 语音推理为 88.4%，对话质量得 <strong>5 + 0.95 × (83 + 88.4/2)/3 = 45.28 分</strong>。原报告未说明 57.93% 的任务通过率对应哪一版 τ-Voice，任务执行保留实测背书。<a href="?versus=mini,mossLive&amp;vsView=radar#leaderboard">对比两款模型</a></p>
-      <p><strong>复测口径会改变名次。</strong>MiniCPM-o 4.5 按最新可比报告得 32.4 分，排第 4，按报告等权平均得 35.1 分，排第 3。两种口径下 Gemini 3.1 Flash Live Preview 均以 35.7 分排第一。<a href="?repeats=mean#leaderboard">查看报告均值榜</a></p>
+      <p><strong>复测口径会改变榜首。</strong>计入 <a href="?sourceTable=sage-audio#published">Sage 团队的 FDB 复测</a>后，MiniCPM-o 4.5 按最新可比报告得 35.8 分，领先 Gemini 3.1 Flash Live Preview 约 0.09 分。改为报告等权平均，MiniCPM-o 得 35.3 分，排第 3，Gemini 3.1 以 35.7 分排第 1。<a href="?repeats=mean#leaderboard">查看报告均值榜</a></p>
       <p>每个条件按固定顺序选一项。同一测试只完成部分已知题量时按比例计入（200/553、500/1,000、100/1,000 或 100/278）。去掉四条未单列题量的语音问答路径，MiniCPM 从第 4 变为第 5，MOSS-Live 从第 8 变为第 11。</p>
       <p><a href="https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking">Artificial Analysis</a> 明确区分原版 τ-Voice 与 2.0。原版 Sierra 提交按航空 50 题、零售 114 题、电信 114 题合计成功次数，再除以 278。两个版本各留一半分值。本次核对发现，Artificial Analysis 页面展示的 29 个代理任务成绩均对应旧版字段。2.0 仅采用明确的 <code>tauVoiceV2.score</code>。该字段缺失时，旧版成绩可证明测过任务，但不能填入 2.0。<a href="?sourceTable=aa-speech#published">并排查看两个版本</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.17.1.md">来源与敏感性复核</a></p>
     </details>
@@ -195,7 +196,7 @@
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
-    <p>跨榜推算需要多个版本相同的共同模型。分别按模型和模型谱系留出验证时，误差都要低于直接沿用原读数和用训练模型目标均值预测。近邻法还需在候选分数附近通过同样的检验。有同一行为的直接实测时，主榜优先计入实测。<a href="?basis=measured#leaderboard">查看仅实测榜</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.20.1.md">本版逐项审核和名次变化</a></p>
+    <p>跨榜推算需要多个版本相同的共同模型。分别按模型和模型谱系留出验证时，误差都要低于直接沿用原读数和用训练模型目标均值预测。近邻法还需在候选分数附近通过同样的检验。有同一行为的直接实测时，主榜优先计入实测。<a href="?basis=measured#leaderboard">查看仅实测榜</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.21.1.md">本版逐项审核和名次变化</a></p>
     <p><strong>有七个共同模型时。</strong>FDB 用 137 段合成语音和 216 段 Candor 真实对话测试句中停顿，并根据模型在整段音频上的输出转写判定是否抢话。Lychee-FD 在合成语音上报告为 10%。七个参照模型中，合成语音成绩最接近它的三个，换到 Candor 后的抢话率分别高出 10.2、7.2、9.7 个百分点。取中位差，得到 Candor 抢话率估计 <strong>10 + 9.7 = 19.7%</strong>，越低越好。合成语音的列名来自 Diffuplex 表 2。Lychee 原论文写明使用推荐设置，未披露具体评分阈值。<a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">查看七个参照模型</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex 表 2</a></p>
     <details class="index-input-list"><summary>用已知答案检验停顿抢话率，误差有多大？</summary><p>逐个遮住七个参照模型的 Candor 结果，平均绝对误差为 6.61 个百分点。直接沿用合成语音分数的误差为 7.49，使用其他模型 Candor 均分的误差为 25.45。误差最大的一次为 21.6 个百分点。来源分数最高和最低的两个模型在留出后都超出了其他模型覆盖的范围，仍按公式原样预测并计入回测误差。七个参照分属七个模型谱系，因此两种留出方式得到相同结果。</p><p>外部验证按报告分组，并剔除被测模型的同谱系参照。外部验证须涵盖至少两组研究和两个模型谱系。所有预先登记的样本都要能预测，平均误差须低于照搬来源值和使用训练目标均值。候选来源分数必须落在校准集和外部验证集共同覆盖的范围里。 <a href="#reliability">查看本版复核与误差</a></p></details>
     <p><strong>只有一个共同模型时。</strong>GPT-Realtime-1.5 在 Joi-Bench 单工具题上通过率为 100%，在 FDB v3 单步题上为 75%，相差 25 个百分点。Grok Voice 3.0 和 Gemini 3.8 Live 都通过了 60 道 Joi 单工具题中的 58 道。按同样的分差推算，两者在 FDB 单步题上的通过率均为 96.67 − 25 ≈ <strong>72%</strong>。这项单参照估计仅供查看，在主榜的表现分为零。参照在 Joi 上已达满分，也限制了它区分高分模型的能力。<a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">查看这两项估计</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 表 4</a></p>

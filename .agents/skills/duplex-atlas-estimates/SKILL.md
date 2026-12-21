@@ -5,6 +5,8 @@ description: Investigate missing Duplex Atlas results, credit-only measurements 
 
 # Estimate a missing Duplex Atlas result
 
+During each intake, run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Resolve archive counts before treating a measurement as partial. Keep combined rates out of the transfer candidates. Compare a new directly observed pair with the frozen estimator using the same study and lineage exclusions. Group checkpoints from one report in the same study block. Preserve both exact zeroes and rounded zeroes with their reported precision.
+
 Work from the existing Duplex Atlas checkout and [public dataset](../../../atlas-data.js). Keep draft proposals and caches outside the repository. Start with the exact release, configuration, target behavior, protocol, unit, denominator and scorer. Preserve the raw value or blank, including a measured zero.
 
 ## Investigate a missing behavior

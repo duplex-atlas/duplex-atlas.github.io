@@ -1,0 +1,447 @@
+[
+  {
+    "family": [
+      "f10",
+      "f15",
+      "f2",
+      "f3",
+      "aliceAudio",
+      "aliceVoice",
+      "aliceJa"
+    ],
+    "name": "Project Alicization · ALICE-Live",
+    "channels": [
+      "https://arxiv.org/abs/2612.28911",
+      "https://arxiv.org/html/2612.28911v1",
+      "https://github.com/kkcc-1/Alicization",
+      "https://github.com/kkcc-1/Alicization/commits/main",
+      "https://huggingface.co/kkcc-x/Alice-Live",
+      "https://huggingface.co/kkcc-x/Alice-Live/commits/main",
+      "https://raw.githubusercontent.com/kkcc-1/Alicization/main/docs/DEPLOY.md",
+      "https://huggingface.co/kkcc-x/Alice-Live/raw/main/README.md"
+    ],
+    "finding": "Report v1, 2612.28911. Local non-thinking BF16 FDB, JA-119, independent BBA thinking settings and remote deepseek-flash voice run. The two 100-trial non-addressed subsets have 167 clean resumptions together. Code 9318fa62d713b019d3508f521e31a0114e66feda.",
+    "limits": "Recheck the English voice manifest before joining the pending paper result. Compare committed evidence by caller, backend, submission, split and attempt. Do not treat false responses as the complement of resumption or reuse judged transcripts as independent tests. Agent controls and noise, write gating, ASR and acoustic pathway changes are system diagnostics.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "alice-fdb1": "3a371844a5884cfb347152b84acc3b8c8cb19e58ec221d4dfae2ab71e5eaf1e7",
+        "alice-overlap": "0f8f57275f3c602bd8840f967f882e03a2b31610bee3649687551c0c3d4349ea",
+        "alice-tools": "b707230512363447cd171b14591b75de0636e92d5eb89e17d1c00c1f4dccf740",
+        "alice-judges": "afd31b37475151eae0b4e2662fbdc0d8af4659761bb8931e406873829392410f",
+        "alice-dialogue": "9e37d5278315ed1ff73aaaa405e7d1824dbef386bfc47163c3177df03f3379ed",
+        "alice-audio": "30e647b30315dd110f94914a2b4d3526dc8b5dda05de6c5f2861e4801a8cbd29",
+        "alice-tau": "5b4c4c5c1aaa7754d26d1c47b0b1ac1c96973457e21b5a3af8886730f661c19a",
+        "alice-ja": "52dc402e3960e0c72ba6825e57b627917e21f85b7a734cb0be0d7be10432a597",
+        "alice-audio-splits": "bff0eb3fee52e91e3301fc495c9c6f984d8853d1895428bbf8923db903d06f57",
+        "alice-companion": "0080d5f0a95ffd1524fa33349fd7cbc3b37bb54dc753629969d96d1f5f7faf7a",
+        "alice-precision": "dd9c823302208987e0e1d09a0eb43b0a1bc931d56a350833e495e5cb0b8622c5",
+        "alice-tts": "6de76ba0806ffd9267169fd18edd03c927e8a2db6746bda13e9b508b71234412",
+        "alice-tts-ja": "ae9bc8869c52241ebd88c00119ceca039181e121250c620d92d1ed9e186cb125",
+        "alice-intensity": "4266527740d9f20b3b388d0ca8c6d7ab45e5c2c5301b3e72504c32660edea234",
+        "alice-components": "6e6427ef3874160a0a254a86959ac1ade8b14f813dce76e7544432bd01b75b88",
+        "alice-agent-tests": "90d26d89ac6d200a53cd301217ff5d9e54c3ddd6f506118a0340ea6238ec56f5"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "f10",
+      "f15",
+      "sageKnowledge",
+      "sageDelegation",
+      "sageVideo"
+    ],
+    "name": "Xu et al. · Sage-Interaction",
+    "channels": [
+      "https://arxiv.org/abs/2612.02084",
+      "https://arxiv.org/html/2612.02084v1",
+      "https://github.com/InternLM/Sage-Interaction",
+      "https://github.com/InternLM/Sage-Interaction/commits/main",
+      "https://huggingface.co/internlm/Sage-Interaction",
+      "https://huggingface.co/internlm/Sage-Interaction/commits/main",
+      "https://internlm.github.io/Sage-Interaction/",
+      "https://raw.githubusercontent.com/InternLM/Sage-Interaction/main/docs/model-evaluation.html"
+    ],
+    "finding": "Table 2 and Figures 4–5, v1. The project chart at faa38320305479696155fbbc883012567d638c68 identifies model aliases and higher-precision scores. Background speech precedes side talk. The source mean checks all four behavior columns.",
+    "limits": "Do not merge minimal and xhigh. Doubao-Duplex and Moss-Live lack versioned endpoints. Video input tracks and the PAUC threshold remain unverified. Delegation measures routing, separate from task success.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "sage-audio": "1fadeb2a5eb6499829d87ff9d64219b90062befe9de75a91127c13c83804379e",
+        "sage-delegation": "53104daa62d6792e49ebfee88c560d8f1a93f6d812623dbff25570f08c63a814",
+        "sage-video": "c4de2ec1352042b70dd8f79f91f9bd9e8332d07951423014232b9812a7984ad2"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "AICC Bench · retrieval and spoken deadlines",
+    "channels": [
+      "https://arxiv.org/abs/2612.30293",
+      "https://arxiv.org/html/2612.30293v1",
+      "https://github.com/sunggukcha/aicc-bench",
+      "https://github.com/sunggukcha/aicc-bench/commits/main",
+      "https://sunggukcha.github.io/aicc-bench/",
+      "https://huggingface.co/datasets/sungguk/aicc-bench"
+    ],
+    "finding": "Tables 3, 4, 9, 11 and I.2, v1. Recount 1,360 Web and 250 Docs questions, fixed calls and the distinct 1,660-question Web scheduling comparison. The cutoff sensitivity test changes 48 of 8,050 grades when the P70 calibration model changes.",
+    "limits": "Retrieval, input schedule and deadline define the tested system. First voice and a correct delivered answer are separate events.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "aicc-fixed": "9f09274777480093d27c3f31c79a4e8499321789d3d81a0452f00428100c0bbf",
+        "aicc-behavior": "ab4e807b6ce8fec6e2fd6485fcc6a89d270d9cc36680ee2fd561a18e77ea25a9",
+        "aicc-followups": "159db9d9332161fbfe4bd00889c423f058422b792a70c93d2ba698a73574a915",
+        "aicc-schedule": "719fa8be687c7bc144a8186ec91ae680ee1e5d883ae1cb380c9dace7688bcecd",
+        "aicc-cutoffs": "d35517e8ff2b6bbd41769a88487a764187f7e689c8d0792324ada61346abaa99"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Movens-Live · concurrent speech and motion",
+    "channels": [
+      "https://github.com/yediong/Movens-Live",
+      "https://github.com/yediong/Movens-Live/commits/main",
+      "https://huggingface.co/Tinghong-Ye66/Movens-Live",
+      "https://huggingface.co/Tinghong-Ye66/Movens-Live/commits/main",
+      "https://movens-live.github.io/",
+      "https://movens-live.github.io/static/movens-live.pdf",
+      "https://huggingface.co/Tinghong-Ye66/Movens-Live/raw/main/checkpoint.json",
+      "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex",
+      "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench",
+      "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/raw/main/EVALUATION.md"
+    ],
+    "finding": "Paper Tables 2, 4, 5, 11 and 12. Public code 2bd6b00bcb16c994622bb237f39a7821b90e3a9e. The weight manifest identifies a post-paper checkpoint with 3,925 motion updates.",
+    "limits": "Keep the paper scores on the tested checkpoint. Preserve speech and motion denominators, observed and censored events, and routing controls separately.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "movens-speech": "0b7f3d20091f44be17a92c8e02ce198f023f2f12c781c2bcd6c486d368c8bd4e",
+        "movens-speech-n": "a21ad2ee7fb650e677d0376cc5aae6c182f177e8a6be18d4de4424f84a2b347c",
+        "movens-motion": "2cf5af235da8471776a297dd7015146b19b731367746843c9404047279d61e18",
+        "movens-motion-n": "ca816f934b0d2dedd247aaf765167fcdd1faa6604c732817d7505aa47a7c3f23",
+        "movens-answers": "2ec372227c9651e49d8589fe88f01fda8b60c291c6d11c053d2f404787afb6e8",
+        "movens-joint": "218a7512aecb1b9a010fb7b654420e74bc6cb594fed87813bcbf3cb07fe69854"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "DuplexKV · FDB cache experiments",
+    "channels": [
+      "https://arxiv.org/abs/2612.29415",
+      "https://arxiv.org/html/2612.29415v1",
+      "https://github.com/jungwon-choi/DuplexKV",
+      "https://github.com/jungwon-choi/DuplexKV/commits/main"
+    ],
+    "finding": "Tables 6, 7 and 9, v1. MiniCPM-o 4.5 and Raon-SpeechChat at two eviction budgets and on a separate learned backbone.",
+    "limits": "The interruption judge conditions on taking the turn. Do not merge the trained backbone, eviction policies or memory figures into deployed dialogue scores.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "duplexkv-policies": "4a0baf7e4889bede251759173fd25128022065adca78762757e65fa1dfb9a201",
+        "duplexkv-backbone": "b15c73dfeb85e3004467d8b545b5d2b6156593b8e2d7436db99a0678caacb4a0",
+        "duplexkv-memory": "865641cbfee11039822e07289d6de5d2db30910918a5f65bdd8133273c9ee342"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "DUAL-AudioBench · audio decisions after a gap",
+    "channels": [
+      "https://arxiv.org/abs/2612.30797",
+      "https://arxiv.org/html/2612.30797v1",
+      "https://github.com/seun829/DUAL-AudioBench",
+      "https://github.com/seun829/DUAL-AudioBench/commits/main"
+    ],
+    "finding": "Tables 1–3 and 9, v1. Three models on paired clue branches and an oracle-state intervention.",
+    "limits": "These state and action tests use replayed prompts. They cannot establish a model’s behavior during simultaneous speech.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "dual-audio-branch": "f2f697765b66f004c9e96c9bb7bed7402d3d7ef6aa3f2b0f51b57233b16a8376",
+        "dual-audio-state": "bf56fa61c0f563cc1d8ea5a49fd7f0e9e9bdea338473df5686b7ddadde070328",
+        "dual-audio-oracle": "bc5bccdc708b4e995549f6bac12f2cda4bb30de6bef7ffc89382771453170be7",
+        "dual-audio-conditions": "a885d1c3f316de3979cf588ab8539529c75398188d96dc12ff649a1f77c9b0aa"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "BabelFish · network timing",
+    "channels": [
+      "https://arxiv.org/abs/2612.30159",
+      "https://arxiv.org/pdf/2612.30159v1",
+      "https://github.com/li-ch/babelfish"
+    ],
+    "finding": "Table 1, five-seed comparison of three transports in four link profiles.",
+    "limits": "Transport tails measure packet handling. Keep them out of model response time.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "babel-wan": "3909ea76e1bd8942e1fedf1c79717207d51c7bef2d82fc5954d383ac0cbedabf"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "OpenSparX · OAK turn decision",
+    "channels": [
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/commits/main",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/raw/main/reports/RESULTS.md",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/raw/main/reports/metrics.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/raw/main/reports/cpu/metrics.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/raw/main/reports/stress/metrics.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/raw/main/reports/asr_llm.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B/raw/main/reports/noisy_asr_llm.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/commits/main",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/raw/main/reports/RESULTS.md",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/raw/main/reports/metrics.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/raw/main/reports/cpu/metrics.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/raw/main/reports/stress/metrics.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/raw/main/reports/asr_llm.json",
+      "https://huggingface.co/OpenSparX/OAK-Decision-Duplex-Qwen3.5-0.8B-EN/raw/main/reports/noisy_asr_llm.json"
+    ],
+    "finding": "English and Chinese ASR-event gates. Different adapters and thresholds. Compare the raw head, routed control, held-out cases, CPU and A800 evaluations.",
+    "limits": "Count a stop decision separately from a correct call decision. A classifier does not establish audible playback cessation.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "oak-decisions": "b12220296ac9f48bc395072c48d9dc136da0ccadd60c6848c9c79e69fcaf001b",
+        "oak-stops": "5168b039cb5cf4f7fd2c251a4082119244d4358f27dc46747947cac94c42f362",
+        "oak-timing": "63fb1d25c57e69febd138fc07c933b643bfa1ddd759e6fff23b7ff1aff2de00e",
+        "oak-asr": "f4ded9d4fbcf486a46e12a7459531bc8291949f43efee9c13331564c89e91afb"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "RWKV-Duplex · dual-state control",
+    "channels": [
+      "https://github.com/w1c2j3/RWKV-Duplex",
+      "https://github.com/w1c2j3/RWKV-Duplex/commits/main",
+      "https://huggingface.co/RWKV-Agent-Lab/RWKV-Duplex-OpenSource",
+      "https://huggingface.co/RWKV-Agent-Lab/RWKV-Duplex-OpenSource/commits/main",
+      "https://raw.githubusercontent.com/w1c2j3/RWKV-Duplex/main/reports/v4_zero_asr_report.md"
+    ],
+    "finding": "The control-state report at 820f597f188eff9c58864b920ddc3b655863cd11 includes four decision presets and 16 SmoothConv sessions.",
+    "limits": "The public system has a release profile. The state-controller replay, recognition error rates and synthesized demo do not establish end-to-end task responses.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "rwkv-control": "3f08ad3fdd7ce92387d7e81209fc014526f892d0ef38f88c4f517edf2e2ac1d9"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "mossMu",
+      "moss-mu-tasks"
+    ],
+    "name": "OpenMOSS · μ-Bench multi-speaker tasks",
+    "channels": [
+      "https://www.moss.cn/models/moss-live",
+      "https://www.moss-ai.com/models/moss-live",
+      "https://www.moss.cn/en/models/moss-live"
+    ],
+    "finding": "Both editions report 70.7% without tools and 63.5% with tools for MOSS-Live 1.1 over a suite with 800 cases, 100 base scenarios and 20 domains. The chart mu_bench_1_1_dark-ce311cac1988a577.png labels twelve systems. Only MOSS-Live 1.1 has rates in the text.",
+    "limits": "Only the tool track documents task execution for participation. No per-track counts, judge, session settings or exact peer table. Keep the two tasks separate and do not estimate from plotted coordinates.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "moss-mu-bench": "1476bc8e15b57ed61ce63eadcf8e9b9f0f3ffc9001871353ae36beb8b41f2504"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "ckRed"
+    ],
+    "name": "Cekura · CK-Red check outcomes",
+    "channels": [
+      "https://github.com/cekura-ai/cekura-bench/commits/main/ck-red/results",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/README.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/README.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/results.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/validate.py"
+    ],
+    "finding": "The 5eab5c52ec2625ec131aa69365a5f56066866aae tree contains the dated November 27 release. The summary and structured results agree for twelve agents on 32 policy checks. Preserve partial outcomes, intervals and controls.",
+    "limits": "Compliance checks and timing under this workload remain separate from success on ordinary customer tasks. Index the aggregate release only.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "cekura-red-audit": "aac81bc5b2d28c5a6d518f636966dfd00e58069848fc431493a069b5cd21e9ba",
+        "cekura-red-timing": "59cc30d629d82c73c790527baf30b5f83935177d71548e8fbfe90e639c64d474"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "f10",
+      "tasteQuestions",
+      "tasteVstyle"
+    ],
+    "name": "Chen et al. · TASTE2",
+    "channels": [
+      "https://arxiv.org/abs/2609.08956",
+      "https://arxiv.org/html/2609.08956v1",
+      "https://gitycc.github.io/TASTE2-Homepage/",
+      "https://huggingface.co/collections/YC-Chen/taste2",
+      "https://huggingface.co/api/models?author=YC-Chen&search=TASTE",
+      "https://huggingface.co/api/models/YC-Chen/TASTE2-8B-EN-Instruct-dircect-FT",
+      "https://huggingface.co/YC-Chen/TASTE2-8B-EN-Instruct-dircect-FT/raw/main/README.md",
+      "https://huggingface.co/api/models/YC-Chen/TASTE2-8B-EN-Instruct-merge-FT",
+      "https://huggingface.co/YC-Chen/TASTE2-8B-EN-Instruct-merge-FT/raw/main/README.md",
+      "https://github.com/GitYCC/TASTE-SpokenLM-2",
+      "https://github.com/GitYCC/TASTE-SpokenLM-2/commits/main",
+      "https://raw.githubusercontent.com/GitYCC/TASTE-SpokenLM-2/main/README.md",
+      "https://github.com/GitYCC/TASTE-Voice-Bot",
+      "https://github.com/GitYCC/TASTE-Voice-Bot/commits/main",
+      "https://raw.githubusercontent.com/GitYCC/TASTE-Voice-Bot/main/README.md",
+      "https://github.com/GitYCC/TASTE2-Homepage",
+      "https://github.com/GitYCC/TASTE2-Homepage/commits/main",
+      "https://raw.githubusercontent.com/GitYCC/TASTE2-Homepage/main/index.html"
+    ],
+    "finding": "v1 Tables 2–5. Public English Merge and Direct checkpoints at 336a07448c35a5ad42443050ee1a337b4faaf90b and b04b50704ad56a94f6a5f57e7cefdde45d5d1a9e. Both contain slm.pt and llm.pt. Code 30b35f0, bot 0d53c49, project da4c3cd. Two independent configurations in one release and one study.",
+    "limits": "Preserve the repository spelling dircect. Keep research-use terms visible. No FDB listener feedback values. Emotion ratings cover valid generations in a 41-item subset. The TTFA hardware comparison is separate. Do not transfer to Chinese or 2B releases.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "taste-fdb1": "6590c8ddbec53ea2acd4cfa1e4bb94097b42de50acf7ba735a11b98753610931",
+        "taste-questions": "e89de899ce9459312d8244687ea9dcf23da4c565799ec179a897c6e236b9d3aa",
+        "taste-ttfa": "61e96e8da54fe3c89a519bc38548cd110350aede49025966274acaf97879f997",
+        "taste-vstyle": "f9e7d497a6ec6e8ab24fe49257bd01b8e2672e8d06333d4a7128aeff1436b644"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "f10",
+      "voicebenchOfficial"
+    ],
+    "name": "Zhang et al. · Listen-Write-Speak",
+    "channels": [
+      "https://arxiv.org/abs/2606.07547",
+      "https://arxiv.org/html/2606.07547v2",
+      "https://royalzhang.com/project/lws-page/",
+      "https://royalzhang.com/project/lws-page/paper.pdf",
+      "https://github.com/zly-idleness/lws_demo",
+      "https://github.com/zly-idleness/lws_demo/commits/main",
+      "https://raw.githubusercontent.com/zly-idleness/lws_demo/main/README.md",
+      "https://raw.githubusercontent.com/zly-idleness/lws_demo/main/config.example.json",
+      "https://www.modelscope.cn/api/v1/models/CowboyZ/lws-triplex-demo/repo/files?Revision=master&Recursive=true",
+      "https://www.modelscope.cn/api/v1/models/CowboyZ/lws-triplex-demo",
+      "https://www.modelscope.cn/models/CowboyZ/lws-triplex-demo/resolve/master/README.md",
+      "https://www.modelscope.cn/models/CowboyZ/lws-triplex-demo"
+    ],
+    "finding": "Version 2 Tables 2–6. Reference code 76777638b28a6037199f89c4863d7dde956d3af5 points to the separate CowboyZ triplex checkpoint. Counts on the early project PDF and v2 can differ. Follow the latest paper for VoiceBench.",
+    "limits": "One text evaluation of the spoken output and one combined output in Table 5. Only the first is eligible for SD-QA. Item count and accent mix unspecified. The separately trained speak-only control in Tables 3–4 is diagnostic. No result transfers to the base MiniCPM-o.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "lws-fdb1": "96a0b8baf23b57503f1f99301e08ed76f9896cf12c9fe635138911f96ce88d24",
+        "lws-voicebench": "f9fafccbbb3e2bc41788b5c31dd1d4912c8acda57dd3df3cfd45d81e0e9b722d",
+        "lws-uro": "ff3a743272d59bf341bcc236bade446feeee77d43ceebb8b7dd02f5dc7c700c6",
+        "lws-reason": "019bcb02253738d884142cde39ea67764ba90cd314b16f8a9a95d5e7adc8e1eb",
+        "lws-writing": "a2e0d81c572b1c34c66391b74c58571e3a918e6db4487f829090db2455d6c0be"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Boson AI · Higgs Realtime Duplex preview",
+    "channels": [
+      "https://www.boson.ai/blog/higgs-realtime-duplex",
+      "https://docs.boson.ai/llms.txt",
+      "https://docs.boson.ai/overview.md"
+    ],
+    "finding": "Seven launch tasks, 43 numeric entries and two explicitly untested cells. The 45B MoE preview has a future API. Keep it separate from the current Higgs Realtime service and 1.5.",
+    "limits": "Check for a shipping endpoint and a dated mapping of the preview to the actual product. Peer results use existing reports. The author does not identify the exact subset rerun.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "higgs-preview": "a5d36e783e9ce24ca6c47db820cb79e1c54e47d2906c0c884250aa25bd4d56af"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "C3 · bilingual spoken dialogue",
+    "channels": [
+      "https://arxiv.org/abs/2507.22968",
+      "https://arxiv.org/html/2507.22968v3",
+      "https://step-out.github.io/C3-web/",
+      "https://github.com/step-out/C3",
+      "https://github.com/step-out/C3/commits/main",
+      "https://raw.githubusercontent.com/step-out/C3/main/README.md",
+      "https://huggingface.co/datasets/ChengqianMa/C3",
+      "https://huggingface.co/api/datasets/ChengqianMa/C3",
+      "https://github.com/sgl-project/sglang-omni/pull/4769",
+      "https://github.com/vllm-project/vllm-omni/pull/11343",
+      "https://raw.githubusercontent.com/vllm-project/vllm-omni/main/docs/cli/bench/serve.md"
+    ],
+    "finding": "C3 v3 Table 2 matches ten English and eight Chinese leaderboard rows. The full task has 1,079 items. SGLang-Omni #4769 and vLLM-Omni #11343 evaluate 1,045 automatic items and a separate 42-item diagnostic. The latter uses the 451b53144ab4276a6a020609c16e324bf91e8410 dataset.",
+    "limits": "Keep human listening, full automatic and mini results distinct. Within C3-Auto the serving setup, judges and MiniCPM-o revision change. The vLLM-Omni results predate the CLI migration. A generation cap leaves two language panels partial.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "c3-full": "fd6c04b5bab329efb0900819aedd5073aef5117430add11a48d315096b76f6bf",
+        "c3-counts": "22ec21fd2000bfdc515aa9b6b6aef46b46b9f64b3f7bcee9c055aeb740458e14",
+        "c3-judges": "1f571e82ff57e76a4ebc30e8e309887e87f8b1dfb0d8b801680a32f7b935d648",
+        "c3-context": "62dff4d28275e0c31acd6c68b1e30ad42a4f578afa7e957d79043878ca105d43",
+        "c3-sglang": "3d5778c659352d584b5e712e18c8ef76d3334cc87dea0e2da0948d616fa2fed2",
+        "c3-vllm": "7601b68b90bc386980ce4cc1913547e6a1063ac2838dd6927ce0b747e197f75b",
+        "c3-mini": "1e946ef0ded1178ebb3c65e82d0106c3d533acedb20b4825435d08b35f5cf8a4"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "vLLM-Omni · runtime and tool regression checks",
+    "channels": [
+      "https://github.com/vllm-project/vllm-omni/commits/main",
+      "https://github.com/vllm-project/vllm-omni/pull/12509",
+      "https://github.com/vllm-project/vllm-omni/pull/12524",
+      "https://github.com/vllm-project/vllm-omni/pull/12560",
+      "https://github.com/vllm-project/vllm-omni/pull/11705",
+      "https://github.com/vllm-project/vllm-omni/pull/12311",
+      "https://github.com/vllm-project/vllm-omni/pull/12490"
+    ],
+    "finding": "The December 18 updates include single-910C Seed-TTS with WER measured separately, two-card memory, A3 C8 receipts, the RightNow controller and a Venus tool history fixture. Recheck the exact workloads and revisions before combining records.",
+    "limits": "The default clock and input clock have different silence and finalization behavior. The ROCm CI setting and Qwen3-Omni tool framing fix have no general scored population. Preserve successful code delivery, task completion and tool emission as separate outcomes.",
+    "snapshot": {
+      "checked": "2026-12-21",
+      "tables": {
+        "mini-910c-stream": "b750df810e18bb0055da9c9b5eedc93587b3517e4b9552451f55a9e463562a9b",
+        "mini-910c-tail": "1d446cae4b3e41fae5a9d8bc24a639460e6e6bdaa2748fb615d7adff1d08fd7a",
+        "mini-910c-wer": "07c8a3a4d144aa44f5625fb78f1ca2873a2a8b5962f35ff6835701fdfc053f0d",
+        "mini-910c-memory": "eb9f1b647a1ae8b2a7d926f6c5960d4ff0a486de41d450254ca199977cbed28e",
+        "mini-duplex-clock": "6395af60bfcc9d3f07c83d5a6327185f266be1e58fe49e82df18b2400a27c0e1",
+        "venus-tool-memory": "de2f40410ef4c257035ac4fdec82d7ada6be2d85769fcf99f85453cf36769cd7",
+        "rightnow-runtime": "a7b5d1f9260cbda897841dd0b7ae166967da32876a96dd40a5c683a0d318a8b5",
+        "rightnow-parity": "6ddaefcae8208965fc064bbb0bb0b7cc201476c35490724db6c7f2a0c6d4ce25",
+        "rightnow-replay": "c85a572291eb0fc8a3851f3ae7f17fa0c69f79ad212bf1b959e6b18def5eec83"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  }
+]

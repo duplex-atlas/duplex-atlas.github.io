@@ -33,16 +33,22 @@
       "https://github.com/Xsysrith/VesperASR/blob/main/TURNBENCH.md",
       "https://github.com/gabriel-skantze/vap2",
       "https://huggingface.co/Suraj527/srota-turn",
-      "https://maai-kyoto.github.io/MaAI-v2-TurnBench/"
+      "https://maai-kyoto.github.io/MaAI-v2-TurnBench/",
+      "https://www.pikaia.ai/research/pikaia-chord-2b/",
+      "https://neosapience.notion.site/Nunchi-v3-a-causal-fusion-of-two-channel-turn-taking-models-4331a45e1d2580ff835bf2b507766054",
+      "https://ampixa.com/blog/turnvap-v2-five-causal-speech-families-and-qwen3-4b/",
+      "https://gist.github.com/Phototropic-bird/766c34b28aba1c79eddd48e76cc73314",
+      "https://maai-kyoto.github.io/MaAI-v2-TurnBench/v3-large/",
+      "https://huggingface.co/isseninc/issen-eot/blob/main/TURNBENCH.md"
     ],
-    "finding": "December 17. The website has seven external submissions and ten repository entries. All ten match the test JSON at e9c31d1e6e4ac922d0fb2ed58a80f02855297215. VAP-2, Srota-Turn, MaAI-v2 and VesperASR-Adaptive-EOU join both test panels.",
+    "finding": "December 21. Ten reference detectors and thirteen external submissions. The six added write-ups include MaAI-v3 large (EOT 0.917324, INT 0.907229). ISSEN-EOT + Silero reports EOT only. All ten repository references remain in the comparison.",
     "limits": "At +0.2 seconds the end-of-turn task has 953 positive and 1,101 negative events, interruption has 735 and 11,719. This is detector readout time, separate from stopping an audible response.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
-        "turnbench-v2-eot": "f06b9a18a8f079d5eed53d3cec849ab92aa0dba911efa05044bdf7a26a5379ea",
-        "turnbench-v2-int": "7b903aa1ef0ab22e145964ceabcbd1472b3e3da613a80b31a3135131bdfbd563",
-        "turnbench-v2-submissions": "559429ae2068aaddf79da72a0c3f9d59f8208ec941d29242613f4cc4076dfcad"
+        "turnbench-v2-eot": "98846ce58d2c48027221bc52ed311222964fd798f7c0f3dfc549b3aa499a2117",
+        "turnbench-v2-int": "2aa284ebbe16b69d094c288ba472b81be1a4a0a28552b9d033d969ef4302d765",
+        "turnbench-v2-submissions": "2427ae3e747433b9c978799c9ddedd2077be5e33780a363a1191567af2d3589c"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

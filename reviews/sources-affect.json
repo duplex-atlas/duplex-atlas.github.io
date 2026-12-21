@@ -28,17 +28,24 @@
     "name": "Cekura · CK-EQ",
     "family": [
       "cekura-eq-tone",
-      "ckEQ"
+      "ckEQ",
+      "cekura-eq-human"
     ],
     "channels": [
-      "https://benchmarks.cekura.ai/speech-to-speech/eq"
+      "https://benchmarks.cekura.ai/speech-to-speech/eq",
+      "https://github.com/cekura-ai/cekura-bench/commits/main/ck-eq/results",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/README.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/README.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/results.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/validate.py"
     ],
-    "finding": "December 17. Seven systems including the cascade, 292 clips and 52 tone-only cases. Resolve the current data chunk from the page. Rates have endpoint-specific denominators.",
-    "limits": "Separate words naming an emotion, tone alone, fit and expressiveness.",
+    "finding": "The December 10 results at 5eab5c52ec2625ec131aa69365a5f56066866aae include 282 calls, 236 emotional moments, 226 expression judgments at moment level and 56 neutral controls. The 52 tone-only cases are a subset. Both live and repository sources refer to the same test.",
+    "limits": "Average listeners within a moment first. Preserve unequal task counts and repeated calls. Appropriate expression and tone differ from controlled emotion generation. Check new results directories on each review.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "tables": {
-        "cekura-eq-ratings": "f588ad732f2082e417ef6ba6599baf3ad05f0d24b36c5c4a2877b053ba64bfda"
+        "cekura-eq-ratings": "f588ad732f2082e417ef6ba6599baf3ad05f0d24b36c5c4a2877b053ba64bfda",
+        "cekura-eq-components": "3550b4e89d65ee3b9cdd222ed8363503e6d9151032ec1d5c382eeb62e2daa3ec"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
