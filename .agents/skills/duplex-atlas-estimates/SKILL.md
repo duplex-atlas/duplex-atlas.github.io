@@ -5,7 +5,9 @@ description: Investigate missing Duplex Atlas results, credit-only measurements 
 
 # Estimate a missing Duplex Atlas result
 
-During each intake, run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Resolve archive counts before treating a measurement as partial. Keep combined rates out of the transfer candidates. Compare a new directly observed pair with the frozen estimator using the same study and lineage exclusions. Group checkpoints from one report in the same study block. Preserve both exact zeroes and rounded zeroes with their reported precision.
+During each intake, run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Resolve archive counts before treating a measurement as partial. Keep combined rates out of the transfer candidates. Compare a new directly observed pair with the frozen estimator using the same study and lineage exclusions. Group checkpoints from one report in the same study block. Preserve both exact zeroes and rounded zeroes with their reported precision. Run `python scripts/audit-fdb.py`. A verified official revision supersedes only its matching metric. Resolve the active observation before assembling anchors.
+
+For the December 23 launch, run `python scripts/audit-minicpm-55.py --cache DIR --fetch` with an external directory and repeat offline without `--fetch`. It checks the pinned Markdown panel and the manual chart transcription. Compare the live [OpenBMB channels](../../../reviews/sources-2026-12-24.json) separately. Review revised figures visually. Count the repeated task rate once and keep simplex results separate.
 
 Work from the existing Duplex Atlas checkout and [public dataset](../../../atlas-data.js). Keep draft proposals and caches outside the repository. Start with the exact release, configuration, target behavior, protocol, unit, denominator and scorer. Preserve the raw value or blank, including a measured zero.
 
@@ -13,6 +15,7 @@ Work from the existing Duplex Atlas checkout and [public dataset](../../../atlas
 
 ```sh
 node .agents/skills/duplex-atlas-estimates/scripts/audit-gaps.cjs --json mini
+node .agents/skills/duplex-atlas-estimates/scripts/audit-gaps.cjs --json --latest mini
 node .agents/skills/duplex-atlas-estimates/scripts/audit-gaps.cjs --json --configurations
 node scripts/scan-overlaps.cjs --json
 node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs
@@ -26,9 +29,9 @@ node .agents/skills/duplex-atlas-estimates/scripts/audit-transfers.cjs
 
 ## Process new measurements and benchmarks
 
-Before matching anchors, [resolve group observations, settings and independent tests](references/estimation-rules.md#aggregate-evidence-before-transfer). Count an authorized joint minimum in the scoring ledger only. Component rates stay unknown. Block aggregate and `directOnly` fields as sources, targets, anchors and validation labels. A local split including zero supersedes the aggregate. A sibling setting can document participation only. Review `versionOnly` separately from true local credit-only cells.
+Before matching anchors, [resolve group observations, settings and independent tests](references/estimation-rules.md#aggregate-evidence-before-transfer). Count an authorized joint minimum in the scoring ledger only. Component rates stay unknown. Block aggregate and `directOnly` fields as sources, targets, anchors and validation labels. A local split including zero supersedes the aggregate. A sibling setting can document participation only. Review `versionOnly` separately from true local credit-only cells. Keep both approved pairs and four-task summaries out of transfers. For MultiPartyTurnBench use matched raw positive and negative decisions inside each study. Never train on the harmonic score, an optimized split, a radar value, or a model's public rank.
 
-Run `node scripts/audit-reported-means.cjs` and `node scripts/audit-evidence-policy.cjs` alongside both skill audits. Refit accepted predictions on the four board views. Explain any addition, replacement or removal and check that direct test credit is identical in measured and mixed modes. Check the sibling records, native report priorities and source-withdrawal results before publishing a change.
+Run `node scripts/audit-reported-means.cjs` and `node scripts/audit-evidence-policy.cjs` alongside both skill audits. Refit accepted predictions on the four board views. Explain any addition, replacement or removal and check that direct test credit is identical in measured and mixed modes. Check the sibling records, native report priorities and source-withdrawal results before publishing a change. Use the reviewed report mean by default. Recompute the 20/20/20/15/10/10/5 nominal coverage, quality layers and weakest-core term for every prediction toggle. Separate the change in rank from the ledger points allocated to the estimate.
 
 Use the [release protocol](../../../research/protocol.md) at manual intake and on the Monday and Thursday checks. Revisit [official sources](../../../reviews), original reports and code history. Check each evaluator and deployment in the [V1 registry](../../../atlas-provenance.js). Apply the [discrepancy rules](../../../research/protocol.md#v1-attribution-and-rerun-decisions) equally to provider and independent tests. Exclude unresolved contradictions and unverified claims from training, prediction and external validation. A reprint cannot supply independent support. A source badge never certifies a prediction. Keep [private V2 items](../../../ROADMAP.md) out of V1.
 

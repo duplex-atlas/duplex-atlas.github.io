@@ -49,6 +49,7 @@ function compareSetup(id, a, b) {
 // Only rates and explicitly reviewed 0–100 endpoints share the numeric
 // screen. This does not make their behavior, sample or judge equivalent.
 function screenRate(id) {
+  if (["stopBA","startBA"].includes(id) || data.metrics[id]?.aggregate) return false;
   return data.metrics[id]?.unit === "%" || ["amphVbSd","sophonBbaReported","rnHeard"].includes(id);
 }
 
@@ -68,7 +69,7 @@ function decisions() {
   return {codes, reasons};
 }
 
-function gapReview(engine, {model, configurations=false, repeat="latest", basis="mixed"} = {}) {
+function gapReview(engine, {model, configurations=false, repeat=engine.defaultRepeats, basis="mixed"} = {}) {
   const {codes, reasons} = decisions();
   const routes = performanceRoutes(engine);
   const groups = sortedGroups(engine.atlasBoard(basis, repeat));
@@ -187,12 +188,13 @@ function gapReview(engine, {model, configurations=false, repeat="latest", basis=
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  const options = new Set(["--json", "--configurations", "--mean", "--measured"]);
+  const options = new Set(["--json", "--configurations", "--mean", "--latest", "--measured"]);
+  assert.ok(!(args.includes("--mean") && args.includes("--latest")), "choose one repeat policy");
   const ids = args.filter(a => !options.has(a));
   assert.ok(ids.length <= 1 && !ids[0]?.startsWith("-"),
-    "Usage: audit-gaps.cjs [--json] [--configurations] [--measured] [--mean] [release-or-record-id]");
+    "Usage: audit-gaps.cjs [--json] [--configurations] [--measured] [--mean|--latest] [release-or-record-id]");
   const result = gapReview(buildAtlasRanking(data), {model:ids[0], configurations:args.includes("--configurations"),
-    basis:args.includes("--measured") ? "measured" : "mixed", repeat:args.includes("--mean") ? "mean" : "latest"});
+    basis:args.includes("--measured") ? "measured" : "mixed", repeat:args.includes("--latest") ? "latest" : "mean"});
   if (args.includes("--json")) console.log(JSON.stringify(result, null, 2));
   else {
     const {gaps, ...summary} = result;

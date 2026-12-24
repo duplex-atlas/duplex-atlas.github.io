@@ -28,7 +28,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
   };
   const boardUrl=g=>local({series:g.id,snapshot:data.revision},"leaderboard");
   const proofUrl=g=>local({candidate:g.id,snapshot:data.revision},"get-listed");
-  const conditions={basis:"mixed",repeats:"latest",revision:data.revision};
+  const conditions={basis:"mixed",repeats:"mean",revision:data.revision};
   const snapshotUrl=rev=>new URL((zh?"../":"./")+"research/releases/"+encodeURIComponent(rev)+".json",location.href).href;
   const runs=new Map(data.runs.map(r=>[r.id,r]));
   const sample=new Map();
@@ -168,7 +168,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     headline.append(node("strong",fixed(row.score)),node("span",t("Atlas points","Atlas 综合分")),
       node("span",measured+t(" tested here"," 本配置实测")),node("span",evidence));
     if(row.versionCredit)headline.append(node("span",row.creditAxisCount+"/"+axes.length+t(" credited across version"," 同版背书")));
-    const policy=box("p","entry-policy",t("Default board · latest reports · ","默认主榜 · 最新复测 · ")+data.revision);
+    const policy=box("p","entry-policy",t("Default board · reviewed report mean · ","默认主榜 · 核验后报告均值 · ")+data.revision);
     const open=link(t("Verify rank","核对名次"),boardUrl(g));
     const calc=link(t("Check score","复核计算"),local({example:row.id,...conditions},"score-example"));
     const archive=link(t("Snapshot JSON","当期快照 JSON"),snapshotUrl(data.revision));archive.target="_blank";archive.rel="noopener";
@@ -214,7 +214,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
         ability.measuredEvidence.length?t(fixed(ability.score)+" credit","背书 "+fixed(ability.score)):
           ability.versionCredit?t("Other setting","同版背书"):t("No score","缺测");
       cell.append(node("span",labels[key]),node("strong",v));
-      if(ability.inputs.some(i=>i.jointFloor))cell.append(node("small",t("Share of joint floor","合计下限分摊")));
+      if(ability.inputs.some(i=>i.jointFloor))cell.append(node("small",t("Ability lower bound","本项下限")));
       grid.append(cell);
     }
     panel.append(grid,details(g));
@@ -290,7 +290,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       write(value,left,368,96,340,i===0?accent:"#fff",690);
       write(label,left,415,32,340,pale);
     });
-    write(evidence+t("  ·  Default ranking  ·  Latest reports","  ·  默认综合榜  ·  最新复测"),62,488,29,1080,accent,570);
+    write(evidence+t("  ·  Default ranking  ·  Reviewed report mean","  ·  默认综合榜  ·  核验后报告均值"),62,488,29,1080,accent,570);
     ctx.fillStyle="#ffffff44";ctx.fillRect(62,516,1076,1);
     write("duplex-atlas.github.io/"+(zh?"zh/":"")+"?candidate="+encodeURIComponent(g.id)+"&snapshot="+data.revision+"#get-listed",
       62,576,27,1076,"#e5edff",520);

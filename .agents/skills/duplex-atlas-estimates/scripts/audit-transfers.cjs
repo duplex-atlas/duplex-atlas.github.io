@@ -161,8 +161,8 @@ for (const [index, spec] of selected.entries()) {
     const t = row.transfer;
     const active = usedBy(row);
     if (active.length) assert.ok(t.rankEligible, "unqualified transfer on a release leader");
-    const eligibility = active.length ? "mixed/latest representative " + active.map(g => g.leader.id).join(", ") :
-      t.rankEligible ? "calibrated, absent from mixed/latest leaders" : "diagnostic only";
+    const eligibility = active.length ? "mixed/mean representative " + active.map(g => g.leader.id).join(", ") :
+      t.rankEligible ? "calibrated, absent from mixed/mean leaders" : "diagnostic only";
     const exploratory = t.mode === "single-anchor" ? ` | exploratory display ≈${Math.round(row.value)}%` : "";
     console.log(`    ${row.modelId} | ${t.source.runId}/${t.source.metricId} -> ${t.target.runId}/${t.target.metricId} | ${row.formula}${exploratory} | ${eligibility}`);
     if (id !== undefined) console.log(`      Selected anchors | ${t.anchors.map(a => a.modelId).join(", ")}`);

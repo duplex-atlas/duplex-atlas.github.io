@@ -1,0 +1,38 @@
+[
+  {
+    "family": [
+      "f15Summary",
+      "mbStreaming",
+      "omniLiveAct",
+      "f3",
+      "visoff"
+    ],
+    "name": "OpenBMB · MiniCPM-o 5.5 and OmniLiveAct",
+    "channels": [
+      "https://github.com/OpenBMB/MiniCPM-o",
+      "https://github.com/OpenBMB/MiniCPM-o/commits/main/",
+      "https://raw.githubusercontent.com/OpenBMB/MiniCPM-o/main/README.md",
+      "https://raw.githubusercontent.com/OpenBMB/MiniCPM-o/main/docs/OmniLiveAct.md",
+      "https://raw.githubusercontent.com/OpenBMB/MiniCPM-o/main/assets/minicpmo5dot5/duplex_table.png",
+      "https://raw.githubusercontent.com/OpenBMB/MiniCPM-o/main/assets/minicpmo5dot5/simplex_table_3.png",
+      "https://raw.githubusercontent.com/OpenBMB/MiniCPM-o/main/assets/minicpmo5dot5/simplex_table_4.png",
+      "https://platform.modelbest.ai/console/docs/api/o5_5",
+      "https://huggingface.co/openbmb",
+      "https://github.com/OpenBMB/CPM-o-Desktop"
+    ],
+    "finding": "December 23 API launch, repository commit 8d312b75aca6bc913717a15c08832d866511647b. Watch for revised original tables, release weights, report splits, exact tester settings and independent results. Preserve missing cells. Reconcile the launch table with the event benchmark task column and check the four-task claim before scoring."
+  },
+  {
+    "family": [
+      "f15Summary",
+      "f15"
+    ],
+    "name": "Full-Duplex-Bench · four-task reporting",
+    "channels": [
+      "https://deepmind.google/models/evals-methodology/gemini-live-duplex-1/",
+      "https://github.com/DanielLin94144/Full-Duplex-Bench",
+      "https://daniellin94144.github.io/FDB-v3-demo/"
+    ],
+    "finding": "A direct compatible split supersedes the floor. Count at most one current revision per official result and retain genuinely independent reproductions. Check the Google chart on page 6 separately from the four-pillar interaction test."
+  }
+]

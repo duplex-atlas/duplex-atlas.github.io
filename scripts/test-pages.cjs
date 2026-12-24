@@ -316,7 +316,7 @@ async function main() {
     }
     async function checkEntry(prefix,lang){
       const groups=groupAtlasVariants(local,local);
-      await nav(prefix+"?candidate=gptlive&snapshot=2026.12.12.3&basis=measured&repeats=mean&rank=1#get-listed",lang,"#get-listed");
+      await nav(prefix+"?candidate=gptlive&snapshot=2026.12.12.3&basis=measured&repeats=latest&rank=1#get-listed",lang,"#get-listed");
       const grant=await ev("new URL(document.querySelector('#suggest-evidence').href).searchParams.get('template')");
       assert.equal(grant,"public-evidence.yml");
       const frozen=await ev("document.querySelector('.entry-notice a').href");
@@ -357,7 +357,7 @@ async function main() {
         assert.ok(rank.endsWith("#"+g.rank));
         assert.equal(rank.startsWith("#"),!groups.some(x=>x.id!==id && x.rank===g.rank));
         assert.deepEqual(pair.split(","),[record,id===first?records[1][2]:records[0][2]]);
-        assert.deepEqual([view,basis,repeats],["radar","mixed","latest"]);
+        assert.deepEqual([view,basis,repeats],["radar","mixed","mean"]);
         const total=Object.values(g.leader.abilities).reduce((n,a)=>n+a.scenarios.length,0);
         const direct=new Set(g.leader.inputs.filter(i=>i.kind==="observed").flatMap(i=>i.combinedBehaviors || [i.scenarioId]));
         assert.equal(gaps,total-direct.size,lang+" checklist "+id);
@@ -402,8 +402,8 @@ async function main() {
       await nav(prefix+"?example=gptlive12-release#score-example",lang,"#score-example");
       const evidence="#score-example .score-ledger ";
       assert.equal(await ev("document.getElementById('example-record').value"),"gptlive12-release");
-      assert.match(await read(evidence+'[data-mean-status="combined"]'),/94%[\s\S]*8\.505/);
-      assert.match(await read(evidence+'[data-mean-status="floor"]'),/95\.5%[\s\S]*10\.699[\s\S]*10\.70–10\.90/);
+      assert.match(await read(evidence+'[data-mean-status="combined"]'),/94%[\s\S]*7\.144/);
+      assert.match(await read(evidence+'[data-mean-status="floor"]'),/95\.5%[\s\S]*16\.821[\s\S]*191/);
       await widthOK();
       await click("#score-example .example-audit");
       assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=liveDistractors]').length"),1);
@@ -412,8 +412,31 @@ async function main() {
       assert.ok(!await has("#board-evidence [data-scenario=newRequest],#board-evidence [data-scenario=acknowledgment]"));
       assert.ok(!await has("#board-evidence [data-scenario=sideTalk], #board-evidence [data-scenario=backgroundSpeech]"));
       await click("#board-evidence .board-close");
-      await nav(prefix+"?example=aliceLive-fdb#score-example",lang,"#score-example");
-      assert.match(await read(evidence+'[data-mean-status="combined"]'),/83\.5%[\s\S]*7\.555/);
+      await nav(prefix+"?example=mini#score-example",lang,"#score-example");
+  assert.equal(await read(evidence+".balance-mean dd"),"46.914");
+  assert.equal(await read(evidence+".balance-scope dd"),"71.58%");
+  assert.equal(await read(evidence+".balance-cost dd"),"−1.164");
+  await click(evidence+".board-layers summary");await widthOK();
+  await click("#score-example .example-audit");
+  assert.match(await read("#board-evidence [data-input-metric=stopBA] .board-contrast"),/1\.4%.*100%.*2\.761.*50\.7%/);
+  const part="#board-evidence [data-axis=interrupt].board-scored-behaviors ";
+  assert.match(await read(part+" .board-repeat-spread"),/22/);
+  await click(part+".board-layers summary");
+  assert.match(await read(part+".board-layers"),/47\.625/);
+  await widthOK();
+  await click("#board-evidence .board-close");
+  await nav(prefix+"?example=mini55-duplex#score-example",lang,"#score-example");
+  assert.match(await read(evidence+'[data-mean-status="floor"]'),/88\.3%[\s\S]*20\.591[\s\S]*353\.2/);
+  await click("#score-example .example-audit");
+  assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=f15Four]').length"),1);
+  assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=pass]').length"),1);
+  assert.ok(!await has("#board-evidence [data-input-metric=daily]"));
+  await click("#board-evidence .board-close");
+  await nav(prefix+"?versus=mini55-duplex,gemDuplex1-google#leaderboard",lang,"#leaderboard");
+  assert.equal(await ev("document.querySelectorAll('dialog[open] [data-reported-mean=f15Four]').length"),1);
+  assert.match(await read("dialog[open] [data-reported-mean=f15Four]"),/88\.3%[\s\S]*88\.4%/);
+  await nav(prefix+"?example=aliceLive-fdb#score-example",lang,"#score-example");
+      assert.match(await read(evidence+'[data-mean-status="combined"]'),/83\.5%[\s\S]*7\.312/);
       await click("#score-example .example-audit");
       const sample=metric=>read("#board-evidence [data-input-metric="+metric+"] .board-input-sample");
       assert.match(await sample("f15PooledResume"),/167\/200/);
@@ -447,8 +470,8 @@ async function main() {
       await widthOK();
       await click("#board-evidence .board-close");
       await nav(prefix+"?versus=gptlive12-release,gptlive11-release#leaderboard",lang,"#leaderboard");
-      assert.match(await read("dialog[open] [data-reported-mean=liveDistractors]"),/8\.505/);
-      assert.match(await read("dialog[open] [data-reported-mean=livePair]"),/10\.70–10\.90/);
+      assert.match(await read("dialog[open] [data-reported-mean=liveDistractors]"),/7\.144/);
+      assert.match(await read("dialog[open] [data-reported-mean=livePair]"),/16\.821/);
       console.log(lang+": joint floors, direct panels, version credit and separate configurations verified.");
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
       await widthOK();
@@ -611,8 +634,11 @@ async function main() {
         assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
         assert.equal(cells.at(-8),db.revision);
         assert.equal(cells[offset+10],row.means.filter(c=>c.status==="floor")
-          .map(c=>c.metricId+" "+c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "));
+          .map(c=>c.metricId+" "+c.awarded.toFixed(4)).join(" | "));
         assert.equal(+cells[offset+11],row.creditAxisCount);
+    assert.deepEqual(cells.slice(offset+14,offset+21),[(100*(1-row.unknownWeight)).toFixed(4),
+      row.rawQuality?.toFixed(4)||"",row.balanceCost.toFixed(4),
+      (row.measuredPerformance+row.estimatedPerformance).toFixed(4),row.coverageCredit.toFixed(4),"mixed","mean"]);
         assert.equal(cells[offset+12],row.versionCredit.toFixed(4));
         assert.equal(cells[offset+13],engine.boardScoreAxes.filter(k=>row.abilities[k].versionCredit)
           .map(k=>k+"="+row.abilities[k].otherRecords.join(",")).join(" | "));
@@ -906,7 +932,7 @@ async function main() {
       await nav(prefix+"?q=GPT-Realtime-2#leaderboard",lang,"#leaderboard");
       assert.deepEqual(await ids(),[groupAtlasVariants(local,local).find(g=>g.id==="rt2").leader.id]);
       await click("#toggle-related");
-      assert.ok((await ids()).includes("rt21"));
+      assert.ok((await ids()).includes(groupAtlasVariants(local,local).find(g=>g.id==="rt21").leader.id));
       await input("#board-search","GPT‑Live‑1");
       assert.deepEqual(await ids(),[groupAtlasVariants(local,local).find(g=>g.id==="gptlive").leader.id]);
       await nav(prefix+"?q=9B&access=hosted#leaderboard",lang,"#leaderboard");
@@ -1260,7 +1286,7 @@ async function main() {
         });
         receipts.modes.push({lang,basis,policy,rows:actual,marks});
       }
-      await set("#board-repeat","latest");await set("#board-basis","mixed");
+      await set("#board-repeat","mean");await set("#board-basis","mixed");
       await click("#board-view-fdb");assert.ok(await count("#board-results tbody tr")>0);
       receipts.fdb[lang]=await ev(`[...document.querySelectorAll("#board-results tr[data-model][data-rank]")]
         .map(row=>[row.dataset.model,Number(row.dataset.rank),Number(row.querySelector('[data-score=overall]').textContent)])`);

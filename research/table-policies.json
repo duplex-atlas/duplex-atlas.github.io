@@ -269,6 +269,7 @@
       "消融与系统诊断用来解释实测结果，这些对照不单独参加主榜。"
     ],
     "tables": [
+      "mini55-audio",
       "duplexomni-ablation",
       "duplexomni-wer",
       "sophon29-report-3",
@@ -536,7 +537,6 @@
       "aa-voice-versions",
       "liveav-index",
       "liveav-scenarios",
-      "gemini-launch-fdb",
       "ihbench-summary",
       "duplexgui-1",
       "skydive-fdb3",

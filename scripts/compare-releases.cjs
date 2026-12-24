@@ -13,7 +13,7 @@ function board(old){
   }
   const d=env.DUPLEX_ATLAS,engine=env.buildAtlasRanking(d,env.buildAtlasEstimates(d));
   return {revision:d.revision,views:policies.map(([basis,repeats])=>{
-    const rows=engine.atlasBoard(basis,repeats);
+    const rows=allViews?engine.atlasBoard(basis,repeats):engine.atlasBoard(basis);
     return env.groupAtlasVariants(rows,rows);
   })};
 }

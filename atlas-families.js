@@ -113,7 +113,7 @@ const atlasReleaseIds = new Set((
   "elevenRtMax elevenRtMini rt21mini higgsRt nova2sonic opalCk rtMiniSpeko rtSpeko sophon4Tag sophon4Flash sophon4E2E " +
   "gptlive11 vita15 duplexCascade nem3Api moshikaRl personaRl jMoshi jpMoshi miniOmni2 voilaAutonomous flmAudio " +
   "q35FlashRealtime rightNowV0 sophon32Flash haru4 bayling moshikaBayling gem31Min gem31High rtFdb2025 moshiRag "+
-  "rtFdbV2 lychee awaken lfm3fd raonChat gem4 q38 gptlive qaudio mini nem11 vo va moska mosko pers freeze duo "+
+  "rtFdbV2 lychee awaken lfm3fd raonChat gem4 q38 gptlive qaudio mini mini55 nem11 vo va moska mosko pers freeze duo "+
   "step gem20 gem25 gem31 grokThink2 gem38Extended avaZero phonic1 phonic11 gem38 gpt4o rt15 rt2 rt21 sonic grok3 ultra qao30 seed"
 ).split(" "));
 const atlasResearchIds = {
@@ -195,21 +195,14 @@ globalThis.atlasWeightScenario = function atlasWeightScenario(engine,rows,policy
   let projection;
   if(Object.hasOwn(policy,"points")){
     if(![0,5,10,15].includes(policy.points))throw Error("Unsupported evidence budget");
-    projection=engine.atlasCreditSensitivity(policy.points,policy.basis||"mixed",policy.repeats||"latest");
+    projection=engine.atlasCreditSensitivity(policy.points,policy.basis||"mixed",policy.repeats||engine.defaultRepeats);
   }else{
     const {axis,multiplier}=policy;
     if(!axes.includes(axis)||![0,0.5,1,2].includes(multiplier))throw Error("Unsupported ability weight");
     projection=rows.filter(r=>Number.isFinite(r.score)).map(row=>{
-      const item=row.abilities[axis];
-      let value=row.score+(multiplier-1)*(item.performancePoints+item.coverageCredit+item.versionCredit);
-      // A joint floor depends on both budgets. Replace the display allocation
-      // with the exact minimum at the requested weights before renormalizing.
-      for(const claim of row.means.filter(c=>c.status==="floor"&&c.parts.some(p=>p.axis===axis))){
-        const allocation=item.inputs.find(i=>i.jointFloor&&i.scenarioId===claim.id);
-        value+=engine.jointLimits(claim.raw,claim.parts,{[axis]:multiplier})[0]-claim.limits[0]-
-          (multiplier-1)*allocation.performancePoints;
-      }
-      const score=value*axes.length/(axes.length+multiplier-1);
+      // Recompute the coverage layers, core balance and any group minimum.
+      // This experiment varies performance shares only. Evidence stays at 5.
+      const score=engine.projectPerformance(row.inputs,row.means,{[axis]:multiplier}).points+row.coverageCredit;
       if(!Number.isFinite(score)||score< -1e-9||score>100+1e-9)throw Error("Invalid sensitivity score");
       return {id:row.id,model:row.model,score:Math.max(0,score),rank:row.rank};
     });

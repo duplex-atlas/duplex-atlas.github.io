@@ -38,7 +38,7 @@ for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
       if(!prev||prev.score<row.score||(prev.score===row.score && row.id.localeCompare(prev.id)<0))series.set(id,row);
     }
     assert.equal(groups.length,series.size);
-    const values=[...series.values()].filter(r=>r.inputs.some(x=>x.axis===key)).map(r=>r.abilities[key].score);
+    const values=[...series.values()].filter(r=>r.abilities[key].inputs.length>0).map(r=>r.abilities[key].score);
     const ref=stats[key];
     assert.equal(ref.n,values.length,key);
     if(!ref.n){assert.equal(ref.mean,null);continue;}

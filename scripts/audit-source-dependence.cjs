@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,"..");
 for(const id of ["data","conditions","transfer","estimates","extensions","ranking","families"])require(path.join(root,"atlas-"+id+".js"));
 const d=DUPLEX_ATLAS,protocol=atlasTransferProtocol(d),extensions=buildAtlasExtensions(d);
 const ranking=buildAtlasRanking(d,buildAtlasEstimates(d));
-const rows=ranking.atlasBoard("mixed","latest"),board=groupAtlasVariants(rows,rows);
+const rows=ranking.atlasBoard("mixed","mean"),board=groupAtlasVariants(rows,rows);
 const runs=new Map(d.runs.map(r=>[r.id,r]));
 const key=protocol.studyKey;
 const fixed=n=>+n.toFixed(1);
@@ -103,7 +103,7 @@ function assess(g){
     const target=supplements.has(src)?{...masked,
       publishedTables:d.publishedTables.map(t=>key(t.url)===src?{...t,rows:[]}:t),
       servingComparison:key(d.sources.dailyServing?.url)===src?null:d.servingComparison}:masked;
-    const reduced=buildAtlasRanking(target,predictions).atlasBoard("mixed","latest");
+    const reduced=buildAtlasRanking(target,predictions).atlasBoard("mixed","mean");
     const eligible=reduced.filter(r=>ids.has(r.model.id)&&r.rank>0&&atlasRecordTrack(r.model)==="release"&&atlasVariantFor(r.model).id===g.id);
     const next=eligible.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0];
     if(next){

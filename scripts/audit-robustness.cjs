@@ -4,7 +4,8 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 for(const f of ["data","conditions","estimates","transfer","extensions","ranking","families"])require("../atlas-"+f+".js");
 const d=DUPLEX_ATLAS, protocol=atlasTransferProtocol(d);
-const round=x=>Number.isFinite(x)?Number(x.toFixed(5)):null;
+// Normalize a tiny negative delta rounded to -0 before JSON serializes it as 0.
+const round=x=>Number.isFinite(x)?Number(x.toFixed(5))+0:null;
 const avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 const median=xs=>{const sorted=xs.slice().sort((a,b)=>a-b);return sorted.length?avg([sorted[(sorted.length-1)>>1],sorted[sorted.length>>1]]):null;};
 const runById=new Map(d.runs.map(r=>[r.id,r]));
@@ -72,7 +73,7 @@ const stress=[
   transferTest("f10-moshirag","pauseSynTOR","pauseCandorTOR",r=>r.model==="moshiRagFt")
 ];
 
-function build(data=d,mode="mixed",reverseRoutes=false,repeat="latest"){
+function build(data=d,mode="mixed",reverseRoutes=false,repeat="mean"){
   const r=buildAtlasRanking(data, mode==="measured"?{rows:[]}:buildAtlasEstimates(data),{reverseRoutes});
   const rows=r.atlasBoard(mode,repeat);
   const groups=groupAtlasVariants(rows,rows);
@@ -102,11 +103,18 @@ const boardDiff=(a,b)=>{
   return {entered:entrants,absent,changedRanks:delta.filter(v=>v.rank!==v.after).length,changedPoints:delta.filter(v=>v.points).length,
     changedRecord:delta.filter(v=>v.from!==v.to).length,reversed,tieChanges,nPairs,delta};
 };
+const scoreEngine=buildAtlasRanking(d,buildAtlasEstimates(d));
+const reconsider=(r,inputs)=>scoreEngine.projectPerformance(inputs,r.means).points;
+const availablePoints=inputs=>inputs.reduce((s,i)=>s+(i.jointFloor?
+  scoreEngine.jointLimits(i.raw,i.combinedBehaviors.map(id=>{
+    const a=scoreEngine.boardScoreAxes.find(x=>scoreEngine.boardScenarios[x].some(b=>b.id===id));
+    return {axis:a,weight:scoreEngine.axisShares[a]/scoreEngine.boardScenarios[a].length};
+  }))[0]:.95*i.weight*i.score),0);
 function estimateBounds(){
   const ranges=[];
   for(const [id,g] of main){
-    const lower=g.members.map(r=>r.score-r.estimatedPerformance);
-    const upper=g.members.map(r=>r.score-r.estimatedPerformance+r.estimatedWeight*95);
+    const bound=(r,value)=>r.coverageCredit+reconsider(r,r.inputs.map(i=>i.kind==="estimated"?{...i,score:value}:i));
+    const lower=g.members.map(r=>bound(r,0)),upper=g.members.map(r=>bound(r,100));
     ranges.push({id,rank:g.rank,score:g.leader.score,low:Math.max(...lower),high:Math.max(...upper)});
   }
   const above=(a,b)=>Number(a.toFixed(1))>Number(b.toFixed(1));
@@ -142,7 +150,7 @@ function exposure(){
   const servingUrl=d.sources.dailyServing?.url;
   register(protocol.studyKey(servingUrl),servingUrl);
   const influence=[];
-  const directOriginal=buildAtlasRanking(d,buildAtlasEstimates(d)).atlasBoard("measured","latest");
+  const directOriginal=buildAtlasRanking(d,buildAtlasEstimates(d)).atlasBoard("measured","mean");
   assert.deepEqual(groupAtlasVariants(directOriginal,directOriginal).map(g=>[g.id,g.rank,g.leader.score]),
     [...direct].map(([id,g])=>[id,g.rank,g.leader.score]),"estimates must not enter the direct-only board");
   for(const [key,{urls,cells}] of sources) {
@@ -163,7 +171,7 @@ function exposure(){
   return influence.sort((a,b)=>b.reversed-a.reversed||b.changedPoints-a.changedPoints||a.study.localeCompare(b.study,"en"));
 }
 const influence=exposure(),bounds=estimateBounds();
-const policy={direct:boardDiff(main,direct),mean:boardDiff(main,build(d,"mixed",false,"mean")),
+const policy={direct:boardDiff(main,direct),latest:boardDiff(main,build(d,"mixed",false,"latest")),
   reverseRoutes:boardDiff(main,build(d,"mixed",true)),bounds};
 const summary={
   releases:main.size,coverageOnly:[...main.values()].filter(g=>!g.leader.inputs.length).length,
@@ -240,12 +248,13 @@ function selectiveReporting(){
     const units=Object.values(Object.groupBy(inputs,i=>i.axis+"/"+i.scenarioId));
     if(!units.length){noPerformance++;continue;}
     if(units.length===1){oneBehavior++;continue;}
-    const before=v.measuredPerformance/v.measuredWeight;
+    const before=availablePoints(inputs)/v.measuredWeight;
     const masks=units.map(items=>{
       const retained=v.measuredWeight-sum(items,"weight");
-      const lost=sum(items,"performancePoints"),points=v.measuredPerformance-lost;
-      assert.ok(retained>1e-10 && lost>=0 && points>=-1e-10);
-      const after=points/retained;
+      const rest=inputs.filter(i=>!items.includes(i));
+      const points=reconsider(v,rest), lost=v.measuredPerformance-points;
+      assert.ok(retained>1e-10 && lost>=-1e-9 && points>=-1e-10);
+      const after=availablePoints(rest)/retained;
       return {release,representative:v.id,axis:items[0].axis,scenario:items[0].scenarioId,
         fixedBefore:round(v.measuredPerformance),fixedAfter:round(points),availableBefore:round(before),
         availableAfter:round(after),availableDelta:round(after-before),fixedDelta:round(-lost),
@@ -299,6 +308,6 @@ for(const next of followUps) {
   next.pooledUncertainty=groupedEstimates([...ref.external.tests,...next.tests],"study");
   next.pooledLineageUncertainty=groupedEstimates([...ref.external.tests,...next.tests],"lineage");
 }
-const output={revision:d.revision,protocol:"source-sensitivity-v2",summary,uncertainty,alternatives,followUps,stress,masking,policy,weights:weights(),influence};
+const output={revision:d.revision,protocol:"source-sensitivity-v4",defaultRepeats:scoreEngine.defaultRepeats,summary,uncertainty,alternatives,followUps,stress,masking,policy,weights:weights(),influence};
 require("./release-files.cjs").publishOrVerify(d.revision,"-sensitivity",output);
 console.log(JSON.stringify(summary));

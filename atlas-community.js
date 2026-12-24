@@ -156,7 +156,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
     const {summary:s,external:e,screen}=audit;
     const paper=reportBase+"research/validation-study.md";
     const results=reportBase+"research/releases/"+data.revision;
-    const basis=t("Default score · latest comparable measurement · ","默认综合分 · 同口径采用最新实测 · ")+data.revision;
+    const basis=t("Default score · reviewed report mean · ","默认综合分 · 取经核验的报告均值 · ")+data.revision;
     const nav=node("p");nav.className="insight-links";
     nav.append(link(t("Try different weights →","试算其他权重 →"),"#weight-simulator"),link(t("Validation study","验证研究"),paper),link(t("Input audit","输入审计"),results+".json"),
       link(t("Sensitivity results","敏感性结果"),results+"-sensitivity.json"),link(t("Screened pairs","候选映射"),results+"-screen.json"));
@@ -166,13 +166,13 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       [s.affectLeader+" / "+s.sourceGroups,t("Source removals that change the leader","逐组移除来源后榜首发生变化")]]),nav);
     const m=audit.masking;
     const omit=heading(t("Can a score improve by hiding a weak result?","少报一项弱成绩，分数会更高吗？"),
-      t("For each measured-only representative with at least two separate results, we hid one scored behavior at a time. A reported pair was removed together. We kept the setting and test credit fixed and disabled substitute tests.",
-        "选取仅实测榜中至少有两组可单独计分结果的代表配置，每次移除一个行为的表现分。只有合计成绩的两个行为一起移除。保持配置和实测背书不变，不用其他测试补位。"));
+      t("For each measured-only representative with at least two separate results, we hid one scored behavior at a time. An aggregate was removed as a unit. We kept the setting and test credit fixed and disabled substitute tests.",
+        "选取仅实测榜中至少有两组可单独计分结果的代表配置，每次移除一个行为的表现分。只有合计成绩的行为一起移除。保持配置和实测背书不变，不用其他测试补位。"));
     omit.append(facts([[String(m.testedReleases),t("Eligible releases","可检验系列")],
       [m.rewardedMasks+" / "+m.masks,t("Omissions that raise a measured-only average","按已测项加权平均时，缺报后涨分")],
-      [m.fixedGains+" / "+m.masks,t("Omissions that raise the fixed-weight score","按固定权重时，缺报后涨分")]]));
-    omit.append(node("p",t("The observed-weight average rewards at least one omission for "+m.rewardedReleases+" releases. Under fixed weights, hiding a measured zero leaves performance unchanged. New evidence can still lower a score when it replaces an estimate or an earlier measurement.",
-      "按已测项求加权平均时，"+m.rewardedReleases+" 个系列可以通过少报至少一项获得更高分。固定权重下，隐藏零分不会改变表现分。若后续实测替换推算或旧实测，总分仍可能下降。")));
+      [m.fixedGains+" / "+m.masks,t("Omissions that raise the Atlas score","按综合榜规则，缺报后涨分")]]));
+    omit.append(node("p",t("The observed-weight average rewards at least one omission for "+m.rewardedReleases+" releases. With the current coverage rule, hiding a zero leaves performance unchanged. New evidence can still lower a score when it replaces an estimate or an earlier measurement.",
+      "按已测项求加权平均时，"+m.rewardedReleases+" 个系列可以通过少报至少一项获得更高分。综合榜规则下，隐藏零分不会改变表现分。若后续实测替换推算或旧实测，总分仍可能下降。")));
     const impact=heading(t("Which scores use estimates?","哪些分数用到了推算？"),
       t("Removing all estimates changes "+s.rerankedByEstimates+" ranks, including releases overtaken by others. The last column varies only the estimated inputs from 0 to 100. These bounds describe sensitivity. Sampling uncertainty is a separate question.",
         "关闭全部推算后有 "+s.rerankedByEstimates+" 个名次变化，包含被其他模型超过的情况。最后一列仅把已有推算输入在 0 到 100 之间取遍，给出压力测试下可能的名次范围。这个范围不代表统计置信度。"));
@@ -393,8 +393,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
         const movedCount=projected.filter(moved).length,switchCount=projected.filter(changed).length;
         const top=projected.filter(g=>g.rank===1).map(g=>modelName(g.id)).join(" / ");
         const share=axis==="credit"?t(amount+" evidence points · "+(100-amount)+" performance points",amount+" 分实测背书 · "+(100-amount)+" 分表现"):
-          t(axes[axis]+" carries "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"% of the total",
-            axes[axis]+"占总分的 "+(100*amount/(ranking.boardScoreAxes.length-1+amount)).toFixed(1)+"%");
+          t(axes[axis]+" carries "+(100*amount*ranking.axisShares[axis]/(1+(amount-1)*ranking.axisShares[axis])).toFixed(1)+"% of nominal performance",
+            axes[axis]+"占表现分名义权重的 "+(100*amount*ranking.axisShares[axis]/(1+(amount-1)*ranking.axisShares[axis])).toFixed(1)+"%");
         description.textContent=t(share+". Across all releases, "+movedCount+" change rank and "+switchCount+" change setting.",
           share+"。全榜 "+movedCount+" 个系列名次变化，"+switchCount+" 个更换代表配置。");
         view.options[1].text=t("Rank changed","名次有变化")+" · "+movedCount;
@@ -435,8 +435,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       function restoreTrial(){
         const params=new URLSearchParams(location.search);
         basis=params.get("basis")==="measured"?"measured":"mixed";
-        repeats=params.get("repeats")==="mean"?"mean":"latest";
-        baseRows=basis==="mixed"&&repeats==="latest"?rows:ranking.atlasBoard(basis,repeats);
+        repeats=params.get("repeats")==="latest"?"latest":"mean";
+        baseRows=basis==="mixed"&&repeats==="mean"?rows:ranking.atlasBoard(basis,repeats);
         before=new Map(groupAtlasVariants(baseRows,baseRows).map(g=>[g.id,g]));
         const scope=[basis==="mixed"?t("Measured + estimated","实测＋推算"):t("Measured only","仅实测"),
           repeats==="latest"?t("Latest report","采用最新复测"):t("Report mean","复测取平均"),data.revision];
@@ -473,8 +473,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
         "每次移除一篇论文或一个项目及其重复引用，重新计算仅实测榜。共 "+s.affectScore+" 组来源会改变至少一项分数或上榜范围。下表列出所有会改变榜首的情况。"));
     if(audit.shocks.length)source.append(dataGrid([t("Removed source","移除来源"),t("New leader","重算榜首")],
       audit.shocks.map(r=>[link(r.title,r.url),r.top.map(modelName).join(" / ")]),t("Leader sensitivity","榜首稳定性")));
-    source.append(node("p",t("Reversing the priority of comparable tests changes "+s.affectedByRouteOrder+" release scores and "+s.rerankedByRouteOrder+" ranks. Averaging eligible repeat measurements instead of taking the latest changes "+audit.repeatChanges+" ranks.",
-      "把同一行为的实测来源优先顺序全部反转，会改变 "+s.affectedByRouteOrder+" 个系列的分数和 "+s.rerankedByRouteOrder+" 个名次。把同口径复测改为各报告等权平均，会改变 "+audit.repeatChanges+" 个名次。")));
+    source.append(node("p",t("Reversing the priority of comparable tests changes "+s.affectedByRouteOrder+" release scores and "+s.rerankedByRouteOrder+" ranks. Switching from the reviewed mean to the most recent result changes "+audit.repeatChanges+" ranks.",
+      "把同一行为的实测来源优先顺序全部反转，会改变 "+s.affectedByRouteOrder+" 个系列的分数和 "+s.rerankedByRouteOrder+" 个名次。把核验后报告均值切换为最新复测，会改变 "+audit.repeatChanges+" 个名次。")));
     const fit=heading(t("Original pause validation","初始验证集的停顿推算"),
       t("On "+e.n+" reported settings from "+e.studies+" external study groups, we held out related model families and predicted the Candor rate from synthetic pauses. Each study has the same weight. Within a study, each model lineage has the same weight.",
         "用合成停顿结果预测 Candor 自然对话的停顿抢话率。在 "+e.studies+" 组外部研究的 "+e.n+" 个配置上，剔除与被测模型同谱系的参照，再进行预测。各研究等权，研究内各模型谱系等权。"));

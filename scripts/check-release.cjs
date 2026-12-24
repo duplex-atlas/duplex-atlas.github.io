@@ -108,6 +108,7 @@ for(const line of views.trim().split("\n").slice(1)){
 }
 assert.equal(expected.size,0,"missing ranking views");
 if(cp.spawnSync("git",["cat-file","-e",previous+":atlas-data.js"],{cwd:root,stdio:"ignore"}).status===0){
+  if(rev==="2026.12.24.1")run("audit-december-24",...(prepare?["--write"]:[]));
   const rerun=invoke(process.execPath,["scripts/compare-releases.cjs",previous,"--views"],true);
   assert.ok(views===rerun.replaceAll("\r\n","\n"),"ranking view comparison is stale");
 }

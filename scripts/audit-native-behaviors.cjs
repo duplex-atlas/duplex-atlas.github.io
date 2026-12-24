@@ -9,7 +9,7 @@ const data = globalThis.DUPLEX_ATLAS;
 const runs = new Map(data.runs.map(run => [run.id, run]));
 const tables = new Map(data.publishedTables.map(table => [table.id, table]));
 const ranking = buildAtlasRanking(data);
-const board = ranking.atlasBoard();
+const board = ranking.atlasBoard("mixed","latest");
 const members = new Map(board.map(row => [row.id, row]));
 
 function observed(run, row, metric) {
@@ -168,10 +168,10 @@ for (const [record,model,value,place] of [
   const item = members.get(record), input = selected(record,"famBba");
   assert.equal(input.raw,value);
   assert.equal(input.runId,"familiar-qa");
-  almost(input.weight,1/42);
+  almost(input.weight,1/40);
   assert.equal(item.inputs.length,1);
   assert.equal(item.estimatedCount,0);
-  almost(item.abilities.dialogue.score,5+0.95*value/6);
+  almost(item.abilities.dialogue.score,5+0.95*value*2/7);
   assert.equal(item.abilities.continuation.inputs.length,0);
   const paired=atlasConditions.reportStanding(data,runs.get("familiar-qa"),model,"famBba");
   assert.equal(paired.current.rank,place);
@@ -193,7 +193,7 @@ assert.equal(members.get("phonic1-roark-v14").abilities.interrupt.coverageCredit
 // The hosted Mini now has AA task and reasoning results. The ATD research
 // cascade uses Drama 3, so none of its measurements apply to the hosted row.
 const fish = members.get("fishRealtimeMini");
-almost(fish.abilities.tools.score,5+0.95*80.666667/8);
+almost(fish.abilities.tools.score,5+0.95*80.666667*2/9);
 assert.deepEqual(fish.inputs.map(i=>i.metricId).sort(),["aaSpeechReason","aaVoice2"]);
 assert.equal(selected("fishRealtimeMini","aaSpeechReason").raw,99.7);
 assert.ok(fish.inputs.every(i=>i.runId==="aa-speech-speed"));
@@ -224,9 +224,13 @@ assert.equal(liveHigh.abilities.extensions.score,null);
 assert.equal(liveHigh.model.fdb,null);
 assert.equal(selected(quip.id,"tau").raw,84.7);
 assert.equal(quip.inputs.length,3);
-const quipFloor=.95*(89.8/14+100/21);
-almost(quip.abilities.interrupt.score,5+7*quipFloor*3/5);
-almost(quip.abilities.continuation.score,5+7*quipFloor*2/5+0.95*18.5*2/3);
+// Of the feasible interruption / acknowledgment pairs, 89.8 and 100
+// minimize this setting's joint score. Neither is a component observation.
+almost(quip.abilities.interrupt.score,5+.95*89.8*2/3);
+// The resistance column minimizes resistance independently. Verify that
+// it never reports the larger allocation used by the total-score ledger.
+almost(quip.abilities.continuation.strength,(100+18.5)/2);
+almost(quip.abilities.continuation.score,5+.95*(89.8+18.5)/2);
 assert.deepEqual(selected(quip.id,"liveDistractors").combinedBehaviors,["sideTalk","backgroundSpeech"]);
 assert.equal(quip.abilities.extensions.score,null);
 assert.equal(members.get("gptlive12-release").abilities.extensions.measuredEvidence.length,5);
@@ -234,7 +238,7 @@ assert.deepEqual(members.get("gptlive12-ck-task").inputs.map(i=>[i.metricId,i.ra
 for(const [id,v] of [["gptlive",81.9],["gptlive11",83.8],["gptlive12",90.5]]) {
   const r = members.get(id+"-ck-task");
   assert.equal(atlasRecordTrack(r.model),"release");
-  almost(selected(r.id,"ckTaskCompletion").performancePoints,.95*v/56);
+  almost(selected(r.id,"ckTaskCompletion").performancePoints,.95*v/45);
 }
 const combined=board.flatMap(row=>row.inputs.filter(i=>runs.get(i.runId)?.family==="live12"));
 assert.equal(combined.filter(i=>i.metricId==="liveDistractors" && !i.jointFloor).length,7);
@@ -271,32 +275,33 @@ for (const [id,rate] of [["moshiRag",46.8],["pers",32.4],["fActor",70.4],["moska
   const pause=selected(id,"pauseCandorTOR");
   assert.equal(pause.sourceRunId,"f10-bridge-duplex");
   assert.equal(pause.raw,rate);
-  almost(pause.performancePoints,0.95*(100-rate)/35);
+  almost(pause.weight,0.2/5);
+  almost(pause.score,100-rate);
 }
 assert.equal(selected("mossLive11","side").raw,85);
 assert.equal(selected("higgs15","bg").raw,31);
 assert.equal(selected("gem4-atd","interrupt").raw,90);
 assert.equal(selected("gem4","interrupt"),undefined,"do not transfer Fast to High");
 const mini = members.get("mini");
-almost(mini.abilities.dialogue.score,5+0.95*(51+36)/6);
-almost(mini.abilities.tools.score,5+0.95*10.1/8);
-almost(members.get("mossLive").abilities.dialogue.score,5+0.95*(83+88.4/2)/3);
+almost(mini.abilities.dialogue.score,5+0.95*(51*2/7+36*(.5-2/7)));
+almost(mini.abilities.tools.score,5+0.95*10.1*2/9);
+almost(members.get("mossLive").abilities.dialogue.score,5+0.95*(88.4*2/7+83*(2/3-2/7)));
 assert.equal(members.get("mossLive").abilities.tools.inputs.length,0,"unversioned rate cannot stand in for original or v2");
 assert.equal(members.get("mossLive").abilities.tools.score,5);
 assert.equal(selected("mini","amphVbSd").alternateRoutes[0].metricId,"d2Sdqa");
 almost(selected("mini","amphVbSd").alternateRoutes[0].scope,200/553);
-almost(selected("bayling","d2Sdqa").weight,200/553/42);
-almost(selected("haru4","sophon4Bba").weight,500/1000/42);
-almost(selected("rightNowV0","rnHeard").weight,100/1000/42);
+almost(selected("bayling","d2Sdqa").weight,200/553/40);
+almost(selected("haru4","sophon4Bba").weight,500/1000/40);
+almost(selected("rightNowV0","rnHeard").weight,100/1000/40);
 assert.equal(selected("rightNowV0","rnHeard").raw,86);
 assert.equal(selected("rightNowV0","rnText"),undefined,"do not substitute text for spoken correctness");
-almost(selected("qAudio31Plus","amphTauOverall").weight,100/278/56);
+almost(selected("qAudio31Plus","amphTauOverall").weight,100/278/80);
 assert.equal(selected("sophon4Flash","sophonBbaReported").raw,44.3);
 assert.equal(selected("sophon4Flash","sophonBbaReported").alternateRoutes[0].raw,45.4);
 assert.equal(selected("sophon29v2","sophonBbaReported").runId,"sophon29-bba-release");
 assert.equal(selected("rt2-tml-xhigh","aaSpeechReason"),undefined,"high cannot supply xhigh");
 assert.equal(selected("rt2-tml-minimal","aaVoice2").runId,"aa-speech-alt");
-for(const m of ["tauOrigReal","aaVoice2"])almost(selected("rt15",m).weight,1/56);
+for(const m of ["tauOrigReal","aaVoice2"])almost(selected("rt15",m).weight,1/80);
 assert.equal(selected("gem4","tau").alternateRoutes[0].metricId,"aaVoice2");
 assert.equal(selected("gem4","tau").raw,79.6);
 const taskV1=selected("rt2-tml-xhigh","sierraPass10");
@@ -323,7 +328,7 @@ function perturbed(edit) {
 // A field swap must fail even if an importer also replaces all the scores.
 const lwsQA=selected("lws","vbSdqa");
 assert.equal(lwsQA.raw,48.23);
-almost(lwsQA.weight,1/42);
+almost(lwsQA.weight,1/40);
 for(const cause of ["writing","wrong heading","source","duplicate"]){
   const check=perturbed((rs,ts)=>{
     const r=rs.find(s=>s.id==="lws-voicebench-spoken");
@@ -364,7 +369,7 @@ for(const metric of ["bg","side"])assert.equal(selected("q38-sage",metric).raw,0
 for(const [id,value] of [["aliceLive",96.4],["higgs15",95.9],["sophon29v2",97.7],["sageInteraction",58.3]]){
   const bba=selected(id+"-alice-bba","aliceBbaAcc");
   assert.equal(bba.raw,value);
-  almost(bba.weight,1/42);
+  almost(bba.weight,1/40);
 }
 assert.equal(members.get("aliceLive-voice-v1").creditAxisCount,1);
 almost(selected("aliceLive-voice-v1","aliceVoicePass").raw,22900/278);

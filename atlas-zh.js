@@ -4,6 +4,13 @@
 (() => {
   const text = {
     "sources": {
+      "mini55Launch": {"name":"OpenBMB · MiniCPM-o 5.5 API 与开放状态"},
+      "mini55API": {"name":"面壁智能 · MiniCPM-o 5.5 接口文档"},
+      "mini55Duplex": {"name":"OpenBMB · 全双工评测原表"},
+      "mini55Omni": {"name":"OpenBMB · OmniLiveAct 设置与原始结果"},
+      "mini55AV": {"name":"OpenBMB · 单工音视频评测"},
+      "mini55Audio": {"name":"OpenBMB · 音频理解与语音生成"},
+      "gemDuplexFour": {"name":"Google DeepMind · FDB v1.5 四项均值，第 6 页"},
       "c3Sgl":{"name":"SGLang-Omni · #4769"},
       "c3Vl":{"name":"vLLM-Omni · #11343"},
       "mini910c":{"name":"vLLM-Omni · #12509"},
@@ -650,6 +657,7 @@
       "avDuplexDataset":{"name":"AV-DuplexBench · 数据集"}
     },
     "models": {
+      "mini55": {"access":"托管 API","scope":"原生全双工视听智能体","input":"流式语音和视频","output":"语音和工具调用","feature":"35B-A3B 混合专家模型，支持在连续对话中调用工具。12 月 23 日发布 API。","recipe":"OmniAgent-Flow 调度语音、推理和工具调用。端侧性能来自另一套运行环境。","license":"已发布 API。作者将权重和本地部署指南标为即将开放。"},
       "taste2":{"access":"开放权重","scope":"全双工语音交互","input":"流式语音","output":"语音与文字","feature":"英文 8B 的 Merge 和 Direct 采用不同的指令训练方法，均基于 Qwen2.5-7B 系列。测试不外推至 2B 或中文版。","license":"两个权重的模型卡均限制为研究用途。"},
       "lws":{"access":"开放权重","scope":"三通道全双工语音","input":"流式语音","output":"并行生成书面内容与语音","feature":"LWS 基于 Qwen3-8B 同时听、写、说。公开演示在 MiniCPM-o 底座上加载独立三通道权重，论文实测仅归于 LWS。","license":"项目提供可下载的权重。代码、底座和新增权重分别核实许可。"},
       "aliceLive":{"access":"开放权重","scope":"全双工对话助手","input":"流式语音","output":"语音与工具调用","feature":"由 Qwen3-ASR、可选的本地 Qwen3.8-27B 或远程对话引擎、Fish S2-Pro 语音合成构成。FDB 实验关闭记忆与个性化设置。","license":"运行代码公开。各组件分别授权，语音适配器含 Fish Audio 研究许可。远程后端为选配。"},
@@ -1226,6 +1234,15 @@
       "higgs15":{"access":"托管 API","scope":"实时语音","input":"语音和文本","output":"语音","feature":"Fish Audio 使用公开的 1.5 服务，关闭推理并保留默认话轮检测。"}
     },
     "metrics": {
+      "f15Four": {"label":"FDB v1.5 四项均值","definition":"打断应答和附和、旁谈、背景人声三种续说表现的四项均值。未披露的四项分别留空。"},
+      "mbStream": {"label":"Omni-StreamingEval","definition":"作者公布的流式交互总分。"},
+      "mbPro": {"label":"OmniPro","definition":"作者公布的主动交互总分。"},
+      "mbInteract": {"label":"OmniInteract","definition":"原表只公布视听交互总分，未拆分事件。"},
+      "olaTask": {"label":"OmniLiveAct · 任务 Pass@1","definition":"一次执行中，任务要求的所有动作均需通过。"},
+      "olaAction": {"label":"单次动作通过率","definition":"全部预期动作中同时通过三项检查的比例。"},
+      "olaTime": {"label":"触发时机准确率","definition":"工具调用落在目标事件前后 2 秒内的比例。"},
+      "olaTool": {"label":"工具名准确率","definition":"调用的工具名称与指定工具完全一致的比例。"},
+      "olaArgs": {"label":"参数语义通过率","definition":"参数语义评分至少达到 4/5 的比例。"},
       "tasteAnswer":{"label":"口语回答命中率","definition":"300 道语音题，看生成回答忽略大小写后是否包含答案。作者未明确另做语音转写。"},
       "tasteHappy":{"label":"快乐 · 人工评分","definition":"三名听众对有效输出中的指定情绪（快乐）按 1–5 分评价。样本数和标准差见表 5。"},
       "tasteSad":{"label":"悲伤 · 人工评分","definition":"三名听众对有效输出中的指定情绪（悲伤）按 1–5 分评价。样本数和标准差见表 5。"},
@@ -1945,6 +1962,12 @@
       "lingBba":{"label":"Big Bench Audio · 聆芯智语","definition":"开发方公布 1,000 道语音推理题的正确率。未提供同次时延数据。"}
     },
     "runs": {
+      "mini55-four": {"tier":"厂商报告","name":"OpenBMB · FDB v1.5 四项均值","short":"OpenBMB · FDB 1.5","title":"出现交叠语音时模型能否正确应对？","method":"四项包括打断应答及听者附和、旁谈、背景语音时的续说表现。","sample":"12 月 23 日 · 四项均值。Gemini 4 Live 使用默认思考。","caveat":"仅计入能确定的合计下限。GPT-Live-1 的 80.1 与 Google 早先发布的结果一致，保留在 Google 表中。不拆分四项，不增加复测次数。"},
+      "google-four": {"tier":"厂商报告","name":"Google · FDB v1.5 四项均值","short":"Google · FDB 1.5","title":"两款系统如何应对四类交叠语音？","method":"第 6 页公布 FDB v1.5 四项均值。","sample":"Gemini Live Duplex 1 为中等思考，图中未列 GPT-Live-1 后端。","caveat":"保留均值，不倒填单项结果，不推断模型快照或时延。"},
+      "mini55-fdb3": {"tier":"厂商报告","name":"OpenBMB · FDB v3 首次调用","short":"OpenBMB · FDB v3","title":"模型能一次完成所需的工具调用吗？","method":"原表注明 FDB v3 全集列采用 Pass@1。","sample":"五个端点。Gemini 4 Live 为默认思考，未分难度。","caveat":"未公布口头回答评分、工具耗时或逐题日志。GPT-Live-1 后端版本未披露。"},
+      "mini55-stream": {"tier":"厂商报告","name":"OpenBMB · 流式视听评测","short":"OpenBMB · 流式视听","title":"模型如何理解实时事件？","method":"三项均为原表公布的整体结果，各自保留原评测规则。","sample":"四款系统。GPT-Live-1 三项均未公布。","caveat":"流式评测总分不能用来代替完整片段问答、单独的情绪识别或对话质量。"},
+      "omniliveact": {"tier":"厂商报告","name":"OmniLiveAct · 事件触发调用","short":"OmniLiveAct","title":"在听到或看到事件时能否及时执行正确动作？","method":"一次动作需同时满足时机在事件前后 2 秒内、工具名完全正确、参数语义至少 4/5。任务内全部动作通过才算成功。","sample":"100 个任务，各跑三次。视觉 52、听觉 26、联合 22。单次 33、多次 40、多条件 17、改口 10。","caveat":"面壁自建评测，1 帧/秒、16 kHz、135 个候选工具。Qwen 开启语义 VAD。提供任务实测背书，不重复当作 FDB 计分。"},
+      "mini55-clip": {"tier":"厂商报告","name":"MiniCPM-o 5.5 · 完整片段问答","short":"5.5 · 片段问答","title":"模型能根据完整音视频片段回答问题吗？","method":"通用全模态问答表列出 Daily-Omni 和 WorldSense，按固定顺序只采用一项。","sample":"单工视听输入，两个参照模型为离线系统。","caveat":"单独记录该设置，不据此推断全双工时延或在线事件响应。"},
       "f10-taste-merge":{"tier":"扩展评测","name":"TASTE2 · Merge · FDB v1.0","short":"TASTE2 · Merge","title":"TASTE2 · 8B EN · Merge · 全双工行为","method":"测量停顿、完整交接和打断时的接话率。接话样本另报 GPT-4o 相关性及响应延迟。","sample":"英文 FDB v1.0。表 3 未列试验次数及听者附和结果。","caveat":"短响应延迟也可能伴随过早接话。独立的 Voice Bot 首音实验还计入前端。","rows":{"taste2":{"setup":"8B EN · Merge"}}},
       "taste-questions-merge":{"tier":"扩展评测","name":"TASTE2 · Merge · LLaMA-Questions","short":"TASTE2 · Merge","title":"语音问答 · 8B EN · Merge","method":"零样本贪心解码。忽略大小写后检查回复是否含参考答案。","sample":"对话微调后测试 300 道语音题。","caveat":"实测提供对话质量背书。保持率取决于文字基线，题集与 SD-QA 不同。","rows":{"taste2":{"setup":"8B EN · Merge"}}},
       "taste-vstyle-merge":{"tier":"扩展评测","name":"TASTE2 · Merge · VStyle","short":"TASTE2 · Merge","title":"指定情绪表达 · 8B EN · Merge","method":"三名听众对每条有效音频的指定情绪表现打分。","sample":"五种情绪各四条提示。表 5 列出 20 次尝试中各项的有效数，也列出语速和音量测试。","caveat":"人工评分为情绪控制提供背书。VStyle 子集与 ESD 转换准确率的样本和评委不同。","rows":{"taste2":{"setup":"8B EN · Merge"}}},
@@ -2854,6 +2877,7 @@
       "lingx-live-bba":{"tier":"厂商报告","name":"聆芯智语 · Big Bench Audio","short":"LingX · BBA","title":"模型正确回答了多少语音推理题？","method":"厂商报告原版 Big Bench Audio 成绩。其余四行转引 AA，本场景只取 LingX。","sample":"四类共 1,000 道语音题。","caveat":"AA 尚无独立推理分。78.09% 自测使用 τ-Voice 1.0，主榜任务表现取自 AA 2.0。"}
     },
     "changes": {
+      "2026.12.24.1": "三项核心交互占表现分的 60%，同协议复测默认取经核验的报告均值。单独收录 MiniCPM-o 5.5，补入 FDB v1.5、FDB v3 和 OmniLiveAct，并发布全榜回测。",
       "2026.12.21.1":"纳入 Sage-Interaction 的 FDB 复测后，MiniCPM-o 4.5 从第 4 升至第 1，按报告均值排第 3。ALICE-Live 首次上榜排第 5。补入 TASTE2、Listen-Write-Speak、μ-Bench、CK-EQ 分项、Fish 推理模式、Speko 通话、TurnBench 六份投稿、AICC 分时限结果、C3 和运行框架测试。",
       "2026.12.20.1":"83 个系列按三项新规则回测。符合条件的合并指标计入保守下限，同版跨配置共享实测背书，AA 和 Cekura 新增六项可计分指标。GPT-Live-1.2 由高推理配置代表，从第 37 升至第 20。",
       "2026.12.19.2":"旁话与背景语音只有等权均值时，按合计贡献计一次。7 条配置获得表现分，GPT-Live-1.2 从并列第 45 名升至第 37 名。打断与附和的均值仅展示贡献范围。",

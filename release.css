@@ -610,6 +610,21 @@ html {scroll-padding-top:4.5rem}
 .example-selection{font-size:.83rem;line-height:1.35;color:#46516d;margin-top:.37rem;overflow-wrap:anywhere}
 .example-context{display:flex;justify-content:space-between;align-items:baseline;gap:.32rem .9rem;flex-wrap:wrap;margin:.45rem 0 .75rem}
 .score-ledger{font-variant-numeric:tabular-nums}
+.score-ledger .board-balance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.5rem 0 .4rem}
+.board-balance>div{display:flex;flex-direction:column;justify-content:space-between;background:#edf2fb;padding:.45rem;border-radius:.5rem;text-align:center}
+.board-balance .balance-scope{background:#e5f4f2}
+.board-balance .balance-cost{background:#fff1e4}
+.board-balance dt{margin:0;color:#344460;font:540 .79rem/1.25 var(--sans);overflow-wrap:anywhere}
+.board-balance dd{margin:.25rem 0 0;color:#182547;font:680 1.07rem/1.25 var(--sans)}
+.board-balance .balance-cost dd{color:#894319}
+.board-layers{margin:.35rem 0 .75rem;color:#263953;font:475 .89rem/1.45 var(--sans);font-variant-numeric:tabular-nums}
+.board-layers>summary{cursor:pointer;font-weight:620;color:#1a486c;overflow-wrap:anywhere}
+.board-layers p,#score-example .board-layers p{font:inherit;margin:.5rem 0}
+.board-layers ol{list-style:none;padding:0;margin:.45rem 0}
+.board-layers li{display:flex;justify-content:space-between;gap:.3rem .8rem;flex-wrap:wrap;border-bottom:1px solid #dbe5ee;padding:.32rem 0}
+.board-contrast,.board-repeat-spread{display:block;font-weight:580;color:#22486c;font-variant-numeric:tabular-nums}
+.board-repeat-spread{margin:.15rem 0}
+@media(max-width:420px){.score-ledger .board-balance{gap:.25rem}.board-balance>div{padding:.4rem .2rem}.board-balance dt{font-size:.76rem}.board-balance dd{font-size:.96rem}}
 .ledger-sum{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:.28rem;background:#182547;
   border-radius:.7rem;padding:.68rem .58rem;color:#fff;text-align:center}
 .ledger-sum small{display:block;color:#d0dbf9;font:530 .84rem/1.2 var(--sans);overflow-wrap:anywhere}

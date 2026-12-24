@@ -4,7 +4,7 @@
 // composite below are distinct calculations over those public results.
 globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = globalThis.buildAtlasEstimates?.(data), audit = {}) {
   const metricGroups = {
-    interrupt: ["ja119Stop","livePair","aaInterruption","lavYield","famInterrupt","rkBarge",
+    interrupt: ["f15Four","ja119Stop","livePair","aaInterruption","lavYield","famInterrupt","rkBarge",
       "indicInt","tauOrigStopRate","fxYield",
       "toYieldRate","jpStop",
       "omniSpill","listenJudge","ledgerStop","apexYield","slaYield","mtrInterrupt","fdInterrupt","fdReply",
@@ -60,7 +60,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "mtIntegrate", "mtDisagreement", "mtAwareness", "mtRole", "mtFacilitator",
       "mtDriver", "mtCollaborator", "mtEvaluator", "mtSubsetThree", "mtSubsetMore",
       "mtSubsetShort", "mtSubsetLong", "joiOmitPause", "joiOmitInquiry"],
-    tools: ["aliceVoicePass","sageDailyF1","sageDelegatedQual","sageTimeF1","rkTask","rkTool",
+    tools: ["olaTask","olaAction","olaTime","olaTool","olaArgs","aliceVoicePass","sageDailyF1","sageDelegatedQual","sageTimeF1","rkTask","rkTool",
       "aaVoice2","aaVoiceLegacy","muWith","ckEqActions","crmTask","sierraPass10","sierraPass11","sierraPass55","tauOrigClean","tauOrigReal",
       "toAir","toRetail","toTele","slurpHead","slurpFar","slurpArgs","slurpFalse",
       "l3pass","l3func","l3arg","ckPaperTriple","ckPaperCall","ckPaperTool","apexPass","apexReliable","apexCorrected","apexOther","worldPass","worldState",
@@ -82,7 +82,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // scope. The main board has an additional independently scored ability.
   const boardCapabilities = [...capabilities, "extensions"];
   const esdJudges = ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"];
-  metricGroups.extensions = ["sageGround","sagePauc","sageStream","sageAV","sageWorld","livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker",
+  metricGroups.extensions = ["mbStream","mbPro","mbInteract","sageGround","sagePauc","sageStream","sageAV","sageWorld","livePauc","liveTemporal","liveCount","liveOmni","liveSpeaker",
       "humeUnderstand","humeAlign","lavVisual","lavAbstain","tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
       "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "ckEqUnderstanding", "ckEqExpression", "dwPositive", "dwIgnore",
       "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
@@ -203,23 +203,39 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return Number.isFinite(value) ? value : null;
   }
 
+  // The separate FDB view follows verified corrections to the original
+  // experiment. It never borrows a measurement from an independent rerun.
+  function suiteMetric(model,run,metricId) {
+    if (!run) return null;
+    const items=model.evidence[capabilityFor.get(metricId)].filter(item=>item.metricId===metricId);
+    const panels=(data.repeatPanels||[]).filter(p=>p.family===run.family && p.models.includes(model.id) &&
+      p.metrics.includes(metricId) && p.reports.some(r=>r.runId===run.id));
+    if (panels.length>1) return null;
+    const panel=panels[0], original=panel?.reports.find(r=>r.runId===run.id);
+    if (!original?.officialSeries && !original?.revisionSource) return items.find(i=>i.runId===run.id) || null;
+    const related=new Set(panel.reports.filter(r=>r.officialSeries===original.officialSeries).map(r=>r.runId));
+    const actual=items.filter(i=>related.has(i.runId) && runs.get(i.runId).family===run.family &&
+      !isAttributedCopy(i,model.id));
+    const selection=selectRepeat(panel,model.id,metricId,actual,"latest");
+    return selection?.readings.length===1 ? selection.readings[0] : null;
+  }
   for (const model of modelsById.values()) {
     model.coverage = capabilities.filter(key => model.evidence[key].length > 0).length;
     for (const suite of suites) {
-      const overlapRun = runs.get(suite.overlapRunId);
-      const toolRun = runs.get(suite.toolRunId);
-      const overlapRow = overlapRun?.rows.find(row => row.model === model.id);
-      const toolRow = toolRun?.rows.find(row => row.model === model.id);
-      if (!overlapRow && !toolRow) continue;
-      const interrupt = valueFor(overlapRun, overlapRow, "interrupt");
-      const continuationRates = ["bc", "side", "bg"].map(key => valueFor(overlapRun, overlapRow, key));
+      const overlapRun = runs.get(suite.overlapRunId), toolRun = runs.get(suite.toolRunId);
+      const overlaps=["interrupt","bc","side","bg"];
+      if (![overlapRun,toolRun].some(r=>r?.rows.some(row=>row.model===model.id))) continue;
+      const selected=[...overlaps.map(key=>suiteMetric(model,overlapRun,key)),suiteMetric(model,toolRun,"pass")];
+      const metricRuns=Object.fromEntries(selected.filter(Boolean).map(i=>[i.metricId,i.runId]));
+      const interrupt=selected[0]?.value ?? null, tools=selected[4]?.value ?? null;
+      const continuationRates=selected.slice(1,4).map(i=>i?.value);
       const continuation = continuationRates.every(Number.isFinite)
         ? continuationRates.reduce((sum, value) => sum + value, 0) / 3 : null;
-      const tools = valueFor(toolRun, toolRow, "pass");
-      const sameCohort = (overlapRow?.cohort || "") === (toolRow?.cohort || "");
-      const overall = Number.isFinite(interrupt) && Number.isFinite(continuation) && Number.isFinite(tools) && sameCohort
+      const cohorts=new Set(Object.values(metricRuns).map(runId=>
+        runs.get(runId).rows.find(row=>row.model===model.id).cohort || ""));
+      const overall = Number.isFinite(interrupt) && Number.isFinite(continuation) && Number.isFinite(tools) && cohorts.size===1
         ? (interrupt + continuation + tools) / 3 : null;
-      model.panels.push({...suite, interrupt, continuation, tools, overall});
+      model.panels.push({...suite,metricRuns,interrupt,continuation,tools,overall});
     }
     const complete = model.panels.filter(panel => panel.overall !== null);
     // A future repeat measurement can be ranked within its report. Do not choose
@@ -259,7 +275,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const belongs = item => allowedRuns.has(item.runId);
     const evidence = Object.fromEntries(Object.entries(model.evidence).map(([axis, values]) =>
       [axis, values.filter(belongs)]));
-    const panels = model.panels.filter(panel => [panel.overlapRunId, panel.toolRunId]
+    const panels = model.panels.filter(panel => [panel.overlapRunId, panel.toolRunId, ...Object.values(panel.metricRuns)]
       .filter(Boolean).every(id => allowedRuns.has(id)));
     return {...model, boardConfig, allowedRuns, evidence, auxiliary:model.auxiliary.filter(belongs),
       coverage:capabilities.filter(axis => evidence[axis].length).length,
@@ -510,6 +526,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   endorsementAxes.set("sophonFdbV1/sophonFdbFourTaskMean", ["turn", "interrupt"]);
   // OpenAI publishes two FDB 1.5 means. The component scores cannot be
   // recovered. Each tested axis can receive evidence credit only once.
+  endorsementAxes.set("f15Summary/f15Four", ["interrupt","continuation"]);
+  for (const id of ["olaTask","olaAction","olaTime","olaTool","olaArgs"]) endorsementAxes.set("omniLiveAct/"+id,"tools");
+  for (const id of ["mbStream","mbPro","mbInteract"]) endorsementAxes.set("mbStreaming/"+id,"extensions");
   endorsementAxes.set("live12/livePair", ["interrupt", "continuation"]);
   endorsementAxes.set("live12/liveDistractors", "continuation");
 
@@ -538,9 +557,26 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   function selectRepeat(panel, modelId, metricId, actual, policy) {
     if (!panel) return null;
     const reports = new Map(panel.reports.map(report => [report.runId, report]));
+    if(reports.size!==panel.reports.length) return null;
     const excluded = new Set(panel.excludedRunIds || []);
-    const originals = new Map();
-    const configs = [];
+    // A board correction is NOT an independent replicate. Register this only
+    // after checking the publisher, endpoint, setting and protocol. Resolve
+    // each measured column separately so an absent value never erases one.
+    const revisions = new Map(), dated = new Map(), superseded=[];
+    for (const reading of actual) {
+      if(excluded.has(reading.runId)) continue;
+      const report=reports.get(reading.runId);
+      if (!report?.officialSeries && !report?.revisionSource) continue;
+      if (typeof report.officialSeries!=="string" || !report.officialSeries.trim() || !report.reportId || !report.revisionSource || !data.sources[report.revisionSource]?.url ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(report.date||"") || !Number.isFinite(Date.parse(report.date)) ||
+          new Date(report.date).toISOString().slice(0,10)!==report.date || report.date>data.asOf) return null;
+      const current=revisions.get(report.officialSeries);
+      const key=JSON.stringify([report.officialSeries,report.date]);
+      if (current && current.reportId!==report.reportId || dated.has(key) && dated.get(key)!==reading.value) return null;
+      dated.set(key,reading.value);
+      if(!current || report.date>current.date) revisions.set(report.officialSeries,{...report,value:reading.value});
+    }
+    const originals = new Map(), measurements=[];
     for (const item of actual) {
       if (excluded.has(item.runId)) continue;
       const report = reports.get(item.runId);
@@ -550,26 +586,38 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       if (!data.sources[sourceId]?.url) return null;
       const date = report.date || null;
       if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
-          new Date(date).toISOString().slice(0, 10) !== date)) return null;
+          new Date(date).toISOString().slice(0, 10) !== date || date>data.asOf)) return null;
+      measurements.push(run);
+      const current = revisions.get(report.officialSeries);
+      if (current && date<current.date) {
+        superseded.push({...item,date,replacedBy:current.runId,revisionSource:current.revisionSource,
+          sourceId,reportId:report.reportId});
+        continue;
+      }
       const prior = originals.get(report.reportId);
       if (prior && (prior.value !== item.value || prior.date !== date)) return null;
       if (!prior || item.runId < prior.runId) {
-        originals.set(report.reportId, {...item, reportId:report.reportId, sourceId, date});
+        originals.set(report.reportId, {...item, reportId:report.reportId, sourceId, date,
+          officialSeries:report.officialSeries,revisionSource:report.revisionSource});
       }
-      const config = setup(modelId, item.runId, metricId);
-      const languages = run.rows.find(row => row.model === modelId)?.languages;
-      configs.push({...config, languages:languages?.slice().sort().join("/")});
     }
-    if (!originals.size || conflicting(configs, [
-      "revision","backend","endpoint","execution","precision","weightFormat","quantization","quantizationScope",
-      "runtime","runtimeVersion","hardware","workload","performanceEndpoint","languages"
-    ])) return null;
+    if (!originals.size) return null;
+    const matches=globalThis.atlasConditions?.compatibleSnapshots;
+    if (matches ? !matches(measurements,modelId,metricId) :
+        conflicting(measurements.map(run=>{
+          const row=run.rows.find(r=>r.model===modelId);
+          return {...setup(modelId,run.id,metricId),cohort:row?.cohort,
+            languages:(row?.languages||run.languages)?.slice().sort().join("/"),
+            modalities:(row?.inputModalities||run.inputModalities)?.slice().sort().join("/")};
+        }),["revision","backend","endpoint","execution","precision","weightFormat","quantization","quantizationScope",
+          "runtime","runtimeVersion","hardware","workload","performanceEndpoint","languages","modalities","cohort","thinking","vad"])) return null;
     const readings = Array.from(originals.values()).sort((a, b) =>
       (b.date || "").localeCompare(a.date || "") || a.reportId.localeCompare(b.reportId));
     if (policy === "latest" && readings.length > 1 && readings.some(item => !item.date)) return null;
     const used = policy === "mean" ? readings : readings.filter(item => item.date === readings[0].date);
     const raw = used.reduce((sum, item) => sum + item.value, 0) / used.length;
-    return {raw, readings, policy, usedRunIds:used.map(item => item.runId),
+    return {raw, readings, policy, superseded,
+      spread:Math.max(...readings.map(v=>v.value))-Math.min(...readings.map(v=>v.value)), usedRunIds:used.map(item => item.runId),
       excludedReadings:actual.filter(item => excluded.has(item.runId))};
   }
 
@@ -752,18 +800,33 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       if (panels.length > 1) return null;
       const repeatPanel = panels[0];
       if (actual.length === 1 && repeatPanel?.excludedRunIds?.includes(reading.runId)) return null;
-      if (actual.length > 1) {
+      const revised = repeatPanel?.reports.some(r=>r.officialSeries || r.revisionSource);
+      if (actual.length > 1 || (actual.length===1 && revised)) {
         // Preserve the paired tool experiment when both overlap inputs come
         // entirely from this model's unique complete FDB suite.
         const panel = model.fdb;
         const paired = ["pass", "respQual"].includes(metricId) && family === "f3" && Number.isFinite(panel?.overall) &&
           ["interrupt","bc"].every(key => selectedInputs.some(input =>
             input.metricId === key && input.kind === "observed" &&
-            usedSourceRuns(input).every(runId => runId === panel.overlapRunId)));
+            usedSourceRuns(input).every(runId => runId === panel.metricRuns[key])));
         if (paired) {
-          reading = actual.find(input => input.runId === panel.toolRunId);
-          if (!reading) return null;
-          otherReadings = actual.filter(input => input !== reading);
+          const original=repeatPanel?.reports.find(r=>r.runId===panel.toolRunId);
+          if (repeatPanel?.excludedRunIds?.includes(panel.toolRunId)) return null;
+          if (revised && !original) return null;
+          if (original?.officialSeries || original?.revisionSource) {
+            // Stay inside the matched experiment, but never resurrect a corrected cell.
+            const related=new Set(repeatPanel.reports.filter(r=>r.officialSeries===original.officialSeries)
+              .map(r=>r.runId));
+            repeatSelection=selectRepeat(repeatPanel,model.id,metricId,
+              actual.filter(i=>related.has(i.runId)),repeatPolicy);
+            if(!repeatSelection || repeatSelection.readings.length!==1) return null;
+            reading=repeatSelection.readings[0];
+            otherReadings=actual.filter(i=>!related.has(i.runId));
+          } else {
+            reading = actual.find(input => input.runId === panel.toolRunId);
+            if (!reading) return null;
+            otherReadings = actual.filter(input => input !== reading);
+          }
         } else {
           repeatSelection = selectRepeat(repeatPanel, model.id, metricId, actual, repeatPolicy);
           if (!repeatSelection) return null;
@@ -794,11 +857,21 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       if (!Number.isFinite(raw) || raw < 0 || raw > 100) return null;
       const scope = nativeScope(runs.get(runId), model.id, metricId);
       if (!Number.isFinite(scope) || scope <= 0 || scope > 1) return null;
-      const score = data.metrics[metricId].direction === "down" ? 100 - raw : raw;
+      let contrast;
+      if (family==="multi" && ["stopBA","startBA"].includes(metricId)) {
+        if (estimateId) return null;
+        const used=repeatSelection ? repeatSelection.readings.filter(r=>repeatSelection.usedRunIds.includes(r.runId)) : [reading];
+        const pairs=used.map(r=>decisionPair(runs.get(r.runId),model.id,metricId,r.value));
+        if (!pairs.length || pairs.some(p=>!p)) return null;
+        // Compute both sides within each experiment. Pooling across experiments
+        // first could turn two opposite one-sided failures into a passing score.
+        contrast={pairs,score:pairs.reduce((s,p)=>s+p.score,0)/pairs.length};
+      }
+      const score = contrast?.score ?? (data.metrics[metricId].direction === "down" ? 100 - raw : raw);
       const components = repeatSelection
         ? repeatSelection.readings.filter(item => repeatSelection.usedRunIds.includes(item.runId)).flatMap(item => item.components || [])
         : reading?.components;
-      return {axis, family, metricId, runId, raw, score, sourceRunId, sourceMetricId, otherReadings, repeatSelection, components,
+      return {axis, family, metricId, runId, raw, score, contrast, sourceRunId, sourceMetricId, otherReadings, repeatSelection, components,
         kind:estimateId ? "estimated" : "observed", estimateId, scope};
     }
     return null;
@@ -835,10 +908,19 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     behaviors:["sideTalk","backgroundSpeech"], column:"Pooled resume (%)",
     runId:"f15-alice", family:"f15", table:"alice-overlap", citation:"aliceOverlap",
     evaluator:"Project Alicization", execution:"thinking off", trials:200});
+  // An unspecified "average" or a pooled trial rate does not suffice. The
+  // table must explicitly identify the four-task average on FDB v1.5.
+  for (const spec of [
+    {runId:"mini55-four",table:"mini55-duplex",citation:"mini55Duplex",evaluator:"OpenBMB",
+      column:"FDB v1.5 four-task mean (%)",systems:{mini55:"MiniCPM-o 5.5",q38:"Qwen3.8-Omni-Flash-Realtime",avSeed10:"Doubao-Seed-Realtime-1.0",gem4:"Gemini 4 Live"}},
+    {runId:"google-four",table:"gemini-launch-fdb",citation:"gemDuplexFour",evaluator:"Google DeepMind",
+      column:"Four-task average (%)",systems:{gemDuplex1:"Gemini Live Duplex 1 (medium)",gptlive:"GPT-Live-1"}}
+  ]) meanPolicies.push({...spec,id:spec.runId,metricId:"f15Four",family:"f15Summary",allowFloor:true,
+    trials:null,behaviors:["newRequest","acknowledgment","sideTalk","backgroundSpeech"]});
   function eligibleMean(model, policy) {
     const {runId, family, metricId, table, citation, column, marker, evaluator} = policy;
     const run = runs.get(runId), source = sourceTables.get(table);
-    if (!run || data.metrics[metricId]?.aggregate !== "equal-pair" ||
+    if (!run || data.metrics[metricId]?.aggregate !== (policy.systems?"equal-four":"equal-pair") ||
         run.family !== family || run.citation !== citation || run.publishedTable !== table ||
         run.sourceTableScores?.[metricId] !== column || !source || !source.url ||
         data.sources[citation]?.url !== source.url || !model.boardConfig?.sourceIds?.includes(citation) ||
@@ -852,7 +934,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const matches = source.rows.filter(row => row[0] === record.sourceTableName);
     if (matches.length !== 1) return null;
     const cell = label => matches[0][source.columns.findIndex(c => c[0] === label)];
-    if (policy.id === "pooledNonAddressed") {
+    if (policy.systems) {
+      if (policy.systems[model.id] !== record.sourceTableName || policy.behaviors.length!==4 ||
+          record.inferenceConfig?.sourceIds?.includes(citation)!==true ||
+          !Number.isFinite(cell(column)) || valueFor(run,record,metricId)!==cell(column) ||
+          (model.id==="gem4" && record.inferenceConfig.thinking!=="default")) return null;
+    } else if (policy.id === "pooledNonAddressed") {
       const n = cell("Non-addressed trials"), kept = cell("Resumed");
       const failed = cell("False responses"), other = cell("Other failures");
       const inventory = sourceTables.get("fdb-backchannel-count");
@@ -886,15 +973,159 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : null;
   }
 
-  // The exact aggregate determines x + y, while each rate is bounded by
-  // [0,100]. Re-solve the two endpoints whenever sensitivity weights change.
-  function jointLimits(raw, parts, scale = {}) {
-    const [a,b] = parts, sum = 2 * raw;
-    const value = x => performanceFraction * (x*a.weight*(scale[a.axis] ?? 1) +
-      (sum-x)*b.weight*(scale[b.axis] ?? 1));
-    return [value(Math.max(0,sum-100)),value(Math.min(100,sum))].sort((l,r) => l-r);
+  // Atlas 2026.12.24. Nominal shares describe evidence coverage, not earned points.
+  // None of these constants depends on who else appears on the leaderboard.
+  const axisShares = Object.freeze({interrupt:.20, continuation:.20, turn:.20,
+    dialogue:.15, tools:.10, control:.10, extensions:.05});
+  const coreAxes = ["interrupt","continuation","turn"];
+  const defaultRepeats = "mean";
+  const support = c => 2*c/(1+c);
+  const sumBy = (xs,f) => xs.reduce((s,x)=>s+f(x),0);
+  const behaviorShare = axis => axisShares[axis]/boardScenarios[axis].length;
+
+  // Only the two complete, matched trials of a single multi-party probe qualify.
+  // Do not infer true positives or false alarms from balanced accuracy alone.
+  function decisionPair(run, modelId, metricId, raw) {
+    if (run?.family !== "multi" || !["stopBA","startBA"].includes(metricId)) return undefined;
+    const [hitKey,falseKey] = metricId === "stopBA" ? ["yield","falseYield"] : ["start","falseStart"];
+    const records = run.rows.filter(r => r.model === modelId);
+    if (records.length !== 1) return null;
+    const hit = valueFor(run,records[0],hitKey), falseAlarm = valueFor(run,records[0],falseKey);
+    if (![hit,falseAlarm].every(n=>Number.isFinite(n)&&n>=0&&n<=100)) return null;
+    const reject = 100-falseAlarm;
+    // All three percentages were independently rounded to one decimal.
+    if (Math.abs((hit+reject)/2-raw)>.10000001) return null;
+    return {runId:run.id,raw,hitKey,falseKey,hit,falseAlarm,reject,score:hit+reject ? 2*hit*reject/(hit+reject) : 0};
   }
-  // A single reported mean can occupy two otherwise empty one-condition
+
+  // Integrate the share which reaches each quality threshold. Sorted marginal
+  // shares implement the same integral without a discretization grid. A zero
+  // increases recorded coverage, never the score. A positive reading cannot
+  // lower it. Ties share one increment in proportion to the documented scope.
+  function qualityLayers(blocks) {
+    blocks.sort((a,b)=>b.value-a.value);
+    let c=0, quality=0, index=0;
+    while (index<blocks.length) {
+      const start=index, value=blocks[index].value;
+      let width=0;
+      while(index<blocks.length && blocks[index].value===value) width+=blocks[index++].width;
+      const gain=(support(c+width)-support(c))/width;
+      for (let j=start;j<index;j++) {
+        const block=blocks[j];
+        block.strength=block.width*gain*value;
+        quality+=block.strength;
+      }
+      c+=width;
+    }
+    if (c>1+1e-8) throw Error("Duplicate Atlas behavior coverage");
+    return {coverage:Math.min(1,c),quality,blocks};
+  }
+
+  // An equal mean across n slots fixes their sum only. In a linear reference
+  // calculation the smallest weights can absorb the most success first.
+  function jointLimits(raw,parts,scale={}) {
+    const sorted=parts.map(p=>p.weight*(scale[p.axis]??1)).sort((x,y)=>x-y);
+    const at=weights=>performanceFraction*sumBy(weights.map((w,j)=>w*Math.max(0,Math.min(100,raw*weights.length-100*j))),x=>x);
+    return [at(sorted),at(sorted.slice().reverse())];
+  }
+
+  // Return the minimum supported score, never an imputation. In a single
+  // axis the equal split minimizes the symmetric convex layer integral
+  // (a weighted sum of descending order statistics). Hence keep that mean
+  // as ONE block. A cross-axis sum has one interruption slot and k equal
+  // resistance slots. At fixed interruption x, pooling those k is sharp.
+  // Between changes of order each axis is affine in x and the core minimum
+  // is concave. The lowest TOTAL is therefore at a boundary or an order tie.
+  function projectPerformance(inputs, means, scale={}, complete=false, extraSlots={}) {
+    const count=a=>boardScenarios[a].length+(extraSlots[a]||0);
+    const weighted=Object.fromEntries(boardScoreAxes.map(a=>[a,axisShares[a]*(scale[a]??1)]));
+    const normalization=sumBy(boardScoreAxes,a=>weighted[a]);
+    const reserve=.2*Math.min(...coreAxes.map(a=>weighted[a]));
+    const base=Object.fromEntries(boardScoreAxes.map(a=>[a,[]]));
+    let cross=null;
+    for (const input of inputs) {
+      const group=input.combinedBehaviors && means.find(g=>g.id===input.scenarioId);
+      if (input.jointFloor) {
+        if (cross || group.parts[0].axis!=="interrupt" || !group.parts.slice(1).every(p=>p.axis==="continuation"))
+          throw Error("Unreviewed cross-ability aggregate");
+        cross={input,k:group.parts.length-1,total:group.parts.length*input.raw};
+      } else {
+        base[input.axis].push({input,width:input.weight/axisShares[input.axis]*boardScenarios[input.axis].length/count(input.axis),value:input.score});
+      }
+    }
+    if (complete) for (const a of boardScoreAxes) {
+      const reserved=cross ? (a==="interrupt"?1:a==="continuation"?cross.k:0)/count(a) : 0;
+      const missing=1-reserved-sumBy(base[a],b=>b.width);
+      if (missing>1e-10) base[a].push({width:missing,value:100});
+    }
+    let candidates=[null];
+    if (cross) {
+      const {k,total}=cross, lo=Math.max(0,total-100*k),hi=Math.min(100,total);
+      candidates=[...new Set([lo,hi,...base.interrupt.map(b=>b.value),...base.continuation.map(b=>total-k*b.value)])]
+        .filter(x=>x>=lo&&x<=hi);
+    }
+    let best;
+    // A minimizing split for the total need not minimize either ability.
+    // Use the marginal lower bound for each column and the radar.
+    const lower = Object.fromEntries(boardScoreAxes.map(a=>[a,Infinity]));
+    for (const x of candidates) {
+      const axes={};
+      for (const a of boardScoreAxes) {
+        const blocks=base[a].map(b=>({...b}));
+        if (cross && (a==="interrupt"||a==="continuation")) {
+          const n=a==="interrupt"?1:cross.k;
+          blocks.push({input:cross.input,width:n/count(a),
+            value:a==="interrupt"?x:Math.max(0,Math.min(100,(cross.total-x)/n))});
+        }
+        axes[a]=qualityLayers(blocks);
+        lower[a]=Math.min(lower[a],axes[a].quality);
+      }
+      const weakest=Math.min(...coreAxes.map(a=>axes[a].quality));
+      let points=0, balanceCost=0;
+      for (const a of boardScoreAxes) {
+        const entry=axes[a], q=entry.quality;
+        const drag=coreAxes.includes(a)?reserve*Math.max(0,q-weakest):0;
+        entry.deduction=performanceFraction*drag/normalization;
+        entry.points=performanceFraction*(weighted[a]*q-drag)/normalization;
+        balanceCost+=entry.deduction;
+        for(const b of entry.blocks) b.points=q>0?entry.points*b.strength/q:0;
+        points+=entry.points;
+      }
+      if (!best || points<best.points) best={points,axes,weakest,balanceCost};
+    }
+    return {...best,lower};
+  }
+
+  // Keep raw coverage separate from the score ledger. For a pooled result
+  // only the joint contribution is a bound. Axis shares are bookkeeping,
+  // not independent rates and never available to transfer training.
+  function settlePerformance(abilities,inputs,means) {
+    const projection=projectPerformance(inputs,means);
+    for (const i of inputs) i.performancePoints=i.contribution=0;
+    for (const a of boardScoreAxes) {
+      const ability=abilities[a], part=projection.axes[a];
+      ability.coveredWeight=part.coverage;
+      ability.strength=part.quality;
+      ability.guaranteed=projection.lower[a];
+      ability.balanceCost=part.deduction;
+      for (const b of part.blocks) {
+        const i=b.input;
+        i.performancePoints+=b.points;
+        i.contribution=i.performancePoints;
+        if (i.jointFloor) {
+          const split=ability.inputs.find(v=>v.scenarioId===i.scenarioId);
+          split.performancePoints=split.contribution=b.points;
+        }
+      }
+    }
+    for (const g of means) {
+      const input=inputs.find(i=>i.scenarioId===g.id);
+      if(input) g.awarded=input.performancePoints;
+    }
+    return projection;
+  }
+
+  // A single reported mean can occupy otherwise empty one-condition
   // behaviors. Direct splits always win, even a zero. An unresolved split or
   // overlapping claim blocks fallback. A prediction cannot displace a mean.
   function reportedMeans(model) {
@@ -911,12 +1142,12 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         const observed = routes.some(({metricId, family}) =>
           model.evidence[capabilityFor.get(metricId)].some(e =>
             e.metricId === metricId && runs.get(e.runId).family === family));
-        return {id, axis, observed, weight:1 / (boardScoreAxes.length * boardScenarios[axis].length)};
+        return {id, axis, observed, weight:behaviorShare(axis)};
       });
-      if (parts.length !== 2 || !parts.every(Boolean) || parts[0].id === parts[1].id) continue;
+      if (!parts.every(Boolean) || new Set(parts.map(p=>p.id)).size!==parts.length) continue;
       const [a,b] = parts;
       const limits = jointLimits(raw,parts);
-      const status = a.observed || b.observed ? "occupied" :
+      const status = parts.some(p=>p.observed) ? "occupied" :
         a.axis === b.axis && a.weight === b.weight ? "combined" :
         policy.allowFloor && !audit.disableFloor ? "floor" : "bounds";
       claims.push({...policy, raw, parts, limits, status});
@@ -935,15 +1166,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const means = reportedMeans(model);
     const combined = means.filter(c => c.status === "combined" || c.status === "floor");
     // The ledger contains one input per report cell. A cross-ability floor
-    // is allocated by budget only for display and reconciliation. Neither
+    // is allocated at the joint minimum for reconciliation only. Neither
     // behavior receives a guessed observation or a transferable value.
     const groups = combined.map(group => {
       const {id, raw, family, metricId, runId, behaviors} = group;
       const weight = group.parts.reduce((total, p) => total+p.weight, 0);
       const jointFloor = group.status === "floor";
-      const points = jointFloor ? group.limits[0] : weight * performanceFraction * raw;
+      const points = 0; // Assigned only after all supported inputs are available.
       const input = {axis:group.parts[0].axis, family, runId, metricId, raw,
-        score:jointFloor ? points / (weight * performanceFraction) : raw,
+        score:raw,
         sourceRunId:runId, sourceMetricId:metricId, kind:"observed", estimateId:null, scope:1,
         scenarioId:id, combinedBehaviors:behaviors, trials:group.trials, jointFloor,
         scenarioWeight:weight, weight, performancePoints:points, contribution:points, coveragePoints:0,
@@ -956,7 +1187,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         const group = combined.find(c => c.behaviors.includes(id));
         if (group) return {id, label, score:null, inputs:[], testCount:1, combinedId:group.id,
           routeOrders:protocols.map(protocol => protocol.routes || [])};
-        const scenarioWeight = 1 / (boardScoreAxes.length * definitions.length);
+        const scenarioWeight = behaviorShare(axis);
         const readings = protocols.map((protocol, conditionIndex) => {
           const reading = conditionInput(model, axis, protocol, includeEstimates, inputs, repeatPolicy);
           if (reading) reading.conditionIndex = conditionIndex;
@@ -1056,13 +1287,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       endorsementCache.set(key, directEndorsements(model, directInputs));
     }
     const evidence = endorsementCache.get(key);
+    const projection=settlePerformance(abilities,inputs,means);
     const total = (items, key) => items.reduce((sum, item) => sum + item[key], 0);
     for (const [axis, ability] of Object.entries(abilities)) {
       ability.measuredEvidence = evidence.filter(item => item.axis === axis);
       ability.coverageCredit = ability.measuredEvidence.length ? directCreditBudget / boardScoreAxes.length : 0;
       ability.performancePoints = total(ability.inputs, "performancePoints");
       if (ability.inputs.length || ability.measuredEvidence.length)
-        ability.score = (ability.performancePoints + ability.coverageCredit) * boardScoreAxes.length;
+        ability.score = performanceFraction * (ability.guaranteed || 0) + ability.coverageCredit * boardScoreAxes.length;
     }
     const measuredAxisCount = boardScoreAxes.filter(axis => abilities[axis].measuredEvidence.length).length;
     const axisCount = boardScoreAxes.filter(axis => abilities[axis].score !== null).length;
@@ -1084,12 +1316,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const coverageCredit = directCreditBudget * measuredAxisCount / boardScoreAxes.length;
     const score = axisCount && !configurationConflict ? measuredPerformance + estimatedPerformance + coverageCredit : null;
     const tier = score === null ? "unscored" : "composite";
-    // Hold scored inputs fixed. Outstanding performance slots and each still
-    // unendorsed ability can earn their remaining points independently.
+    const covered=measuredWeight+estimatedWeight;
+    const rawQuality=covered && !inputs.some(i=>i.jointFloor)
+      ? sumBy(inputs,i=>i.weight*i.score)/covered : null;
     const fullCoverageRange = score === null ? null : [score, Math.min(100,
-      score + performanceBudget * unknownWeight + directCreditBudget - coverageCredit)];
+      projectPerformance(inputs,means,{},true).points+directCreditBudget)];
     return {id, model, config:model.boardConfig || null, abilities, inputs, means, axisCount, sourceFamilies, configurationConflict,
       estimatedCount:estimated.length, observedCount:observed.length, tier, score, fullCoverageRange, rank:null,
+      balanceCost:projection.balanceCost, weakestCore:projection.weakest, rawQuality,
       measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, measuredAxisCount, coverageCredit};
   }
 
@@ -1133,9 +1367,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   }
 
   const boards = new Map();
-  function atlasBoard(basis = "mixed", repeatPolicy = "latest") {
+  function atlasBoard(basis = "mixed", repeatPolicy = defaultRepeats) {
     const mode = basis === "measured" ? "measured" : "mixed";
-    const policy = repeatPolicy === "mean" ? "mean" : "latest";
+    const policy = repeatPolicy === "latest" ? "latest" : defaultRepeats;
     const key = mode + "/" + policy;
     if (!boards.has(key)) {
       const rows = boardModels.map(model => boardRow(model, mode === "mixed", policy));
@@ -1148,13 +1382,14 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return boards.get(key).slice();
   }
 
-  // Keep eligibility and every other contribution fixed to isolate the
+  // Keep eligibility and every other input fixed to isolate the
   // effect of admitting alternate native overlap protocols.
-  function atlasOverlapSensitivity(basis = "mixed", repeatPolicy = "latest") {
+  function atlasOverlapSensitivity(basis = "mixed", repeatPolicy = defaultRepeats) {
     const rows = atlasBoard(basis, repeatPolicy).map(row => {
       const excludedInputs = row.inputs.filter(input => input.combinedBehaviors ||
         input.routeStatus === "alternate" && ["newRequest", "acknowledgment", "sideTalk", "backgroundSpeech"].includes(input.scenarioId));
-      const withheldPoints = excludedInputs.reduce((sum, input) => sum + input.performancePoints, 0);
+      const after=projectPerformance(row.inputs.filter(i=>!excludedInputs.includes(i)),row.means);
+      const withheldPoints = row.measuredPerformance + row.estimatedPerformance - after.points;
       return {id:row.id, score:row.score === null ? null : row.score - withheldPoints,
         rank:null, withheldPoints, excludedInputs};
     });
@@ -1168,7 +1403,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       // Use the board's grouping and full precision, including at rounding ties.
       let measured = 0, estimated = 0;
       for (const input of row.inputs) {
-        const points = input.weight * fraction * input.score;
+        const points = input.performancePoints * fraction / performanceFraction;
         if (input.kind === "estimated") estimated += points;
         else measured += points;
       }
@@ -1246,5 +1481,5 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
 
   return {models, boardModels, baselines, capabilities, scoreAxes, boardScoreAxes, referenceMeasures, measuresFor, referenceRuns, referenceGroups, reports: suites.map(suite => suite.report), ranked,
     atlasBoard, atlasOverlapSensitivity, atlasCreditSensitivity, performanceBudget, directCreditBudget,
-    endorsementAxes, boardScenarios, meanPolicies, jointLimits, atlasRanked: () => atlasResults.slice()};
+    endorsementAxes, boardScenarios, meanPolicies, jointLimits, axisShares, coreAxes, defaultRepeats, projectPerformance, atlasRanked: () => atlasResults.slice()};
 };

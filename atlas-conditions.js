@@ -152,6 +152,12 @@ globalThis.atlasConditions = (() => {
     sageKnowledge: [["sageLlama"],["sageAlpaca"]],
     sageDelegation: [["sageDailyF1","sageDelegatedQual"],["sageTimeF1"]],
     sageVideo: [["sageGround"],["sagePauc"],["sageStream"],["sageAV"],["sageWorld"]],
+    "mini55-four": [["f15Four"]],
+    "google-four": [["f15Four"]],
+    "mini55-fdb3": [["pass"]],
+    "mini55-stream": [["mbStream"],["mbPro"],["mbInteract"]],
+    "omniliveact": [["olaTask","olaAction","olaTime","olaTool","olaArgs"]],
+    "mini55-clip": [["daily"],["world"]],
     "live12-overlap": [["livePair"], ["liveDistractors"]],
     "live12-video": [["livePauc"], ["liveTemporal"], ["liveCount"], ["liveOmni"], ["liveSpeaker"]],
     aaDynamics: [["aaWait"], ["aaTake"], ["aaInterruption"], ["aaKeep"]],
@@ -203,7 +209,8 @@ globalThis.atlasConditions = (() => {
     runtime:["inference runtime","推理框架"],runtimeVersion:["runtime version","运行时版本"],
     backend:["reasoning backend","推理后端"],endpoint:["service endpoint","服务端点"],
     hardware:["hardware","硬件"],workload:["workload","工作负载"],
-    execution:["execution settings","运行设置"],performanceEndpoint:["timing boundary","计时端点"]
+    execution:["execution settings","运行设置"],performanceEndpoint:["timing boundary","计时端点"],
+    thinking:["reasoning effort","思考档位"],vad:["voice activity detection","语音活动检测"]
   };
   // A metric override inherits the documented row settings. Only separately
   // sourced records may change them (e.g. a distinct tool-use backend).
@@ -246,6 +253,18 @@ globalThis.atlasConditions = (() => {
     };
     for (const key of Object.keys(configFields)) config[key] = tested[key] || null;
     return config;
+  }
+  // A dated correction can only replace the same evaluation setting. Keep
+  // the condition checks identical in the leaderboard and in transfer fitting.
+  function compatibleSnapshots(runs,modelId,metricId) {
+    const settings=runs.map(run=>{
+      const row=findRow(run,modelId);
+      return {...configFor(run,modelId,metricId),cohort:row?.cohort,
+        languages:(row?.languages||run.languages)?.slice().sort().join("/"),
+        modalities:(row?.inputModalities||run.inputModalities)?.slice().sort().join("/")};
+    });
+    return [...Object.keys(configFields),"languages","modalities","cohort"].every(key=>
+      new Set(settings.map(s=>s[key]).filter(Boolean)).size<=1);
   }
   function precision(run,modelId,zh=false,metricId) {
     const cfg = configFor(run,modelId,metricId);
@@ -556,6 +575,6 @@ globalThis.atlasConditions = (() => {
     if (isTimeMetric(ma)) return say("insufficient","The reports share a metric name. A common clock, deployment path, workload and hardware or validated endpoint-specific calibration have not been established.","两份报告使用同名指标。共同的时钟、部署路径、工作负载、硬件或针对该端点验证过的标定关系尚未核实。");
     return say("conditional","The protocol and measure agree across reports. Verify the tested samples, effective denominators, judge and system setup before comparing values.","两份报告的协议与指标相同。比较时还需核实测试样本、实际分母、裁判与受测系统设置。");
   }
-  return {describe,compare,compareAcross,reportStanding,conditionSources,timingGroup,isTimeMetric,configFor,precision,linkPerformance,pairAbilityLatency,actLanguages,
+  return {describe,compare,compareAcross,reportStanding,conditionSources,timingGroup,isTimeMetric,configFor,compatibleSnapshots,precision,linkPerformance,pairAbilityLatency,actLanguages,
     displayUnit,displayValue,formatSeconds};
 })();

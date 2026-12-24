@@ -14,7 +14,37 @@ globalThis.atlasTransferProtocol = function atlasTransferProtocol(data) {
     return data.studyAliases?.[key] || key;
   }
   const lineage = id => data.transferLineages?.[id] || data.models[id]?.provider || null;
+  // Keep historical rows in the public tables. A correction cannot be
+  // another calibration point or external replication of the same cell.
+  // A changed study must still clear the separate deployment and holdout audits.
+  const inactive=new Set();
+  const keyOf=(run,model,metric)=>JSON.stringify([run,model,metric]);
+  for(const panel of data.repeatPanels || []){
+    const grouped=new Map();
+    for(const r of panel.reports){
+      if(!r.officialSeries && !r.revisionSource)continue;
+      if(!grouped.has(r.officialSeries))grouped.set(r.officialSeries,[]);
+      grouped.get(r.officialSeries).push(r);
+    }
+    for(const [series,editions] of grouped) for(const model of panel.models) for(const metric of panel.metrics){
+      const revisions=editions.map(e=>({...e,item:rawCell(e.runId,model,metric)}))
+        .filter(e=>e.item && !e.item.copy && !panel.excludedRunIds?.includes(e.runId))
+        .sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.runId.localeCompare(b.runId));
+      const verified=typeof series==="string" && series.trim() &&
+        globalThis.atlasConditions?.compatibleSnapshots?.(revisions.map(e=>runs.get(e.runId)),model,metric) &&
+        revisions.every((e,j)=>e.reportId && e.reportId===revisions[0].reportId &&
+        runs.get(e.runId).family===panel.family && data.sources[e.sourceId || e.item.citation]?.url &&
+        /^\d{4}-\d{2}-\d{2}$/.test(e.date||"") && e.date<=data.asOf && Number.isFinite(Date.parse(e.date)) &&
+        new Date(e.date).toISOString().slice(0,10)===e.date && data.sources[e.revisionSource]?.url &&
+        (!j || e.date!==revisions[j-1].date || e.item.value===revisions[j-1].item.value));
+      for(const e of revisions.slice(verified?1:0))inactive.add(keyOf(e.runId,model,metric));
+    }
+  }
   function cell(runId, model, metric) {
+    if(inactive.size && inactive.has(keyOf(runId,model,metric)))return null;
+    return rawCell(runId,model,metric);
+  }
+  function rawCell(runId, model, metric) {
     const run = runs.get(runId);
     if (!run) return null;
     const rows = run.rows.filter(row => row.model === model);
@@ -226,7 +256,7 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
     const first = registry.configFor(sourceRun, modelId, spec.source.metricId);
     const second = registry.configFor(targetRun, modelId, spec.target.metricId);
     if (!first || !second) return false;
-    const keys = ["revision","backend","endpoint","precision","weightFormat","quantization","quantizationScope",
+    const keys = ["revision","backend","endpoint","precision","weightFormat","quantization","quantizationScope","thinking","vad",
       ...(spec.configurationKeys || [])];
     // A missing field cannot establish a cross-report deployment match.
     // The historical one-anchor sensitivity is explicitly unranked.
@@ -248,7 +278,7 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
   function resolveEndpoint(endpoint) {
     // A published group value is neither an individual label nor an anchor.
     const meta = data.metrics?.[endpoint.metricId];
-    if (meta?.aggregate || meta?.directOnly) return null;
+    if (meta?.aggregate || meta?.directOnly || ["stopBA","startBA"].includes(endpoint.metricId)) return null;
     const ids = endpoint.runIds || [endpoint.runId];
     const tables = ids.map(id => runs.get(id));
     if (!tables.length || new Set(ids).size !== ids.length ||

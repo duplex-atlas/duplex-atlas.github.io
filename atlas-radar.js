@@ -141,8 +141,8 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
       "筛选前的 "+total+" 个系列各取一个综合榜代表。每轴仅用该能力有表现输入的代表求算术均值，包含实测零分。各轴参照数可能不同。")));
     more.append(el("p","",t("Points include any evidence credit. A missing or credit-only axis stays open and does not enter the mean. A hollow marker includes an estimate. Select a table value to check its sources.",
       "原始能力分包含该项实测背书分。缺测和仅背书只在表里标记，图上留空，也不进入均值。空心标记含推算。点表中数值可查证据。")));
-    more.append(el("p","",t("Relative = 50 + 20 × (points − mean) / population standard deviation. At least four series and a positive spread are required. Only the drawing is bounded to 0–100. The table keeps the values. The ranking always uses the original seven abilities. Latency has zero weight.",
-      "相对值 = 50 + 20 ×（原始分 − 均值）÷ 总体标准差。至少 4 个参照系列且标准差大于零才折算。图上仅绘制 0–100 范围，表格保留实际值。综合排名始终按七项原始分计算，延迟权重为零。")));
+    more.append(el("p","",t("Relative = 50 + 20 × (points − mean) / population standard deviation. At least four series and a positive spread are required. Only the drawing is bounded to 0–100. The table keeps the values. Relative scaling affects only the chart. A cross-ability mean supplies a separate lower bound on each axis. Latency has zero weight.",
+      "相对值 = 50 + 20 ×（原始分 − 均值）÷ 总体标准差。至少 4 个参照系列且标准差大于零才折算。图上仅绘制 0–100 范围，表格保留实际值。相对刻度只影响雷达图。跨能力均值在各轴分别显示单项下限。延迟权重为零。")));
     const refList=el("dl","radar-reference");
     for(const key of ranking.boardScoreAxes){
       const v=stats[key];
@@ -209,11 +209,11 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
             const x=(kind==="estimate"?"≈":"")+fmt(value);
             const b=inspect(r.model,"atlas-ability",key,x);
             const joint=a.inputs.some(i=>i.jointFloor);
-            b.title=dimensions[key]+" · "+(joint?t("Joint floor allocation","合计下限分摊"):status[kind])+" · "+fmt(a.score)+" / 100";
+            b.title=dimensions[key]+" · "+(joint?t("Individual lower bound","单项下限"):status[kind])+" · "+fmt(a.score)+" / 100";
             b.setAttribute("aria-label",x+" · "+names[j]+" · "+displayName(r.model)+" · "+b.title);
             td.append(b);
             if(useRelative)td.append(el("small","",fmt(a.score)+t(" pts"," 分")));
-            if(joint)td.append(el("small","",t("Floor share","下限分摊")));
+            if(joint)td.append(el("small","",t("Lower bound","单项下限")));
             else if(kind==="estimate")td.append(el("small","",status.estimate));
           }
         });

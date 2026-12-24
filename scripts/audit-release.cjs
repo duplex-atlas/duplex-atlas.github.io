@@ -75,7 +75,7 @@ const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
 const round=x=>Number.isFinite(x)?Number(x.toFixed(4)):null;
 const gains=approvals.find(s=>s.id==="transferCandorFromSynthetic").studyAdditions;
 const board=groups.slice().sort((a,b)=>a.rank-b.rank || a.id.localeCompare(b.id)).map(g=>({release:g.id,rank:g.rank,score:round(g.leader.score),record:g.leader.id,members:g.members.length}));
-const directRows=ranking.atlasBoard("measured","latest");
+const directRows=ranking.atlasBoard("measured");
 const directGroups=new Map(groupAtlasVariants(directRows,directRows).map(g=>[g.id,g]));
 const configurationSensitivity=groups.map(g=>{
   const measured=directGroups.get(g.id);
@@ -100,7 +100,28 @@ const forecasts=transfers.rows.filter(r=>r.transfer.rankEligible && r.transfer.m
     targetMetric:spec.target.metricId,targetFamilies:[...new Set(data.runs.filter(run=>targetRuns.has(run.id)).map(run=>run.family))],
     value:r.value,trainingMean:mean(diag.anchors.map(a=>a.target)),sourceUrl:data.sources[data.runs.find(run=>run.id===sourceRun).citation].url};
 });
-const result={revision:data.revision,date:data.changes.find(c=>c.id===data.revision).date,
+// Freeze the method and the default ledger as well as the release order.
+const scoring={
+  adopted:"2026.12.24.1",basis:"mixed",repeatPolicy:ranking.defaultRepeats,
+  supersession:"verified official correction per metric and matched setting",
+  nominalShares:ranking.axisShares,performance:ranking.performanceBudget,credit:ranking.directCreditBudget,
+  core:ranking.coreAxes,reservePerCore:.04,coverage:"integral of 2c/(1+c) over 0..100",
+  paired:["multi/startBA","multi/stopBA"],pairedRule:"harmonic mean within each row",
+  constraints:"lower bound on total, independent lower bounds on columns",
+  counts:Object.fromEntries(ranking.boardScoreAxes.map(k=>[k,ranking.boardScenarios[k].length]))
+};
+const scoreDetails=groups.map(({id,leader:r})=>({
+  release:id,record:r.id,nominalCoverage:round(1-r.unknownWeight),
+  inputMean:round(r.rawQuality),coreDeduction:round(r.balanceCost),
+  measured:round(r.measuredPerformance),estimated:round(r.estimatedPerformance),credit:round(r.coverageCredit),
+  abilities:Object.fromEntries(ranking.boardScoreAxes.map(k=>{
+    const a=r.abilities[k];
+    return [k,{display:round(a.score),lowerBound:a.inputs.some(i=>i.jointFloor),
+      performance:round(a.performancePoints),credit:round(a.coverageCredit+a.versionCredit)}];
+  })),
+  constraints:r.means.map(c=>({run:c.runId,metric:c.metricId,status:c.status,points:round(c.awarded)}))
+}));
+const result={revision:data.revision,scoring,scoreDetails,date:data.changes.find(c=>c.id===data.revision).date,
   knownRuns:data.runs.map(r=>r.id).sort(),forecasts,candidateReviews,approvals,protocol:"study-addition-v2",externalAudit,manifest:inventory.manifest,data:{registeredModels:Object.keys(data.models).length,
   protocols:data.runs.length,sourceTables:data.publishedTables.length,groups:groups.length,counts},board,configurationSensitivity,
   calibration:{anchors:original,leaveOneOut:report.fixedCalibration,external:report.external,externalKyutai:report.externalKyutai},

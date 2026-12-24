@@ -23,7 +23,7 @@ if(require.main===module){
   const parent=process.argv[2] || "HEAD";
   assert.ok(parent==="HEAD" || parent==="HEAD^" || /^[a-f0-9]{7,40}$/.test(parent));
   const prior=git(["ls-tree","--name-only","-r",parent,"--",folder+"/","reviews/"]).trim().split("\n")
-    .filter(file=>file.startsWith(folder+"/") || /^reviews\/\d{4}\.\d\d\.\d\d\.\d+-(?:rank-changes|rule-replay|views)\.csv$/.test(file));
+    .filter(file=>file.startsWith(folder+"/") || /^reviews\/\d{4}\.\d\d\.\d\d\.\d+-(?:rank-changes|rule-replay|views|scoring)\.csv$/.test(file));
   for(const file of prior){
     assert.ok(fs.existsSync(path.join(root,file)),file+" was removed");
     const csvOrJson=fs.readFileSync(path.join(root,file),"utf8").replaceAll("\r\n","\n");

@@ -6,6 +6,10 @@
   // [reporting team (or host when the operator is unspecified), run IDs, model IDs by role]
   // No default role for new runs, rows or releases. Check ordered source IDs in the release audit.
   const reports = [
+    ["OpenBMB", "mini55-four mini55-stream omniliveact", {provider:"mini55",external:"q38 avSeed10 gem4"}],
+    ["OpenBMB", "mini55-fdb3", {provider:"mini55",external:"q38 avSeed10 gem4 gptlive"}],
+    ["OpenBMB", "mini55-clip", {provider:"mini55"}],
+    ["Google DeepMind", "google-four", {provider:"gemDuplex1",external:"gptlive"}],
     ["Project Alicization", "f10-alice f15-alice f2-alice f3-alice", {provider:"aliceLive"}],
     ["Project Alicization", "alice-thinking-bba", {provider:"aliceLive", external:"sophon29v2 higgs15 sageInteraction"}],
     ["Project Alicization", "alice-voice-paper", {provider:"aliceLive"}],

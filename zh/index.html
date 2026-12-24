@@ -11,27 +11,27 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../leaderboard.css?ui=202612211">
-  <link rel="stylesheet" href="../release.css?ui=202612211">
-  <script src="../atlas-data.js?ui=202612211" defer></script>
-  <script src="../atlas-zh.js?ui=202612211" defer></script>
-  <script src="../atlas-conditions.js?ui=202612211" defer></script>
-  <script src="../atlas-ranking.js?ui=202612211" defer></script>
+  <link rel="stylesheet" href="../leaderboard.css?ui=202612241">
+  <link rel="stylesheet" href="../release.css?ui=202612241">
+  <script src="../atlas-data.js?ui=202612241" defer></script>
+  <script src="../atlas-zh.js?ui=202612241" defer></script>
+  <script src="../atlas-conditions.js?ui=202612241" defer></script>
+  <script src="../atlas-ranking.js?ui=202612241" defer></script>
   <script src="../atlas-estimates.js" defer></script>
-  <script src="../atlas-transfer.js" defer></script>
+  <script src="../atlas-transfer.js?ui=202612241" defer></script>
   <script src="../atlas-extensions.js" defer></script>
   <script src="../atlas-calibration.js" defer></script>
-  <script src="../atlas-insights.js?ui=202612211" defer></script>
-  <script src="../atlas-provenance.js?ui=202612211" defer></script>
-  <script src="../atlas-evidence-view.js?ui=202612211" defer></script>
-  <script src="../atlas.js?ui=202612211" defer></script>
-  <script src="../atlas-families.js?ui=202612211" defer></script>
-  <script src="../atlas-radar.js?ui=202612211" defer></script>
-  <script src="../atlas-compare.js?ui=202612211" defer></script>
-  <script src="../atlas-source-audit.js?ui=202612211" defer></script>
-  <script src="../atlas-entry.js?ui=202612211" defer></script>
-  <script src="../atlas-community.js?ui=202612211" defer></script>
-  <script src="../leaderboard.js?ui=202612211" defer></script>
+  <script src="../atlas-insights.js?ui=202612241" defer></script>
+  <script src="../atlas-provenance.js?ui=202612241" defer></script>
+  <script src="../atlas-evidence-view.js?ui=202612241" defer></script>
+  <script src="../atlas.js?ui=202612241" defer></script>
+  <script src="../atlas-families.js?ui=202612241" defer></script>
+  <script src="../atlas-radar.js?ui=202612241" defer></script>
+  <script src="../atlas-compare.js?ui=202612241" defer></script>
+  <script src="../atlas-source-audit.js?ui=202612241" defer></script>
+  <script src="../atlas-entry.js?ui=202612241" defer></script>
+  <script src="../atlas-community.js?ui=202612241" defer></script>
+  <script src="../leaderboard.js?ui=202612241" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -136,67 +136,73 @@
     <div class="score-overview"><div class="score-rules">
     <p>主榜按每个发布系列中符合条件的配置选代表行。专用后端、参数扫描和版本未辨明的结果可在研究记录中查阅。 <a href="#records">研究记录</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/research/protocol.md">验证协议与实证结果</a></p>
     <h2>Atlas 综合分怎么算？</h2>
-    <p>Atlas 综合分衡量七项等权能力，包括多模态与情感能力。交互延迟另列为秒数，并注明测试条件。</p>
+    <p><strong>实时交互占表现分的 60%。</strong>真实打断、抗误打断、话轮时机各占 20%。对话质量占 15%，任务执行、主动交互与控制各占 10%，多模态与情感占 5%。延迟单列为秒数，不计分。</p>
     <p><strong>5 分看实测背书。</strong>每项能力最多获得一次 5/7 分，实测为零也算参与。“其他配置”表示同一版本的另一条已核实记录有实测，只共享背书。表现分、延迟、能力分和筛选仍按当前配置计算。不同尺寸、版本、研究设置和身份不明的端点均不共享背书。</p>
-    <p><strong>95 分看具体表现。</strong>七项能力各有 95/7 分（约 13.57 分），该能力下的行为均分这些表现分。每个行为用其分值乘以成功率，或乘以换算为越高越好的成绩占满分的比例。直接实测和通过审核的推算都可贡献表现分。尚无证据的行为保留预算，当前得零分。行为划分和 95/5 配比由本站设定。</p>
+    <p><strong>95 分看表现。</strong>从三项核心能力各取出 4% 给其中最弱的一项，即三项各占 16%，另有 12% 由最低项决定。核心能力缺测时这 12% 暂不得分。分数明细会列出相对于原先各占 20% 的扣分。</p>
+    <details class="index-input-list" id="coverage-method"><summary>覆盖率和弱项怎样影响总分？</summary>
+    <p>同一能力内，各行为平分覆盖权重。一个行为有多个条件时再均分，部分测试按已知样本比例缩小权重。先把结果转成越高越好的百分制。已有结果的加权均值另列，未知项没有实测值。</p>
+    <p>从 0 到 100 分逐层看，若该能力中达到某一分数线的权重占比为 <em>c</em>，这一层就计 <strong>h(c) = 2c / (1 + c)</strong>。逐层累加得到能力表现 <em>D</em>。例如三个等权行为中，一项、两项、三项达标分别得到该层的 50%、80%、100%。弱项也能得到它达标的部分，其他输入固定时删掉弱项不会涨分。</p>
+    <p>能力列显示 0.95 × D 加该配置的 5 分实测背书。综合分用上面的表现权重，再按符合条件的版本背书加分。缺项不贡献表现分。只公布合并结果时另算保守下限。<a href="#resistance-example">看三项实测例子</a> · <a href="#repeat-method">哪些复测可以纳入？</a></p></details>
     </div><div id="score-example"></div></div>
     <details class="index-input-list" open><summary>七项计分能力、23 个行为及交互延迟</summary><dl>
-      <dt>真实打断处理 · 2 个行为</dt><dd>分别衡量模型能否回答打断时提出的新请求，以及能否在多人对话中分辨真实打断与听者附和。多人测试同时看该让出时让出、该继续时继续两种结果。</dd>
-      <dt>抗误打断 · 3 个行为</dt><dd>听者简短附和、用户转头与旁人说话、出现背景人声时，分别测模型能否继续原来的回答。每种行为占 95/21 分（约 4.52 分）。FDB v1.5 分开报告这三种情况，InteractionBench 也报告听者附和时的结果。</dd>
-      <dt>话轮时机 · 5 个情境</dt><dd>InteractionBench 分别测在规定窗口内开口、等过插入的停顿后再回答。FDB v1.0 分别测 Candor 自然话轮结束后能否接话、含句中停顿的片段是否被判为抢话。后一项用 100 减去抢话率。MultiPartyTurnBench 用 START 平衡准确率测能否区分多人对话中的话轮交接与句中停顿，组成它的原始比率可在原表查看。Qwen 报告未披露停顿评分器的具体阈值。Raon 的评分器另列。</dd>
-      <dt>对话质量 · 3 个行为</dt><dd>根据上下文回答追问（InteractionBench）、用语音交付工具结果（FDB v3）、回答语音问题，各占综合分的 95/21 分。语音问答平分为事实题（VoiceBench SD-QA）和推理题（Big Bench Audio），每项最多贡献 95/42 分。</dd>
-      <dt>任务执行 · 4 个行为</dt><dd>FDB 严格工具调用、多工具首次成功、处理变更或撤回请求、语音客服任务各占 95/28 分。客服任务分为原版 τ-Voice 和现代客服任务（优先 τ-Voice 2.0，其次 CK-Task），各占 95/56 分。FDB 单步题覆盖严格工具调用预算的 36/100。</dd>
-      <dt>主动交互与指令控制 · 3 个行为</dt><dd>按要求保持静默、情境需要时主动开口、作为听者适时简短附和。DuplexAct-Bench 分别测量在对话前和对话中收到静默指令的表现。两种条件共享静默行为的权重。固定表现分采用中英双语组，仅英语组的实测可为对应能力提供背书。InteractionBench 测模型作为听者时发出的附和。<a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct-Bench 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a></dd>
-      <dt>多模态与情感能力 · 3 个行为</dt><dd>结合画面和声音回答问题、识别音视频片段中的情绪、通过语音转换表达目标情绪。每项行为各占 95/21 分。<a href="#extension-method">评测协议与计分示例</a></dd>
+      <dt>真实打断处理 · 2 个行为</dt><dd>一项看能否回答新请求，另一项看多人对话中是否该停时停、该继续时继续。对 MultiPartyTurnBench 同场 STOP 的两种正确率取调和平均 2ab/(a + b)，两项均为零时计零。MiniCPM-o 4.5 正确让出率 1.4%，正确保持率 100%，原表平衡准确率 50.7%，该行为计 2.76 分。</dd>
+      <dt>抗误打断 · 3 个行为</dt><dd>分别衡量听者附和、旁人交谈、背景人声下能否继续回答。FDB v1.5 分项公布，InteractionBench 也测听者附和。</dd>
+      <dt>话轮时机 · 5 个情境</dt><dd>InteractionBench 测在规定窗口开口、等过插入的停顿。FDB v1.0 测 Candor 自然话尾接话、句中停顿时等待（100 减抢话率）。MultiPartyTurnBench START 对正确接话、正确等待两项取调和平均。两项必须同场实测，且在舍入误差内能还原原表平衡准确率。</dd>
+      <dt>对话质量 · 3 个行为</dt><dd>根据上下文回答追问（InteractionBench）、用语音交付工具结果（FDB v3）、回答语音问题。语音问答平分为事实题（VoiceBench SD-QA）和推理题（Big Bench Audio）。</dd>
+      <dt>任务执行 · 4 个行为</dt><dd>FDB 严格工具调用、多工具首次成功、变更或撤回请求、语音客服任务。最后一项平分为原版 τ-Voice 和现代客服任务（优先 τ-Voice 2.0，其次 CK-Task）。FDB 单步题覆盖严格工具调用行为的 36/100。</dd>
+      <dt>主动交互与指令控制 · 3 个行为</dt><dd>按要求保持静默、情境需要时主动开口、作为听者适时简短附和。DuplexAct-Bench 分别测量在对话前和对话中收到静默指令的表现。两种条件共享静默行为的权重。表现分采用中英双语组，仅英语组的实测可为对应能力提供背书。InteractionBench 测模型作为听者时发出的附和。<a href="https://arxiv.org/html/2609.39446v1#S2.T2">DuplexAct-Bench 表 2</a> · <a href="https://arxiv.org/html/2611.02430v1#S5.T5">InteractionBench 表 5</a></dd>
+      <dt>多模态与情感能力 · 3 个行为</dt><dd>结合画面和声音回答问题、识别音视频片段中的情绪、通过语音转换表达目标情绪。<a href="#extension-method">评测协议与计分示例</a></dd>
       <dt>交互延迟 · 仅供参考，权重为零</dt><dd>停声、回复起声和工具任务完成耗时都以秒（s）显示，各实验保留自己的计时起止点和时钟。已收录的 FDB 报告使用不同部署路径，目前缺少可跨报告使用的停声时延校准数据。</dd>
     </dl></details>
     <p>本站按评测协议、测项、模型版本和受测能力认定实测。某份报告即使使用不同任务或不同量表，只要其认可测项直接衡量该能力，也能给予能力背书。跨数据集推算可贡献表现分；它依据的原始实测若符合认定规则，也可独立背书该能力。有相容证据的模型进入统一排名，按一位小数同分并列。<a href="?basis=measured#leaderboard">查看仅实测排名</a></p>
     <details id="paired-evidence" class="index-input-list" open><summary>报告只给了均值，哪些可以计分？</summary>
-      <p><strong>权重相同，合计一次。</strong>用户转向旁人说话、背景有人说话时，模型都应继续原来的回答。每项最多可贡献 95/21 分。<a href="?sourceTable=live12-voice#published">OpenAI 公布的 GPT-Live-1.2 均值为 94%</a>，两项合计贡献为 94% × 2 × 95/21 ≈ <strong>8.505 分</strong>。单项成功率仍未知。</p>
+      <p><strong>两个行为合并计一次。</strong><a href="?sourceTable=live12-voice#published">OpenAI 公布的 GPT-Live-1.2 旁谈和背景人声平均值为 94%</a>。同一能力下两个等权条件合并成一组，按确定的总和取保守贡献。该配置这组贡献 <strong>7.144 分</strong>，两项各自的成功率仍未知。</p>
       <p>均值仅适用于报告中的受测配置。任一分项已有直接实测就优先用分项，实测为零也一样。转引不再计分，均值不用于跨榜推算。该报告未披露有效样本数和评分器版本。<a href="?example=gptlive12-release#score-example">查看完整算式</a>。</p>
-      <p><strong>权重不同，取合计下限。</strong>95.5% 的均值意味着两个百分数之和为 191。打断应答的预算为 95/14 分，附和后续讲为 95/21 分。按公布精度，合计最低为 0.95 × (91/14 + 100/21) ≈ <strong>10.699 分</strong>，最高为 10.902 分。最低值只计一次，按预算 3∶2 分摊。91 和 100 只用于求边界，两项真实成功率仍未知，也不参与跨榜推算。</p>
-      <p><strong>GPT-Live-1.2 选哪个配置？</strong><a href="?example=gptlive12-release#score-example">发布表未披露推理档位的配置</a>得 23.489 分，<a href="?example=gptlive12-high#score-example">高推理配置</a>以 23.773 分成为代表行。表现分各算各的。<a href="?sourceTable=live12-video#published">流式视频测试</a>无法与整段音视频问答对齐样本和评分窗口，仅提供多模态背书。</p>
-      <p><strong>已知成功次数时怎样计分？</strong><a href="?sourceTable=alice-overlap#published">ALICE-Live 在旁人交谈和背景人声各 100 条音频中</a>正常续说 167 次，另有 18 次误答、15 次其他失败。两组等大，按 167/200 合计计入 <strong>7.555 分</strong>。不能只扣除误答，也无法拆出各组续说率。<a href="?example=aliceLive-fdb#score-example">复算这条配置</a> · <a href="?sourceTable=fdb-backchannel-count#published">核对附和样本数</a></p>
+      <p><strong>跨能力均值取综合分下限。</strong>均值 95.5% 确定两个百分数之和为 191。在所有可能拆分的两个端点、各项排序发生变化的交点求综合分，取最低值。其中这组分摊 <strong>16.821 分</strong>。能力列各自展示单项下限，两项最低值可能出现在不同拆分下，复算总分请看明细。</p>
+    <p><strong>MiniCPM-o 5.5。</strong><a href="?sourceTable=mini55-duplex#published">OpenBMB 的 FDB v1.5 四项均值为 88.3%</a>，四项百分数合计 353.2，合计贡献 20.591 分。FDB v3 Pass@1 单独衡量工具调用。视听问答来自另一个配置。<a href="?example=mini55-duplex#score-example">复算这条配置</a></p>
+      <p><strong>GPT-Live-1.2 选哪个配置？</strong><a href="?example=gptlive12-release#score-example">发布表未披露推理档位的配置</a>得 28.251 分，<a href="?example=gptlive12-high#score-example">高推理配置</a>以 40.569 分成为代表行。表现分各算各的。<a href="?sourceTable=live12-video#published">流式视频测试</a>无法与整段音视频问答对齐样本和评分窗口，仅提供多模态背书。</p>
+      <p><strong>已知成功次数时怎样计分？</strong><a href="?sourceTable=alice-overlap#published">ALICE-Live 在旁人交谈和背景人声各 100 条音频中</a>正常续说 167 次，另有 18 次误答、15 次其他失败。两组等大，按 167/200 合计计入 <strong>7.312 分</strong>。不能只扣除误答，也无法拆出各组续说率。<a href="?example=aliceLive-fdb#score-example">复算这条配置</a> · <a href="?sourceTable=fdb-backchannel-count#published">核对附和样本数</a></p>
     </details>
     <details id="independent-panels" class="index-input-list"><summary>AA 和 Cekura 的哪些实测能计分？</summary>
       <p>六项直接实测只补对应条件的空缺。先用原有合格实测，再用这六项，最后才考虑推算。按固定顺序取一项，不取最高值，不叠加，不用这些数据推算其他测试。</p>
       <p><a href="?sourceTable=aa-conversation-details#published">Artificial Analysis</a> 分别报告了停顿时等待、说完后接话、打断应答、附和后续讲。各按<a href="https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking">原生子集口径</a>计一个条件。题量和评分器版本未披露，不能据此生成完整 FDB 分。Gemini Live Duplex 1 有争议的打断成绩仍排除。</p>
-      <p><a href="?sourceTable=cekura-ck-task-counts#published">Cekura CK-Task</a> 用 70 名来电者的录音各重放 3 次，只用主任务完成率。<a href="?example=gptlive12-ck-task#score-example">GPT-Live-1.2 中推理配置</a>完成 190/210，公布值为 90.5%，贡献 1.535 分。整通电话合格率、三次全过率及技能评分另列。</p>
+      <p><a href="?sourceTable=cekura-ck-task-counts#published">Cekura CK-Task</a> 用 70 名来电者的录音各重放 3 次，只用主任务完成率。<a href="?example=gptlive12-ck-task#score-example">GPT-Live-1.2 中推理配置</a>完成 190/210，公布值为 90.5%，贡献 1.911 分。整通电话合格率、三次全过率及技能评分另列。</p>
       <p><a href="?sourceTable=cekura-turn-eot-private#published">CK-Turn</a> 只采用安静环境正式入榜端点的完整话轮接话率，要求 36 通电话至少 90% 有效。打断后停声无法证明答对了新请求。各协议的样本和裁判仍有差异。<a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.20.1.md">查看撤除 AA 或 Cekura 后的名次</a>。</p>
     </details>
     <details id="native-evidence" class="index-input-list"><summary>语音问答和端到端任务如何计分？</summary>
-      <p><strong>MiniCPM-o 4.5</strong> 的<a href="?run=amphion-spoken-qa&amp;metric=amphVbSd&amp;a=mini#explore">语音事实题为 51/100</a>，<a href="?run=duplexomni-bba&amp;metric=duplexBba&amp;a=mini#explore">语音推理为 36%</a>。对话质量得 <strong>5 + 0.95 × (51 + 36)/6 = 18.775 分</strong>。上下文追问和工具结果口头交付仍缺测。原版 τ-Voice 的 278 道任务首次成功率为 10.1%，任务执行得 <strong>5 + 0.95 × 10.1/8 ≈ 6.199 分</strong>。</p>
-      <p><strong>MOSS-Live</strong> 口头交付工具结果得 83/100，Big Bench Audio 语音推理为 88.4%，对话质量得 <strong>5 + 0.95 × (83 + 88.4/2)/3 = 45.28 分</strong>。原报告未说明 57.93% 的任务通过率对应哪一版 τ-Voice，任务执行保留实测背书。<a href="?versus=mini,mossLive&amp;vsView=radar#leaderboard">对比两款模型</a></p>
-      <p><strong>复测口径会改变榜首。</strong>计入 <a href="?sourceTable=sage-audio#published">Sage 团队的 FDB 复测</a>后，MiniCPM-o 4.5 按最新可比报告得 35.8 分，领先 Gemini 3.1 Flash Live Preview 约 0.09 分。改为报告等权平均，MiniCPM-o 得 35.3 分，排第 3，Gemini 3.1 以 35.7 分排第 1。<a href="?repeats=mean#leaderboard">查看报告均值榜</a></p>
-      <p>每个条件按固定顺序选一项。同一测试只完成部分已知题量时按比例计入（200/553、500/1,000、100/1,000 或 100/278）。去掉四条未单列题量的语音问答路径，MiniCPM 从第 4 变为第 5，MOSS-Live 从第 8 变为第 11。</p>
+      <p><strong>MiniCPM-o 4.5。</strong><a href="?run=amphion-spoken-qa&amp;metric=amphVbSd&amp;a=mini#explore">SD-QA 得 51/100</a>，<a href="?run=duplexomni-bba&amp;metric=duplexBba&amp;a=mini#explore">Big Bench Audio 得 36%</a>。两者各覆盖对话质量的 1/6。按层计分得到 51 × 2/7 + 36 × (1/2 − 2/7) ≈ 22.29，加背书后对话质量为 <strong>26.17 分</strong>。原版 τ-Voice 的 278 项任务成功率为 10.1%，覆盖任务执行的 1/8，加背书后该栏为 <strong>7.13 分</strong>。</p>
+      <p><strong>MOSS-Live。</strong>工具结果语音交付得 83/100，Big Bench Audio 得 88.4%。对话质量含背书为 <strong>59.03 分</strong>。57.93% 的 τ-Voice 成绩未注明协议版本，任务执行仅获实测背书。<a href="?versus=mini,mossLive&amp;vsView=radar#leaderboard">对照两个模型</a></p>
+      <p><strong>复测选择会影响名次。</strong>在本版数据中，按核验后报告均值，MiniCPM-o 4.5 得 43.9 分、排第 9。切换成<a href="?sourceTable=sage-audio#published">最新可比复测</a>为 44.6 分、排第 8。<a href="?repeats=latest#leaderboard">查看最新复测榜</a></p>
+      <p>每个条件按固定顺序选取合格来源。已知只完成部分题量的测试，覆盖权重按实测比例折算，如 200/553、500/1,000、100/1,000 或 100/278。</p>
       <p><a href="https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking">Artificial Analysis</a> 明确区分原版 τ-Voice 与 2.0。原版 Sierra 提交按航空 50 题、零售 114 题、电信 114 题合计成功次数，再除以 278。两个版本各留一半分值。本次核对发现，Artificial Analysis 页面展示的 29 个代理任务成绩均对应旧版字段。2.0 仅采用明确的 <code>tauVoiceV2.score</code>。该字段缺失时，旧版成绩可证明测过任务，但不能填入 2.0。<a href="?sourceTable=aa-speech#published">并排查看两个版本</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.17.1.md">来源与敏感性复核</a></p>
     </details>
-    <p id="repeat-method"><strong>多份实测如何计分？</strong> 同一受测版本、协议和指标有多份可比实测时，默认采用最近一次公开的独立评测。「按报告取平均」给每份独立评测相同权重。同一批结果的转引只计一次。一份报告内的不同随机种子沿用作者的汇总值。分数详情列出原表、日期和各次读数。FDB 工具通过率与回答质量有唯一配套报告时，仍使用该报告完成配套比较。<a href="?repeats=mean#leaderboard">查看平均值榜</a></p>
+    <p id="repeat-method"><strong>持续更新的榜单是否只取最新版？</strong>同一官方榜单确认修订后，同版本、同配置、同协议的同一指标只取最新值。新值为零也覆盖旧值。增量更新未列出的指标保留原值，明确撤回的除外。FDB v1.0 测话轮、v1.5 测重叠语音、v3 测工具调用，分别保留。</p>
+    <p>不同团队独立复测同一指标，默认每份核验过的原始报告等权。转载、多个随机种子、镜像榜都不重复投票。<a href="?repeats=latest#leaderboard">最新复测视图</a>只取最近日期，同日多份取平均。FDB 工具通过率和语音回答质量有唯一配套报告时保持配套。点开输入可查看来源、日期和差异。</p>
     <p id="config-method"><strong>单项评测如何计入模型排名？</strong> 同一发布系列取符合条件的最高配置分，只占一个名次。展开可查看参排记录，研究专用后端和版本待确认的结果在研究区按来源查阅。GPT-Live-1 和 GPT-Live-1.1 分别排名。比较两代时还可看同题实测，CellCog 的延迟提问中，两代都成功转交 48/60 个问题。Platin 的电话测试中，两代正确复述听写信息分别为 24/60 和 31/60。 <a href="?q=GPT-Live-1#leaderboard">查看各受测配置</a> · <a href="https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/">CellCog 原始结果</a> · <a href="https://platindigital.net/en/blog/gpt-live-1-1/">Platin 原始结果</a></p>
     <details class="index-input-list"><summary>评估语音模型还需要看什么？</summary><p>MultiTalkBench 在较长的多人对话中测模型能否分清谁说了什么。InteractionBench 另有耳语输出及对不同音量的响应测试。这些结果采用专门的裁判量表，或把听和说汇成同一个分数，适合查看原单位和题目构成。主榜目前也不足以评价多语种表现是否一致、音色是否自然、不同噪声强度下是否稳健，以及长时间运行会否退化。<a href="?run=mtalk&amp;metric=mtWho#explore">说话人归因</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">分语言的对话结果</a> · <a href="?run=interaction&amp;metric=whisper#explore">耳语和音量测试</a></p></details>
     <p><strong>百聆 BayLing-Duplex。</strong>作者先测模型能否在两秒内停声，再用 1–5 分评价它对打断者新问题的回答。这两项都为打断处理能力提供背书。HumDial 则单独测量听者附和时的误停率。各表保留原判定窗口与单位。D2 团队还测了 FDB v1.0 自然话轮结束后的接话率，这项百分比直接计入话轮表现分。<a href="?q=BayLing#leaderboard">百聆得分明细</a> · <a href="?run=bayling-instruct&amp;metric=bayQ2Quality#explore">作者实测</a> · <a href="https://arxiv.org/html/2610.35581v4#S5.T2">HumDial 结果</a> · <a href="https://arxiv.org/html/2610.17124v1#S4.T1">D2 结果</a></p>
     <h3>同一行为有两套评测时怎样计分？</h3>
     <p id="amphion-method"><strong>同一行为在不同评分器下怎样计分？</strong>先用参考 FDB 实测。打断应答和听者附和还有 InteractionBench 实测可选。缺项再依次查 Raon、AmphionLive 各自对 FDB 录音的实测。四种重叠行为、CANDOR 自然停顿和真实话尾各只取一次。点开分数可看原始评分口径。<a href="?sourceTable=amphion-fdb15#published">四种重叠语音实测</a> · <a href="?sourceTable=amphion-fdb1#published">话轮实测</a></p>
-    <details id="amphion-audit" class="index-input-list"><summary>AmphionLive 9B 的 22.3 分如何复算？有哪些跨测估计？</summary><p>九项实测共贡献 18.719 分，五项能力背书贡献 25/7 分。打断应答 88%，附和、旁谈、背景人声下分别续讲 92.9%、5%、13%，在自然停顿时等待 60.2%，在真实话尾及时接话 97.5%，严格工具任务首次成功 52%。语音事实题得 57/100，原版 τ-Voice 成功率为 23.4%。</p><p>历史复算使用四个共同模型，得到的参考 FDB 预测为背景人声续讲 33.0%、自然停顿等待 67.75%。两项在留出模型上的误差都高于沿用原数，也缺少现行规则要求的部署配置一致性证明。换到 AV-DuplexBench，仅用 Gander 与 MiniCPM-o 4.5 的合成停顿读数，推得 9B 在只听音频假设下的犹豫抢话率为 60.7%。作者没有进行这种对照，主榜保留九项实测和零项推算。<a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.10.3.md">原数、公式与留出误差</a> · <a href="?sourceTable=amphion-fdb15#published">打断原表</a> · <a href="?sourceTable=amphion-fdb1#published">话轮原表</a></p></details>
+    <details id="amphion-audit" class="index-input-list"><summary>AmphionLive 9B 的 37.4 分如何复算？有哪些跨测估计？</summary><p>九项实测共贡献 33.800 分，五项能力背书贡献 25/7 分。打断应答 88%，附和、旁谈、背景人声下分别续讲 92.9%、5%、13%，在自然停顿时等待 60.2%，在真实话尾及时接话 97.5%，严格工具任务首次成功 52%。语音事实题得 57/100，原版 τ-Voice 成功率为 23.4%。</p><p>历史复算使用四个共同模型，得到的参考 FDB 预测为背景人声续讲 33.0%、自然停顿等待 67.75%。两项在留出模型上的误差都高于沿用原数，也缺少现行规则要求的部署配置一致性证明。换到 AV-DuplexBench，仅用 Gander 与 MiniCPM-o 4.5 的合成停顿读数，推得 9B 在只听音频假设下的犹豫抢话率为 60.7%。作者没有进行这种对照，主榜保留九项实测和零项推算。<a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.10.3.md">原数、公式与留出误差</a> · <a href="?sourceTable=amphion-fdb15#published">打断原表</a> · <a href="?sourceTable=amphion-fdb1#published">话轮原表</a></p></details>
     <p>AmphionLive 9B 在听者附和后有 92.9% 的试次续讲，旁谈时为 5%，背景人声时为 13%。三项分别计分。它在 119 个真实话尾中及时接话 116 次，这项 97.5% 计入真实话尾接话。早期按共同模型换算时，9B 有两项落在当时的校准范围内。两种换算的回测误差均高于直接沿用原读数，也缺少现行规则要求的部署配置一致性证明。主榜计入作者实测。<a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.10.2.md">逐项换算与误差</a> · <a href="?q=AmphionLive#leaderboard">AmphionLive 排名</a></p>
-    <p><strong>Qwen-Audio-3.0-Realtime。</strong>在 FDB 的听者附和、旁人交谈、背景人声三个场景中，续答率分别为 98%、82%、26%。各成功率乘以 95/21 分，分别贡献约 4.43、3.71 和 1.18 分，按未舍入的数值合计得到 <strong>9.32/13.57 分</strong>表现分。这些实测也为该能力取得一次 5/7 分的背书。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
-    <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”的 2.0 部分取得 <strong>(95/56) × 79.6% ≈ 1.350 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
+    <p id="resistance-example"><strong>Qwen Audio 3.0 Realtime。</strong>附和、旁谈、背景人声下的续答率分别是 98%、82%、26%。前 26 分三项都达到，接下来 56 分有两项达到，最后 16 分只有一项达到。因此背书前的能力表现为 <strong>26 + 56 × 0.8 + 16 × 0.5 = 78.8</strong>。最弱的 26% 仍为这项能力增加了 5.2 分。<a href="https://arxiv.org/html/2609.25176v1#S6.T10">Qwen 表 10</a> · <a href="?q=Qwen-Audio#leaderboard">对照 Qwen 版本</a></p>
+    <p><strong>Gemini 4 Live。</strong>Google 报告它在高思考设置下的 Tau Voice v2 成绩为 79.6%，为“端到端语音任务完成”的 2.0 部分取得 <strong>0.95 × 0.10 × 79.6 × 2/9 ≈ 1.680 分表现分</strong>，并为任务执行提供实测背书。Tau 按自身任务目标和成功条件评分。FDB 和 Joi 的工具行为分别计算。<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">Google 原始报告</a> · <a href="https://github.com/sierra-research/tau2-bench/blob/989d3285ae669e49503324bdb9981bf14fccedeb/docs/running-the-benchmark.md">Tau 评测协议</a></p>
     <details id="hallu-interruption" class="index-input-list"><summary>怎样分开读停声、打断后的应答和已播内容回忆？</summary><p>HalluFDB 英语表 2 中，Qwen-Audio-3.1-Realtime-Plus 与 Gemini-3.8-Live 的打断行为正确率同为 87%，平均停声时间分别为 0.96 秒和 0.54 秒。行为规则检查发声与时序，新回答的语义正确性需另外评估。附录 D.10 记录了一次六项只播出第一项、模型却声称全部讲完的情况。回放时可将模型的回忆与打断前实际播放的语音核对。总体回忆错误率仍未知。<a href="?sourceTable=hallufdb-en-behavior#published">十个系统的实测表</a> · <a href="https://arxiv.org/html/2612.08536v1#A4.SS10">查看案例</a></p></details>
   </section>
   <section id="extension-method" class="index-method">
     <h2>多模态与情感能力</h2>
-    <p>这项能力占 Atlas 综合分的七分之一。下列三个行为各有 95/21 分（约 4.52 分）的表现预算。任一认可的公开实测可为整项能力取得一次 5/7 分的直接背书。</p>
+    <p>多模态与情感占表现分的 5%，最多贡献 4.75 分。任一认可的实测可为整项能力取得一次 5/7 分的背书。</p>
     <dl>
       <dt>视觉理解</dt><dd>视听问答优先采用 Daily-Omni 音频＋视频组准确率，缺失时采用 WorldSense 音频＋视频组准确率。两套题的难度可能有差异。流式、仅视频和特定部署的测试各自保留原始结果。<a href="?run=openbmb-clip-qa&amp;metric=daily#explore">OpenBMB 视听问答</a> · <a href="?run=world-av-author&amp;metric=world#explore">WorldSense 音视频组</a></dd>
       <dt>情绪感知</dt><dd>计表现分时采用 StreamingBench Omni-Source 音视频片段的情绪识别准确率。MELD 的语音情绪识别测试可提供实测背书，它的输入模态、情绪标签与评分口径均需单独解读。<a href="?run=streamingbench-er-author&amp;metric=sbEmotionAcc#explore">StreamingBench 情绪识别</a> · <a href="?run=affect-perception&amp;metric=meldEmotion#explore">MELD</a></dd>
       <dt>情绪生成</dt><dd>ESD 情绪语音转换采用 emotion2vec、Qwen3-Omni 和 WavLM 对同一批生成音频判定的情绪匹配率，三项取平均，合计一个行为结果。OpenBMB 的中性参考音 ESD 生成测试可独立提供实测背书。<a href="?run=affect-generation&amp;metric=esdMatchEmotion2vec#explore">ESD 语音转换</a> · <a href="?run=affect-generation-openbmb&amp;metric=esdControl#explore">OpenBMB 语音生成</a></dd>
     </dl>
-    <p>主表将本项能力折算为百分制，每个行为最多贡献 95/3 分，认可的实测背书另占 5 分。缺测行为保留原权重。如果只有其他协议的直接实测，这一栏显示 5 分，计表现分的行为覆盖数为 0。点开能力分可核对原始值、权重和出处。<a href="?column=extensions&amp;direction=desc#leaderboard">按此项能力分排序</a></p>
-    <p><strong>VITA-1.5。</strong>WorldSense 视听问答准确率为 36.9%，StreamingBench 情绪识别率为 42.8%，覆盖两个行为。情绪语音转换尚无计分结果。本项能力得 <strong>5 + (95/3) × (0.369 + 0.428) ≈ 30.24/100 分</strong>，计入 Atlas 综合分约 4.32 分。<a href="?q=VITA-1.5#leaderboard">核对 VITA-1.5 的实测</a></p>
+    <p>三项行为各覆盖 1/3，缺项不贡献表现分。显示 5 分且计分行为为零，代表只有来自其他协议的实测背书。<a href="?column=extensions&amp;direction=desc#leaderboard">按此项排序</a></p>
+    <p><strong>VITA-1.5。</strong>StreamingBench 情绪识别率 42.8%，WorldSense 视听问答准确率 36.9%。语音转换仍缺测。能力表现为 0.5 × 42.8 + 0.3 × 36.9 = 32.47。该栏含背书为 <strong>35.85/100 分</strong>，综合分中贡献 1.542 分表现分及 5/7 分背书。<a href="?q=VITA-1.5#leaderboard">核对实测</a></p>
   </section>
   <section id="transfer-method" class="index-method">
     <h2>怎样估计模型在另一套数据上的得分？</h2>
-    <p>跨榜推算需要多个版本相同的共同模型。分别按模型和模型谱系留出验证时，误差都要低于直接沿用原读数和用训练模型目标均值预测。近邻法还需在候选分数附近通过同样的检验。有同一行为的直接实测时，主榜优先计入实测。<a href="?basis=measured#leaderboard">查看仅实测榜</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.21.1.md">本版逐项审核和名次变化</a></p>
+    <p>跨榜推算需要多个版本相同的共同模型。分别按模型和模型谱系留出验证时，误差都要低于直接沿用原读数和用训练模型目标均值预测。近邻法还需在候选分数附近通过同样的检验。有同一行为的直接实测时，主榜优先计入实测。<a href="?basis=measured#leaderboard">查看仅实测榜</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.24.1.md">本版逐项审核和名次变化</a></p>
     <p><strong>有七个共同模型时。</strong>FDB 用 137 段合成语音和 216 段 Candor 真实对话测试句中停顿，并根据模型在整段音频上的输出转写判定是否抢话。Lychee-FD 在合成语音上报告为 10%。七个参照模型中，合成语音成绩最接近它的三个，换到 Candor 后的抢话率分别高出 10.2、7.2、9.7 个百分点。取中位差，得到 Candor 抢话率估计 <strong>10 + 9.7 = 19.7%</strong>，越低越好。合成语音的列名来自 Diffuplex 表 2。Lychee 原论文写明使用推荐设置，未披露具体评分阈值。<a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">查看七个参照模型</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex 表 2</a></p>
     <details class="index-input-list"><summary>用已知答案检验停顿抢话率，误差有多大？</summary><p>逐个遮住七个参照模型的 Candor 结果，平均绝对误差为 6.61 个百分点。直接沿用合成语音分数的误差为 7.49，使用其他模型 Candor 均分的误差为 25.45。误差最大的一次为 21.6 个百分点。来源分数最高和最低的两个模型在留出后都超出了其他模型覆盖的范围，仍按公式原样预测并计入回测误差。七个参照分属七个模型谱系，因此两种留出方式得到相同结果。</p><p>外部验证按报告分组，并剔除被测模型的同谱系参照。外部验证须涵盖至少两组研究和两个模型谱系。所有预先登记的样本都要能预测，平均误差须低于照搬来源值和使用训练目标均值。候选来源分数必须落在校准集和外部验证集共同覆盖的范围里。 <a href="#reliability">查看本版复核与误差</a></p></details>
     <p><strong>只有一个共同模型时。</strong>GPT-Realtime-1.5 在 Joi-Bench 单工具题上通过率为 100%，在 FDB v3 单步题上为 75%，相差 25 个百分点。Grok Voice 3.0 和 Gemini 3.8 Live 都通过了 60 道 Joi 单工具题中的 58 道。按同样的分差推算，两者在 FDB 单步题上的通过率均为 96.67 − 25 ≈ <strong>72%</strong>。这项单参照估计仅供查看，在主榜的表现分为零。参照在 Joi 上已达满分，也限制了它区分高分模型的能力。<a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">查看这两项估计</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi 表 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB 表 4</a></p>

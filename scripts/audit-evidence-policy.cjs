@@ -95,7 +95,14 @@ for (const [basis,repeat] of tests) {
       if (i===input) {
         assert.equal(i.kind,"observed");
         assert.equal(i.routeStatus,"alternate");
-        near(i.performancePoints,.95*i.weight*i.raw,key);
+        near(i.score,i.raw,key);
+        const ability=r.abilities[i.axis];
+        const width=i.weight/current.axisShares[i.axis];
+        const above=ability.inputs.filter(v=>v.score>i.score).reduce((n,v)=>n+v.weight/current.axisShares[i.axis],0);
+        const same=ability.inputs.filter(v=>v.score===i.score).reduce((n,v)=>n+v.weight/current.axisShares[i.axis],0);
+        const h=c=>2*c/(1+c);
+        const independent=ability.strength?ability.performancePoints/ability.strength*i.raw*(h(above+same)-h(above))*width/same:0;
+        near(i.performancePoints,independent,key);
         if (!i.raw) counts.zero++;
         counts.selected++;
       } else counts.alternate++;

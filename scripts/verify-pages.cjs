@@ -9,8 +9,8 @@ const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-r
   ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
   "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+"-views.csv",
   "reviews/"+DUPLEX_ATLAS.revision+".md",
-  ...(fs.existsSync(path.join(root,"reviews/"+DUPLEX_ATLAS.revision+"-rule-replay.csv")) ?
-    ["reviews/"+DUPLEX_ATLAS.revision+"-rule-replay.csv"] : []),
+  ...["-rule-replay.csv","-scoring.csv"].map(s=>"reviews/"+DUPLEX_ATLAS.revision+s)
+    .filter(f=>fs.existsSync(path.join(root,f))),
   "research/validation-study.md","research/replication-study.md","research/replications.json",
   ...cp.execFileSync("git",["ls-tree","-r","--name-only","HEAD","--","reviews/"],{cwd:root,encoding:"utf8"})
     .split(/\r?\n/).filter(f=>/^reviews\/sources-[\w-]+\.json$/.test(f)),

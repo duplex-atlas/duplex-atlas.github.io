@@ -14,7 +14,7 @@ for (const moduleName of ["data", "conditions", "transfer", "estimates", "extens
 const data = globalThis.DUPLEX_ATLAS;
 const registry = atlasTransferProtocol(data);
 const runs = new Map(data.runs.map(run => [run.id, run]));
-const modes = ["mixed", "measured"].flatMap(basis => ["latest", "mean"].map(repeat => [basis, repeat]));
+const modes = ["mixed", "measured"].flatMap(basis => ["mean", "latest"].map(repeat => [basis, repeat]));
 const sum = xs => xs.reduce((s, v) => s + v, 0);
 const unique = xs => [...new Set(xs)];
 const close = (x,y,tag) => assert.ok(Number.isFinite(x) && Math.abs(x-y) < 1e-8, tag);
@@ -32,7 +32,7 @@ function performanceRoutes(engine) {
         const key = keyOf(endpoint);
         assert.ok(endpoint.family && endpoint.metricId && !routes.has(key), "invalid or duplicate endpoint " + key);
         assert.ok([].concat(engine.endorsementAxes.get(key)).includes(axis), "endpoint missing evidence mapping " + key);
-        const share = 1 / (engine.boardScoreAxes.length * scenarios.length * s.protocols.length);
+        const share = engine.axisShares[axis] / (scenarios.length * s.protocols.length);
         routes.set(key, {axis, behavior:s.id, condition:index, priority, share});
       }
     }
@@ -59,15 +59,18 @@ function summarize(engine, groups) {
     const behaviors = engine.boardScenarios[axis].map((s,index) => {
       const tests = abilities.map(a => a.scenarios[index]);
       assert.ok(tests.every(t => t.id === s.id));
-      const maximum = engine.performanceBudget / (engine.boardScoreAxes.length * engine.boardScenarios[axis].length);
-      const weight = t => t.combinedId ? maximum : sum(t.inputs.map(i => i.weight)) * engine.performanceBudget;
+      const maximum = engine.performanceBudget * engine.axisShares[axis] * 2/(engine.boardScenarios[axis].length+1);
+      // Count complete conditions using nominal coverage. A layer's maximum
+      // marginal points differ from the test's share of the evidence map.
+      const nominal = engine.axisShares[axis] / engine.boardScenarios[axis].length;
+      const weight = t => t.combinedId ? nominal : sum(t.inputs.map(i => i.weight));
       const covered = tests.filter(t => t.inputs.length || t.combinedId);
-      const all = covered.filter(t => Math.abs(weight(t) - maximum) < 1e-8);
+      const all = covered.filter(t => Math.abs(weight(t) - nominal) < 1e-8);
       for (const test of tests) {
-        assert.ok(weight(test) <= maximum + 1e-8, "excess weight " + s.id);
+        assert.ok(weight(test) <= nominal + 1e-8, "excess weight " + s.id);
         assert.equal(test.score === null, !test.inputs.length, "zero versus unknown " + s.id);
       }
-      return {id:s.id, maximum, any:covered.length, complete:all.length,
+      return {id:s.id, nominal, maximumBeforeBalance:maximum, any:covered.length, complete:all.length,
         combinedOnly:tests.filter(t => t.combinedId).length,
         measured:tests.filter(t => t.combinedId || t.inputs.some(i => i.kind === "observed")).length,
         estimated:tests.filter(t => t.inputs.some(i => i.kind === "estimated")).length,
@@ -78,7 +81,7 @@ function summarize(engine, groups) {
     const performance = count(a => a.inputs.length);
     const unknown = count(a => status(a) === "unmeasured");
     const versionOnly = count(a => status(a) === "version-only");
-    const complete = count(a => Math.abs(sum(a.inputs.map(i => i.weight)) * engine.boardScoreAxes.length - 1) < 1e-8);
+    const complete = count(a => Math.abs(sum(a.inputs.map(i => i.weight)) / engine.axisShares[axis] - 1) < 1e-8);
     assert.equal(creditOnly + versionOnly + unknown + performance, groups.length, axis);
     const creditRecords = groups.filter(g => status(g.leader.abilities[axis]) === "credit-only");
     const sources = new Map();
@@ -112,7 +115,7 @@ function checkContracts(engine, rows) {
           const test = row.abilities[axis].scenarios.find(t => t.id === behavior);
           assert.ok(!conditions.has(key) && test?.combinedId === rule.id && test.score === null && !test.inputs.length, key);
           conditions.add(key);
-          budget += 1 / (engine.boardScoreAxes.length * engine.boardScenarios[axis].length);
+          budget += engine.axisShares[axis] / engine.boardScenarios[axis].length;
         }
         close(i.weight, budget, i.scenarioId);
         continue;
@@ -169,8 +172,6 @@ function trialPlan(engine, axis, ids) {
 
 function simulate(engine, rows, axis, plan) {
   const oldCount = engine.boardScenarios[axis].length;
-  const count = oldCount + plan.length;
-  const budget = engine.performanceBudget / engine.boardScoreAxes.length;
   const before = sortedGroups(rows);
   const byId = new Map(before.map(g => [g.id, g]));
   const extra = new Map();
@@ -183,22 +184,25 @@ function simulate(engine, rows, axis, plan) {
       const source = registry.cell(runId, row.model.id, metricId);
       assert.ok(source && !source.copy && source.value === evidence.raw && source.value >= 0 && source.value <= 100, row.id);
       assert.ok(!row.inputs.some(i => i.sourceRunId === runId && i.sourceMetricId === metricId), "already used by a score " + row.id);
-      hits.push({runId, metricId, raw:source.value, points:budget * source.value / (100 * count)});
+      hits.push({runId, metricId, raw:source.value});
     }
-    // A new behavior changes the relative weights of unequal reported pairs.
-    // Re-solve the minimum rather than scaling its old ledger allocation.
-    const multiplier = oldCount / count;
-    const ungrouped = row.inputs.filter(i => !i.jointFloor);
-    let dilution = sum(ungrouped.filter(i => i.axis===axis).map(i => i.performancePoints)) * (1-multiplier);
-    let retained = sum(ungrouped.map(i => i.performancePoints * (i.axis===axis ? multiplier : 1)));
-    for (const claim of row.means.filter(c => c.status==="floor")) {
-      const minimum = engine.jointLimits(claim.raw,claim.parts,{[axis]:multiplier})[0];
-      dilution += claim.limits[0] - minimum;
-      retained += minimum;
-    }
-    const gain = sum(hits.map(h => h.points));
-    const score = row.score - dilution + gain;
-    close(score, row.coverageCredit + retained + gain, "budget " + row.id);
+    // Replay every existing slot at the expanded denominator, then add
+    // observed tests. This also re-solves any cross-ability joint floor.
+    const extraSlots={[axis]:plan.length};
+    const recalc=items=>engine.projectPerformance(items,row.means,{},false,extraSlots).points;
+    const retained=recalc(row.inputs);
+    const dilution=row.measuredPerformance+row.estimatedPerformance-retained;
+    const trialInputs=hits.map(h=>({axis,weight:engine.axisShares[axis]/oldCount,score:h.raw}));
+    const scenario=engine.projectPerformance(row.inputs.concat(trialInputs),row.means,{},false,extraSlots);
+    hits.forEach((hit,j)=>{
+      const item=scenario.axes[axis].blocks.find(b=>b.input===trialInputs[j]);
+      assert.ok(item && Number.isFinite(item.points));
+      hit.ledgerPoints=item.points;
+    });
+    const after=scenario.points;
+    const gain=after-retained;
+    const score=row.coverageCredit+after;
+    close(score, row.score-dilution+gain, "budget " + row.id);
     extra.set(row.id, {hits, dilution, gain});
     return {...row, score};
   });
@@ -213,7 +217,7 @@ function simulate(engine, rows, axis, plan) {
     return {id:group.id, name:group.name, oldRecord:old.id, record:row.id, oldRank:prior.rank, rank:group.rank,
       oldScore:old.score, score:row.score, representativeEffect, dilution, gain, hits,
       wasCovered:!!old.abilities[axis].inputs.length, covered:!!(row.abilities[axis].inputs.length || hits.length),
-      complete:hits.length === plan.length && Math.abs(sum(row.abilities[axis].inputs.map(i => i.weight)) * engine.boardScoreAxes.length - 1) < 1e-8};
+      complete:hits.length === plan.length && Math.abs(sum(row.abilities[axis].inputs.map(i => i.weight)) / engine.axisShares[axis] - 1) < 1e-8};
   });
   const n = predicate => changes.filter(predicate).length;
   return {axis, plan, before:n(c => c.wasCovered), after:n(c => c.covered), complete:n(c => c.complete),

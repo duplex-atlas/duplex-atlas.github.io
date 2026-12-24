@@ -22,7 +22,7 @@ const scores=snapshot.configurationSensitivity.filter(r=>r.measuredScore!==r.mix
 const key=atlasTransferProtocol(d).studyKey;
 const titles=Object.fromEntries(d.runs.map(r=>[key(d.sources[r.citation].url),r.short.split(" · ")[0]]));
 const labels={"arxiv:2604.04847":"FDB v3","arxiv:2608.01119":"JoyAI-Talker · FDB v1.5","arxiv:2611.02430":"InteractionBench"};
-const direct=buildAtlasRanking(d).atlasBoard("measured","latest");
+const direct=buildAtlasRanking(d).atlasBoard("measured","mean");
 const leaders=groupAtlasVariants(direct,direct).filter(g=>g.rank===1).map(g=>g.id);
 const shocks=suite.influence.filter(i=>i.top.join("/")!==leaders.join("/")).map(i=>({
   title:labels[i.study]||titles[i.study]||i.study,url:i.source,top:i.top
@@ -40,7 +40,7 @@ const insight={panelUse,panelNotes,revision:d.revision,previous:prior?.id||null,
     latest:f.latest,freshCI:f.uncertainty?.bootstrap?.percentile95,pooledCI:f.pooledUncertainty?.bootstrap?.percentile95,
     additions:f.additions.map(a=>({study:a.addedStudy,url:a.source,before:a.beforeMae,after:a.afterMae,n:a.common}))
   })),
-  repeatChanges:suite.policy.mean.changedRanks,
+  repeatChanges:suite.policy.latest.changedRanks,
   controls:suite.stress.filter(t=>["amphion-fdb1","f10-raon"].includes(t.id)).map(t=>({
     id:t.id,url:t.source,n:t.supported,missing:t.abstentions.length,...t.mae})),
   external:{studies:meta.blocks,n:snapshot.externalAudit.tests.length,mae:meta.learned,copy:meta.copy,mean:meta.targetMean,

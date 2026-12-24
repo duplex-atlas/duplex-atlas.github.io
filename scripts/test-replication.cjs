@@ -1,7 +1,7 @@
 "use strict";
 // Exercise failure paths using only copies of the public data in memory.
 const assert=require("node:assert/strict"),crypto=require("node:crypto");
-for(const id of ["data","transfer"]) require("../atlas-"+id+".js");
+for(const id of ["data","conditions","transfer"]) require("../atlas-"+id+".js");
 const {replay,replications}=require("./replicate-transfer.cjs"),{evaluate}=require("./study-addition.cjs");
 const policy=require("../research/replications.json").find(r=>r.bridge==="transferCandorFromSynthetic");
 const clone=structuredClone,source=DUPLEX_ATLAS;
@@ -11,6 +11,37 @@ const change=(fn,pattern)=>{
   fn(d,registry);
   assert.throws(()=>replay(d,registry),pattern);
 };
+// The latest complete cell replaces its predecessor. An absent field
+// keeps its old observation and a new measured zero is eligible.
+{
+  const d=clone(source), a=run(d,"f10-original"),b=clone(a);
+  b.id="test-corrected";
+  b.rows=b.rows.filter(r=>r.model==="freeze");
+  b.rows[0].values=b.metrics.map(m=>m==="pauseSynTOR"?0:null);
+  d.runs.push(b);
+  const panel={family:a.family,metrics:["pauseSynTOR","pauseCandorTOR"],models:["freeze"],
+    reports:[a,b].map((r,i)=>({runId:r.id,reportId:"series",officialSeries:"same",
+      revisionSource:r.citation,date:"2026-01-0"+(i+1)}))};
+  d.repeatPanels.push(panel);
+  const registry=atlasTransferProtocol(d);
+  assert.equal(registry.cell(a.id,"freeze","pauseSynTOR"),null);
+  assert.equal(registry.original(b.id,"freeze","pauseSynTOR").value,0);
+  assert.ok(registry.original(a.id,"freeze","pauseCandorTOR"));
+  assert.ok(registry.original(a.id,"mos","pauseSynTOR"));
+  for(const key of ["inputModalities","languages"]){
+    const saved=a[key];
+    a[key]=["a","b"];
+    b[key]=["b","a"];
+    assert.equal(atlasTransferProtocol(d).cell(b.id,"freeze","pauseSynTOR").value,0);
+    b[key]=["a"];
+    assert.equal(atlasTransferProtocol(d).cell(b.id,"freeze","pauseSynTOR"),null);
+    a[key]=saved;
+    delete b[key];
+  }
+  panel.reports[1].revisionSource="unverified";
+  assert.equal(atlasTransferProtocol(d).original(b.id,"freeze","pauseSynTOR"),null);
+  assert.equal(atlasTransferProtocol(d).original(a.id,"freeze","pauseSynTOR"),null);
+}
 const real=replay(source,policy);
 // Bridge-Duplex, v1 PDF p. 24, Table 10. The first Candor label spans both
 // smooth turn-taking columns. Only the next two cells belong to pause handling.

@@ -1,5 +1,16 @@
 [
   {
+    "code": "omniLiveActTrigger",
+    "reason": "The event panel requires audiovisual trigger timing, exact tools and semantic arguments. FDB v3 evaluates spoken request completion under disfluency. Four shared systems in the same publication do not form an external replication. The five event rates remain evidence only.",
+    "pairs": [
+      "omniliveact:olaTask/mini55-fdb3:pass",
+      "omniliveact:olaAction/mini55-fdb3:pass",
+      "omniliveact:olaTime/mini55-fdb3:pass",
+      "omniliveact:olaTool/mini55-fdb3:pass",
+      "omniliveact:olaArgs/mini55-fdb3:pass"
+    ]
+  },
+  {
     "code": "aaCallerRevision",
     "reason": "AA's legacy and current task results use different callers, task populations and checks. The 278-task summary can document a tested ability. It cannot substitute for the three-domain 150-task protocol or train a same-study transfer.",
     "pairs": [

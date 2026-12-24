@@ -241,7 +241,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
         if(!Number.isFinite(a.score)){cell.append("—",el("small","",t("No score","暂无分数")));return;}
         if(!a.inputs.length){cell.append(api.creditButton(r,axis));return;}
         const estimated=a.inputs.some(i=>i.kind==="estimated");
-        const label=a.inputs.some(i=>i.jointFloor)?t("Floor share","下限分摊"):estimated?t("Includes estimate","含推算"):t("Measured","实测");
+        const label=a.inputs.some(i=>i.jointFloor)?t("Lower bound","单项下限"):estimated?t("Includes estimate","含推算"):t("Measured","实测");
         cell.append(inspect(r.model,"atlas-ability",axis,scoreText(a.score,estimated)),el("small","",label+" · "+a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")));
         const meter=el("span","versus-meter");
         meter.style.setProperty("--share",Math.max(0,Math.min(100,a.score))+"%");
@@ -264,12 +264,12 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     details.append(el("summary","",t("Behavior scores and original reports","逐项行为得分和原始报告")));
     const detailTable=comparisonTable();
     const detailBody=detailTable.createTBody();
-    for(const policy of ranking.meanPolicies){
-      const claims=selected.map(r=>r.means.find(c=>c.id===policy.id));
+    for(const metric of new Set(ranking.meanPolicies.map(p=>p.metricId))){
+      const claims=selected.map(r=>r.means.find(c=>c.metricId===metric));
       if(!claims.some(Boolean))continue;
       const tr=detailBody.insertRow();
-      tr.dataset.reportedMean=policy.metricId;
-      const label=el("th","",data.metrics[policy.metricId].label);
+      tr.dataset.reportedMean=metric;
+      const label=el("th","",data.metrics[metric].label);
       label.scope="row";
       label.append(el("small","versus-diff",t("Reported mean","报告均值")));
       tr.append(label);
@@ -278,8 +278,8 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
         if(!claim){td.textContent="—";return;}
         td.append(link(number(claim.raw,data.metrics[claim.metricId]),
           metricLink(claim.runId,claim.metricId,selected[i].model.id)));
-        const text=claim.status==="combined" ? "+"+claim.limits[0].toFixed(3)+t(" composite points once"," 分合计一次") :
-          claim.status==="floor" ? claim.limits.map(n=>n.toFixed(2)).join("–")+t(" · floor counted once +"," · 合计下限仅计一次 +")+claim.limits[0].toFixed(3) :
+        const text=claim.status==="combined" ? "+"+claim.awarded.toFixed(3)+t(" composite points once"," 分合计一次") :
+          claim.status==="floor" ? t("Joint floor counted once +","合计下限仅计一次 +")+claim.awarded.toFixed(3) :
           claim.status==="bounds" ? claim.limits.map(n=>n.toFixed(2)).join("–")+t(" points · excluded"," 分 · 未计入") :
           t("No additional points","不另加分");
         td.append(el("small","",text));
