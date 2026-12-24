@@ -75,8 +75,22 @@ const real=replay(source,policy);
     assert.deepEqual([test.source,test.target],expected,"Replication input for "+name);
   }
   assert.ok(real.abstentions.some(t=>t.id==="f10-bridge-duplex/moska"&&t.reason==="out of support"));
-  const batch=real.perBatch.find(b=>b.revision==="2026.12.17.1");
+  const frozen=require("../research/releases/2026.12.24.1-sensitivity.json").followUps.find(b=>b.bridge===policy.bridge);
+  const batch=frozen.perBatch.find(b=>b.revision==="2026.12.17.1");
   assert.deepEqual([batch.attempted,batch.n,batch.prediction,batch.copy,batch.trainingMean],[10,9,11.57,16.96667,24.89821]);
+  const revised=real.perBatch.find(b=>b.revision===batch.revision);
+  assert.equal(revised.amendedIn,"2026.12.24.2");
+  assert.deepEqual([revised.attempted,revised.n,revised.studies,revised.prediction,revised.copy,revised.trainingMean],
+    [19,18,2,12.6925,18.06917,23.20369]);
+  const fish=real.tests.filter(x=>x.study==="arxiv:2612.21921");
+  assert.equal(fish.length,14);
+  assert.deepEqual(fish.filter(x=>x.model==="higgs15").map(x=>[x.id,x.target]),[["f10-fish-api/higgs15",39.4]]);
+  assert.ok(!fish.some(x=>["nem11","sophon29v2"].includes(x.model)));
+  const act=real.tests.filter(x=>x.study==="arxiv:2612.32383");
+  assert.deepEqual(act.map(x=>[x.model,x.source,x.target,x.prediction]).sort(),[
+    ["liveAct",4.4,25,11.6],["mini",9.5,8.8,16.7]]);
+  assert.equal(new Set(act.map(x=>x.lineage)).size,1);
+  change((_,p)=>p.batches.find(b=>b.amendedIn).amendedIn=batch.revision,/Amendments/);
 }
 assert.equal(real.attempted,real.tests.length+real.abstentions.length);
 assert.ok(real.tests.every(p=>p.source>=p.trainRange[0] && p.source<=p.trainRange[1]));

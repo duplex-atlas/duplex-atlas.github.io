@@ -194,9 +194,14 @@ assert.equal(members.get("phonic1-roark-v14").abilities.interrupt.coverageCredit
 // cascade uses Drama 3, so none of its measurements apply to the hosted row.
 const fish = members.get("fishRealtimeMini");
 almost(fish.abilities.tools.score,5+0.95*80.666667*2/9);
-assert.deepEqual(fish.inputs.map(i=>i.metricId).sort(),["aaSpeechReason","aaVoice2"]);
+assert.deepEqual(fish.inputs.map(i=>i.metricId).sort(),
+  ["aaSpeechReason","aaVoice2","bc","bg","interrupt","pauseCandorTOR","side","smoothTOR"]);
 assert.equal(selected("fishRealtimeMini","aaSpeechReason").raw,99.7);
-assert.ok(fish.inputs.every(i=>i.runId==="aa-speech-speed"));
+assert.ok(fish.inputs.every(i=>["aa-speech-speed","f10-fish-api","f15-fish-api"].includes(i.runId)));
+assert.equal(selected("fishRealtimeMini","interrupt").raw,85);
+assert.equal(selected("fishRealtimeMini","smoothTOR").raw,99.2);
+assert.equal(selected("qAudio31Flash","aaVoice2").raw,76);
+assert.equal(selected("qAudio31Flash","aaSpeechReason").raw,98.6);
 assert.equal(selected("lingLive1","lingBba").raw,96.8);
 assert.equal(selected("lingLive1","aaVoice2").raw,80.666667);
 assert.equal(selected("gpt4o","aaVoice2"),undefined,"legacy-only AA task result");
@@ -219,7 +224,8 @@ assert.equal(liveHigh.inputs.length,6);
 assert.deepEqual(liveHigh.inputs.slice(0,4).map(i=>[i.metricId,i.raw]),[
   ["aaInterruption",94.974874],["aaKeep",95.876289],["aaWait",97.080292],["aaTake",87.288136]]);
 assert.equal(liveHigh.creditAxisCount,6);
-assert.deepEqual(liveHigh.abilities.extensions.otherRecords,["gptlive12-release"]);
+assert.deepEqual(liveHigh.abilities.extensions.otherRecords,["gptlive12-release","gptlive12-ck-eq"]);
+assert.deepEqual(members.get("gptlive12-ck-eq").inputs,[], "Human affect ratings stay on their original scale");
 assert.equal(liveHigh.abilities.extensions.score,null);
 assert.equal(liveHigh.model.fdb,null);
 assert.equal(selected(quip.id,"tau").raw,84.7);
@@ -269,7 +275,28 @@ assert.equal(selected("gemDuplex1","aaVoice2").raw,84.666667);
 assert.equal(selected("gemDuplex1","tau"),undefined,"no published multilingual submission");
 assert.ok(!members.get("gemDuplex1").abilities.interrupt.measuredEvidence.some(
   e=>e.runId==="aa-dynamics-speed"),"disputed AA/Google interruption must be held");
-assert.equal(selected("pers","interrupt").raw,93.5);
+assert.equal(selected("pers","interrupt").raw,92);
+assert.equal(selected("pers","interrupt").sourceRunId,"f15-anchor");
+// The new panel has no side-talk or background rows. These still use
+// Bridge-Duplex on the latest view. Both December 19 Mini reports are tied.
+assert.equal(selected("pers","side").sourceRunId,"f15-bridge-duplex");
+assert.equal(selected("mini","interrupt").raw,(74+39)/2);
+for(const basis of ["mixed","measured"]) for(const repeats of ["mean","latest"]){
+  const configs = new Map(ranking.atlasBoard(basis,repeats).map(r=>[r.id,r]));
+  const input = (id,k)=>configs.get(id).inputs.find(x=>x.metricId===k);
+  const fixed = input("higgs15","interrupt");
+  assert.equal(fixed.raw,91);
+  assert.equal(fixed.sourceRunId,"f15-fish-api");
+  assert.deepEqual(Array.from(fixed.repeatSelection.readings,r=>r.value),[91]);
+  assert.deepEqual(Array.from(fixed.repeatSelection.superseded,r=>r.value),[86]);
+  assert.equal(input("higgs15","bg").raw,32);
+  assert.equal(input("higgs15","pauseCandorTOR").raw,39.4);
+  assert.equal(input("gem31","interrupt").raw,repeats==="mean" ? 84 : 91);
+  assert.equal(input("freeze","interrupt").raw,repeats==="mean" ? (72+27+83)/3 : 83);
+  assert.equal(input("rt21-anchor","interrupt").raw,88);
+  assert.equal(input("rt21-anchor","bc").raw,93);
+  assert.equal(input("rt21-bandera","interrupt"),undefined);
+}
 // Table 10 has two Candor headers. The pause rate is the second one.
 for (const [id,rate] of [["moshiRag",46.8],["pers",32.4],["fActor",70.4],["moska",100]]) {
   const pause=selected(id,"pauseCandorTOR");
@@ -279,7 +306,7 @@ for (const [id,rate] of [["moshiRag",46.8],["pers",32.4],["fActor",70.4],["moska
   almost(pause.score,100-rate);
 }
 assert.equal(selected("mossLive11","side").raw,85);
-assert.equal(selected("higgs15","bg").raw,31);
+assert.equal(selected("higgs15","bg").raw,32);
 assert.equal(selected("gem4-atd","interrupt").raw,90);
 assert.equal(selected("gem4","interrupt"),undefined,"do not transfer Fast to High");
 const mini = members.get("mini");

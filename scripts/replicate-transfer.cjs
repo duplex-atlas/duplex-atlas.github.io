@@ -52,6 +52,10 @@ function replay(d,registry) {
     assert.ok(d.changes.some(c=>c.id===batch.revision)&&batch.revision!==reference&&!revisions.has(batch.revision),"Invalid replication batch");
     revisions.add(batch.revision);
     assert.ok(batch.note?.trim()&&Object.values(batch.runs).some(ms=>ms.length),"Document a nonempty replication batch");
+    if(batch.amendedIn){
+      const later=d.changes.findIndex(c=>c.id===batch.amendedIn);
+      assert.ok(later>=0 && later<d.changes.findIndex(c=>c.id===batch.revision),"Amendments must identify a later Atlas release");
+    }
     assert.ok(batch.evidence.length&&batch.evidence.every(k=>d.sources[k]?.url));
     for(const [id,models] of Object.entries(batch.runs)) {
       const run=runs.get(id);
@@ -115,7 +119,8 @@ function replay(d,registry) {
   const newGroups=[...studies.keys()];
   const perStudy=newGroups.map(study=>({study,url:cases.find(t=>t.study===study).urls[0],
     attempted:cases.filter(t=>t.study===study).length,...stats(tests.filter(t=>t.study===study))}));
-  const perBatch=batches.map(b=>({revision:b.revision,attempted:cases.filter(t=>t.revision===b.revision).length,
+  const perBatch=batches.map(b=>({revision:b.revision,...(b.amendedIn?{amendedIn:b.amendedIn}:{}),
+    attempted:cases.filter(t=>t.revision===b.revision).length,
     ...stats(tests.filter(t=>t.revision===b.revision))}));
   // A newly read study can contain previously evaluated checkpoints. Separate
   // those cases without counting either of the new KAME backends as a new family.

@@ -15,12 +15,17 @@
       "https://platform.moss.cn/en/docs/reference/moss-live/",
       "https://www.boson.ai/blog/higgs-realtime-1-5",
       "https://arxiv.org/html/2612.21921v1#S5.T5",
-      "https://arxiv.org/html/2612.21921v1#S5.T4"
+      "https://arxiv.org/html/2612.21921v1#S5.T4",
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/main/evals/duplex_interaction/RESULTS.md",
+      "https://github.com/fishaudio/fish-realtime/commits/main/evals/duplex_interaction/RESULTS.md",
+      "https://raw.githubusercontent.com/fishaudio/fish-realtime/1fc6fb57a3d67ac55423e769ca99df3e19705880/evals/duplex_interaction/RESULTS.md",
+      "https://github.com/fishaudio/fish-realtime/commit/1fc6fb57a3d67ac55423e769ca99df3e19705880.patch",
+      "https://github.com/fishaudio/fish-realtime/commits/main"
     ],
-    "finding": "2612.21921v1. Five original measurements on each FDB panel plus four citations each. Keep the ATD component, Drama 3 cascade, hosted Mini service and public API baselines distinct.",
-    "limits": "One MOSS-Live-1.1 third-person request failed. The four APIs include network time. No optional v1 relevance score.",
+    "finding": "December 24. The appendix at 1fc6fb57a3d67ac55423e769ca99df3e19705880 adds ten open endpoints and the hosted service to the indexed tables. The December 23 correction supersedes the Higgs measurements in a894a85635646e7395b57068f51c8a19f613d552 and the paper.",
+    "limits": "One study across the paper and repository. Only replace affected cells on the same deployment. Preserve the paper, the old client and the 0.320 s ATD cascade as distinct source records.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "tables": {
         "fish-atd-fdb15": "076392dd4cb140a08d8980bc57745c60b39149958b7c03e299049a9928e0a155",
         "fish-atd-fdb1": "0191b03d4e8323d5864ea3ba3575ec3dd7f1add61b67911a2c7719ea66a99e4e",
@@ -34,7 +39,13 @@
         "fish-mini-audio": "8182a44bf3634c7e1ebb3bbe1cd168d41898d2c4a9b9e692f52f020d3fdf5539",
         "fish-mini-challenge": "22655fe64cb0cae7b751fefdc12bb9756c8940bdba416d806c15d742e0f98698",
         "fish-mini-judges": "67f21a5c2342778c35b66b2b867789a7a9a00f1862d694c01e60b7d9fddff8fc",
-        "fish-mini-rubrics": "ac22b1017b986ea849b6fe7890e9b0e6a78792eb72bed27abefe65d9384db731"
+        "fish-mini-rubrics": "ac22b1017b986ea849b6fe7890e9b0e6a78792eb72bed27abefe65d9384db731",
+        "fish-a1": "1d8d51b6cc6004f8b4419df6838bce0e8757634e69fe259ca2d410254986f5da",
+        "fish-a2": "cc2ff6b3e8f24c8f002c595d0e411e0aea416517c877d3fdb94a709b33528d12",
+        "fish-a3": "3dc0db95e1aba770c65a11ab301629dcfce4f5d3bdea155ccc988c9ebe9f728a",
+        "fish-b1": "b6af2da9cd69abf6649ae21e8d235e45c5d811ad5c0f96bad8843b0dc511144d",
+        "fish-b2": "8444e9e83d1618bfaacb6126e1293a4ebb2bfb8bfc56386d09d0ee33203d086f",
+        "fish-b3": "1f1c2f763ef1e6dffbf678d8779637869892df56665e1c242aea37d3f9985286"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -279,12 +290,13 @@
     "name": "DuplexGUI",
     "channels": [
       "https://arxiv.org/abs/2612.26760",
-      "https://arxiv.org/html/2612.26760v1"
+      "https://arxiv.org/html/2612.26760v1",
+      "https://arxiv.org/html/2612.26760v2"
     ],
-    "finding": "2612.26760v1. All 22 tables include platform-specific counts, backend conditions, paired outcomes and event times. Eight systems in the pooled panel.",
+    "finding": "Revision 2 confirms tables 1–21 with an additional six-agent denominator panel in Table 9. Keep the revised execution intervals in Table 22 distinct from v1.",
     "limits": "GUI interruption request, change of intent, cancelling work, restoring state and actual execution are different. Preserve absent execution observations for audio or visual frontends. Do not count a stack as an additional speech model.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "tables": {
         "duplexgui-1": "b979f241203a2e4289bbbaf445b99f297499d9239520a0341eb3df9985a26c86",
         "duplexgui-2": "6ac56248a607e01bf1e36160c2df89248507a99ee75c85116c82513b2594a6f6",
@@ -307,7 +319,9 @@
         "duplexgui-19": "3622917d779f19c33fd6c8955ecee353ce4c6199dde73c28ced8a569fb751d10",
         "duplexgui-20": "68ecc53743da56878371b3348ba9c138bc68a6092fd26e4821674be775a788a7",
         "duplexgui-21": "0ba5ff27fa6483d2b7762e973d2b097fa3b5a56bff8c1c7dda0092cdeae7fa10",
-        "duplexgui-22": "b4296f41d656df82806979b5c320ae26eb0714c8c3f441fdfc71e71ae8342d93"
+        "duplexgui-22": "b4296f41d656df82806979b5c320ae26eb0714c8c3f441fdfc71e71ae8342d93",
+        "duplexgui-v2-base": "8d7983e1256d3c1d63c4da8358d071671afa9bb869fde314afc65390f24cfc39",
+        "duplexgui-v2-pooled": "6f91422548ad4f7a11b8d4ace65444e0ddeebb4bbbdec24f6e8e748a6fe9c3aa"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -321,15 +335,19 @@
       "https://arxiv.org/abs/2612.26902",
       "https://arxiv.org/html/2612.26902v1",
       "https://github.com/synsis/StreamRUA",
-      "https://raw.githubusercontent.com/synsis/StreamRUA/main/README.md"
+      "https://raw.githubusercontent.com/synsis/StreamRUA/main/README.md",
+      "https://arxiv.org/html/2612.26902v2"
     ],
-    "finding": "2612.26902v1. Tables 2–3 distinguish first content, acknowledgment and control response on mid-flight overrides.",
+    "finding": "Revision 2 retains the command timing values under an amended label. The four live-override configurations and five dispatch settings remain separate from v1. The override panel has ten trials per method.",
     "limits": "A robotic command is outside the speech-response scale. No motor time enters the audio timing column.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "tables": {
         "streamrua-streaming": "9439859f7c30f1eb4ff6d8b5ebb030f4180c9e1c489e0d43c4328ad9443dc89f",
-        "streamrua-override": "99d3387514a024955ac27846c9831f4f422bd9cf6d45952fc1a57e4c00ab16ef"
+        "streamrua-override": "99d3387514a024955ac27846c9831f4f422bd9cf6d45952fc1a57e4c00ab16ef",
+        "streamrua-v2-override": "14386c5680b87c1e1cca6e84b71adccc124b3eb72a5a2b8688edd73a0fec8885",
+        "streamrua-v2-movement": "c87c08575d00a07c9085e5052d49494f3a362a0b8844c0c120ded00d52c83dd0",
+        "streamrua-v2-streaming": "74cbce7a3a4e9f21f025ade38e5cea7c32e627f9756b4039dfc73f883027d825"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -344,12 +362,17 @@
       "https://arxiv.org/html/2612.27098v1",
       "https://skywalker-yqz.github.io/SkydiveDuo/",
       "https://github.com/Skywalker-yqz/SkydiveDuo",
-      "https://huggingface.co/Skywalker0410/SkydiveDuo"
+      "https://huggingface.co/Skywalker0410/SkydiveDuo",
+      "https://arxiv.org/html/2612.27098v2",
+      "https://github.com/Skywalker-yqz/SkydiveDuo/commits/main",
+      "https://raw.githubusercontent.com/Skywalker-yqz/SkydiveDuo/main/README.md",
+      "https://huggingface.co/Skywalker0410/SkydiveDuo/commits/main",
+      "https://huggingface.co/api/models/Skywalker0410/SkydiveDuo"
     ],
-    "finding": "2612.27098v1. Compare FDB v3 input modes, ESD precision variants, ASR, speech controls and serving diagnostics.",
-    "limits": "The linked project and repository returned 404. The model request returned 401. Verify a public release and the exact 27B Fast checkpoint before scoring. Do not infer a full spoken response from a tool or pivot rate.",
+    "finding": "December 22 code and weights at ee133ae16fff157a0892ad4cf00c188271f1fb42 and b86ef4412d8c0a73a74da309f0271af2b15adfc4. The five replayed panels agree with 2612.27098v2.",
+    "limits": "The tool test identifies three ways to provide speech. Await a confirmed weight mapping and exact whole-task pass criterion for any rank inputs.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "tables": {
         "skydive-service": "59fe1e9faf497381b1b760cc75b650bbe20a42b984dda17215431e22d2297f9c",
         "skydive-fdb3": "67536cdb70eba7ccef7fb9b1f9f8d1c9146e9a9ac035769dc9f9f575cbb218a5",

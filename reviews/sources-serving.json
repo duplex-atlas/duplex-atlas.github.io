@@ -51,17 +51,18 @@
       "https://thinkingmachines.ai/news/inkling-interaction/",
       "https://research.meta.ai/blog/muse-realtime-voice",
       "https://dev.meta.ai/models/muse-realtime-voice",
-      "https://openai.com/index/introducing-gpt-live-1-2/"
+      "https://openai.com/index/introducing-gpt-live-1-2/",
+      "https://help.aliyun.com/en/model-studio/qwen-audio-3-1-realtime-flash"
     ],
-    "finding": "December 21. All 29 populated Agentic performance entries still refer to legacy results. There are 31 separate tauVoiceV2 rows. The 56 speech configurations include GPT-Live-1.2 high, Muse and both Inkling settings. Arena has 40 systems.",
+    "finding": "December 24. Speech panel now has 57 configurations, the arena 41 and the task history 61 version-specific entries. Qwen Audio 3.1 Realtime Flash has Big Bench Audio 98.6 and tau-Voice v2 76. Preserve the old edition separately.",
     "limits": "The Google release and AA differ on one Gemini Live Duplex 1 interruption rate. Do not fill V2 from V1. Keep the Oct 2025 Mini, Dec 2024 4o mini and Sep 2025 Gemini previews separate. SOV-Omni-1-Mini requires a turn-based harness.",
     "snapshot": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-24",
       "tables": {
-        "aa-speech": "126e7787999afb5a9679c1e3d9b7e4d2c2ab403e4cc02583f88c0b9b6669866c",
-        "aa-arena-current": "c4fa23f133c2fa55372929fcba2d6207370937f7875ed1498d0acbca6f22ff6b",
+        "aa-speech": "0e36832bcdffe061fd01b78afb617d0320f89434f37f36b6a703ce56be6856cb",
+        "aa-arena-current": "22b205cc75228f095e555651f9e8bf3ea13310f70ae2065b98ee20b61a0ba0f4",
         "aa-arena-harnesses": "cc3786ab4e49fcd77a3811a1c970ed013bd903c6d0b3d3beebf1da0e40edd14b",
-        "aa-voice-versions": "2356f3834d1d105ac46e3b5365208536a5286a437e1ad522f5059d1f672a00ef",
+        "aa-voice-versions": "ed2a4f10b70ca9625469fcc7757bd1f7acd0c2a460e0dfcf5754c6e10c06b726",
         "aa-conversation-details": "6eb1ee7c5a909718dcfb7a7fbb65cecea3e3a93b650b20597fedcf10c02dcfc1"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
@@ -172,12 +173,13 @@
       "https://alitaxky.icu/DuplexAct-Bench/qwen-audio-live/",
       "https://alitaxky.icu/DuplexAct-Bench/qwen-audio-live/examples.json",
       "https://github.com/Alita-xky/DuplexAct-Bench/commits/gh-pages/qwen-audio-live/examples.json",
-      "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/docs/METRICS.md"
+      "https://github.com/Alita-xky/DuplexAct-Bench/commits/main/docs/METRICS.md",
+      "https://alitaxky.icu/DuplexAct-Bench/"
     ],
-    "finding": "December 21. Paper 2609.39446v1 and the 2131702cdde686cf38d0e32ad6653224a3cc066f results at gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 still agree on 286 cells and 14 omissions across 12 systems. The HTML, 17 separate Qwen examples, main 932b1af32f056984c197f2897d1313969324a156 and dataset f2ae3925ce22916a459116ad3f0642b29e03be71 are unchanged since December 17. Earlier gate revisions and the eight timing edits have no new author rescore.",
+    "finding": "December 24. Paper 2609.39446v1 and the 2131702cdde686cf38d0e32ad6653224a3cc066f results at gh-pages c090dff68f41406fb4ae88947a3f7a1b7d69dfc5 still agree on 286 cells and 14 omissions across 12 systems. The HTML, 17 separate Qwen examples, main 932b1af32f056984c197f2897d1313969324a156 and dataset f2ae3925ce22916a459116ad3f0642b29e03be71 are unchanged since December 17. Earlier gate revisions and the eight timing edits have no new author rescore.",
     "limits": "Keep the four English-only systems separate. Fifty Chinese pre-session backchannels remain withheld. The Qwen gateway disables delegation and discloses a foreground model. Its examples provide no full-cohort score. Do not overwrite the earlier ranking with selected trials or merge with Dong et al.",
     "snapshot": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-24",
       "tables": {
         "duplexact-release-scope": "441aac56ef987cbb8e71964f9809f793887d2aa816fec56d475294b5a65c7eaf",
         "duplexact-qwen-examples": "5387e362439933cc5e24848f8a45eed70888cab61a1b443b4185748df12cb8d0"

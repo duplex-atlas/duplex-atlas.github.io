@@ -11,7 +11,9 @@ globalThis.atlasTransferProtocol = function atlasTransferProtocol(data) {
     const hub = path.match(/^https:\/\/huggingface\.co\/((?:datasets\/|spaces\/)?[^/]+\/[^/]+)/);
     const key = paper ? "arxiv:"+paper[1] : project ? "github:"+project[1].toLowerCase() :
       hub ? "hf:"+hub[1].toLowerCase() : path;
-    return data.studyAliases?.[key] || key;
+    // A supplementary results file can share the paper's study without
+    // assigning every future experiment from the repository to that paper.
+    return data.studyAliases?.[path] || data.studyAliases?.[key] || key;
   }
   const lineage = id => data.transferLineages?.[id] || data.models[id]?.provider || null;
   // Keep historical rows in the public tables. A correction cannot be
@@ -92,7 +94,11 @@ globalThis.atlasTransferProtocol = function atlasTransferProtocol(data) {
     return tests.length ? groupMean(tests,"study",studies => groupMean(studies,"lineage",lines =>
       lines.reduce((s,t)=>s+Math.abs(t[metric]-t.target),0)/lines.length)) : null;
   }
-  return {studyKey,lineage,cell,original,macro};
+  // Allow audits to verify an inactive reading against its original table.
+  // Calibration, screening and forecasts must always use cell()/original().
+  const archivedCell=(run,model,metric)=>inactive.has(keyOf(run,model,metric))
+    ? rawCell(run,model,metric) : null;
+  return {studyKey,lineage,cell,original,macro,archivedCell};
 };
 
 

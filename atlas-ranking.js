@@ -1241,6 +1241,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   // transfer. A repeated result may establish participation even when it has
   // no uniquely comparable performance score.
   const endorsementCache = new Map();
+  const sourceEditions = globalThis.atlasTransferProtocol?.(data);
   const extensionProfiles = globalThis.buildAtlasExtensions?.(data);
   function directEndorsements(model, directInputs) {
     const configs = directInputs.flatMap(i => usedSourceRuns(i).map(runId => setup(model.id, runId, i.metricId)));
@@ -1250,6 +1251,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       if (reading.components) continue; // The component observations already establish direct evidence.
       const {runId, metricId, value:raw} = reading;
       const run = runs.get(runId);
+      // Keep withdrawn values in the original report, out of active evidence.
+      if (sourceEditions?.archivedCell?.(runId,model.id,metricId)) continue;
       if (panelMetrics[metricId] && data.nativePanelRows?.[run.id]?.[model.id] &&
           !verifiedPanel(run,model.id,metricId,true)) continue;
       const axis = endorsementAxes.get(run.family + "/" + metricId);

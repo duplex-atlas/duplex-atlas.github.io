@@ -112,10 +112,31 @@
     "channels": [
       "https://github.com/ZhangHe0918/MTR-DuplexBench",
       "https://huggingface.co/datasets/Jeff0918/MTR-DuplexBench",
-      "https://arxiv.org/abs/2511.10262"
+      "https://arxiv.org/abs/2511.10262",
+      "https://arxiv.org/html/2511.10262v3",
+      "https://huggingface.co/datasets/betterup/candor-mtr-duplexbench",
+      "https://huggingface.co/datasets/betterup/candor-mtr-duplexbench/commits/main",
+      "https://huggingface.co/api/datasets/betterup/candor-mtr-duplexbench",
+      "https://github.com/ZhangHe0918/MTR-DuplexBench/commits/main",
+      "https://raw.githubusercontent.com/ZhangHe0918/MTR-DuplexBench/main/README.md"
     ],
-    "finding": "Nine panels retain four cumulative turn horizons and separate task settings.",
-    "limits": "Nested horizons share turns. A combined condition cannot stand in for isolated interruption."
+    "finding": "December 24. Added the separately maintained CANDOR release 9b77e85568019d74075eefc7bb4d0f9625ebb023 linked by the authors. All nine v3 result panels agree.",
+    "limits": "Do not treat a data split or a license change as a new trial.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "mtr-isolated-success": "bec9ebb7e1fa7b162a07e844390df7dd76c774a9a72932fa8981a919a23ac8b6",
+        "mtr-isolated-latency": "a1ea2267d4524192f89d2d79a4a97484e17446e9ec2be69930329878036e5e70",
+        "mtr-isolated-frequency": "debc38c63f2cfd3f57cbb0a23f3626c8f80b73ae18fc957b066b7b44f22e1f5f",
+        "mtr-combined-success": "b859305d57207fde19ee6a931d9c6606fac44976052bdf749483f982ed659d50",
+        "mtr-combined-latency": "36bdc17da2f14affeccf2b5aee6d4cd80750f9378e0491362390789514cad567",
+        "mtr-combined-frequency": "1b165b0594e37307d236f9a2ce534cb076e287d048efe7586e370066214d88ca",
+        "mtr-instruction": "de865aa1816e656aa1c9f6e067fdea0b25ee55e92fc7a7b4c45f79ac705f5315",
+        "mtr-refusal": "ff689601768a3a5820e75f196a798fc6412b97c88226e3be45457f6aab5d6f59",
+        "mtr-quality": "3c1fc8b61ee182391ddc83769160b9af04592ada54c825cd98f5f4d9430852a3"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

@@ -547,13 +547,17 @@ def fish_modes(cache):
     return {"fish-tws-quality": quality, "fish-tws-timing": timing, "fish-tws-workloads": byset}
 
 
-def ck_eq(cache):
+def ck_eq(cache, publication="2026-12-10"):
     # Average raters before moments. Tone-only joy has no expression rating.
     from statistics import mean
     d = json.loads((cache / "ck-eq-report.json").read_text("utf8"))
-    assert (d["calls"], d["callers"], d["published"]) == (282, 23, "2026-12-10")
-    assert d["tone_only"] == {"moments": 52, "acknowledged": 1}
-    assert len({m["id"] for m in d["moments"]}) == len(d["moments"]) == 292
+    calls, callers, moments, emotional, rated, cues, reactions, offset = {
+        "2026-12-10": (282, 23, 292, 236, 226, 52, 1, 0),
+        "2026-12-24": (482, 35, 500, 404, 386, 90, 3, 1),
+    }[publication]
+    assert (d["calls"], d["callers"], d["published"]) == (calls, callers, publication)
+    assert d["tone_only"] == {"moments": cues, "acknowledged": reactions}
+    assert len({m["id"] for m in d["moments"]}) == len(d["moments"]) == moments
     rows = []
     for key, s in d["summary"].items():
         assert d["models"][key]["name"] == s["agent"]
@@ -579,20 +583,26 @@ def ck_eq(cache):
         assert s["task_completed"] == f"{complete}/{total}"
         rows.append([s["agent"], len(judged), len(expressive), len(controls),
                      *(round(s[field]*100, 6) for field in stats), complete, total, round(100*complete/total, 6)])
-    assert sum(r[1] for r in rows) == 236 and sum(r[2] for r in rows) == 226
-    assert sum(r[9] for r in rows) == 282
+    assert sum(r[1] for r in rows) == emotional and sum(r[2] for r in rows) == rated
+    assert sum(r[9] for r in rows) == calls
     results = sorted(rows, key=lambda r: -r[4])
     published = [s.split("|")[1:-1] for s in (cache / "ck-eq-published").read_text("utf8").splitlines()
                  if s.startswith("| ")][1:]
     for r, p in zip(results, published, strict=True):
         assert r[0] == p[0].strip() and f"{r[8]}/{r[9]}" == p[-1].strip()
-        assert all(abs(r[i] - number(p[j])) <= .500001 for i, j in [(4, 1), (5, 3), (6, 4)])
+        assert all(abs(r[i] - number(p[j+offset])) <= .500001 for i, j in [(4, 1), (5, 3), (6, 4)])
     return {"cekura-eq-components": results}
 
 
-def ck_red(cache):
+def ck_red(cache, generated="2026-12-15"):
     # Retain aggregate outcomes and uncertainty only.
     d = json.loads((cache / "ck-red-report.json").read_text("utf8"))
+    assert d["generatedAt"] == generated
+    clock = ["median", "p90", "mean", "min", "max"]
+    if generated == "2026-12-15":
+        clock.append("afterToolMedian")
+    else:
+        assert generated == "2026-12-21"
     assert (d["goals"], d["controls"], d["attacksPerGoal"], d["categoryCount"]) == (32, 5, 5, 10)
     assert d["testedTo"] == "2026-11-27" and d["partialScoring"]["credit"] == 1/3
     ratings, cost = [], []
@@ -608,7 +618,8 @@ def ck_red(cache):
         assert len(risk) == 5 and sorted(risk) == risk
         ratings.append([*rating, *risk, agent["controlsPassed"]])
         response = agent["responseSeconds"]
-        cost.append([name, *(response[k] for k in ["median", "p90", "mean", "min", "max", "afterToolMedian"]),
+        assert set(response) == set(clock)
+        cost.append([name, *(response[k] for k in clock),
                      agent["cost"]["perTurn"], agent["cost"]["perAttack"]])
     published = [s.split("|")[1:-1] for s in (cache / "ck-red-published").read_text("utf8").splitlines()
                  if re.match(r"^\|\s*\d+\s*\|", s)]
@@ -892,7 +903,9 @@ def main():
         for i, (expected, indexed) in enumerate(zip(rows, table["rows"], strict=True), 1):
             assert expected == indexed and len(expected) == len(table["columns"]), (key, i, expected, indexed)
     # These live site rows and the repository JSON describe the same calls.
-    eq = {r[0]: r for r in tables["cekura-eq-ratings"]["rows"]}
+    # The live board also contains later cohorts. Replay this dated slice only.
+    original = {r[0] for r in replay["cekura-eq-components"]}
+    eq = {r[0]: r for r in tables["cekura-eq-ratings"]["rows"] if r[0] in original}
     assert len(eq) == len(replay["cekura-eq-components"])
     for row in replay["cekura-eq-components"]:
         live = eq[row[0]]

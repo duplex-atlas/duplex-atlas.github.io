@@ -8,7 +8,8 @@
       "https://dsb-ifeval.github.io/",
       "https://github.com/dsb-ifeval/dsb-ifeval",
       "https://huggingface.co/datasets/puneetUMD/DSB-IFEval",
-      "https://arxiv.org/abs/2609.03423"
+      "https://arxiv.org/abs/2609.03423",
+      "https://arxiv.org/html/2609.03423v2"
     ],
     "finding": "Tables 3 and 4 preserve 11 systems across three panels.",
     "limits": "Only unambiguous reported systems enter the L2 floor-control evidence run. IAS mixes actions. PAS grades content."
@@ -100,17 +101,22 @@
       "https://openai.com/index/introducing-gpt-live-1-2/",
       "https://developers.openai.com/api/docs/models/gpt-live-1.2",
       "https://deploymentsafety.openai.com/gpt-live-1-2",
-      "https://benchmarks.cekura.ai/speech-to-speech/real-calls/gpt-live-1-2"
+      "https://benchmarks.cekura.ai/speech-to-speech/real-calls/gpt-live-1-2",
+      "https://benchmarks.cekura.ai/speech-to-speech/real-calls/qwen-audio-3-1-live",
+      "https://help.aliyun.com/en/model-studio/qwen-audio-3-1-realtime-flash",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-task/config/human-bench.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-task/CHANGELOG.md",
+      "https://help.aliyun.com/en/model-studio/voice-conversation-api-references"
     ],
-    "finding": "December 19. CK-Task covers 6,720 calls across 23 endpoints, one reference cascade and eight managed stacks. GPT-Live-1.2 uses GPT-6.3 Astra medium. The paired Sol comparison is restricted to GPT-Live 1 and 1.1. The Gemini Live Duplex 1 turn rating changed. Jarvis remains a separate replay.",
+    "finding": "December 24. CK-Task has 6,930 calls across 24 endpoints, one reference cascade and eight managed stacks. Inspect Qwen Audio 3.1 Live with Qwen4-Max separately from the explicitly named Realtime Flash service. Jarvis still supplies the same 21 systems through a new module path.",
     "snapshot": {
-      "checked": "2026-12-19",
+      "checked": "2026-12-24",
       "tables": {
-        "cekura-ck-task": "a361397b2a8f4d77d6a887d45aa4978b5c85b199b7b5803d3e28b5def8bb6374",
+        "cekura-ck-task": "87224a608910d643a89aa65d2b8b0fb8e337e1229bc58e57bfc6c5be7e1c1fa2",
         "cekura-ck-task-managed": "d12e6c398fd38d7dd857767a63284369bd65efd77c0bda6bd816ec648aa48a8b",
         "cekura-live-versions": "22df355730bbdb3d38a7953cabdb9465e48690c0a76b5cb5b00ce6cc8802a300",
-        "cekura-ck-task-counts": "d88b79163f61943e1a3bfc662f4e087d5877efa13390ade87f74291c9fcf911b",
-        "cekura-ck-task-tools": "85d3429946874de0ee2062167e49e1cffbf94a89fac6c0bf67554ca684bcd503",
+        "cekura-ck-task-counts": "a96df0a0df4e62196c8f35037d3f2db457c48d42458540464f1d662e39fdbd4f",
+        "cekura-ck-task-tools": "3fae19caf15fe0090ed50f5c0c1bc32012f74b5388f6f83bbffe5cdfb80367f1",
         "cekura-sts-index": "105137bcca82ce7a3ef22e8d1e6306276d1586d967fe3b4e20eec15b3941f202",
         "jarvis-bench": "b60080a52b4c7e9748e403d1f4db7b2a8f86736ad07a7968d5693ed735add6d5"
       },
@@ -215,18 +221,31 @@
       "ckTurn"
     ],
     "channels": [
-      "https://benchmarks.cekura.ai/speech-to-speech/turn-bench"
+      "https://benchmarks.cekura.ai/speech-to-speech/turn-bench",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-turn/CHANGELOG.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-turn/README.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-turn/results/2026-12-22/results.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-turn/results/2026-12-22/README.md"
     ],
-    "finding": "December 17. Re-read the December 9 CK-Turn payload through the deployed page. The 14 ranked endpoints and three references retain separate private and public conditions.",
-    "limits": "Follow result chunks linked from the HTML after each deployment. Compare primary and secondary conditions separately.",
+    "finding": "December 24. The public site retains v1.0. The dated v2.0 release at 43f9764c557f53f2dd0edd45571d3e89ba3e417a has ten agents, 90 real calls, public and private splits and pairwise comparisons.",
+    "limits": "Follow the changelog before pooling. v2.0 changes the speech population, transport timing, grace periods and speed function. Do not average versions. The measurement window for stopping is separate from the turn score.",
     "snapshot": {
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "tables": {
         "cekura-turn-overall": "d8117f891b983b1dba470d70ff0830dd9895fb821634f6f488b6d8e1417cb02e",
         "cekura-turn-eot-private": "8630575c24581cd61b12db0548eaa379baed403a2e3f2f5a40d92b86a5fbca8c",
         "cekura-turn-cut-private": "65b21ff17c3a34d5194d57f0331ab18bd298e55b67d74644d5d57990dc1137c6",
         "cekura-turn-eot-public": "bece5a2c3da8a687a3725cd5e7621f960126774e88274dcbbe0c7e73d96a675a",
-        "cekura-turn-cut-public": "2ead69db55be3c9f8092cf26dcfbbbd092c6201797c619a9b203775484f9165b"
+        "cekura-turn-cut-public": "2ead69db55be3c9f8092cf26dcfbbbd092c6201797c619a9b203775484f9165b",
+        "ck-turn2-settings": "96dbbb82ceb2939506df645124d13f0504b3dcd00b55ce30568efaac3f9ab324",
+        "ck-turn2-private": "f1343071282ca21c7d333af2dd003b8f44b213d66f6fef9498b0f8e1ed4ab7bc",
+        "ck-turn2-private-cut": "3e08db0623e1e2af8eff146205ba286cec5105aac968551841bf092e57aa149e",
+        "ck-turn2-private-moments": "2cf3b04747697786aebc1387eab66d7a189a43bd331965ef0b004ed8ed67bb42",
+        "ck-turn2-private-paired": "54f04bea6ff13e2b34e99eeebe221a99c4eb9638c8160a5ded468adc876c3c39",
+        "ck-turn2-public": "a1bf4066083a96c178a98c5aa10fd8e31d80e1b0c2f26f44d030867a098facdd",
+        "ck-turn2-public-cut": "3b2fdd0e154b09b8712d6638c4368d703ceddd081f620549dfa1d1cd1e3f5db2",
+        "ck-turn2-public-moments": "2c19a8d5ac9f05791a6b664eba5924103691af1254bcccdb94bda34e57098ade",
+        "ck-turn2-public-paired": "69675024524512bbb32c4ba9410f6200f33bc6dbc6b31bc7168c9e62f9a2b831"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

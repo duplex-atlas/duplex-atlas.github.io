@@ -5,6 +5,8 @@ description: Audit and maintain the Duplex Atlas leaderboard, ability and behavi
 
 # Duplex Atlas scoring
 
+Replay [the December 24 panels](../../../scripts/audit-december-24.py) with `--cache DIR --fetch` and again offline. Follow [the Fish correction and AnchorSpeech examples](../../../reviews/2026.12.24.2.md). Preserve the original date of a copied row. Match a revised cell to its earlier deployment, protocol and report. Check the replacement in both views, including changes detrimental to the model. A new clock, client setting or test population needs separate review. Verify the homepage examples and their rank changes in both languages.
+
 Run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Check the FDB backchannel archive against the documented count. Keep thinking, local dialogue and remote task settings separate. Verify each pooled numerator, group size and failure class before assigning a joint contribution. Check spoken and written answer fields separately. Distinguish valid generations from emotion ratings and research previews from published endpoints.
 
 On each review run `python scripts/audit-fdb.py` for live official tables. Reconcile new or corrected cells by model, protocol and configuration before pooling reports. Check the [December 24 review](../../../reviews/2026.12.24.1.md) for the FDB version policy and the MiniCPM-o 5.5 source panel.

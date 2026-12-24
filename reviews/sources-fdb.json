@@ -40,7 +40,8 @@
       "https://arxiv.org/abs/2605.23912",
       "https://arxiv.org/abs/2607.06540",
       "https://arxiv.org/abs/2604.12928",
-      "https://huggingface.co/MAdel121/LFM3-Audio-2B-Full-Duplex/commits/main"
+      "https://huggingface.co/MAdel121/LFM3-Audio-2B-Full-Duplex/commits/main",
+      "https://raw.githubusercontent.com/DanielLin94144/Full-Duplex-Bench/main/v1_v1.5/README.md"
     ],
     "finding": "2026-12-05: the authors’ maintained v1 table has eight configurations and ten endpoints (80 cells). The original paper has four systems. The two Gemini 3.1 thinking settings now appear separately. Authors’ README snapshot 35c6a95dfb0070341b148498d590b589e0f0ce55.",
     "limits": "The Raon scores quoted by Diffuplex disagree with the evaluation by Raon’s authors. The Lychee report prints a single pause rate without naming the subset. Published derivative comparisons use distinct scored subsets and timing events."
@@ -67,7 +68,8 @@
       "https://arxiv.org/abs/2609.21967",
       "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v1_v1.5/dataset/README.md",
       "https://drive.google.com/drive/folders/1ReqGkU-oGC1CCm_U9boPqH5jRt0PNJAs",
-      "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/raw/main/README.md"
+      "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/raw/main/README.md",
+      "https://raw.githubusercontent.com/DanielLin94144/Full-Duplex-Bench/main/v1_v1.5/README.md"
     ],
     "finding": "December 21. The authors’ README and paper specify 99 user backchannels. The author archive contains 98 input.wav files (IDs 1–98). The 23,179,469-byte original has the same SHA-256 as the mirror. Preserve report-specific counts. 2026-12-05: the authors’ original tables give 24 overlap outcomes and six prosodic changes for each of five models. Atlas includes these measurements and expanded Qwen, Venus and Awaken reports. The full Raon distribution and positive-latency means are identified with their original valid denominators. Two rows in the Venus paper trace to original JoyAI tests. A MoshiRAG comparator traces to the model authors’ full v1.5 report.",
     "limits": "The official v1/v1.5 README currently publishes a live v1.0 results table only. Raon’s GPT-5.2 judge and timing pipeline are a separate protocol. Unknown and Uncertain are separate outcome categories. Differences in timing protocol or a dated model version cannot be inferred from shared names.",
@@ -88,7 +90,8 @@
       "https://github.com/DanielLin94144/Full-Duplex-Bench/tree/main/v2",
       "https://ericsunkuan.github.io/full-duplex-bench-v2-demo/",
       "https://arxiv.org/abs/2510.07838",
-      "https://arxiv.org/abs/2605.23912"
+      "https://arxiv.org/abs/2605.23912",
+      "https://raw.githubusercontent.com/DanielLin94144/Full-Duplex-Bench/main/v2/README.md"
     ],
     "finding": "2026-12-05: the v2 authors publish recorded demos and numeric Tables 1 and 3, with three systems and distinct fast/slow examiner sessions. Each pace has three task scores and eight task-specific turn fluency and instruction-following scores. Raon publishes three session averages for each of five systems.",
     "limits": "The Raon session averages pool tasks and pacing. The original paper’s curves and its judge–human agreement statistics are outside the per-model measurement tables."
@@ -105,7 +108,8 @@
       "https://arxiv.org/abs/2609.25176",
       "https://arxiv.org/abs/2609.13814",
       "https://arxiv.org/abs/2609.21967",
-      "https://openai.com/index/introducing-gpt-live-1-in-the-api/"
+      "https://openai.com/index/introducing-gpt-live-1-in-the-api/",
+      "https://raw.githubusercontent.com/DanielLin94144/Full-Duplex-Bench/main/v3/README.md"
     ],
     "finding": "2026-12-05: added all five disfluency and four task-domain Pass@1 columns (54 values). The paper and project site agree on 47 of 48 main results. The cascade spoken-response quality is 0.600 in the paper and 0.655 on the site. Both report 0.617 for Grok, correcting an Atlas transcription of 0.542. Run python scripts/audit-fdb.py to compare the current v1 and v3 author tables with Atlas.",
     "limits": "Individual example sessions (Tables 7–8) have instance-specific results. Table 6 republishes the substantive-answer latency already indexed from Table 2. Neither is an additional suite-wide benchmark."

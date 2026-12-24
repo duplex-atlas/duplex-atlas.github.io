@@ -74,7 +74,7 @@ globalThis.atlasVariantFor = (() => {
   });
   register("qaudio", "Qwen Audio 3.1 Realtime", {
     qaudio:{condition:"Tier unreported", conditionZh:"未披露档位"},
-    qAudio31Plus:{condition:"Plus"}
+    qAudio31Plus:{condition:"Plus"}, qAudio31Flash:{condition:"Flash"}
   });
 
   // Release-level presentation only. Distinct weights retain their own observations.
@@ -105,6 +105,7 @@ globalThis.atlasVariantFor = (() => {
 // Membership is explicit so a new source label cannot silently create a release.
 const atlasReleaseIds = new Set((
   "taste2 lws aliceLive sageInteraction rimePrism movensLive rwkvDuplex " +
+  "qAudio31Flash liveAct d2OmniMix skyDuo " +
   "gptlive12 gptlive12quip museVoice inkling " +
   "gemLive1 gemDuplex1 lingLive1 rtMiniOct gpt4oMiniDec mossLive11 higgs15 " +
   "familiar1 fishRealtimeMini haru122 hiepZV saturnDuplex " +
@@ -117,7 +118,7 @@ const atlasReleaseIds = new Set((
   "step gem20 gem25 gem31 grokThink2 gem38Extended avaZero phonic1 phonic11 gem38 gpt4o rt15 rt2 rt21 sonic grok3 ultra qao30 seed"
 ).split(" "));
 const atlasResearchIds = {
-  unidentified:new Set("seedOpenMoss azureCk vuns mos grok q35".split(" ")),
+  unidentified:new Set("qAudioLiveCk seedOpenMoss azureCk vuns mos grok q35".split(" ")),
   wrapper:new Set("xLiveBase xLiveDual duplexOmniSystem avQwenCascade avJoyVl avMini26 avAura funAudioChat8b q3".split(" ")),
   sweep:new Set("d2Q80 d2Q160 d2Q320 d2Q640 d2Q1040 d2L100 d2L200 d2L400 d2L800".split(" "))
 };

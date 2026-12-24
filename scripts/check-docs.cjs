@@ -22,6 +22,8 @@ for(const file of docs){
     for(const token of [d.revision,tableCount,tests.toLocaleString("en-US"),current.data.groups,d.runs.length,review])
       assert.ok(text.includes(String(token)),file+" missing "+token);
     const cn=file.includes("zh-CN");
+    const currentChangeLink=text.split("<details>")[0];
+    assert.ok(currentChangeLink.includes("reviews/"+d.revision+"-rank-changes.csv"),file+" stale news export");
     const counts=cn?
       [current.data.groups+" 个上榜系列",configurations+" 条有分配置",tableCount+" 张来源表",researchRecords+" 条研究记录",
        expandable+" 个系列可展开",families+" 个场景协议族",d.runs.length+" 组评测"]:
@@ -53,9 +55,33 @@ for(const file of docs){
     links++;
   }
 }
+// Check the worked examples against the actual representatives, even on
+// releases where a new report only changes a tie or a competing series.
+for(const name of ["conditions","transfer","estimates","extensions","ranking","families"])
+  require("../atlas-"+name+".js");
+const engine=buildAtlasRanking(d,buildAtlasEstimates(d));
+function currentExample(policy){
+  const rows=engine.atlasBoard("mixed",policy);
+  const group=groupAtlasVariants(rows,rows).find(g=>g.id==="mini");
+  assert.equal(group.leader.id,"mini","revisit the MiniCPM-o 4.5 worked example after a representative change");
+  const response=group.leader.inputs.find(i=>i.metricId==="interrupt");
+  return {rank:group.rank,score:group.leader.score.toFixed(1),response:response.raw};
+}
+const mean=currentExample("mean"),latest=currentExample("latest");
+const amphion=engine.atlasBoard("mixed","mean").find(r=>r.id==="amphionLive9b");
 for(const file of ["index.html","zh/index.html"]){
   const html=read(file);
   assert.ok(html.includes(review),file+" review link");
+  const cn=file.startsWith("zh/");
+  const example=html.split('id="repeat-example">')[1].split("</p>")[0].replace(/<[^>]+>/g,"");
+  for(const r of [mean,latest]){
+    const line=cn?r.score+"，排第 "+r.rank+"。":r.score+" at #"+r.rank+".";
+    assert.ok(example.includes(line),file+" stale MiniCPM-o 4.5 example, expected "+line);
+    assert.ok(example.includes(Number(r.response.toFixed(2))+"%"),file+" stale interruption example");
+  }
+  const amphionExample=html.split('id="amphion-audit"')[1].split("</details>")[0];
+  for(const number of [amphion.score.toFixed(1),amphion.measuredPerformance.toFixed(3)])
+    assert.ok(amphionExample.includes(number),file+" stale AmphionLive 9B example, expected "+number);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,file+" duplicate id");
 }

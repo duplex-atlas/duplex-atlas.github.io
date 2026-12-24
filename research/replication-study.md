@@ -1,9 +1,33 @@
 # Do pause-transfer estimates generalize to additional full-duplex voice studies?
 
 **A retrospective replication of the Duplex Atlas release-level evaluation**
-Public research supplement · Atlas `2026.12.18.1` · 18 December 2026
+Public research supplement · Atlas `2026.12.24.2` · 24 December 2026
 
-[Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.18.1-sensitivity.json) · [Admission records](replications.json)
+[Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.24.2-sensitivity.json) · [Admission records](replications.json)
+
+## December 24 follow-up
+
+The frozen procedure predicted the **wrong order** in [LiveAct table 3](https://arxiv.org/html/2612.32383v1#S4.T3). The table contains two compatible paired results. Removing the Qwen lineage leaves six references for each case. TOR is takeover rate during a pause. A lower value means fewer false takeovers.
+
+| System | Synthetic TOR (%) | Predicted Candor TOR (%) | Measured Candor TOR (%) | Absolute error (points) |
+| --- | ---: | ---: | ---: | ---: |
+| MiniCPM-o 4.5 | 9.5 | 16.7 | 8.8 | 7.9 |
+| LiveAct | 4.4 | 11.6 | 25.0 | 13.4 |
+
+Copying the source rate and applying the transfer each give 10.65 points of mean absolute error in this study. Both models have measurements, which take priority. This is a retrospective test. None of the registered forecasts acquired a verified target here.
+
+The [Fish Audio supplement](https://github.com/fishaudio/fish-realtime/blob/1fc6fb57a3d67ac55423e769ca99df3e19705880/evals/duplex_interaction/RESULTS.md) adds nine supported pairs and corrects the reported Higgs values. It belongs to the study in the 17 December batch. That batch is marked `amendedIn` 2026.12.24.2. Its [earlier snapshot](releases/2026.12.17.1-sensitivity.json) remains available. The paper and both commits together carry one study weight.
+
+| Evaluation set | Supported pairs | Studies | Prediction MAE | Copy MAE | Training mean MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Follow-up | 32 of 34 | 9 | 10.065 | 11.015 | 23.189 |
+| Original plus follow-up | 52 | 15 | 8.478 | 10.974 | 23.427 |
+
+The study-weighted improvement over copying in the follow-up is 0.950 points. Its 95% percentile interval is −2.231 to 3.886 in 100,000 study resamples. Five studies favor the estimator, two tie and two favor copying. The two-sided exact sign-flip test gives p = 0.5625 over 512 assignments. Small samples and shared lineages limit inference. No additional lineage or protocol receives prediction coverage in this release.
+
+**12 月 24 日复核**　留出整个 Qwen 家族后，推算仍然把 MiniCPM-o 4.5 和 LiveAct 的自然停顿抢话率排反。两者都按实测计分。Fish 追加的配对测量和勘误归入原研究，沿用 12 月 17 日批次，保留旧快照。九份后续研究里推算比直接沿用合成值平均少错 0.950 个百分点，但区间跨零。继续等待独立实测。
+
+[Release review](../reviews/2026.12.24.2.md) · [All individual predictions and intervals](releases/2026.12.24.2-sensitivity.json)
 
 ## December 21 follow-up
 

@@ -22,6 +22,12 @@ function inspect(d, p) {
       if (!Number.isFinite(row.values[i])) continue;
       const cell=p.reading(run.id,model,metric);
       const key=pairing+"/"+metric;
+      const prior=protocol.archivedCell(run.id,model,metric);
+      if (prior) {
+        assert.equal(prior.value,row.values[i],"Archived source mismatch "+key);
+        assert.equal(cell,null,"Archived measurement used as active evidence "+key);
+        continue;
+      }
       assert.ok(cell,"Untraceable value "+key);
       if (row.citedFromRun) {
         const parent=protocol.cell(row.citedFromRun,model,row.citedMetricMap?.[metric]||metric);

@@ -6,7 +6,7 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 
 ## Read the leaderboard
 
-**Release 2026.12.24.1** · 89 ranked series · 289 scored configurations · 547 source tables · 105 research records
+**Release 2026.12.24.2** · 91 ranked series · 303 scored configurations · 667 source tables · 106 research records
 
 | Start here | What you can inspect |
 | --- | --- |
@@ -18,20 +18,33 @@ Duplex Atlas compares full-duplex speech model versions using measurements from 
 | [Sizes and settings](https://duplex-atlas.github.io/?record=amphion-live-1-0#records) | A size search such as `9B` excludes `29B`. A full numbered release name such as [GPT-Realtime-2](https://duplex-atlas.github.io/?q=GPT-Realtime-2#leaderboard) goes to that release first. Choose **Show related matches** to widen the search. In a release’s records, inspect each setting’s calculation or compare it with the ranked setting. The rank belongs to the series. Study-specific settings stay in the archive. |
 | [Share a view or download a CSV](https://duplex-atlas.github.io/?column=control&access=open#leaderboard) | **Share / CSV** keeps the search text, filters, order, score policy and checked configurations in the link. A link opens the latest release and flags revision changes. A CSV captures the displayed rows at download time, including the selected requirements, evidence, timing in seconds and the record and score behind each overall rank. Expanded children stay out of the export. Sorting by latency exports each timing group separately within the file. |
 | [Check a score](https://duplex-atlas.github.io/?example=qaudio#score-example) | Pick a release and a tested configuration. Each row shows the points added by performance and by direct evidence. Select an ability to check its measurements. A dash indicates missing evidence. A measured zero stays visible. The total uses unrounded values. [GPT-Live-1](https://duplex-atlas.github.io/?example=gptlive-openmoss#score-example) also links to its separate IndicFDB record and three reference-only experiments. |
-| [Compare two releases](https://duplex-atlas.github.io/?versus=gem31,qaudio&basis=mixed&repeats=mean&revision=2026.12.24.1#leaderboard) | Select one row, use **Find a model** to choose a second and open **Compare**. Jump directly to shared measurements, matching metrics across different reports or individual behaviors. When comparing two settings of one model, the model name appears once and each setting has a full label. Try [two dated Speko runs of Grok Voice 3.0](https://duplex-atlas.github.io/?versus=grok3-speko-tasks,grok3-speko-dec04#leaderboard). The link preserves both settings, scoring choices and the selected evidence view. |
+| [Compare two releases](https://duplex-atlas.github.io/?versus=gem31,qaudio&basis=mixed&repeats=mean&revision=2026.12.24.2#leaderboard) | Select one row, use **Find a model** to choose a second and open **Compare**. Jump directly to shared measurements, matching metrics across different reports or individual behaviors. When comparing two settings of one model, the model name appears once and each setting has a full label. Try [two dated Speko runs of Grok Voice 3.0](https://duplex-atlas.github.io/?versus=grok3-speko-tasks,grok3-speko-dec04#leaderboard). The link preserves both settings, scoring choices and the selected evidence view. |
 | [Check the protocol](https://duplex-atlas.github.io/?versus=gem31,rt21&vsView=joint&vsStatus=matched#leaderboard) | **Matched** shows pairs with verified conditions on the same experiment and metric. Other rows explain the conditions, differences or missing evidence. Filter to timing measurements or a single experiment. Open either value to see the source, then go back to the same comparison. |
 | [Measured only](https://duplex-atlas.github.io/?basis=measured#leaderboard) · [With estimates](https://duplex-atlas.github.io/?coverage=estimated#leaderboard) | Separate observed performance, predictions, unknown tests and one-time evidence credit. |
 | [Weight simulator](https://duplex-atlas.github.io/?weight=tools&factor=2&wView=switched#weight-simulator) · [Reliability](https://duplex-atlas.github.io/#reliability) | Change one weight for all series under your current evidence and repeat policies. Search a release or filter to changed ranks or settings. Select a name to see the original score, the same setting reweighted and any new representative. **Share trial** includes the trial filters and search term. The published scores stay fixed. |
 | [Original tables](https://duplex-atlas.github.io/#published) · [Research archive](https://duplex-atlas.github.io/#records) | Look up public values and study conditions. Copy a stable table link or open a GitHub correction draft with the table, author source and revision. Only you submit the draft. Keep private material out of public issues. |
-| [News](https://duplex-atlas.github.io/#news) · [Score changes](https://duplex-atlas.github.io/?change=score#news) · [All releases](reviews/2026.12.24.1-rank-changes.csv) | Search the latest changes and distinguish new series, score changes and moves with an unchanged score. Each ranked name opens that exact series. |
+| [News](https://duplex-atlas.github.io/#news) · [Score changes](https://duplex-atlas.github.io/?change=score#news) · [All releases](reviews/2026.12.24.2-rank-changes.csv) | Search the latest changes and distinguish new series, score changes and moves with an unchanged score. Each ranked name opens that exact series. |
 
-A named release appears once. Atlas selects the eligible configuration with the highest unrounded score. All performance in a row belongs to that configuration. Separate labels show test credit from other settings. Expand 55 series with multiple eligible records. Numbered versions keep separate ranks. Filters retain global ranks and can show a different matching setting. A profile alone earns no rank. There are 79 series with performance inputs and [10 with test credit only](https://duplex-atlas.github.io/?coverage=credit#leaderboard).
+A named release appears once. Atlas selects the eligible configuration with the highest unrounded score. All performance in a row belongs to that configuration. Separate labels show test credit from other settings. Expand 57 series with multiple eligible records. Numbered versions keep separate ranks. Filters retain global ranks and can show a different matching setting. A profile alone earns no rank. There are 81 series with performance inputs and [10 with test credit only](https://duplex-atlas.github.io/?coverage=credit#leaderboard).
 
 The required-ability filter checks a single configuration before selecting the representative. [Qwen3.5-Omni Realtime Plus](https://duplex-atlas.github.io/?series=q35FlashRealtime&needs=interrupt,tools#leaderboard) now has both interruption and task performance. Requiring [initiative and task execution](https://duplex-atlas.github.io/?series=q35FlashRealtime&needs=control,tools#leaderboard) gives no match. Only Flash has scored initiative and only Plus has scored tasks. Sort by **Atlas composite** to order displayed scores or **Rank** to retain overall series ranks.
 
-**Gemini 3.1 Flash Live Preview** leads with 50.2, followed by **ALICE-Live** at 50.0 and **GPT-Realtime-1.5** at 48.5. These scores summarize supported public evidence. The 0.2-point lead is sensitive to the source list. Four single-study withdrawals change first place.
+**Gemini 3.1 Flash Live Preview** leads with 50.5, followed by **ALICE-Live** at 50.0 and **GPT-Realtime-1.5** at 48.5. The unrounded lead is about 0.45 points. Four single-study withdrawals put ALICE-Live first.
 
-## December 24 scoring update
+## December 24 evidence update
+
+- **What gets replaced?** Fish Audio fixed a client that dropped some replies when a response ID was reused. In [the amended results](https://duplex-atlas.github.io/?sourceTable=fish-b2#published), Higgs Realtime 1.5 answers 91% of interruptions, up from the archived 86%. Both ranking views use 91%. The older result has no separate vote.
+- **What gets averaged?** Six independent reports on MiniCPM-o 4.5 give a mean interruption response of 64.86%. [LiveAct](https://duplex-atlas.github.io/?sourceTable=liveact-fdb15#published) and [AnchorSpeech](https://duplex-atlas.github.io/?sourceTable=anchor-fdb15#published) report 74% and 39% on the same latest date. The [latest rerun view](https://duplex-atlas.github.io/?repeats=latest#leaderboard) uses 56.5% for this behavior. The composite is 44.0 at #10 by default and 42.2 at #16 using the latest reports.
+- **What stays separate?** [NextDuplex](https://duplex-atlas.github.io/?sourceTable=next-overlap#published) measures whether playback yields within 1.5 seconds. [AnchorBench](https://duplex-atlas.github.io/?sourceTable=anchor-counting#published) checks whether a model tracks what it has said. [CK-Turn v2](https://duplex-atlas.github.io/?sourceTable=ck-turn2-public#published) changes the test calls and timing. These results are available for inspection outside the composite.
+
+Fish Audio Realtime1-Mini moves from #67 to #8. Sophon-Realtime v2 (29B) moves from #55 to #21. LiveAct debuts at #32. MiniCPM-o 5.5 keeps 25.7 points and moves from #45 to #50. The weights, scoring rules and transfer references are unchanged.
+
+[Review and sources](reviews/2026.12.24.2.md) · [All rank changes](reviews/2026.12.24.2-rank-changes.csv) · [Four ranking views](reviews/2026.12.24.2-views.csv) · [Source replay](scripts/audit-december-24.py)
+
+<details>
+<summary>Earlier releases and worked examples at their publication dates</summary>
+
+## December 24 scoring update (2026.12.24.1)
 
 - **Core interaction gets 60% of performance.** A strong result on one side of a two-sided decision can hide the opposite failure. For MiniCPM-o 4.5 the group STOP test reports 1.4% correct yields and 100% correct holds. Its published balanced accuracy is 50.7%. The paired score is 2.76. Its other interruption tests keep their own results. [Score breakdown](https://duplex-atlas.github.io/?example=mini#score-example)
 - **Official revisions replace. Independent studies repeat.** Keep the newest verified correction per version, setup, protocol and metric. Independent reruns default to the reviewed report mean. [Latest rerun view](https://duplex-atlas.github.io/?repeats=latest#leaderboard)
@@ -41,8 +54,8 @@ A replay on the previous 88 series moved MiniCPM-o 4.5 from #1 to #9 before addi
 
 [Review and sources](reviews/2026.12.24.1.md) · [Rule-by-rule replay](reviews/2026.12.24.1-scoring.csv) · [All rank changes](reviews/2026.12.24.1-rank-changes.csv) · [Four views](reviews/2026.12.24.1-views.csv)
 
-<details>
-<summary>Historical release notes and calculations through December 21</summary>
+
+
 
 ## December 21 evidence update
 
@@ -132,7 +145,7 @@ Choose a series to compare its representative with the leader and inspect behavi
 
 Open [Source check](https://duplex-atlas.github.io/#source-check) or inspect [Qwen Audio 3.1 Realtime](https://duplex-atlas.github.io/?candidate=qaudio#source-check), [GPT-Realtime-2.1](https://duplex-atlas.github.io/?candidate=rt21#source-check) or [GPT-Live-1](https://duplex-atlas.github.io/?candidate=gptlive#source-check). Each scenario withholds one source for one release across all of its configurations and recorded copies. Atlas reselects the best eligible record while peers keep their published scores. Simulated ranks have no effect on the leaderboard.
 
-The [source withdrawal audit](https://duplex-atlas.github.io/#source-check) tested 483 release–source pairs across 89 series. Of 79 representatives with direct performance, 43 rely on one direct source. After reselecting a representative, 27 series can lose all performance and 10 can improve. These runs remove sources from one release at a time. Removing a study from the whole board is a separate sensitivity test.
+The [source withdrawal audit](https://duplex-atlas.github.io/#source-check) tested 513 release–source pairs across 91 series. Of 81 representatives with direct performance, 42 rely on one direct source. After reselecting a representative, 27 series can lose all performance and 11 can improve. These runs remove sources from one release at a time. Removing a study from the whole board is a separate sensitivity test.
 
 A submission starts a review. Identify the actual evaluator, its relationship to the developer, release, failures, timeouts, trial selection and reproducible public evidence. An unsupported claim cannot supply ability credit or a transfer anchor. [Review procedure](research/protocol.md#review-provenance-and-high-impact-claims) · [Replay script](scripts/audit-source-dependence.cjs) · [Machine-readable results](atlas-source-audit.js)
 
@@ -142,7 +155,7 @@ Release 2026.12.12.3 added 53 source tables and 51 runs. Human-1, KAME, AURA, L3
 
 ### How reliable is the estimate?
 
-**December 24.** The frozen seven-reference rule supported 21 of 23 settings across eight follow-up studies. Mean absolute error on the pause test was **9.71 percentage points**, compared with 10.79 for copying the synthetic rate and 24.09 for the training target mean. The 95% study bootstrap interval for improvement over copying spans −2.51 to 4.36, including zero. Across 41 supported cases from 14 studies, the errors were 8.16, 10.84 and 23.96. Only two representatives use an estimate. Switching the default board to measured only moves Lychee-FD from #29 to #36 and BayLing-Duplex from #57 to #62. [Original study](research/validation-study.md) · [Replication](research/replication-study.md) · [Data](research/releases/2026.12.24.1.json) · [Sensitivity](research/releases/2026.12.24.1-sensitivity.json)
+**December 24.** The seven frozen references supported 32 of 34 configurations in nine follow-up studies. Mean absolute error was **10.065 percentage points** for the natural-pause prediction, 11.015 for copying the synthetic result and 23.189 for the training target mean. The study bootstrap interval for improvement over copying was −2.23 to 3.89 at 95%, including zero. Across 52 supported cases from 15 studies, the three errors were 8.48, 10.97 and 23.43. LiveAct reversed the predicted order of two systems. Both use direct measurements on the board. Switching to measured only moves Lychee-FD from #34 to #39 and BayLing-Duplex from #61 to #65. [Original study](research/validation-study.md) · [Replication](research/replication-study.md) · [Data](research/releases/2026.12.24.2.json) · [Sensitivity](research/releases/2026.12.24.2-sensitivity.json)
 
 ## What the Atlas score covers
 
@@ -213,7 +226,7 @@ Two vLLM-Omni deployments of MiniCPM-o 4.5 answered the same 1,197 Daily-Omni qu
 
 **FDB stands for Full-Duplex-Bench.** The benchmark measures how speech models handle overlapping voices in v1.5 and spoken tool tasks in v3. Duplex Atlas defines the three-part composite and its weights using those two evaluations. [FDB v1.5](https://arxiv.org/html/2507.23159v4#S3.T2) · [FDB v3](https://arxiv.org/html/2604.04847v1#S4.T2) · [Formula and worked example](https://duplex-atlas.github.io/#fdb-method)
 
-The library contains 144 named model profiles and 26 research or human baselines. Four model versions have complete matched FDB three-part scores.
+The library contains 149 named model profiles and 26 research or human baselines. Four model versions have complete matched FDB three-part scores.
 
 The FDB score is the equal-weight mean of genuine interruption response, appropriate continuation, and strict tool-task Pass@1. Appropriate continuation is itself the mean of the backchannel, side-talk and background-speech continuation rates. All five input percentages must come from the same model version in the matched FDB v1.5 and FDB v3 report series. For example, Qwen-Audio-3.1-Realtime scores `(84.5 + (96.94 + 96 + 87) / 3 + 54) / 3 = 77.3` after rounding. [Overlap results](https://arxiv.org/html/2609.25176v1#S6.T10) · [Tool results](https://arxiv.org/html/2609.25176v1#S6.T11)
 
@@ -245,7 +258,7 @@ Donations are closed. After activating [GitHub Sponsors](https://docs.github.com
 
 ## Data and maintenance
 
-Version `2026.12.24.1` indexes 7,109 numeric observations in 282 runs across 104 scenario families. The 547 source tables overlap the run data. Monday and Thursday reviews check revisions, official sites, submission feeds, model cards and repository changes. The [operating protocol](research/protocol.md) covers discovery, admission decisions, external checks, frozen forecasts, release preparation and online verification. [Source registries](reviews/) · [New study channels](reviews/sources-2026-12-24.json) · [Transfer decisions](research/candidate-decisions.json) · [Screening log](research/releases/2026.12.24.1-screen.json)
+Version `2026.12.24.2` indexes 7,445 numeric observations in 295 runs across 104 scenario families. The 667 source tables overlap the run data. Monday and Thursday reviews check revisions, official sites, submission feeds, model cards and repository changes. The [operating protocol](research/protocol.md) covers discovery, admission decisions, external checks, frozen forecasts, release preparation and online verification. [Source registries](reviews/) · [New study channels](reviews/sources-2026-12-24-reports.json) · [Transfer decisions](research/candidate-decisions.json) · [Screening log](research/releases/2026.12.24.2-screen.json)
 
 Use Node.js 24 for a read-only check. The browser test requires Chrome or Edge. The first command also works without the browser flag.
 
@@ -257,7 +270,7 @@ node scripts/check-release.cjs --browser
 node scripts/test-pages.cjs https://duplex-atlas.github.io/
 ```
 
-Start the weekly review with the [discovery script](scripts/discover-public.py) and the 705 registered channels. Run `node scripts/replicate-transfer.cjs` to apply the frozen comparison rule to newly indexed pairs. Keep all downloaded material outside the checkout.
+Start the weekly review with the [discovery script](scripts/discover-public.py) and the 846 registered channels. Run `node scripts/replicate-transfer.cjs` to apply the frozen comparison rule to newly indexed pairs. Keep all downloaded material outside the checkout.
 
 Use `node scripts/review-intake.cjs` when adding a model. For a new benchmark, inspect `node scripts/scan-overlaps.cjs --json` and review the sources and scope before scoring. The [estimation skill](.agents/skills/duplex-atlas-estimates/SKILL.md) covers compatible predictions and later measurements. The [scoring skill](.agents/skills/duplex-atlas-scoring/SKILL.md) covers direct tests, eligibility, fixed weights and the separate FDB score. Both site editions use the same [data](atlas-data.js), [ranking logic](atlas-ranking.js) and source URLs. Update [Chinese text](atlas-zh.js) with each English change.
 

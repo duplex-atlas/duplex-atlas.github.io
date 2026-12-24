@@ -39,12 +39,14 @@ for(const run of d.runs)for(const [col,id] of run.metrics.entries()){
     const value=row.values[col];
     if(!Number.isFinite(value)){states.empty++;continue;}
     const c=registry.cell(run.id,row.model,id);
+    const replaced=!c && registry.archivedCell(run.id,row.model,id);
     if(run.sourceTableScores?.[id]){
-      assert.ok(c,run.id+"/"+row.model+"/"+id+" conflicts with the original table");
+      assert.ok(c || replaced,run.id+"/"+row.model+"/"+id+" conflicts with the original table");
       const token=[run.publishedTable,row.sourceTableName,JSON.stringify(row.sourceTableConditions||{}),run.sourceTableScores[id]].join("/");
       if(reviewed.has(token))assert.ok(row.citedFromRun || run.repeatedReference,"duplicate table cell "+token);
       reviewed.add(token);
     }
+    if(replaced){states.superseded=(states.superseded||0)+1;continue;}
     if(row.citedFromRun){states.copy++;continue;}
     if(!compatible(row.model,run.id)){states.research++;continue;}
     assert.ok(c,"invalid endpoint "+run.id+"/"+row.model+"/"+id);

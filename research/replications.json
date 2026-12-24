@@ -10,7 +10,29 @@
       "kyutai-fdb1/PersonaPlex": "pers",
       "kyutai-fdb1/PersonaPlex + RL (Seamless)": "personaRl"
     },
-    "exclusions": [],
+    "exclusions": [
+      {
+        "run": "f10-fish-atd",
+        "model": "higgs15",
+        "reason": "The author corrected dropped replies and rescored all sessions. Use only the corrected values from Table B1.",
+        "evidence": "fishFixProof",
+        "hash": "b89b0c280d65ad16d72bee5f37612f573f6a0b7b0a977c1baef219112abe2ef8"
+      },
+      {
+        "run": "f10-fish-open",
+        "model": "sophon29v2",
+        "reason": "The Sophon v2 29B checkpoint was used for calibration.",
+        "evidence": "fishFirst",
+        "hash": "c28c8f57803b04b23b9655e3e3031dcef60bd86be58c86a863f3fd9ad8c52629"
+      },
+      {
+        "run": "f10-fish-open",
+        "model": "nem11",
+        "reason": "VoiceChat 11B was used for calibration.",
+        "evidence": "fishFirst",
+        "hash": "c28c8f57803b04b23b9655e3e3031dcef60bd86be58c86a863f3fd9ad8c52629"
+      }
+    ],
     "batches": [
       {
         "revision": "2026.12.12.3",
@@ -50,7 +72,6 @@
           "f10-fish-atd": [
             "fishRealtimeMini",
             "rt21",
-            "higgs15",
             "mossLive11",
             "gem4"
           ],
@@ -60,6 +81,20 @@
             "pers",
             "kame",
             "moshiRag"
+          ],
+          "f10-fish-api": [
+            "higgs15",
+            "fishRealtimeMini"
+          ],
+          "f10-fish-open": [
+            "pers",
+            "personaRl",
+            "moshikaRl",
+            "amphionLive9b",
+            "duplexCascade",
+            "mini",
+            "va",
+            "sageInteraction"
           ]
         },
         "evidence": [
@@ -69,9 +104,13 @@
           "bdCheckpoints",
           "bdMoshikaHistory",
           "bdActor",
-          "bdMoshiRag"
+          "bdMoshiRag",
+          "fishFirst",
+          "fishFixed",
+          "fishFixProof"
         ],
-        "note": "Fish and Bridge-Duplex supply paired official v1 pause results. Use the five original systems in Fish Tables 4–5 and the five identified control checkpoints in Bridge-Duplex Table 10. A cascade and KAME with an unspecified backend stay study-specific. Four citations and two unreleased bridge variants remain source-only. The model is frozen. Atlas 2026.12.18.1 corrects the December 17 transcription of Table 10. The two pause columns on page 24 are Synthetic followed by Candor. Keep these observations in their original batch."
+        "note": "Fish and Bridge-Duplex supply paired official v1 pause results. Use the five original systems in Fish Tables 4–5 and the five identified control checkpoints in Bridge-Duplex Table 10. A cascade and KAME with an unspecified backend stay study-specific. Four citations and two unreleased bridge variants remain source-only. The model is frozen. Atlas 2026.12.18.1 corrects the December 17 transcription of Table 10. The two pause columns on page 24 are Synthetic followed by Candor. Keep these observations in their original batch. Updated in 2026.12.24.2. Fish extended this study. Use the corrected Higgs row and the newly indexed hosted and offline rows in the same study block. The ATD and API records are different deployments. Omit calibration checkpoints.",
+        "amendedIn": "2026.12.24.2"
       },
       {
         "revision": "2026.12.21.1",
@@ -102,6 +141,20 @@
           "lwsWeights"
         ],
         "note": "Alicization Table 2 explicitly identifies synthetic pauses. Appendix A.3 supplies the natural Candor result for the same non-thinking local BF16 system. The new stack belongs to the Qwen lineage. Exclude the earlier precision sweep in E.1 and every attributed comparison. Keep the prediction rule frozen. TASTE2 Table 3 gives two released English checkpoints in one study. Listen-Write-Speak v2 Table 6 gives the full system. Both use Qwen backbones. Keep the two TASTE2 results in the same study block and omit the reprinted comparisons."
+      },
+      {
+        "revision": "2026.12.24.2",
+        "runs": {
+          "f10-liveact": [
+            "mini",
+            "liveAct"
+          ]
+        },
+        "evidence": [
+          "liveactF1",
+          "liveactDetails"
+        ],
+        "note": "The unmarked MiniCPM-o 4.5 baseline is a new paired run. Preserve the Qwen lineage holdout. The marked comparisons are citations. The merged LiveAct adapter and base share the same study and the same backbone, so their errors count within one study and lineage."
       }
     ]
   }

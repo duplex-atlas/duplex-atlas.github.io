@@ -5,6 +5,8 @@ description: Investigate missing Duplex Atlas results, credit-only measurements 
 
 # Estimate a missing Duplex Atlas result
 
+Replay [the December 24 panels](../../../scripts/audit-december-24.py) with `--cache DIR --fetch` and again offline. Pin exact appendix URLs to the original study before counting training and test blocks. Apply verified corrections to the original follow-up batch with `amendedIn` and keep prior snapshots frozen. Check that superseded rows cannot serve as anchors. Test for order reversals as well as average error, as in [the LiveAct example](../../../research/replication-study.md). Register a new study only for independently collected results.
+
 During each intake, run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Resolve archive counts before treating a measurement as partial. Keep combined rates out of the transfer candidates. Compare a new directly observed pair with the frozen estimator using the same study and lineage exclusions. Group checkpoints from one report in the same study block. Preserve both exact zeroes and rounded zeroes with their reported precision. Run `python scripts/audit-fdb.py`. A verified official revision supersedes only its matching metric. Resolve the active observation before assembling anchors.
 
 For the December 23 launch, run `python scripts/audit-minicpm-55.py --cache DIR --fetch` with an external directory and repeat offline without `--fetch`. It checks the pinned Markdown panel and the manual chart transcription. Compare the live [OpenBMB channels](../../../reviews/sources-2026-12-24.json) separately. Review revised figures visually. Count the repeated task rate once and keep simplex results separate.

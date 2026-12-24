@@ -542,10 +542,13 @@ def ck_emotion(data):
                    for label in ("Too little", "Just right", "Too much")]
         tone = [r["ok"] for r in data["tone"] if r["m"] == model]
         assert len(tone) == sum(c["v"] == "voice only" for c in clips)
-        task, gaps = data["task"][model]["all"], data["gaps"][model]
+        # The five December additions report call completion but no gap distribution.
+        task, gaps = data["task"][model]["all"], data["gaps"].get(model, {})
+        if gaps:
+            assert {"median", "p90", "n"} <= gaps.keys() and gaps["n"] > 0
         rows.append([info["name"], info["arch"], pct(mean(scores)), pct(lo), pct(hi), *express,
                      sum(tone), len(tone), 100 * mean(tone), task.get("complete", 0), task.get("failed", 0),
-                     gaps["median"], gaps["p90"], gaps["n"]])
+                     gaps.get("median"), gaps.get("p90"), gaps.get("n")])
     return sorted(rows, key=lambda r: -r[2])
 
 

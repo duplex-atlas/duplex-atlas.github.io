@@ -37,15 +37,25 @@
       "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/README.md",
       "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/README.md",
       "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/results.json",
-      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/validate.py"
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-10/validate.py",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/CHANGELOG.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-24/results.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/results/2026-12-24/README.md",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/agent-configurations/gemini-live-1.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/agent-configurations/gemini-live-duplex-1.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/agent-configurations/gpt-live-1.2.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/agent-configurations/muse-realtime-voice-1.0.json",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-eq/agent-configurations/nova-2.5-sonic.json"
     ],
-    "finding": "The December 10 results at 5eab5c52ec2625ec131aa69365a5f56066866aae include 282 calls, 236 emotional moments, 226 expression judgments at moment level and 56 neutral controls. The 52 tone-only cases are a subset. Both live and repository sources refer to the same test.",
-    "limits": "Average listeners within a moment first. Preserve unequal task counts and repeated calls. Appropriate expression and tone differ from controlled emotion generation. Check new results directories on each review.",
+    "finding": "December 24. CK-EQ v1.0 at 43f9764c557f53f2dd0edd45571d3e89ba3e417a adds five deployments. Check both the live rows and the dated JSON. There are now 482 calls, 404 emotional moments, 386 expression items and 90 tone-only items.",
+    "limits": "Compare each new endpoint setting. Do not reconstruct missing gap clocks or duplicate the December 10 calls. Keep tone distinct from prompted emotion conversion.",
     "snapshot": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-24",
       "tables": {
-        "cekura-eq-ratings": "f588ad732f2082e417ef6ba6599baf3ad05f0d24b36c5c4a2877b053ba64bfda",
-        "cekura-eq-components": "3550b4e89d65ee3b9cdd222ed8363503e6d9151032ec1d5c382eeb62e2daa3ec"
+        "cekura-eq-ratings": "fc1cec56614001fb206e77a2ba300b1667704ccf0479c1c18cacdee1c4766193",
+        "cekura-eq-components": "3550b4e89d65ee3b9cdd222ed8363503e6d9151032ec1d5c382eeb62e2daa3ec",
+        "cekura-eq-additions": "78e73d199a3b808c50e004a702270612ad293b1453e1f0903deb4ee5bb198f43",
+        "cekura-eq-settings": "41657b7d55989e3b27f00019db5f1c68f67c66f6142df116cf6edc9befab02b3"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

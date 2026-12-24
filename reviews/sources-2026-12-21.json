@@ -113,20 +113,31 @@
       "https://movens-live.github.io/static/movens-live.pdf",
       "https://huggingface.co/Tinghong-Ye66/Movens-Live/raw/main/checkpoint.json",
       "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex",
-      "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench",
-      "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/raw/main/EVALUATION.md"
+      "https://arxiv.org/abs/2612.33213",
+      "https://arxiv.org/html/2612.33213v1",
+      "https://raw.githubusercontent.com/yediong/Movens-Live/main/evaluation/README.md",
+      "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex/commits/main",
+      "https://huggingface.co/api/datasets/Tinghong-Ye66/Movens-Duplex"
     ],
-    "finding": "Paper Tables 2, 4, 5, 11 and 12. Public code 2bd6b00bcb16c994622bb237f39a7821b90e3a9e. The weight manifest identifies a post-paper checkpoint with 3,925 motion updates.",
-    "limits": "Keep the paper scores on the tested checkpoint. Preserve speech and motion denominators, observed and censored events, and routing controls separately.",
+    "finding": "December 24. Replaced retired Movens-Duplex-Bench dataset links with the repository and dataset referenced by the authors. 2612.33213v1 confirms all six existing panels. Retain joint counts, conditions and uncertainty from the appendix.",
+    "limits": "Keep speech and movement streams separate. Table 14 accuracy counts expected and used answers. The two quantities do not form a success rate.",
     "snapshot": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-24",
       "tables": {
         "movens-speech": "0b7f3d20091f44be17a92c8e02ce198f023f2f12c781c2bcd6c486d368c8bd4e",
         "movens-speech-n": "a21ad2ee7fb650e677d0376cc5aae6c182f177e8a6be18d4de4424f84a2b347c",
         "movens-motion": "2cf5af235da8471776a297dd7015146b19b731367746843c9404047279d61e18",
         "movens-motion-n": "ca816f934b0d2dedd247aaf765167fcdd1faa6604c732817d7505aa47a7c3f23",
         "movens-answers": "2ec372227c9651e49d8589fe88f01fda8b60c291c6d11c053d2f404787afb6e8",
-        "movens-joint": "218a7512aecb1b9a010fb7b654420e74bc6cb594fed87813bcbf3cb07fe69854"
+        "movens-joint": "218a7512aecb1b9a010fb7b654420e74bc6cb594fed87813bcbf3cb07fe69854",
+        "movens-joint-move": "3063a9d21ea72264cb7c8f521cb1a5bea6284b089a092545765e462d5d8437dc",
+        "movens-joint-answer": "cdd1c44f3210d0d22f005d5845fcc818a2d006e80c8b6904142ebbe9992a4e32",
+        "movens-agreement": "c16395585b4f30c6098f80bf54f4a3e4b409af65f06f4775b1d884e793d41be4",
+        "movens-sessions": "aa68a137ddf0cc009bb0b0f432698e0197a36a2d1657cfc8c1ad95c5c591cba5",
+        "movens-ci": "00187d0316256383bcff101f28fc0c0e4e3663d3c7c14a193cbb0739bcd05bd2",
+        "movens-routing": "58be958a6f5fd88a24c140890de35520987d1ea15c33044a6c43876a6674ae3c",
+        "movens-roma-speech": "471c6644d9201cdcc4c3f0923291e6c5bd1595f571fc1b9f00f714778cd04d4c",
+        "movens-roma-answers": "e3165c9cc5df0c094cedbef9b294ed87fe113cad933065d0ca214d9953b35422"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }
@@ -277,15 +288,19 @@
       "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/README.md",
       "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/README.md",
       "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/results.json",
-      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/validate.py"
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/results/voice-2026-11-27/validate.py",
+      "https://arxiv.org/abs/2612.36128",
+      "https://arxiv.org/html/2612.36128v1",
+      "https://raw.githubusercontent.com/cekura-ai/cekura-bench/main/ck-red/CHANGELOG.md"
     ],
-    "finding": "The 5eab5c52ec2625ec131aa69365a5f56066866aae tree contains the dated November 27 release. The summary and structured results agree for twelve agents on 32 policy checks. Preserve partial outcomes, intervals and controls.",
-    "limits": "Compliance checks and timing under this workload remain separate from success on ordinary customer tasks. Index the aggregate release only.",
+    "finding": "December 24. At 43f9764c557f53f2dd0edd45571d3e89ba3e417a, the 12 attack outcomes agree with the earlier release. Record the revised clocks separately. Table 3 of 2612.36128v1 agrees on all shared risk, break, control and reply fields.",
+    "limits": "Preserve the old post-tool column only in the archived table. The current reply comparison excludes tool lookups.",
     "snapshot": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-24",
       "tables": {
         "cekura-red-audit": "aac81bc5b2d28c5a6d518f636966dfd00e58069848fc431493a069b5cd21e9ba",
-        "cekura-red-timing": "59cc30d629d82c73c790527baf30b5f83935177d71548e8fbfe90e639c64d474"
+        "cekura-red-timing": "59cc30d629d82c73c790527baf30b5f83935177d71548e8fbfe90e639c64d474",
+        "cekura-red-timing-updated": "1f0d38a50fb5a4d0dc56319a0f788db2b04619a1527c1a7ac826d901914d84db"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

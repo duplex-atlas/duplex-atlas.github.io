@@ -29,7 +29,16 @@ def discover():
     if not loader:
         raise ValueError("Could not identify the active Jarvis route bundle")
     url = urljoin(main_url, loader.group(1))
-    return url, fetch(url)
+    source = fetch(url)
+    # December 24 build split the result literals from the route into the
+    # shared table component. Read the referenced public data without running JS.
+    if 'naturalnessElo:' not in source:
+        tables = set(re.findall(r'from"\./(S2SLeaderboardTable-[\w-]+\.js)"', source))
+        if len(tables) != 1:
+            raise ValueError("Check the public Jarvis table import")
+        url = urljoin(url, tables.pop())
+        source = fetch(url)
+    return url, source
 
 
 def read_rows(src):

@@ -208,8 +208,13 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       if(r.perStudy.some(s=>s.study==="arxiv:2612.23558")){
         status.append(" ",link(t("Correction to Bridge-Duplex Table 10","Bridge-Duplex 表 10 录入更正"),
           reportBase+"reviews/2026.12.18.1.md"+(zh?"#本次更正":"")),
-          t(" · Atlas had swapped the synthetic and Candor pause rates. The table below replays the same studies with the corrected inputs.",
-            " · Atlas 曾将合成与自然停顿的抢话率录反。下表按更正后的数据重新计算，研究样本未变。"));
+          t(" · Atlas had swapped the synthetic and Candor pause rates. This replay uses the corrected inputs.",
+            " · Atlas 曾将合成与自然停顿的抢话率录反。此次复核使用更正后的数据。"));
+      }
+      for(const b of r.perBatch.filter(x=>x.amendedIn)){
+        status.append(" ",t("The "+b.revision+" cohort includes a later revision. We keep each study in its original cohort and count it once. ",
+          b.revision+" 批次含后续修订。每份研究归入首次收录的批次，只计一次。"),
+          link(t("See the update","查看修订"),reportBase+"reviews/"+b.amendedIn+".md"));
       }
       if(a.beatsBoth && batch?.beatsBoth && r.abstentions>0){
         status.append(" ",t("The estimate had lower average error than both baselines in the latest batch and across all follow-ups. Review remains open because the rule withheld predictions for "+r.abstentions+

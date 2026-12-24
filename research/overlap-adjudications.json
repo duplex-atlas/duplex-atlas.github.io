@@ -1,5 +1,57 @@
 [
   {
+    "code": "fishSourceHoldout",
+    "reason": "Both pause percentages are direct observations in the same study. Preserve them for the registered holdout, excluding VoiceChat 11B and Sophon v2 because those checkpoints were used for calibration.",
+    "pairs": [
+      "f10-fish-open:pauseSynTOR/f10-fish-open:pauseCandorTOR"
+    ]
+  },
+  {
+    "code": "fishInterruption",
+    "reason": "Taking the floor on an interruption in FDB v1 does not establish that the response addressed the user in v1.5. The Fish run also lacks a semantic relevance judge.",
+    "pairs": [
+      "f10-fish-open:f10IntrTor/f15-fish-open:interrupt",
+      "f10-fish-open:f10IntrTor/amphion-fdb15:interrupt"
+    ]
+  },
+  {
+    "code": "fishBoundary",
+    "reason": "Missing a finished turn or cutting in early during a handoff has a different trigger from taking over during a natural pause. A small fitted error on five shared checkpoints cannot repair the difference.",
+    "pairs": [
+      "amphion-fdb1:amphNoResponse,amphEarlyCut/f10-fish-open:pauseCandorTOR"
+    ]
+  },
+  {
+    "code": "fishAmphionPause",
+    "reason": "The live Amphion playback detector and aligned Fish files use different clocks and adjudication. A synthetic clip also lacks the natural CANDOR pause. The registered within-protocol pause transfer cannot be extended across these judges.",
+    "pairs": [
+      "amphion-fdb1:amphCandorPause,amphSyntheticPause/f10-fish-open:pauseCandorTOR",
+      "f10-fish-open:pauseSynTOR,pauseCandorTOR/amphion-fdb1:amphCandorPause"
+    ]
+  },
+  {
+    "code": "fishAmphionEnding",
+    "reason": "Keep the live playback and offline turn-end windows as separate native routes. These paired systems cannot serve both as calibration and the independent study needed to validate a conversion.",
+    "pairs": [
+      "amphion-fdb1:amphTimelyTake/f10-fish-open:smoothTOR",
+      "f10-fish-open:smoothTOR/amphion-fdb1:amphTimelyTake"
+    ]
+  },
+  {
+    "code": "fishAmphionOverlap",
+    "reason": "Five shared checkpoints have real observations with each judge. The live and offline experiments differ in client playback and judging. A second independent matched study is missing. Use the registered direct results and keep both raw tables. No new conversion in either direction.",
+    "pairs": [
+      "amphion-fdb15:interrupt/f15-fish-open:interrupt",
+      "amphion-fdb15:bc/f15-fish-open:bc",
+      "amphion-fdb15:side/f15-fish-open:side",
+      "amphion-fdb15:bg/f15-fish-open:bg",
+      "f15-fish-open:interrupt/amphion-fdb15:interrupt",
+      "f15-fish-open:bc/amphion-fdb15:bc",
+      "f15-fish-open:side/amphion-fdb15:side",
+      "f15-fish-open:bg/amphion-fdb15:bg"
+    ]
+  },
+  {
     "code": "omniLiveActTrigger",
     "reason": "The event panel requires audiovisual trigger timing, exact tools and semantic arguments. FDB v3 evaluates spoken request completion under disfluency. Four shared systems in the same publication do not form an external replication. The five event rates remain evidence only.",
     "pairs": [

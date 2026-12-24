@@ -100,19 +100,28 @@
       "https://github.com/rittim/DuplexTurn/commits/main",
       "https://huggingface.co/neilonix88/DuplexTurn",
       "https://raw.githubusercontent.com/rittim/DuplexTurn/main/MODEL_CARD.md",
-      "https://huggingface.co/neilonix88/DuplexTurn/commits/main"
+      "https://huggingface.co/neilonix88/DuplexTurn/commits/main",
+      "https://github.com/rittim/DuplexTurn/commits/main/MODEL_CARD.md",
+      "https://raw.githubusercontent.com/rittim/DuplexTurn/9ff713ae163a5e67c7e91ebb20fd3e1c6875c8e4/MODEL_CARD.md"
     ],
-    "finding": "December 21. v2.1 at e319ff1332d104205861b93df723a25bb608e490 adds EoU, streaming echo, otoSpeech and dev tests. The previous development panel stays pinned to a8c8d46da704bc427bacd3c748d16fddfa11d102.",
-    "limits": "v2.1 has no Nano TurnBench dev result. Distinguish the detector tick and operating point from live stop time, and preserve session overlap warnings.",
+    "finding": "December 24. Release 3310121d3ee0ab69133f360d33caf6115c1dc60b, checked at 9ff713ae163a5e67c7e91ebb20fd3e1c6875c8e4. Model v2 and SDK 2.3.0. Label correction for 4,887 short-turn holds reverses English Ultra versus ISSEN. Keep both operating-point grids.",
+    "limits": "The TurnBench v2 values are development results. Record SDK, echo threshold, machine and precision. An endpointing budget is separate from GPU execution.",
     "snapshot": {
-      "checked": "2026-12-21",
+      "checked": "2026-12-24",
       "tables": {
         "duplexturn-eot": "5d27242ec6378e1c4ae4be4612cf37d62d6c65e8409c1161e57c2d693415fd59",
         "duplexturn-dev": "eee47d3900fe861280a4b2bbf73bc4b8edb14536d111c04baa8482fbc4da7327",
         "duplexturn-21": "e4c2f812dc167fc9090b2cca2e65d9e1ad7f229e08f0f3f52d67d6d1d230cd39",
         "duplexturn-echo": "e9198107bf9158aad4c1da56064b4092197245dd564826303986c554922b694e",
         "duplexturn-oto": "4257b9c7f05ebbe2153dc39ab1ed829d416acf7ce5334f14364e4385fb6f2d70",
-        "duplexturn-21-dev": "f86487c1e32c5870f55907c3902465648be1cdd2f9e5fe266e1356f546414872"
+        "duplexturn-21-dev": "f86487c1e32c5870f55907c3902465648be1cdd2f9e5fe266e1356f546414872",
+        "duplexturn-v2-labels": "dd57d12a7ed7467d512a88088f668fe8e3c24d5b7c6e7fbe397d2c2f3f3fa85f",
+        "duplexturn-v2-grid": "300135e79140d279c3a717d3793a088c3d07a2637c3c34a49352674472aabbba",
+        "duplexturn-v2-echo": "99a340f96fe142b4cc565eafb499b497c8dd62ae5140ee7eee90f4d03c7edd05",
+        "duplexturn-v2-turn": "17dd3c518018a6fabdb1df73d0eab9c76d61c3d468ca885bb6e2836864c2ea3e",
+        "duplexturn-v2-auc": "0baeb403222194b04a0399e2f5f73e5875844121c997ad8b80061a0075b837a2",
+        "duplexturn-v2-nano": "dd3851220d0f9eea5d5f1c7590f23b306466b24af29302bb4f6cf2be546e3189",
+        "duplexturn-v2-gpu": "632f2537d1ac52d25e5d2f5b338a1c9d4e6cee6f2c545037dea3718b68948c74"
       },
       "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
     }

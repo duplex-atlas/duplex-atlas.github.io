@@ -130,7 +130,8 @@
       "https://github.com/ASLP-lab/HumDial-FDBench#public-leaderboard",
       "https://api.github.com/repos/ASLP-lab/HumDial-FDBench/commits?path=README.md",
       "https://arxiv.org/abs/2604.21406",
-      "https://arxiv.org/abs/2610.35581"
+      "https://arxiv.org/abs/2610.35581",
+      "https://raw.githubusercontent.com/ASLP-lab/HumDial-FDBench/main/README.md"
     ],
     "finding": "The challenge README and paper Table 2 agree on 13 systems, five measured scores per system and nine official places. The independent closed-loop paper reports 24 base or trained configurations, five interruption categories, valid event counts and a silence diagnostic; these are distinct experiments.",
     "limits": "A team submission identifies a challenge system. The name Gemini-2.5 does not establish a dated endpoint. The paper's pooled rejection and latency scores each cover multiple behaviors or clocks."
@@ -156,7 +157,8 @@
     "channels": [
       "https://github.com/nttcslab-sp/m3-duplexbench#-evaluation-results",
       "https://api.github.com/repos/nttcslab-sp/m3-duplexbench/commits?path=README.md",
-      "https://arxiv.org/abs/2607.29125"
+      "https://arxiv.org/abs/2607.29125",
+      "https://raw.githubusercontent.com/nttcslab-sp/m3-duplexbench/main/README.md"
     ],
     "finding": "The repository's three result tables and paper Tables 9–10 agree on all 24 model-language-history rows across nine model versions. Now includes Japanese, two RL checkpoints, DuplexCascade, and reference history; the 14 native results include 95% intervals in the source tables. Generated histories also have the nine Table 5 turn-timing MAEs.",
     "limits": "Reference history applies to six systems. When the paper's summary conflicts with its detailed rows, Atlas cites the detailed table and repository (Moshiko backchannel stop latency 1.84 s versus 1.83 s in Table 5)."
@@ -193,10 +195,17 @@
       "https://github.com/penguinfish1688/D2-dialogue-to-duplex",
       "https://huggingface.co/penguinfish1688/dialogue-to-duplex",
       "https://arxiv.org/abs/2610.17124",
-      "https://arxiv.org/abs/2609.21967"
+      "https://arxiv.org/abs/2609.21967",
+      "https://github.com/MatthewCYM/VoiceBench/issues/39",
+      "https://arxiv.org/html/2610.17124v1"
     ],
     "finding": "Confirmed the VoiceBench authors' 47-system, nine-task public board with aggregate and ranks. D2 Tables 1–2 provide nine released streaming checkpoint variants on top of the six indexed comparisons, with three half-duplex controls in Table 2. D2 also publishes BF16 inference-time, encoder, control-signal and speech-quality diagnostics. NVIDIA's Table 3 supplies a separate six-system VoiceBench comparison.",
-    "limits": "The official board includes text-output, cascaded and turn-based systems. D2 samples up to 200 items per task. The official VoiceChat V1 row does not identify a specific checkpoint. Separate denominator, configuration, and evaluator metadata are retained."
+    "limits": "The official board includes text-output, cascaded and turn-based systems. D2 samples up to 200 items per task. The official VoiceChat V1 row does not identify a specific checkpoint. Separate denominator, configuration, and evaluator metadata are retained.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {},
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
   },
   {
     "family": [

@@ -1,6 +1,21 @@
 [
   {
     "bridge": "transferCandorFromSynthetic",
+    "run": "f10-d2omni-mix",
+    "metric": "pauseSynTOR",
+    "observations": {
+      "d2OmniMix": 21.897810218978105
+    },
+    "sources": [
+      "d2mixScores",
+      "d2mixCard",
+      "d2paperF1"
+    ],
+    "decision": "withhold",
+    "reason": "D2-Omni mix-v2 shares the Qwen lineage with the Awaken anchor. A preview with this anchor in training fails the release gate. The paper does not bind its natural pause row to this checkpoint. Its synthetic result differs from 30/137 in the public replay."
+  },
+  {
+    "bridge": "transferCandorFromSynthetic",
     "run": "f10-diffuplex",
     "metric": "pauseSynTOR",
     "observations": {

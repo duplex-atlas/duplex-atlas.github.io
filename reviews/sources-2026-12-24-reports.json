@@ -1,0 +1,340 @@
+[
+  {
+    "family": [
+      "f10",
+      "f15",
+      "f3"
+    ],
+    "name": "LiveAct · full-duplex speech and tool backends",
+    "channels": [
+      "https://arxiv.org/abs/2612.32383",
+      "https://arxiv.org/html/2612.32383v1",
+      "https://github.com/ictnlp/LiveAct",
+      "https://github.com/ictnlp/LiveAct/commits/main",
+      "https://raw.githubusercontent.com/ictnlp/LiveAct/main/README.md",
+      "https://huggingface.co/ICTNLP/LiveAct",
+      "https://huggingface.co/ICTNLP/LiveAct/commits/main",
+      "https://huggingface.co/api/models/ICTNLP/LiveAct",
+      "https://huggingface.co/ICTNLP/LiveAct/raw/main/lora_adapter/adapter_config.json"
+    ],
+    "finding": "The paper, ICTNLP adapter and project README match on the tool table. The authors retest MiniCPM-o 4.5 and their tuned model on FDB v1.0 and v1.5.",
+    "limits": "Separate native audio, Whisper and DeepSeek input paths. Other marked comparisons and the training checkpoint cannot become independent trials.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "liveact-fdb3": "b54ae02a6a4b07b35f2394ab20d778e8001af1bdf6b5e5d254d10cb771bd55e8",
+        "liveact-fdb15": "7ea46b98c8fccff314527eabe53c8d550441f56e26370a015e23291ac3b4ac9c",
+        "liveact-fdb1": "19b36f1572e43756d9e75ca4ee41edc50884ea0b22c32842dc15f201a5bd8b66",
+        "liveact-voicebench": "6a45e97a24a0f5fae771c50849e25ac926f947fc03aac14eda1a885f6d5d3dab",
+        "liveact-tool-sweep": "19a528ba952a5576f408c6a15698f2c5180286dfa8ddf23b653360fbe686970d",
+        "liveact-clock": "ef02707c0a851127a7085426f00b02aa41e69405aee0231c6d0181e95add8d4e"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "f10"
+    ],
+    "name": "D2-Omni · paired checkpoint exports",
+    "channels": [
+      "https://arxiv.org/abs/2612.31981",
+      "https://arxiv.org/html/2612.31981v1",
+      "https://github.com/penguinfish1688/6.4610-group-project",
+      "https://github.com/penguinfish1688/6.4610-group-project/commits/main",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/README.md",
+      "https://huggingface.co/penguinfish1688/D2-Omni-mix-v2-step3000",
+      "https://huggingface.co/penguinfish1688/D2-Omni-mix-v2-step3000/commits/main",
+      "https://huggingface.co/api/models/penguinfish1688/D2-Omni-mix-v2-step3000",
+      "https://huggingface.co/api/models/penguinfish1688/D2-Omni-base_1030-experimental",
+      "https://github.com/penguinfish1688/D2-dialogue-to-duplex",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/evaluation-checklist.md",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/based2-scores.json",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/mixv2-backchannel-scores.txt",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/mixv2-scores.json",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/step9000-scores.json",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb_published.json",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/results-additions.md",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/test-results-summary.md",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/based2-scores-per-clip.jsonl",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/mixv2-scores-per-clip.jsonl",
+      "https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/main/docs/figures/data/fdb/step9000-scores-per-clip.jsonl"
+    ],
+    "finding": "The released mix-v2 step 3000 clip export is pinned to c0a85dc6abad76b2923a6784d3dac850765b2fce. Audit clip counts and interval bounds for all three settings.",
+    "limits": "Do not attribute the paper’s checkpoint-unspecified pause result to this export or reuse a backbone-family calibration case.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "d2omni-replay": "89b67f98be8c742c4c2d415f9105a3392649bebe1b0a7be20f85378a5e1af3b5",
+        "d2omni-intervals": "d8f6504146b771ca16c6d56f3dac6fccfcbcbf05181a5b3016e778ff13e515eb",
+        "d2omni-paper-turn": "ce6cec027204f7fc1b66598d8c3289a0b54d16ac556276b3bbf73133acd00408",
+        "d2omni-paper-overlap": "ee536150e2dcb07e1b09be90475d79fde3a8118ce17c75a22caf84cbe2771e5a",
+        "d2omni-avqa": "2c72119a784344cce803072dbcea2ef426d8df613395f4b63375377562bb67db",
+        "d2omni-matching": "2c43413335c50991ba98af2aa6a3727ef17d4d05e20a245ab9ab54ad1480f098",
+        "d2omni-steps": "d63a5b4388bde65fc93f9e6072586077996b81ca37d83bcd1ba554b8907d1070"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "f15"
+    ],
+    "name": "AnchorSpeech and AnchorBench · spoken progress",
+    "channels": [
+      "https://arxiv.org/abs/2609.05592",
+      "https://arxiv.org/html/2609.05592v2",
+      "https://arxiv.org/html/2609.05592v1",
+      "https://github.com/xiaotongliu2001/AnchorBench",
+      "https://github.com/xiaotongliu2001/AnchorBench/commits/main",
+      "https://raw.githubusercontent.com/xiaotongliu2001/AnchorBench/main/README.md",
+      "https://huggingface.co/datasets/Colachicken/AnchorBench",
+      "https://huggingface.co/datasets/Colachicken/AnchorBench/commits/main",
+      "https://huggingface.co/api/datasets/Colachicken/AnchorBench",
+      "https://github.com/xiaotongliu2001/AnchorBench/commits/main/README.md",
+      "https://raw.githubusercontent.com/xiaotongliu2001/AnchorBench/main/eval/README.md"
+    ],
+    "finding": "September 4 for five unchanged baselines. The December 19 revision adds two. GPT-4o judges FDB transcripts. The separate Counting and Walkthrough tables are pinned to f12d16fd5e83969922c75206d366472d9e382afd.",
+    "limits": "Keep anchoring distinct from response. The repository excludes invalid answers and reports accuracy only on valid cases.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "anchor-speech": "7ec6aec50005c56c9f9d6259c9398528959cf964417253a8236ac7a8ac5c6c9e",
+        "anchor-fdb15": "544c1996de9f9073426eb53e31502218e53302295176c64a5e7981a0a8b05995",
+        "anchor-fdb15-v1": "9052341ca199c53a344599d990631de4fdf7fd8ebbf2c507177160f6ba0b525b",
+        "anchor-channels": "3fb92b65f86274b30cefad44b5a84935062ee504109f44d2323d978efd00a560",
+        "anchor-counting": "99b6792140401ce514796d569785c54e6ddd7043ad322ff5913b8edc34a0c452",
+        "anchor-walkthrough": "97d8196370a0306a885633c6f16ef25148a97e3fbc7656bf8073116ac0ef0a87"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Joi 1 · speech interaction and control timing",
+    "channels": [
+      "https://arxiv.org/abs/2612.35768",
+      "https://arxiv.org/html/2612.35768v1"
+    ],
+    "finding": "Two local speech modes plus five cited comparisons. Monitor a checkpoint or a protocol-aligned handoff.",
+    "limits": "Pooled pauses, different judgments and whole-reply continuation stay separate from FDB. This paper is distinct from Joi-Bench-Task.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "joi-one-fdb": "d669c6f774820b575a7fda92f8df04f6109e89a8a1362b5903a2863dae889ef3",
+        "joi-one-schedule": "2b10b6f5db170210d4ca059a0d7f0fb9d278852dd322c13b03d9dc3dff74bf0a",
+        "joi-one-wait": "2a47ab1b726cac08e0678a7af00c91169d511bb84da92e7b0bf1aba606def032"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "NextDuplex · Chinese call-center speech",
+    "channels": [
+      "https://arxiv.org/abs/2612.39541",
+      "https://arxiv.org/html/2612.39541v1",
+      "https://github.com/zhivita/NextDuplex",
+      "https://github.com/zhivita/NextDuplex/commits/main",
+      "https://raw.githubusercontent.com/zhivita/NextDuplex/main/README.md",
+      "https://huggingface.co/datasets/ZhiVita/NextDuplex",
+      "https://huggingface.co/datasets/ZhiVita/NextDuplex/commits/main",
+      "https://huggingface.co/api/datasets/ZhiVita/NextDuplex",
+      "https://huggingface.co/datasets/ZhiVita/NextDuplex/raw/main/README.md"
+    ],
+    "finding": "P1 dataset faedfbdbcd7724f24f150242a6f063a76248a874. Seven systems for overlap and sandbox. Ten for tool grounding. Monitor the pending P2 and P3 releases.",
+    "limits": "The 1.5 s yield target is sensitive to audio playback behavior. No cross-protocol inference from that field.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "next-systems": "1aa4a5b6bfe7e8cc49e96e0b2d0b52f9f56d0ff2b3a9915b61465f715d2d78a9",
+        "next-overlap": "2bdf6753a1ab83e7c57f17da18149674689a54502c35be597a11e25a703cb0cd",
+        "next-grounding": "8046288cab6ae0ab944d0a59d4fcc3961c238f9d0f0e9b223114a3297133b663",
+        "next-sandbox": "715d3c799ace81469a985733033e870033a248bc23aa6b3cfbfcb7f3aa96ea7a",
+        "next-stress": "b2195557c79a787569ad412ef0028a31a6a7231d361621d0c2772649df190981",
+        "next-vad": "cdd55dc06ab5ea5e86142a90c336644afeb37c5757733c12b8127a007ef3d89d",
+        "next-asr": "e2c30cfde15c175927c88a93423d005848073d7244ffd014a300314d2c7db36b",
+        "next-subset": "9f278d70fead131da7f8e8cb73ca77b610101fe3cf934c851603cb456048c42e",
+        "next-end": "d6df9aa994d1e9b91a3f9d2b4f77bacb86fbb97f3a96d8b8608f5a7930b9fd6e",
+        "next-yield": "3f8b9e83a43c5005209a747a3c7379ebade9a2c4324f6441fa7299e1f9b28fb0",
+        "next-feedback": "53f7269016dfce43d970778ba2cfc8000e6445c43dc134a9283fdb8a8774e33f",
+        "next-audio": "1d270b5f2c4fcf3d00393e2fea3b9eda76e9d29cd499d6e11e094f6ce2b3cb07",
+        "next-text": "1d0b9b2197ce6524683f1fc01846618c99c4057339efd184267f265610f471cd",
+        "next-component-tools": "462838a0fe2ea5557525bde3d70986b90c198269dbfb8d4a4eabaa8dc6fc7fc3",
+        "next-forms": "59f1bc13ccef44055f7ffd7e53bcb7543976f7ef8bffbda67b16fb861e3dec4a",
+        "next-disposition": "ac2762763726a52a5e38fad4301838d498314f4b1dec75b2870a52c489e14fe2"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [
+      "avDuplex"
+    ],
+    "name": "Bandera · audiovisual control and spoken reasoning",
+    "channels": [
+      "https://arxiv.org/abs/2612.37717",
+      "https://arxiv.org/html/2612.37717v1"
+    ],
+    "finding": "The authors retested GPT-Realtime-2.1 at one frame per second and Freefall. Eleven other rows match the original AV-DuplexBench behavior and aggregate tables.",
+    "limits": "Keep default turn detection separate from explicit reasoning levels, system combinations and individual model components.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "bandera-av": "a80bbb46841947d7bfdbf31bd4a5d29f7027f54712842fd09e5858e0c93541c7",
+        "bandera-omni": "d0f26964c05b5eb2c2f28eb22eb75271f163d2a111e945cf4b8d9f384b9c6774",
+        "bandera-remind": "1cda2a014fa6916c07dfd3cf30db0f86ca285afd13cd57e3a3552bbf8894908a",
+        "bandera-remind-control": "5ea5283db83320fb4780a15d3f1b563b2f9139bd922247193e2c1e4282c4df84",
+        "bandera-visual": "8b9b2602864d64e0d65a0ca9943951ff9df769be2f7ee39aa0118b19b2913985",
+        "bandera-stop": "30fa8dd943ad4d2ee395f33c13e3c1c0006043584f3d31da646a3d9125f62155",
+        "bandera-bba": "8b7ba134ddeabb573341e275a6040dbb6abfd0e58e95e96de81fd8c4b7059d33",
+        "bandera-eot": "91cc887e60760535c89993dd4572ca8b12c5613869ec1907f477e65424d204f2"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "DuplexCUA-Bench · speech-driven computer use",
+    "channels": [
+      "https://arxiv.org/abs/2612.32416",
+      "https://arxiv.org/html/2612.32416v2",
+      "https://github.com/duplexworld/duplexworld-benchmark",
+      "https://github.com/duplexworld/duplexworld-benchmark/commits/main",
+      "https://raw.githubusercontent.com/duplexworld/duplexworld-benchmark/main/README.md",
+      "https://raw.githubusercontent.com/duplexworld/duplexworld-benchmark/main/omni/worlds/computeruseworld/docs/USER.md"
+    ],
+    "finding": "English and Chinese Web plus English macOS. Monitor task counts, full transmission, assistance, adjustment, speech and action timing.",
+    "limits": "The tool controller and platform are part of the unit. Task retention and acting on a correction use different denominators.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "cua-human": "ebdd0653ccda6e0b6465dac838948fa6ceac0b8ccb41ead90441b49397d5a40d",
+        "cua-items": "f32d3f266d9d422758f1dbd7f3921ab0144dd73fcbd7eaeaad7b9ce9a93fbb2e",
+        "cua-dimensions": "d48145cc5d4225896b5d67fe07149eecc9cad13b612c44ffe287c1135efe753e",
+        "cua-delivered": "0073a607ddb7b5b9adab7b3b35684ed6fda0965697af7f7d06d94cae2bd00564",
+        "cua-adjust": "2eee1d3327ad0c2a64118065c9951a4811a00eecdac407c2babf937049b9c012",
+        "cua-order": "ed5716fb56e6212dcc087f811526c15c5c21b8c7f8c8c999c0ad94b68c85bf7b",
+        "cua-web": "b029cc1ddf4c1a90c79e3014119dcc65b0fbaf0157aab4a24d687f72c2aa8e1b",
+        "cua-mac": "4864be17ef206ed61d139331b0d4ea1ded68782e69a7299a646fedf70ebab47c",
+        "cua-action": "4f3708ca1f93a86478cb96b545f3f85742f022c27dfe30b0b2cd5291aa286103",
+        "cua-keep": "122ffe33880a062145573e510d51f3d49a79c4394b271fd080731be6092f75be",
+        "cua-ci": "1f068e82fea4f8e69091db419cb92aa51ea8614b815ea7384606237610adf2be",
+        "cua-delta": "8133c7f7ce7b43e3ff6003f1a227ac030e5e3127fbc602a08fbfe1981a2a219a"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "CueDuet · vocal cues and reply pairs",
+    "channels": [
+      "https://arxiv.org/abs/2612.36528",
+      "https://arxiv.org/html/2612.36528v1"
+    ],
+    "finding": "Retain the judge scales, voice teachers, exact prompts and paired criteria.",
+    "limits": "Response style, safety awareness and prompted emotion matching cannot share one vote.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "cue-main": "e7d135868ebcfc289aa279e9dc0871497416e9b60e966741d0572310039d26e9",
+        "cue-text": "ee08140a78c1d32ade6f155f01eeb9ffe15799acce38577ff38f4f875dff128e",
+        "cue-voice": "63c2d7ed9240e725e54c5807294b6a7840522370e9f242561f6c8b369d8ea5f0",
+        "cue-human": "0ca52657746145d816460c621eadfdfbf741316e39761954a8f6ce19c6dd0cbb",
+        "cue-teacher": "096bcf041aef6e960b942f0ed19c97dd0cac98ef7db4a06e445176b774e470a9",
+        "cue-voicebench": "00eb56ab71dd0cb867784f88ce66bf2dc7f5be4992ca1a5833ab54207ff40be7",
+        "cue-pairs": "05169d9948be090c6aa73e20e12c96e16302e590764e8f49268750f1c30f747d"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Skydive-Neo · streamed computer use",
+    "channels": [
+      "https://arxiv.org/abs/2612.36607",
+      "https://arxiv.org/html/2612.36607v1",
+      "https://skywalker-yqz.github.io/Skydive-Neo/",
+      "https://github.com/Skywalker-yqz/Skydive-Neo",
+      "https://huggingface.co/Skywalker0410/Skydive-Neo"
+    ],
+    "finding": "Paper Tables 3 and 4. Retry author-linked project, code and weights until published.",
+    "limits": "Separate tool dispatch from model speech. A serving estimate is labeled and is not a ranked observation.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "neo-mac": "6619cec7ec35ad8fb0378f5ab16725d0d5223f7a41b35b6949c1d72dc539ab1d",
+        "neo-tool": "0bb1292d9e364cfbbd3f57c6daa0ed056fe47aec36674ae8cafecbcdd1e72af5"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "LiveKit · eot-bench official validation",
+    "channels": [
+      "https://github.com/livekit/eot-bench",
+      "https://github.com/livekit/eot-bench/commits/main",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/README.md",
+      "https://huggingface.co/datasets/livekit/eot-bench-data",
+      "https://huggingface.co/datasets/livekit/eot-bench-data/commits/main",
+      "https://huggingface.co/api/datasets/livekit/eot-bench-data",
+      "https://livekit.com/benchmarks/eot-bench",
+      "https://github.com/livekit/eot-bench/commits/main/output",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/eot_harness/io.py",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/ar/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/de/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/en/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/es/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/fr/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/hi/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/id/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/it/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/ja/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/ko/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/language_comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/nl/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/pt/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/tr/comparison/report.md",
+      "https://raw.githubusercontent.com/livekit/eot-bench/main/output/livekit__eot-bench-data__validation__min_silence_100ms/zh/comparison/report.md"
+    ],
+    "finding": "At a6b310a2410524cedfd84b7e1fa39757ba822865 the 14-language matrix agrees with every per-language report. The English detail contains ISSEN-EOT in addition to all 16 summary rows.",
+    "limits": "Each latency and cutoff is a distinct operating point. Preserve unreached budgets. Keep source-runner and independent model-card scores separate.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {
+        "eot-official-ar": "c3b9386b4bb323fecfeae9607ba054307809592675b5c5dc173e4c4468aab465",
+        "eot-official-de": "fe746630d0e1fb79165071a3bfe75013d5d938ececa9d40c6222e0c110dec5bc",
+        "eot-official-en": "17d45343fd2b70fbf4b930a9753e7238eb3b3bb39e4e71194577e9006d380a3f",
+        "eot-official-es": "244418f976939d61cfaf48fcedca3330648a7621d70cac167263059613bf8cf0",
+        "eot-official-fr": "5412f14f248a67ce2d705f10db275d38bf089051b2d9b5f6a9392c0e3b5b5bef",
+        "eot-official-hi": "bf7706d1facd461f0c69f0f0df9be9ecdce8a7b5a2114d5fad79113aa9a4913a",
+        "eot-official-id": "b71f54ce5f94c2eef3726e07f5b3fd10c4e736ebcd9dffcc2dfe1a8be9640e0e",
+        "eot-official-it": "7174853d9c1b34570c9bb46d32c7a3b7f5afc6a432aa0f17781932f0e6a5051c",
+        "eot-official-ja": "49235b60096cc88e7a4d3834fb15dfe2bb5f4649fa1bb5b92ff1bfd7b53708ae",
+        "eot-official-ko": "30f0b640cca327d0206536c3bc9e20288fe0ef34b8404e11085314894e618f63",
+        "eot-official-nl": "424298b4b7c84efd893e18aaba65974f6cf80927e07f3312587d37f83433e708",
+        "eot-official-pt": "cd3d9e4ecc255f0250a8d4e054ef85b85652be82b9ed92b629d75b2b8cf8cdaf",
+        "eot-official-tr": "36b154156db1c0022c16809d9a8191590339fa34ec01ca53ed5174ea2dec57a8",
+        "eot-official-zh": "96b4454c38bbc326348c62f499d6cc75f737cee48e2dd888c63576154bb03984",
+        "eot-official-subsets": "d73f2c9ab56a85f36edd9f5e727c4d31bb9cd719ec99aa9943c84ad3fdcacfcb"
+      },
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  },
+  {
+    "family": [],
+    "name": "Release watch · Russian Omni Duplex",
+    "channels": [
+      "https://huggingface.co/api/models/ai-forever/russian-omni-duplex",
+      "https://huggingface.co/ai-forever/russian-omni-duplex"
+    ],
+    "finding": "Public weight directory observed. Follow the model card and public evaluations.",
+    "limits": "No scored model until the identity and tested configuration can be verified.",
+    "snapshot": {
+      "checked": "2026-12-24",
+      "tables": {},
+      "hash": "SHA-256 of UTF-8 JSON.stringify(Atlas table rows)"
+    }
+  }
+]
