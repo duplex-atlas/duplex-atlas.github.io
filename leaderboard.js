@@ -69,7 +69,7 @@
     emotionRecognition:t("Audiovisual emotion recognition", "音视频情绪识别"), emotionGeneration:t("Emotional voice conversion", "情绪语音转换")
   };
   const families = {
-    amphionFdb1:"AmphionLive FDB v1.0", amphionFdb15:"AmphionLive FDB v1.5", f15Raon:"Raon FDB v1.5",
+    amphionFdb1:"AmphionLive FDB v1.0", amphionFdb15:"AmphionLive FDB v1.5", f15Raon:"Raon FDB v1.5", f15Luna:"DiffuPlex FDB v1.5", bridgeListenerBase:"BRIDGE",
     f10:"FDB v1.0", f15:"FDB v1.5", f3:"FDB v3", act:"DuplexAct-Bench", interaction:"InteractionBench",
     multi:"MultiPartyTurnBench", mtalk:"MultiTalkBench", joi:"Joi-Bench-Task",
     instructS2S:"InstructS2S-Eval", spokenQA:t("Spoken QA", "口语问答"), humdialWindow:"HumDial-FDBench",
@@ -92,6 +92,7 @@
     amphTauOverall:"AmphionLive"
   };
   const nativeConditions = {
+    listenerFeedback:[t("Spontaneous acknowledgment","自然简短附和"),t("Affirmative intent","肯定语义反馈")],
     spokenQA:[t("Facts · VoiceBench SD-QA","事实题 · VoiceBench SD-QA"),t("Reasoning · Big Bench Audio","推理题 · Big Bench Audio")],
     endToEndTask:[t("Service task · τ-Voice 2.0 or CK-Task","服务任务 · τ-Voice 2.0 或 CK-Task"),t("Original τ-Voice","原版 τ-Voice")]
   };
@@ -140,29 +141,57 @@
     if (family === "visoff") return metricId === "world" ? "WorldSense A+V" : "Daily-Omni A+V";
     return families[family] || family;
   }
-  // Pick a published endpoint independently of its measured value. Retain the
-  // exact run so the cell link and latency sort refer to the same observation.
-  const preferredTimings = ["stop", "bayStopSec", "ibOnsetMs", "firstAudio", "d2TurnLatency", "mptStopP50",
-    "smoothLatency", "amphTurnWordLatency", "mtLiveOnset", "hwLatency", "m3ChatTurnLatency", "daYieldLatency", "jint", "reply", "f3FirstWord"];
-  function timingPriority(reading) {
-    if (reading.runId.startsWith("aa-speech-") && reading.metricId === "firstAudio") return -1;
-    const index = preferredTimings.indexOf(reading.metricId);
-    return index < 0 ? preferredTimings.length : index;
+  // One timing definition at a time. Never fill an empty cell from a different
+  // event. Keep all other timings accessible from the original measurements.
+  const clocks={
+    smoothLatency:t("Turn response · FDB","轮末应答 · FDB"),
+    stop:t("Stop speaking · FDB","打断停声 · FDB"),
+    reply:t("Reply after interruption · FDB","打断后应答 · FDB"),
+    firstAudio:t("First audio · AA","首声 · AA"),
+    f10IntrLatency:t("Takeover reply · FDB 1.0","打断接话 · FDB 1.0"),
+    ibOnsetMs:t("Reply onset · InteractionBench","开口中位数 · InteractionBench"),
+    hallStopSeconds:t("Stop speaking · HalluFDB","打断停声 · HalluFDB"),
+    mptStopP50:t("Median stop · group speech","多人打断停声中位数"),
+    ckTurnReplySec:t("Reply onset · CK-Turn","接话 · CK-Turn"),
+    f3FirstWord:t("First word · FDB 3","首词 · FDB 3")
+  };
+  const timingIndex=new Map(),shownTimings=new Map();
+  const editions=atlasTransferProtocol(data);
+  for(const model of boardModels.values()){
+    const readings=model.evidence.latency.filter(r=>!editions.archivedCell(r.runId,model.id,r.metricId));
+    const endpoints=new Map();
+    for(const reading of readings){
+      const {metricId,runId}=reading;
+      if(!Object.hasOwn(clocks,metricId) || metricId==="firstAudio" && !runId.startsWith("aa-speech-"))continue;
+      const run=runs.get(runId),sourceRow=run.rows.find(r=>r.model===model.id);
+      if(sourceRow?.citedFromRun)continue;
+      const cohort=atlasConditions.timingGroup(run,model.id,metricId);
+      const authorSpeedTable=run.id==="aa-speech-speed";
+      const group=endpoints.get(metricId)||[];
+      group.push({...reading,run,metric:data.metrics[metricId],cohort,condition:authorSpeedTable?"":sourceRow.cohort||"",
+        configuration:authorSpeedTable?sourceRow.cohort:"",count:readings.length});
+      endpoints.set(metricId,group);
+    }
+    timingIndex.set(boardId(model),endpoints);
   }
-  const shownTimings = new Map();
-  for (const model of boardModels.values()) {
-    const readings = model.evidence.latency;
-    if (!readings.length) continue;
-    const reading = readings.reduce((best, current) => timingPriority(current) < timingPriority(best) ? current : best);
-    const run = runs.get(reading.runId);
-    const sourceRow = run.rows.find(row => row.model === model.id);
-    const cohort = globalThis.atlasConditions.timingGroup(run, model.id, reading.metricId);
-    // AA names the individual tested configuration in row.cohort. All those
-    // rows measure Big Bench Audio TTFA on the author's one comparison table.
-    const authorSpeedTable = run.id === "aa-speech-speed";
-    shownTimings.set(boardId(model), {...reading, run, metric:data.metrics[reading.metricId], cohort,
-      condition:authorSpeedTable ? "" : sourceRow.cohort || "",
-      configuration:authorSpeedTable ? sourceRow.cohort : "", count:readings.length});
+  // Match the experiment used for the adjacent scored behavior where
+  // possible. Otherwise preserve registry order, independent of speed.
+  const pairs={smoothLatency:"naturalEnding",stop:"newRequest",reply:"newRequest",ibOnsetMs:"replyWindow",
+    mptStopP50:"selectiveYield",firstAudio:"spokenQA",f3FirstWord:"strictCalls"};
+  function selectClock(){
+    shownTimings.clear();
+    for(const row of atlasRows().values()){
+      const readings=timingIndex.get(row.id)?.get(state.clock);
+      if(!readings?.length)continue;
+      const preferred=row.inputs.filter(i=>i.kind==="observed" && i.scenarioId===pairs[state.clock])
+        .flatMap(i=>i.repeatSelection?.usedRunIds||[i.runId]);
+      const chosen=readings.find(r=>preferred.includes(r.runId))||readings[0];
+      shownTimings.set(row.id,chosen);
+    }
+    find("board-clock").value=state.clock;
+    find("board-clock").title=data.metrics[state.clock].definition+" "+t(
+      "The matching performance report is preferred, then source order. Other timings remain in the record.",
+      "优先对应表现指标所在报告，随后按来源顺序。其他计时数据保留在记录中。");
   }
   const statusText = {
     derived:t("Reference score", "参考指标得分"), "raw-only":t("See measures", "查看实测"), unmeasured:t("Not indexed", "尚未收录")
@@ -178,7 +207,7 @@
     interrupt: ["interrupt"], continue: ["bc", "side", "bg"], tools: ["pass"]
   };
   const accessNames = {all:t("All", "全部"), open:t("Open weights", "开放权重"), hosted:t("Hosted API", "托管 API"), app:t("Hosted app", "托管应用")};
-  const defaults = {board:"atlas", basis:"mixed", repeats:ranking.defaultRepeats, access:"all", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:"", evidence:"all", needs:"", proof:"measured", related:""};
+  const defaults = {board:"atlas", basis:"mixed", repeats:ranking.defaultRepeats, access:"all", clock:"smoothLatency", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:"", evidence:"all", needs:"", proof:"measured", related:""};
   const state = {...defaults};
   function atlasRows(basis = state.basis) {
     const key = basis + "/" + state.repeats;
@@ -233,8 +262,9 @@
       <label class="board-search-label"><span class="sr-only">${t("Search models or providers", "搜索模型或团队")}</span><input type="search" id="board-search" placeholder="${t("Find a model or provider", "搜索模型或团队")}"></label>
     </div>
     </div><details id="board-options-drawer" open><summary>${t("Scoring and sorting options", "评分与排序选项")}</summary><div class="board-options">
-      <label id="board-coverage-option">${t("Overall evidence", "综合分证据")}<select id="board-coverage"><option value="all">${t("All releases", "全部模型")}</option><option value="performance">${t("Performance scored", "有表现分")}</option><option value="credit">${t("Evidence credit only", "仅实测背书")}</option><option value="estimated">${t("Includes estimates", "含推算分")}</option></select></label>
+      <label id="board-coverage-option">${t("Overall evidence", "综合分证据")}<select id="board-coverage"><option value="all">${t("All releases", "全部模型")}</option><option value="performance">${t("Performance scored", "有表现分")}</option><option value="credit">${t("Awaiting scores", "待补可比结果")}</option><option value="estimated">${t("Includes estimates", "含推算分")}</option></select></label>
       <label id="board-basis-option">${t("Score inputs", "综合分依据")}<select id="board-basis"><option value="mixed">${t("Measured + estimated", "实测＋推算")}</option><option value="measured">${t("Measured only", "仅实测")}</option></select></label>
+      <label id="board-clock-option">${t("Time in seconds · unscored","延迟（秒）· 不计分")}<select id="board-clock"></select></label>
       <label id="board-repeat-option">${t("Repeat measurements", "同指标复测")}<select id="board-repeat"><option value="mean">${t("Reviewed report mean", "核验后报告均值")}</option><option value="latest">${t("Latest report", "最新报告")}</option></select></label>
       <label class="board-atlas-option">${t("Ability", "选择能力")}<select id="board-atlas-sort"></select></label>
       <label id="board-axis-measure" hidden>${t("Measure", "具体指标")}<select id="board-native-measure"></select></label>
@@ -246,6 +276,7 @@
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
     </div><div id="board-mobile-options"></div></details>
     <div class="board-meta"><div id="board-count" role="status"></div>
+    <button type="button" id="board-awaiting"></button>
     <button type="button" id="board-require" aria-haspopup="dialog"></button>
     <button type="button" id="board-share" aria-haspopup="dialog">${t("Share / CSV","分享 / CSV")}</button>
     <button type="button" id="board-density" aria-pressed="false"></button>
@@ -291,6 +322,7 @@
     </dialog>`;
 
   const find = id => root.querySelector("#" + id);
+  for(const [metricId,name] of Object.entries(clocks))find("board-clock").add(new Option(name,metricId));
   const output = find("board-results");
   const displayedRows=[];
   const phoneField=find("phone-sort-field"),phoneDirection=find("phone-sort-direction");
@@ -309,8 +341,11 @@
   const accessGroup = root.querySelector(".board-access");
   const calculations = find("board-calculations");
   const profileChart=createAtlasRadar({el,action,t,atlasRows,ranking,displayName,dimensions,inspect,creditButton,state});
+  let defaultMap;
+  const review=createAtlasReview({ranking,data,t,el,link,inspect,dimensions,displayName,nativeProtocol,creditResultLink,originButton,origins,state,
+    defaultRows:()=>defaultMap ||= new Map(ranking.atlasBoard().map(r=>[r.id,r]))});
   const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,profileChart,
-    metricLink,recordDetails,inspect,creditButton,number,timings:shownTimings,scoreText,data,runs,showEvidence});
+    metricLink,recordDetails,inspect,creditButton,number,timings:shownTimings,clocks,editions,scoreText,data,runs,showEvidence});
   for (const [key, name] of Object.entries(accessNames)) {
     const button = action(name, "");
     button.id = "board-access-" + key;
@@ -351,7 +386,7 @@
   function readState() {
     const params = new URLSearchParams(location.search);
     const allowed = {
-      board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], repeats:["latest","mean"], access:Object.keys(accessNames), coverage:["all","performance","credit","estimated"], density:["compact","detailed"], sort:Object.keys(scoreNames),
+      board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], repeats:["latest","mean"], access:Object.keys(accessNames), clock:Object.keys(clocks), coverage:["all","performance","credit","estimated"], density:["compact","detailed"], sort:Object.keys(scoreNames),
       scope:["combined", "report"], ability:["all", ...ranking.capabilities], axis:["overall", ...tableAxes],
       evidence:Object.keys(evidenceNames), proof:["measured","scored","direct"], related:["1"]
     };
@@ -388,6 +423,7 @@
 
   function setState(key, value) {
     if(key==="q"){state.series="";state.related="";}
+    if(key==="coverage" && value==="credit")state.evidence="all";
     if(key==="needs" && !value)state.proof=defaults.proof;
     if ((key==="column" && state.column!==value) || key==="axis" || key==="board" ||
         (key==="basis" && value==="measured" && state.evidence==="estimated")) state.evidence="all";
@@ -567,7 +603,7 @@
         if (key === sortKey) cell.setAttribute("aria-sort", "descending");
       }
       if(key==="latency" && (kind==="atlas" || kind==="matrix")){
-        const hint=el("small","timing-reference",t("Not scored","仅供参考 · 不计分"));
+        const hint=el("small","timing-reference",t("Not scored","不计分"));
         const sort=cell.querySelector("button");
         if(sort){
           sort.setAttribute("aria-label",sort.getAttribute("aria-label")+" · "+timingTitle);
@@ -640,8 +676,7 @@
   }
   function measuredAbilities(row) {
     const count = ranking.boardScoreAxes.length;
-    return row.measuredAxisCount + "/" + count + t(" tested here", " 项本配置实测") + (row.versionCredit ?
-      t(" · "+row.creditAxisCount+"/"+count+" across this version"," · 同版合计 "+row.creditAxisCount+"/"+count+" 项") : "");
+    return row.measuredAxisCount + "/" + count + t(" tested here", " 项本配置实测");
   }
   function coverageSummary(row) {
     const summary = el("div", "board-fixed-coverage");
@@ -665,12 +700,12 @@
   // Keep test credit visible without drawing a performance bar or radar point.
   function creditButton(row, key) {
     const a = row.abilities[key];
-    if (a.versionCredit && !a.inputs.length) {
+    if (a.otherRecords?.length && !a.inputs.length && !a.measuredEvidence.length) {
       const button = inspect(row.model, "atlas-ability", key, t("Other setting", "其他配置"));
       button.classList.add("credit-reading","version-credit");
-      button.append(el("span","credit-count",t("Test credit ›","仅背书 ›")));
-      button.title = t("Tested on the same version. Only participation counts here.",
-        "同一版本的其他配置有实测，本配置只获背书。");
+      button.append(el("span","credit-count",t("No points ›","不计分 ›")));
+      button.title = t("Evidence belongs to another setting. No points carry over.",
+        "同一版本的其他配置有实测，本配置不继承分数。");
       button.setAttribute("aria-label",[displayName(row.model),dimensions[key],button.title].join(" · "));
       return button;
     }
@@ -716,6 +751,7 @@
     const metric = data.metrics[lowest.metricId];
     const lowerIsBetter = metric.direction === "down";
     const name = lowest.metricId === "f3EasyPass" ? t("FDB single-step", "FDB 单步题") :
+      lowest.scenarioId === "listenerFeedback" ? nativeConditions.listenerFeedback[lowest.conditionIndex] :
       lowerIsBetter ? metric.label : compactBehaviors[lowest.scenarioId] || metric.label;
     const unit = lowest.metricId === "respQual" ? "/100" : "%";
     const value = estimateFormat.format(lowest.raw) + unit + (lowerIsBetter ? " ↓" : "");
@@ -746,10 +782,10 @@
     }
     return [...new Set(parts)];
   }
-  function addVariantDisclosure(parent, variants, children) {
+  function addVariantDisclosure(parent, variants, makeChildren) {
     const identity = parent.querySelector(".board-model");
     const name = zh ? variants.nameZh || variants.name : variants.name;
-    const count = children.length;
+    const count = variants.members.length;
     const kinds = variants.kinds;
     const label = variants.totalMembers > count ?
       t(count + " of " + variants.totalMembers + " records", "共 " + variants.totalMembers + " 条，当前 " + count + " 条") :
@@ -759,7 +795,7 @@
     const toggle = action("", "board-variant-toggle");
     toggle.append(el("span", "board-variant-name", name), el("span", "board-variant-count", label));
     toggle.dataset.variantToggle = variants.id;
-    toggle.setAttribute("aria-controls", children.map(child => child.id).join(" "));
+    let children;
     identity.prepend(toggle);
     const representative = identity.querySelector('[data-inspect="model"]');
     const model = variants.representative.model;
@@ -768,14 +804,21 @@
     if (model.name !== name && !variant?.size && !variant?.thinking && !variant?.condition) details.unshift(model.name);
     representative.classList.add("board-representative");
     representative.textContent = (state.density==="compact" ? "" : t("Shown · ", "本行 · ")) + (details.join(" · ") || displayName(model));
-    representative.setAttribute("aria-label", displayName(model) + " · " + representative.textContent);
+    representative.title=displayName(model)+" · "+representative.textContent;
+    representative.setAttribute("aria-label",representative.title);
     parent.dataset.variantGroup = variants.id;
     // A version can appear in multiple separate timing panels. Keep each
     // disclosure attached to the set of configurations currently shown there.
-    const key = children.map(child => child.dataset.model).sort().join("/");
+    const key = variants.members.map(child => child.id).sort().join("/");
     function show(open) {
       toggle.setAttribute("aria-expanded", String(open));
-      for (const child of children) child.hidden = !open;
+      if(open && !children){
+        children=makeChildren();
+        parent.after(...children);
+        toggle.setAttribute("aria-controls",children.map(child=>child.id).join(" "));
+        if(parent.isConnected)comparison.sync();
+      }
+      for (const child of children||[])child.hidden=!open;
       if (open) expandedVariants.add(key);
       else expandedVariants.delete(key);
     }
@@ -786,9 +829,9 @@
     const group = section(title, note);
     group.dataset.tier = entries[0].tier;
     const short={interrupt:t("Interruption","真实打断处理"),continuation:t("False stop resistance","抗误打断"),turn:t("Turn taking","话轮时机"),
-      latency:t("Latency (s)","延迟（秒）"),dialogue:t("Dialogue","对话质量"),tools:t("Tasks","任务执行"),control:t("Initiative & control","主动交互与指令控制")};
+      latency:clocks[state.clock]+t(" (s)","（秒）"),dialogue:t("Dialogue","对话质量"),tools:t("Tasks","任务执行"),control:t("Initiative & control","主动交互与指令控制")};
     const columns = [["rank", t("Rank", "名次")], ["model", t("Model & tested abilities", "模型与实测能力")],
-      ["overall", indexName], ...tableAxes.map(key => [key, state.density==="compact" && short[key] || dimensions[key]])];
+      ["overall", indexName], ...tableAxes.map(key => [key, (key==="latency" || state.density==="compact") && short[key] || dimensions[key]])];
     const {scroller, body} = makeTable(title, columns, "atlas", "overall");
     function appendRow(row, modelRank = null) {
       const {model} = row;
@@ -806,7 +849,7 @@
           rankCell.append(el("span","ranking-number",String(rank)));
         } else rankCell.append(el("small", "board-rank-scope", t("Variant", "配置")));
         comparison.addCheck(rankCell,row);
-      } else rankCell.append(emptyCell());
+      } else {rankCell.append(emptyCell());if(row.tier==="evidence")comparison.addCheck(rankCell,row);}
       const identity = modelHeader(model);
       const counts = Object.values(row.abilities).reduce((count, ability) => ({
         used:count.used + ability.coveredScenarios, total:count.total + ability.scenarios.length
@@ -814,12 +857,7 @@
       tr.dataset.coveredScenarios = counts.used;
       tr.dataset.totalScenarios = counts.total;
       const coverage=el("small","board-atlas-coverage",measuredAbilities(row));
-      if(state.density==="compact"){
-        coverage.textContent=row.measuredAxisCount+"/"+ranking.boardScoreAxes.length+
-          (row.versionCredit?t(" here"," 本配置"):t(" tested"," 已测"));
-        if(row.versionCredit)coverage.append(el("span","coverage-supplement",
-          t(" · "+row.creditAxisCount+" in version"," · 同版 "+row.creditAxisCount+" 项")));
-      }
+      if(state.density==="compact")coverage.textContent=row.measuredAxisCount+"/"+ranking.boardScoreAxes.length+t(" tested"," 已测");
       coverage.title=measuredAbilities(row);
       identity.append(coverage,originButton(row));
       if (Number.isFinite(row.score)) {
@@ -840,7 +878,7 @@
       const total = tr.insertCell(); total.dataset.col = "overall";
       total.append(el("span", "board-phone-label", indexName));
       if (Number.isFinite(row.score)) {
-        const value = scoreText(row.score, row.estimatedCount);
+        const value = row.inputs.length ? scoreText(row.score, row.estimatedCount) : "—";
         const button = inspect(model, "atlas-score", "overall", value);
         button.setAttribute("aria-label", [displayName(model), indexName, value, inputCounts(row.observedCount, row.estimatedCount)].join(" · "));
         total.append(button);
@@ -849,7 +887,12 @@
         if (!row.inputs.length) {
           total.append(el("small", "board-credit-only", t("Evidence only", "仅实测背书")));
         } else {
-          total.append(el("small","board-score-basis",t(behaviorCount+" behaviors",behaviorCount+" 个行为")));
+          const count=el("small","board-score-basis board-coverage-label",t(behaviorCount+" behaviors",behaviorCount+" 个行为"));
+          const weight=(100*row.measuredWeight).toFixed(1)+"%";
+          const direct=el("small","board-measured-weight",weight+t(" measured"," 实测"));
+          direct.title=t("Directly scored coverage by nominal weight","可计表现的实测覆盖率，按名义权重统计")+" · "+count.textContent;
+          direct.setAttribute("aria-label",direct.title+" · "+weight);
+          total.append(count,direct);
           if (row.inputs.some(i=>i.jointFloor)) total.append(el("small","board-score-basis floor-tag",t("Joint floor","含合计下限")));
           if (row.estimatedCount) total.append(el("small", "board-score-basis board-split-estimated",
             t(row.estimatedCount+" estimated inputs",row.estimatedCount+" 项推算输入")));
@@ -857,14 +900,14 @@
         const radar=inspect(model,"radar","",t("Radar","雷达图"));
         radar.classList.add("open-radar");
         radar.setAttribute("aria-label",t("Ability radar for ","能力雷达图 · ")+displayName(model));
-        total.append(radar);
+        if(row.inputs.length)total.append(radar);
       } else total.append(el("span", "board-missing", t("Unranked", "未入榜")));
       for (const key of tableAxes) {
         const ability = row.abilities[key];
         const cell = tr.insertCell();
         cell.dataset.capability = key;
         if (key === "extensions") cell.dataset.col = key;
-        cell.append(el("span", "board-phone-label", key==="latency"?timingTitle:dimensions[key]));
+        cell.append(el("span", "board-phone-label", key==="latency"?short.latency:dimensions[key]));
         if(key===state.column)cell.classList.add("board-active-metric");
         if (ability.scenarios.length) {
           cell.dataset.coveredScenarios = ability.coveredScenarios;
@@ -880,13 +923,21 @@
           detail.className = "board-timing-value";
           detail.title = [timing.configuration || model.name, timing.metric.label, value, timing.run.name, timing.metric.definition].join(" · ");
           detail.setAttribute("aria-label", detail.title);
-          cell.append(detail, el("small", "board-timing-label", timing.metric.label));
+          cell.append(detail, el("small", "board-timing-label",state.density==="compact"?timing.run.short:timing.metric.label));
           if (timing.configuration && timing.configuration !== model.name)
             cell.append(el("small", "board-timing-label", timing.configuration));
           if (timing.count > 1) {
             const all = inspect(model, "atlas-ability", key, t("All " + timing.count, "全部 " + timing.count + " 项"));
             all.classList.add("board-timing-more");
             cell.append(all);
+          }
+        } else if(key==="latency"){
+          cell.dataset.status="unmeasured";
+          cell.append(emptyCell());
+          if(model.evidence.latency.length){
+            const other=inspect(model,"atlas-ability",key,t("Other times","其他计时"));
+            other.classList.add("board-timing-more");
+            cell.append(other);
           }
         } else if (Number.isFinite(ability?.score)) {
           const estimated = ability.inputs.filter(input => input.kind === "estimated").length;
@@ -902,7 +953,7 @@
             meter.style.setProperty("--share",Math.max(0,Math.min(100,ability.score))+"%");
             cell.append(button,meter);
           }
-        } else if (ability?.versionCredit) {
+        } else if (ability?.otherRecords?.length) {
           cell.dataset.status="unmeasured";
           cell.dataset.evidence="version";
           cell.append(creditButton(row,key));
@@ -912,7 +963,7 @@
         } else {
           cell.dataset.status = "unmeasured";
           if (key === "extensions") cell.append(inspect(model, "atlas-ability", key, statusText.unmeasured));
-          else cell.append(el("span", "board-missing", statusText.unmeasured));
+          else cell.append(state.density==="compact"?emptyCell():el("span", "board-missing", statusText.unmeasured));
         }
         if (key===activeAbility() && ability.inputs.length){
           const details=el("small","focus-coverage",ability.coveredScenarios+"/"+ability.scenarios.length+t(" behaviors"," 个行为"));
@@ -982,6 +1033,7 @@
     for (const variants of summaries) {
       displayedRows.push(variants);
       const parent = appendRow(variants.representative, variants.rank);
+      review.decorate(parent,variants);
       alternateSetting(parent,variants);
       if (variants.leader.id !== variants.representative.id) {
         const leader = variants.leader;
@@ -1002,7 +1054,7 @@
         }
         continue;
       }
-      const children = variants.members.map(member => {
+      const makeChildren=()=>variants.members.map(member => {
         const child = appendRow(member);
         child.id = "board-variant-" + member.id;
         child.dataset.variantMember = variants.id;
@@ -1011,7 +1063,7 @@
         if (extra.length) child.querySelector('[data-inspect="model"]').after(el("small", "board-variant-setting", extra.join(" · ")));
         return child;
       });
-      addVariantDisclosure(parent, variants, children);
+      addVariantDisclosure(parent, variants, makeChildren);
     }
     group.append(scroller);
     return group;
@@ -1022,11 +1074,11 @@
     if (state.axis !== "overall") return renderReferenceTables(list);
     const board = atlasRows();
     const rows = list.map(model => board.get(boardId(model)));
-    if (state.column === "latency") return latencyTables(rows);
+    if (state.column === "latency") return latencyTables(rows.filter(r=>r.inputs.length));
     const sorted=state.column && state.column!=="overall" && state.column!=="rank";
     const note = sorted || state.needs || state.q || state.series ? t("# keeps the overall Atlas rank.","# 保留全榜综合名次。") : compactOptions.matches ? t("Select two to compare","勾选两行对比") :
-      t("One rank per release. Expand for settings or select two rows to compare.",
-      "每个发布系列仅排一次。点开看配置，勾选两行直接对比。");
+      t("Select two to compare. Arrows track the previous release. Measured % shows coverage by weight.",
+      "勾选两行对比。箭头表示较上版名次变化，实测比例按权重统计。");
     if (state.column) {
       const key = state.column;
       const direction = tableDirection() === "asc" ? 1 : -1;
@@ -1052,7 +1104,7 @@
       if (!panels.has(key)) panels.set(key, {timing, entries:[]});
       panels.get(key).entries.push(row);
     }
-    const sorted = [...panels.values()].sort((a,b) => timingPriority(a.timing) - timingPriority(b.timing) ||
+    const sorted = [...panels.values()].sort((a,b) =>
       a.timing.runId.localeCompare(b.timing.runId) || a.timing.metricId.localeCompare(b.timing.metricId) ||
       a.timing.condition.localeCompare(b.timing.condition));
     const direction = tableDirection() === "asc" ? 1 : -1;
@@ -1062,14 +1114,14 @@
       const note = timing.cohort
         ? t("Each model appears once in this timing group. Rows are sorted by the displayed record’s latency and retain their global model rank.",
           "同一计时组内每个模型列一次，按本行记录的实测延迟排序，保留模型全榜名次。")
-        : t("Each model appears once for this experiment and timing endpoint. Hardware, network or effective trials can vary. Rank is the global model rank.",
-          "本实验同一计时指标下每个模型列一次。硬件、网络或有效试次可能不同。名次列为模型全榜名次。");
+        : t("Sorted readings within this report only. Hardware, precision, network or samples may differ. No verified speed ranking.",
+          "仅按同一报告的原始读数排序。硬件、精度、网络或有效样本可能不同，不能据此判断模型速度排名。");
       const section = atlasTable(title, note, entries);
       section.dataset.latencyGroup = JSON.stringify([timing.runId, timing.metricId, timing.cohort || timing.condition]);
       return section;
     });
-    if (missing.length) groups.push(atlasTable(t("No latency measurement", "暂无延迟实测"),
-      t("No timing endpoint is indexed for these versions.", "这些版本尚无已收录的计时数值。"), missing.sort((a,b)=>byName(a.model,b.model))));
+    if (missing.length) groups.push(atlasTable(t("No matching timing · ", "缺少此项计时 · ")+clocks[state.clock],
+      t("Only the selected clock is shown. Open each record for other timings.", "仅展示所选计时口径。可点开每条记录查看其他计时实测。"), missing.sort((a,b)=>byName(a.model,b.model))));
     return groups;
   }
   // Count models once per raw metric across eligible reports, without
@@ -1088,6 +1140,7 @@
       const count=new Set((readings.get(item.metricId)||[]).filter(([id])=>reports.has(id)).map(([,id])=>id)).size;
       const option=new Option(inputName(item)+"  ("+count+")",index?measureId(item):"reference");
       option.dataset.measuredCount=count;
+      option.dataset.measure=measureId(item);
       return option;
     });
     const actual=el("optgroup");
@@ -1354,7 +1407,7 @@
     missing:t("No score","暂无分数")
   };
   function activeAbility(){
-    return state.board==="atlas" && state.axis==="overall" && ranking.boardScoreAxes.includes(state.column)
+    return state.coverage!=="credit" && state.board==="atlas" && state.axis==="overall" && ranking.boardScoreAxes.includes(state.column)
       ? state.column : null;
   }
   function evidenceFor(ability){
@@ -1379,7 +1432,7 @@
     const matchesVersion=/\d/.test(token);
     const exact=new Set(),broad=new Set();
     const candidates=rows.filter(row=>{
-      if(!row.rank || atlasRecordTrack(row.model)!=="release")return false;
+      if((!row.rank && row.tier!=="evidence") || atlasRecordTrack(row.model)!=="release")return false;
       const doc=boardSearch.get(row.id);
       if(filters.series)return doc.series===filters.series;
       if(!term)return true;
@@ -1397,7 +1450,12 @@
     const totals={all:0,measured:0,estimated:0,credit:0,missing:0};
     // The single-column evidence chips classify the displayed representative.
     // They never cherry-pick a different member to fill a missing score.
-    const groups=groupAtlasVariants(rows,eligible).filter(({representative:row})=>{
+    const awaiting=groupAtlasVariants(rows,eligible,"awaiting");
+    const matched=groupAtlasVariants(rows,eligible);
+    const evidenceMatches=term && ["all","credit"].includes(filters.coverage) && filters.evidence==="all" ?
+      matched.filter(g=>!g.representative.inputs.length):[];
+    const pool=filters.coverage==="credit"?awaiting:matched.filter(g=>g.representative.tier==="composite");
+    const groups=pool.filter(({representative:row})=>{
       if(filters.coverage==="performance" && !row.inputs.length ||
         filters.coverage==="credit" && row.inputs.length ||
         filters.coverage==="estimated" && !row.estimatedCount)return false;
@@ -1407,7 +1465,7 @@
       totals[current]++;
       return filters.evidence==="all" || filters.evidence===current;
     });
-    return {groups,totals,canExpand,scoped,eligible};
+    return {groups,totals,canExpand,scoped,eligible,awaiting,evidenceMatches};
   }
 
   const needsDialog=find("needs-dialog"),needsProof=find("needs-proof"),needsButton=find("board-require");
@@ -1476,7 +1534,7 @@
     panel.hidden=!selection || !(state.needs || selection.canExpand);
     if(!selection)return;
     const keys=needKeys(state.needs);
-    needsButton.textContent=t("Abilities","能力多选")+(keys.length?" · "+keys.length:" +");
+    needsButton.textContent=t(compactOptions.matches?"Needs":"Abilities","能力多选")+(keys.length?" · "+keys.length:" +");
     needsButton.setAttribute("aria-label",t("Filter by required abilities","按必备能力多选筛选")+(keys.length?" · "+keys.length:""));
     needsButton.classList.toggle("has-needs",!!keys.length);
     if(selection.canExpand){
@@ -1594,7 +1652,7 @@
     const url=new URL(location.href);
     const params=new URLSearchParams({basis:state.basis,repeats:state.repeats,
       column:state.column||"overall",direction:tableDirection(),snapshot:data.revision});
-    for(const key of ["access","coverage","density","evidence","q","series","needs","proof","related"]){
+    for(const key of ["access","clock","coverage","density","evidence","q","series","needs","proof","related"]){
       if(state[key]!==defaults[key])params.set(key,state[key]);
     }
     const picked=comparison.selection();
@@ -1620,10 +1678,16 @@
       t("Evidence sources","实测来源"),t("Open reviews","专项复核"),t("Reproduced metrics","独立复现指标"),
       t("Combined measurements","合计实测"),t("Combined points included","计入的合计表现分"),
       t("Contribution bounds excluded","未计入的贡献范围"),
-      t("Joint floor allocations","合计下限的记账分摊"),t("Abilities credited across version","同版本背书能力数"),
-      t("Other-setting credit (points)","其他配置背书分"),t("Supporting records by ability","各能力背书配置 ID"),
+      t("Joint floor allocations","合计下限的记账分摊"),t("Abilities credited here","本配置背书能力数"),
+      t("Other-setting credit (points)","其他配置背书分"),t("Related settings for reference","相关配置 ID（仅供参考）"),
       t("Nominal coverage (%)","名义覆盖率（%）"),t("Available-input mean","已有结果加权均值"),t("Core balance deduction","核心短板扣分"),
-      t("Performance points","表现分"),t("Direct credit","实测背书分"),t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),t("Revision","数据版本"),
+      t("Performance points","表现分"),t("Direct credit","实测背书分"),t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),
+      t("Direct nominal coverage (%)","直接实测名义覆盖率（%）"),t("Default performance sources","默认代表表现来源数"),
+      t("Prior published rank","上版默认名次"),t("Published rank","本版默认名次"),
+      t("Ranks · mixed mean / mixed latest / measured mean / measured latest","名次 · 混合均值 / 混合最新 / 实测均值 / 实测最新"),
+      t("One-source withdrawal range (measured mean)","撤除单份来源后名次范围（实测均值）"),
+      t("Withdrawals losing eligibility","撤除后失去名次的次数"),t("Selected clock","所选计时指标"),
+      t("Revision","数据版本"),
       t("Timing endpoint","计时口径"),t("Timing experiment","计时实验"),t("Timing group","计时分组"),
       t("Timing setting","计时设置"),t("Timing run ID","计时实验 ID"),t("Timing metric ID","计时指标 ID"),timingTitle);
     const fixed=n=>Number.isFinite(n)?n.toFixed(1):"";
@@ -1645,11 +1709,11 @@
         row.means.filter(c=>c.status==="bounds").map(c=>c.runId+"/"+c.metricId+" "+c.raw+"% · "+
           c.limits.map(n=>n.toFixed(4)).join("–")).join(" | "),
         row.means.filter(c=>c.status==="floor").map(c=>c.metricId+" "+c.awarded.toFixed(4)).join(" | "),
-        row.creditAxisCount,row.versionCredit.toFixed(4),ranking.boardScoreAxes.filter(k=>row.abilities[k].versionCredit)
+        row.creditAxisCount,row.versionCredit.toFixed(4),ranking.boardScoreAxes.filter(k=>row.abilities[k].otherRecords?.length)
           .map(k=>k+"="+row.abilities[k].otherRecords.join(",")).join(" | "),
         (100*(1-row.unknownWeight)).toFixed(4),row.rawQuality?.toFixed(4),row.balanceCost.toFixed(4),
         (row.measuredPerformance+row.estimatedPerformance).toFixed(4),row.coverageCredit.toFixed(4),
-        state.basis,state.repeats,state.column||"overall",tableDirection(),data.revision,
+        state.basis,state.repeats,state.column||"overall",tableDirection(),...review.columns(variants),data.revision,
         timing?.metric.label,timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,
         timing?.runId,timing?.metricId,timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"");
       return values;
@@ -1728,6 +1792,7 @@
       if(!byModel.has(row.model.id))byModel.set(row.model.id,[]);
       byModel.get(row.model.id).push(row);
     }
+    const awaiting=new Map(groupAtlasVariants(rows,rows,"awaiting").flatMap(g=>g.members.map(r=>[r.id,g])));
     const href=(params,hash)=>"?"+new URLSearchParams({...params,basis:state.basis,repeats:state.repeats})+"#"+hash;
     atlasRecordLinks.connect(slot=>{
       const {modelRef:id,recordRef:record,runRef:run}=slot.dataset;
@@ -1747,7 +1812,7 @@
           const score=scoreText(row.score,row.estimatedCount);
           const representative=row.id===group.leader.id;
           const name=group.totalMembers>1 && representative?t("Ranked setting ","主榜代表 "):t("Setting ","此配置 ");
-          const check=link(name+score+" →",href({example:row.id,revision:data.revision},"score-example"));
+          const check=link((row.inputs.length?name+score:t("Tested only · no rank","仅实测 · 此配置不排名"))+" →",href({example:row.id,revision:data.revision},"score-example"));
           check.dataset.scoreRef=row.id;
           check.title=displayName(row.model)+" · "+inputCounts(row.observedCount,row.estimatedCount);
           slot.append(check);
@@ -1762,11 +1827,14 @@
             slot.append(compare);
           }
         }
+      }else if(records.some(r=>awaiting.has(r.id))){
+        const pending=awaiting.get(records.find(r=>awaiting.has(r.id)).id);
+        slot.append(link(t("Awaiting results","待补可比结果"),href({coverage:"credit",series:pending.id},"leaderboard")));
       }else{
         slot.append(el("span","",t("Outside the ranking","未计入主榜")));
       }
       if(!record){
-        const more=ranked.length>1?t(ranked.length+" scored settings",ranked.length+" 个计分配置"):t("Source records","来源记录");
+        const more=ranked.length>1?t(ranked.length+" settings",ranked.length+" 个受测配置"):t("Source records","来源记录");
         const archive=link(more,"?"+new URLSearchParams({record:id})+"#records");
         slot.append(archive);
       }
@@ -1774,12 +1842,14 @@
   }
 
   function update() {
+    selectClock();
     indexReleaseLinks();
     displayedRows.length=0;
     const currentView=state.board==="atlas" && state.axis!=="overall"?"metrics":state.board;
     for (const b of root.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", b.dataset.view === currentView);
     for (const b of accessGroup.children) b.setAttribute("aria-pressed", b.dataset.access === state.access);
     root.classList.toggle("compact",state.density==="compact");
+    root.classList.toggle("rank-view",currentView==="atlas");
     const density=find("board-density");
     density.hidden=state.board!=="atlas"||state.axis!=="overall";
     find("board-share").hidden=density.hidden;
@@ -1802,11 +1872,13 @@
     const withinExperiment = atlas && state.axis !== "overall";
     if (withinExperiment && !find("board-options-drawer").open) find("board-options-drawer").open=true;
     find("board-coverage-option").hidden = !atlas || withinExperiment;
+    find("board-options-drawer").classList.toggle("rank-options",currentView==="atlas");
     refreshBasisShortcut();
     find("board-coverage").value = state.coverage;
     find("board-coverage").querySelector('[value="estimated"]').disabled=state.basis==="measured";
     find("board-basis-option").hidden = !atlas || withinExperiment;
     find("board-basis").value = state.basis;
+    find("board-clock-option").hidden = !atlas || withinExperiment;
     find("board-repeat-option").hidden = !atlas || withinExperiment;
     find("board-repeat").value = state.repeats;
     find("board-axis-report").hidden = !withinExperiment || !!selectedEstimate();
@@ -1825,6 +1897,13 @@
     find("board-search").value = term;
 
     const selection = mainBoard && selectSettings();
+    const pending=find("board-awaiting"),queue=selection && state.coverage==="credit";
+    pending.hidden=!selection||(!queue && !selection.awaiting.length);
+    pending.setAttribute("aria-pressed",String(!!queue));
+    if(selection)pending.textContent=queue?t("Back to ranks","回到排名"):t("Awaiting ","待补 ")+selection.awaiting.length;
+    if(queue){
+      for(const id of ["board-density","board-share","phone-sort","board-clock-option"])find(id).hidden=true;
+    }
     renderConstraints(selection);
     const list = selection ? selection.groups.flatMap(group=>group.members.map(row=>row.model))
       : ranking.models.filter(model => (state.access==="all" || model.access===state.access)
@@ -1854,8 +1933,7 @@
       const short=compactOptions.matches;
       const configurationCount = t(list.length + (list.length === 1 ? " record" : " records"), list.length + " 条记录");
       count.textContent=t(grouped.length + (grouped.length===1?" release":" releases"),grouped.length+" 个系列")+" · "+configurationCount;
-      const creditOnly = grouped.filter(g=>!g.representative.inputs.length).length;
-      if (creditOnly) count.append(" · ", el("span","credit-legend",short?t(creditOnly+" credit only","仅背书 "+creditOnly):t(creditOnly+" credit only overall",creditOnly+" 个综合分仅含背书")));
+      if(state.coverage==="credit")count.textContent=t(grouped.length+" awaiting · ","待补 "+grouped.length+" 个系列 · ")+configurationCount;
       const snapshot=new URLSearchParams(location.search).get("snapshot");
       if(snapshot && snapshot!==data.revision)count.append(" · ",el("span","policy-flag",
         t("Updated since sharing. Showing ","分享后榜单已更新，当前为 ")+data.revision));
@@ -1900,10 +1978,18 @@
       });
       find("board-count").append(" · ",focus);
     }
-    if (!list.length) {
+    if(!list.length && selection?.evidenceMatches.length)output.replaceChildren();
+    else if (!list.length) {
       const empty=el("div","board-empty");
       empty.append(el("strong","",t("No matches in this view.","此视图中没有匹配结果。")));
-      const recoverable=mainBoard && suggestRelaxations(empty,selection);
+      const awaiting=mainBoard && state.coverage!=="credit" && selection.awaiting.length;
+      if(awaiting){
+        empty.replaceChildren(el("strong","",t("Evidence found. Awaiting comparable results.","找到了实测，正在等待可比结果。")));
+        const show=action(t("Open "+awaiting+" unranked releases","查看 "+awaiting+" 个待补系列"),"board-clear");
+        show.onclick=()=>setState("coverage","credit");
+        empty.append(show);
+      }
+      const recoverable=mainBoard && (awaiting || suggestRelaxations(empty,selection));
       if(term.trim() && !recoverable){
         const message=el("p","",t("A research setup may be listed separately. ","研究专用配置可能单独收录。"));
         message.append(link(t("Search all records","搜索全部记录"),"?"+new URLSearchParams({recordsQuery:term.trim()})+"#records"));
@@ -1912,8 +1998,13 @@
       if(mainBoard)empty.append(link(t("Submit a model or result →","申请上榜或补充评测 →"),"#get-listed"));
       if(!mainBoard)empty.append(clearFilters());
       output.replaceChildren(empty);
-    } else if (atlas) output.replaceChildren(...renderAtlas(list));
+    } else if(mainBoard && state.coverage==="credit")output.replaceChildren(review.pending(selection.groups,comparison));
+    else if (atlas) output.replaceChildren(...renderAtlas(list));
     else output.replaceChildren(...(matrix ? renderMatrix(list) : renderScores(list)));
+    if(selection?.evidenceMatches.length){
+      output.append(review.pending(selection.evidenceMatches,comparison,true));
+      find("board-count").append(t(" · Also found unranked settings"," · 另有未排名配置"));
+    }
     find("board-share").disabled=!displayedRows.length;
     comparison.sync();
     revealColumn();
@@ -2318,13 +2409,12 @@
   function addMeasurementCredit(container, row, key) {
     const evidence = row.abilities[key].measuredEvidence;
     const ability = row.abilities[key];
-    if (ability.versionCredit) {
+    if (ability.otherRecords?.length) {
       const box = el("div","board-mean-note board-setting-proof");
       box.dataset.versionProof=key;
-      box.append(el("strong","",t("Tested in another setting · +","同版其他配置已测 · +")+
-        pointsFormat.format(ability.versionCredit)+t(" credit"," 背书分")),
-        el("p","",t("This version earns participation once. Scores, speed and filters use only the selected setting.",
-          "同版实测只给一次背书。表现分、速度和筛选均以当前配置为准。")));
+      box.append(el("strong","",t("Tested in a different setting · 0 points here","其他配置实测 · 当前配置不加分")),
+        el("p","",t("Linked for context. The selected setting receives neither credit nor a performance result from these records.",
+          "下列记录仅供查阅，当前配置不继承其背书或表现分。")));
       const list = el("ul","board-sensitivity-list");
       for (const id of ability.otherRecords) {
         const peer = atlasRows().get(id), item = el("li");
@@ -2392,7 +2482,9 @@
     });
     const more = el("details","board-condition-rules");
     more.append(el("summary","",t("How these two results count","这两项如何计分")));
-    more.append(el("p","",scenario.id === "spokenQA" ?
+    more.append(el("p","",scenario.id === "listenerFeedback" ?
+      t("Each condition has half the behavior weight. A short acknowledgment alone does not establish affirmative intent.",
+        "两种条件各占行为的一半。仅有自然简短附和无法证明反馈表达了肯定语义。") : scenario.id === "spokenQA" ?
       t("Facts and reasoning have equal weight. Neither measures recall across turns or spoken delivery of a tool result.",
         "事实题和推理题各占一半。上下文追问和口头交付工具结果另行计分。") :
       t("Service completion uses one τ-Voice 2.0 result, then CK-Task if needed. Original τ-Voice keeps the other half. A call pass, three successes or a skill rating cannot fill either half.",
@@ -2574,7 +2666,7 @@
     total.append(el("span","","+"));
     add(t("Test credit","实测背书"),pointsFormat.format(row.coverageCredit),"ledger-credit");
     total.append(el("span","","→"));
-    add(t("Atlas / 100","综合分 / 100"),scoreText(row.score,row.estimatedCount),"ledger-total");
+    add(t("Atlas / 100","综合分 / 100"),row.inputs.length?scoreText(row.score,row.estimatedCount):"—","ledger-total");
     const table=el("table","ledger-matrix");
     table.setAttribute("aria-label",t("Points added to the Atlas composite","各项能力对总分的贡献"));
     const header=table.createTHead().insertRow();
@@ -2591,13 +2683,13 @@
       const ability=inspect(row.model,"atlas-ability",axis,axis==="control"?t("Initiative & control","主动交互与控制"):dimensions[axis]);
       const estimated=a.inputs.some(v=>v.kind==="estimated");
       const note= !a.inputs.length ?
-        a.versionCredit?t("Other setting · credit only","其他配置 · 仅背书"):
+        a.otherRecords?.length?t("Other setting · no points","其他配置 · 不加分"):
         a.measuredEvidence.length?t("Test credit only","仅计实测背书"):t("No score","暂无可比分") :
         a.coveredScenarios+"/"+a.scenarios.length+t(" behaviors"," 个行为")+(estimated?t(" · estimate"," · 含推算"):"")+
           (a.inputs.some(i=>i.jointFloor)?t(" · floor share"," · 下限分摊"):"");
       label.append(ability,el("small",estimated?"ledger-estimate":"",note));tr.append(label);
       const performance=a.inputs.length?a.performancePoints:null;
-      const credit=a.coverageCredit || a.versionCredit || null;
+      const credit=a.coverageCredit || null;
       for(const value of [performance,credit,a.performancePoints+(credit||0)]){
         const cell=tr.insertCell();
         if(value==null){
@@ -2632,9 +2724,6 @@
     how.append(el("strong","",pointsFormat.format(performance+row.balanceCost)+" − "+
       pointsFormat.format(row.balanceCost)+" ≈ "+pointsFormat.format(performance)));
     card.append(total,balance,how,note,table);
-    if (row.versionCredit) card.append(el("p","ledger-note ledger-version",t("Includes ","含 ")+
-      pointsFormat.format(row.versionCredit)+t(" credit from other verified settings of this version. Select an ability to see the source.",
-        " 分来自同一版本其他配置的实测背书。点击能力查看来源。")));
     if (showMeans) for (const claim of row.means) card.append(meanNote(row,claim));
     return card;
   }
@@ -2760,7 +2849,7 @@
       releases.add(new Option(name(g),g.id));
     releases.value=selected.id;
     function setOptions(group){
-      const sorted=[...group.members].sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+      const sorted=[...group.members].sort((a,b)=>Number(!!b.inputs.length)-Number(!!a.inputs.length)||b.score-a.score||a.id.localeCompare(b.id,"en"));
       select.replaceChildren();
       for(const row of sorted){
         const label=displayName(row.model);
@@ -2787,7 +2876,7 @@
       const context=el("div","example-context");
       select.title=select.selectedOptions[0].title;
       releases.title=releases.selectedOptions[0].textContent;
-      const key=group.leader.id===row.id?t("Ranked setup","主榜代表"):t("Alternate setup","其他配置");
+      const key=!row.inputs.length?t("Unranked setting · evidence only","未排名配置 · 仅背书"):group.leader.id===row.id?t("Ranked setup","主榜代表"):t("Alternate setup","其他配置");
       context.append(el("span","",key),
         link(t("Rank card and test gaps →","排名卡与补测清单 →"),"?"+new URLSearchParams({candidate:group.id,snapshot:data.revision})+"#get-listed"),
         link(t("See release #","查看全榜第 ")+group.rank+t(" →"," 名 →"),
@@ -2842,17 +2931,20 @@
     const [release] = globalThis.groupAtlasVariants([...atlasRows().values()], [row]);
     const archiveUrl = new URL(location.href); archiveUrl.search = ""; archiveUrl.searchParams.set("record", globalThis.atlasVariantFor(model).id); archiveUrl.hash = "records";
     container.append(link(t("All source records for this model", "查看该模型的全部来源记录"), archiveUrl.href));
+    if(!row.inputs.length){
+      container.append(el("p","board-credit-only",t("Unranked setting. Documented measurements earn participation credit only. A qualifying performance input is still needed.",
+        "此配置没有排名。已有实测可作背书，尚待可比的表现结果。")),originButton(row,true));
+      for(const axis of ranking.boardScoreAxes.filter(k=>row.abilities[k].measuredEvidence.length)){
+        container.append(el("h3","board-related-title",dimensions[axis]));
+        addMeasurementCredit(container,row,axis);
+      }
+      container.append(inspect(model,"model","",t("View the original measurements","查看各项原始实测")));
+      return;
+    }
     const ranks = release ? t("Release rank #", "发布系列全榜名次 #") + release.rank + " · " : "";
     container.append(el("p", "board-computed", scoreText(row.score, row.estimatedCount) + " / 100"),
-      el("p", "", ranks + measuredAbilities(row)),
-      coverageSummary(row),originButton(row,true));
-    if (!row.inputs.length) {
-      const note = el("p", "board-credit-only", t(
-        "Ability credit only. All points come from directly tested abilities. No performance input qualifies under the selected rules.",
-        "仅能力背书，暂无可计表现分。当前总分全部来自已有实测背书的能力。"));
-      note.append(" ", inspect(model, "model", "", t("View the original measurements", "查看各项原始实测")));
-      container.append(note);
-    }
+      el("p", "", ranks + measuredAbilities(row)),coverageSummary(row),originButton(row,true));
+    if(release)container.append(inspect(row.model,"stability",release.id,t("Inspect rank stability and source dependence","查看名次稳定性和来源依赖")));
     const profile=inspect(model,"radar","",t("View ability radar and averages","查看能力雷达图与均值"));
     profile.classList.add("profile-shortcut");
     container.append(profile,languageResults(row),outsideScores(row.model.id),scoreLedger(row,false));
@@ -2887,7 +2979,7 @@
       container.append(detail);
     }
     for (const axis of covered) addScenarios(container,row,axis,true);
-    for (const key of ranking.boardScoreAxes.filter(k=>row.abilities[k].versionCredit && !covered.includes(k))) {
+    for (const key of ranking.boardScoreAxes.filter(k=>row.abilities[k].otherRecords?.length && !covered.includes(k))) {
       container.append(el("h3","board-related-title",dimensions[key]));
       addMeasurementCredit(container,row,key);
     }
@@ -3000,7 +3092,7 @@
     const model = button.dataset.boardRow ? boardModels.get(button.dataset.boardRow) : models.get(button.dataset.model);
     const body = dialog.querySelector(".board-dialog-body");
     const title = dialog.querySelector("#board-evidence-title");
-    const subtitle = {provenance:t("Evidence sources","实测来源"),radar:t("Ability radar","能力雷达图"),model:t("Published evidence", "已公开结果"), license:t("Access and license", "开放方式与许可"),
+    const subtitle = {stability:t("Rank stability","名次稳定性"),provenance:t("Evidence sources","实测来源"),radar:t("Ability radar","能力雷达图"),model:t("Published evidence", "已公开结果"), license:t("Access and license", "开放方式与许可"),
       score:scoreNames[key], capability:dimensions[key], "atlas-score":indexName, "atlas-ability":dimensions[key],
       estimate:t("Calculated result", "推算结果")};
     title.textContent = displayName(model) + " · " + subtitle[kind];
@@ -3020,7 +3112,8 @@
       body.append(backButton);
     }
     const record=atlasRows().get(boardId(model));
-    if(kind==="radar" && record){
+    if(kind==="stability" && record)review.detail(body,key,record);
+    else if(kind==="radar" && record){
       const ref=new URL(location.href);
       ref.search=new URLSearchParams({example:record.id,basis:state.basis,repeats:state.repeats,revision:data.revision});
       ref.hash="score-example";
@@ -3048,7 +3141,7 @@
       scope.append(inspect(models.get(model.id), "model", "", t("View all evidence for ", "查看全部模型实测 · ") + model.name));
       body.append(scope);
     }
-    if (kind === "radar") {
+    if (kind === "radar" || kind==="stability") {
       if(!record)body.append(el("p","",t("No scored record for this setting.","此配置当前没有计分记录。")));
     } else if (kind === "provenance" && record) {
       body.append(originUI.panel(record,dimensions,metricLink));
@@ -3100,6 +3193,11 @@
     dialog.querySelector(".board-close").focus({preventScroll:true});
   }
 
+  find("board-awaiting").addEventListener("click",()=>{
+    if(state.coverage==="credit"){state.q="";state.series="";}
+    state.evidence="all";
+    setState("coverage",state.coverage==="credit"?"all":"credit");
+  });
   root.querySelector(".board-tabs").addEventListener("click", event => {
     const button = event.target.closest("button[data-view]");
     if (!button || button.getAttribute("aria-pressed")==="true")return;
@@ -3113,7 +3211,7 @@
     const button = event.target.closest("button[data-access]");
     if (button) setState("access", button.dataset.access);
   });
-  for (const [key, id] of [["coverage","board-coverage"],["basis","board-basis"],["repeats","board-repeat"],["scope","board-scope"],["sort","board-sort"],["ability","board-ability"],["axis","board-atlas-sort"],["measure","board-native-measure"],["axisRun","board-axis-run"]]) {
+  for (const [key, id] of [["clock","board-clock"],["coverage","board-coverage"],["basis","board-basis"],["repeats","board-repeat"],["scope","board-scope"],["sort","board-sort"],["ability","board-ability"],["axis","board-atlas-sort"],["measure","board-native-measure"],["axisRun","board-axis-run"]]) {
     find(id).addEventListener("change", event => setState(key, event.target.value));
   }
   find("board-density").addEventListener("click",()=>setState("density",state.density==="compact"?"detailed":"compact"));

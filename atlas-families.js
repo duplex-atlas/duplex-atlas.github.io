@@ -136,13 +136,17 @@ globalThis.atlasRecordTrack = model => {
 // Rank each published model identity once across the full board. The filtered
 // table selects its best *visible* configuration while retaining that model
 // rank. Both the global leader and the visible representative are actual rows.
-globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSortedRows) {
+globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSortedRows, track="ranked") {
   const byRow = new Map();
   const models = new Map();
-  const byScore = (a, b) => b.score - a.score || a.id.localeCompare(b.id);
+  // A zero on a scored test qualifies. Participation alone can never
+  // displace a performance-bearing record, even after a weight change.
+  const evidence = r => r.tier === "evidence";
+  const byScore = (a,b) => Number(evidence(a))-Number(evidence(b)) ||
+    b.score - a.score || a.id.localeCompare(b.id,"en");
   for (const row of allRows) {
     if (globalThis.atlasRecordTrack(row.model) !== "release") continue;
-    if (!Number.isInteger(row.rank) || row.rank < 1 || !Number.isFinite(row.score)) continue;
+    if (!Number.isFinite(row.score) || (!evidence(row) && !(row.rank>0))) continue;
     const variant = globalThis.atlasVariantFor(row.model);
     let group = models.get(variant.id);
     if (!group) {
@@ -154,7 +158,9 @@ globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSort
     group.totalMembers++;
     byRow.set(row.id, group);
   }
-  const ordered = [...models.values()].sort((a, b) => byScore(a.leader, b.leader));
+  // Eligibility is decided on the entire release, before UI filters.
+  for (const group of models.values()) group.awaiting = evidence(group.leader);
+  const ordered = [...models.values()].filter(g=>!g.awaiting).sort((a,b)=>byScore(a.leader,b.leader));
   ordered.forEach((group, index) => {
     const previous = ordered[index - 1];
     group.rank = previous && previous.leader.score.toFixed(1) === group.leader.score.toFixed(1)
@@ -163,7 +169,7 @@ globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSort
 
   for (const row of visibleSortedRows) {
     const group = byRow.get(row.id);
-    if (!group) continue;
+    if (!group || group.awaiting !== (track==="awaiting")) continue;
     group.members.push(row);
     if (!group.representative || byScore(row, group.representative) < 0) group.representative = row;
   }
@@ -205,7 +211,7 @@ globalThis.atlasWeightScenario = function atlasWeightScenario(engine,rows,policy
       // This experiment varies performance shares only. Evidence stays at 5.
       const score=engine.projectPerformance(row.inputs,row.means,{[axis]:multiplier}).points+row.coverageCredit;
       if(!Number.isFinite(score)||score< -1e-9||score>100+1e-9)throw Error("Invalid sensitivity score");
-      return {id:row.id,model:row.model,score:Math.max(0,score),rank:row.rank};
+      return {id:row.id,model:row.model,score:Math.max(0,score),rank:row.rank,tier:row.tier};
     });
   }
   return groupAtlasVariants(projection,projection).sort((a,b)=>b.leader.score-a.leader.score||a.id.localeCompare(b.id,"en"));

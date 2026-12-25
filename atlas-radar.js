@@ -202,7 +202,7 @@ globalThis.createAtlasRadar = function createAtlasRadar(api){
         rows.forEach((r,j)=>{
           const a=r.abilities[key],td=tr.insertCell(),kind=axisState(a),value=atlasRadarValue(a.score,ref,useRelative);
           td.dataset.state=kind;
-          if(kind==="missing" && a.versionCredit)td.append(creditButton(r,key));
+          if(kind==="missing" && a.otherRecords?.length)td.append(creditButton(r,key));
           else if(kind==="missing")td.append(el("span","",t("N/A","缺测")));
           else if(kind==="credit")td.append(creditButton(r,key));
           else{

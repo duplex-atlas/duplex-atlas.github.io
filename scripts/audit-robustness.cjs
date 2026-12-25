@@ -114,7 +114,8 @@ function estimateBounds(){
   const ranges=[];
   for(const [id,g] of main){
     const bound=(r,value)=>r.coverageCredit+reconsider(r,r.inputs.map(i=>i.kind==="estimated"?{...i,score:value}:i));
-    const lower=g.members.map(r=>bound(r,0)),upper=g.members.map(r=>bound(r,100));
+    const eligible=g.members.filter(r=>r.tier==="composite");
+    const lower=eligible.map(r=>bound(r,0)),upper=eligible.map(r=>bound(r,100));
     ranges.push({id,rank:g.rank,score:g.leader.score,low:Math.max(...lower),high:Math.max(...upper)});
   }
   const above=(a,b)=>Number(a.toFixed(1))>Number(b.toFixed(1));
@@ -164,9 +165,12 @@ function exposure(){
     const largest=diff.delta.filter(t=>t.points).sort((a,b)=>Math.abs(b.points)-Math.abs(a.points)||a.id.localeCompare(b.id,"en"))[0];
     const topTenLost=[...direct.keys()].filter(id=>direct.get(id).rank<=10 && (after.get(id)?.rank??Infinity)>10);
     const details=diff.delta.filter(t=>t.points || t.from!==t.to);
+    // A peer can move without its own score changing. Keep these shifts so
+    // every direct-only withdrawal rank can be reconstructed offline.
+    const moved=Object.fromEntries(diff.delta.filter(t=>t.rank!==t.after).map(t=>[t.id,t.after]));
     influence.push({study:key,source:[...urls][0],observations:cells.size,top,topTenLost,absent:diff.absent,
       entrants:diff.entered,changedRanks:diff.changedRanks,changedPoints:diff.changedPoints,changedRecord:diff.changedRecord,
-      reversed:diff.reversed,tieChanges:diff.tieChanges,pairs:diff.nPairs,largest:largest||null,details});
+      reversed:diff.reversed,tieChanges:diff.tieChanges,pairs:diff.nPairs,largest:largest||null,details,moved});
   }
   return influence.sort((a,b)=>b.reversed-a.reversed||b.changedPoints-a.changedPoints||a.study.localeCompare(b.study,"en"));
 }
@@ -308,6 +312,6 @@ for(const next of followUps) {
   next.pooledUncertainty=groupedEstimates([...ref.external.tests,...next.tests],"study");
   next.pooledLineageUncertainty=groupedEstimates([...ref.external.tests,...next.tests],"lineage");
 }
-const output={revision:d.revision,protocol:"source-sensitivity-v4",defaultRepeats:scoreEngine.defaultRepeats,summary,uncertainty,alternatives,followUps,stress,masking,policy,weights:weights(),influence};
+const output={revision:d.revision,protocol:"source-sensitivity-v5",defaultRepeats:scoreEngine.defaultRepeats,summary,uncertainty,alternatives,followUps,stress,masking,policy,weights:weights(),influence};
 require("./release-files.cjs").publishOrVerify(d.revision,"-sensitivity",output);
 console.log(JSON.stringify(summary));

@@ -52,7 +52,7 @@ const testsPerBehavior = {
   turn: {replyWindow: 1, naturalPause: 1, naturalEnding: 1, scriptedPause: 1, groupStart: 1},
   dialogue: {grounding: 1, spokenResult: 1, spokenQA: 2},
   tools: {strictCalls: 1, multiTool: 1, changedRequest: 1, endToEndTask: 2},
-  control: {instructedSilence: 2, proactiveStart: 1, listenerFeedback: 1},
+  control: {instructedSilence: 2, proactiveStart: 1, listenerFeedback: 2},
   extensions: {visualQA: 1, emotionRecognition: 1, emotionGeneration: 1},
 };
 
@@ -146,7 +146,7 @@ function auditRow(row, basis, policy, all) {
   const scoped = runId => assert.ok(!row.config || row.config.runIds.includes(runId), `${label} used ${runId} outside its deployment`);
   const proof=verifyLayers(row);
   const sourceKeys = new Set(), sourceFamilies = new Set();
-  let measured = 0, estimated = 0, axesUsed = 0, measuredAxes = 0, sharedAxes = 0;
+  let measured = 0, estimated = 0, axesUsed = 0, measuredAxes = 0;
   let measuredWeight = 0, estimatedWeight = 0, measuredPerformance = 0, estimatedPerformance = 0;
   for (const [id, counts] of Object.entries(testsPerBehavior)) {
     const axis = row.abilities[id];
@@ -190,8 +190,7 @@ function auditRow(row, basis, policy, all) {
         atlasRecordTrack(peer.model) === "release" && peer.abilities[id].measuredEvidence.length;
     });
     assert.deepEqual(axis.otherRecords, expected, label);
-    close(axis.versionCredit, expected.length ? directCreditBudget / axes : 0, label);
-    if (expected.length) sharedAxes++;
+    close(axis.versionCredit, 0, label);
     let used = 0, axisPoints = 0;
     const grouped = new Set();
     for (const i of axis.inputs.filter(input => input.combinedBehaviors)) {
@@ -380,9 +379,9 @@ function auditRow(row, basis, policy, all) {
   assert.ok(unknownWeight >= -1e-8, label);
   close(row.measuredPerformance, measuredPerformance, label);
   close(row.estimatedPerformance, estimatedPerformance, label);
-  assert.equal(row.creditAxisCount, measuredAxes + sharedAxes, label);
-  close(row.versionCredit, directCreditBudget * sharedAxes / axes, label);
-  const coverageCredit = directCreditBudget * (measuredAxes + sharedAxes) / axes;
+  assert.equal(row.creditAxisCount, measuredAxes, label);
+  close(row.versionCredit, 0, label);
+  const coverageCredit = directCreditBudget * (measuredAxes) / axes;
   close(row.coverageCredit, coverageCredit, label);
   if (!axesUsed || row.configurationConflict) {
     assert.equal(row.tier, "unscored", label);
@@ -391,7 +390,8 @@ function auditRow(row, basis, policy, all) {
     assert.equal(row.fullCoverageRange, null, label);
     return;
   }
-  assert.equal(row.tier, "composite", label);
+  assert.equal(row.tier, measured + estimated ? "composite" : "evidence", label);
+  if (!measured && !estimated) assert.equal(row.rank,null,label);
   const total = measuredPerformance + estimatedPerformance + coverageCredit;
   close(row.score, total, label);
   close(row.fullCoverageRange[0], total, label);
@@ -708,12 +708,16 @@ function auditExtensionRepeatedPanels() {
 function auditCollapsedBoard(rows) {
   const groupRows = globalThis.groupAtlasVariants;
   const groups = groupRows(rows, rows);
-  const ranked = rows.filter(row => row.rank !== null && atlasRecordTrack(row.model) === "release");
-  assert.deepEqual(groups.flatMap(g => g.members.map(r => r.id)).sort(), ranked.map(r => r.id).sort(),
-    "each ranked configuration belongs to one model exactly once");
+  const waiting=groupRows(rows,rows,"awaiting");
+  const records=rows.filter(r=>Number.isFinite(r.score) && atlasRecordTrack(r.model)==="release");
+  assert.deepEqual([...groups,...waiting].flatMap(g=>g.members.map(r=>r.id)).sort(),records.map(r=>r.id).sort(),
+    "each setting belongs to exactly one ranked or awaiting series");
+  assert.ok(waiting.every(g=>g.rank===null && g.members.every(r=>!r.inputs.length && r.rank===null)));
+  assert.ok(groups.every(g=>g.leader.inputs.length && g.leader.rank>0));
+  assert.ok(!waiting.some(g=>groups.some(h=>g.id===h.id)));
   const modelFor = new Map();
   const allRanks = new Map();
-  const highest = group => Math.max(...group.members.map(row => row.score));
+  const highest = group => Math.max(...group.members.filter(r=>r.inputs.length).map(row => row.score));
   const descending = groups.slice().sort((a,b) => highest(b) - highest(a));
   let expectedRank;
   descending.forEach((group, index) => {
@@ -1097,7 +1101,7 @@ function explain(row, basis, policy) {
   for (const axis of ranking.boardScoreAxes) {
     const ability = row.abilities[axis];
     console.log(`  ${axis} ${fmt(ability.score)} · ${status(ability)} · ${ability.measuredEvidence.length} direct readings · ${ability.coveredScenarios}/${ability.scenarios.length} behaviors · ${ability.performancePoints.toFixed(3)} performance + ${ability.coverageCredit.toFixed(3)} credit`);
-    if (ability.versionCredit) console.log("    Participation only", ability.versionCredit.toFixed(4), "from", ability.otherRecords.join(", "));
+    if (ability.otherRecords.length) console.log("    Other settings (no points)", ability.otherRecords.join(", "));
     if (ability.coveredScenarios < ability.scenarios.length) console.log("    Unknown behaviors:", ability.scenarios.filter(s => !s.inputs.length && !s.combinedId).map(s => s.id).join(", "));
     for (const c of row.means.filter(c => c.parts[0].axis === axis))
       console.log("    Reported mean", c.metricId, c.raw, c.behaviors.join(" + "), c.status,
@@ -1209,14 +1213,16 @@ for (const basis of ["mixed", "measured"]) for (const policy of ["latest", "mean
   const eligible = new Map(rows.filter(row => row.rank).map(row => [row.id, row]));
   for (const credit of [directCreditBudget, 10, 15]) {
     const projected = ranking.atlasCreditSensitivity(credit, basis, policy);
-    assert.equal(projected.length, eligible.size);
+    assert.equal(projected.filter(p=>p.rank).length, eligible.size);
+    assert.equal(projected.length, rows.filter(r=>Number.isFinite(r.score)).length);
     for (const projection of projected) {
-      const row = eligible.get(projection.id);
+      const row = all.get(projection.id);
+      assert.equal(Boolean(row.rank),Boolean(projection.rank));
       const performance = (row.measuredPerformance + row.estimatedPerformance) / performanceBudget;
       close(projection.score, (100 - credit) * performance + credit * row.creditAxisCount / axes, row.id);
       if (credit === directCreditBudget) assert.equal(projection.rank, row.rank, row.id);
     }
-    auditRanks(projected);
+    auditRanks(projected.filter(p=>p.rank));
   }
   if (args.length) for (const row of rows.filter(row => row.id === args[0] || row.model.id === args[0])) explain(row, basis, policy);
   console.log(`Verified ${rows.length} ${basis}/${policy} board rows.`);

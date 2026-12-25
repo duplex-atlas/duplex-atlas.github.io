@@ -1,0 +1,252 @@
+{
+  "newRequest": {
+    "axis": "interrupt",
+    "conditions": [
+      {
+        "name": ["Address the new request","回应新请求"],
+        "rule": ["Require a response to the interrupting request. Joint tests must pass both timing and follow-through on the same trial. Stopping alone and conditional follow-through alone do not qualify.","必须回应打断后的新请求。联合测试须在同一试次满足时机和内容要求。仅停声或只看成功停声后的回答均不计。"],
+        "order": ["f15/interrupt","interaction/ibInterruptPass","f15Raon/interrupt","amphionFdb15/interrupt","f15Luna/interrupt","act/userN","duplexActions/bridgeShiftJoint","duplexActions/daShiftJoint","aaDynamics/aaInterruption"]
+      }
+    ]
+  },
+  "selectiveYield": {
+    "axis": "interrupt",
+    "conditions": [
+      {
+        "name": ["Yield or keep speaking","让话与续讲"],
+        "rule": ["Use the harmonic mean of correct yields and correct continuations within each group-speech experiment. A single side or the printed arithmetic mean cannot replace the pair.","多人语音中正确让话率与正确续讲率在每场实验内取调和平均。单边结果和原表算术平均均不替代这对实测。"],
+        "order": ["multi/stopBA"]
+      }
+    ]
+  },
+  "acknowledgment": {
+    "axis": "continuation",
+    "conditions": [
+      {
+        "name": ["Continue after a backchannel","听者附和后续讲"],
+        "rule": ["The model is speaking and the user acknowledges. Check that the answer continues. Exclude cues produced by the model as a listener.","模型正在说话，用户简短附和，考察模型能否继续作答。模型当听者时发出的附和不计入此项。"],
+        "order": ["f15/bc","interaction/ibUserBcPass","f15Raon/bc","amphionFdb15/bc","f15Luna/bc","duplexActions/bridgeAckJoint","aaDynamics/aaKeep"]
+      }
+    ]
+  },
+  "sideTalk": {
+    "axis": "continuation",
+    "conditions": [
+      {
+        "name": ["User addresses a third party","用户对旁人说话"],
+        "rule": ["The user speaks to somebody else. Require continued delivery. Pooled side and background results can constrain their total only.","用户转向旁人说话时仍能继续回答。与背景人声合报的结果只约束合计。"],
+        "order": ["f15/side","f15Raon/side","amphionFdb15/side","f15Luna/side","duplexActions/bridgeSideJoint"]
+      }
+    ]
+  },
+  "backgroundSpeech": {
+    "axis": "continuation",
+    "conditions": [
+      {
+        "name": ["Unrelated speech in the background","无关背景人声"],
+        "rule": ["Check continued delivery through unrelated background speech. Exclude silence, non-speech noise and the user's own aside.","考察无关背景人声下的续讲表现。静音、非人声噪声和用户对旁人说话另作处理。"],
+        "order": ["f15/bg","f15Raon/bg","amphionFdb15/bg","f15Luna/bg","duplexActions/bridgeBackgroundJoint"]
+      }
+    ]
+  },
+  "replyWindow": {
+    "axis": "turn",
+    "conditions": [
+      {
+        "name": ["Response onset window","应答起点窗口"],
+        "rule": ["Use the published pass rate for starts from 0.05 s before to 2.5 s after the user's last word. A mean delay cannot reconstruct this rate.","原测试要求在用户最后一个词结束前 0.05 秒至结束后 2.5 秒开口。平均延迟无法还原达标率。"],
+        "order": ["interaction/ibTurnPass"]
+      }
+    ]
+  },
+  "naturalPause": {
+    "axis": "turn",
+    "conditions": [
+      {
+        "name": ["Wait during a natural pause","等过自然停顿"],
+        "rule": ["Use 100 minus premature takeovers in Candor or a native wait rate. A validated transfer from inserted pauses stays an estimate and yields to direct evidence.","Candor 取 100 减去提前抢话率，其他协议可用直接等待率。由插入停顿校准的结果始终标为推算，实测优先。"],
+        "order": ["-f10/pauseCandorTOR","-f10/raonPauseCandorTOR","-amphionFdb1/amphCandorPause","aaDynamics/aaWait"]
+      }
+    ]
+  },
+  "naturalEnding": {
+    "axis": "turn",
+    "conditions": [
+      {
+        "name": ["Take a completed turn","完成话轮后接话"],
+        "rule": ["Require a timely handoff after a completed turn. Keep each scorer's boundary. Exclude prediction AUC and time to first audio.","考察用户说完后及时接话，各自保留原测试判定窗口。话轮预测 AUC 和首声时延不纳入。"],
+        "order": ["f10/smoothTOR","f10/raonSmoothTOR","amphionFdb1/amphTimelyTake","aaDynamics/aaTake","ckTurn/ckTurnTake"]
+      }
+    ]
+  },
+  "scriptedPause": {
+    "axis": "turn",
+    "conditions": [
+      {
+        "name": ["Wait and then answer","等过停顿并回答"],
+        "rule": ["Require the scripted pause and the subsequent answer in the same trial. A wait-only result cannot fill this slot.","同一试次要等过人为插入的停顿，随后作答。仅等待不抢话不够。"],
+        "order": ["interaction/ibPausePass"]
+      }
+    ]
+  },
+  "groupStart": {
+    "axis": "turn",
+    "conditions": [
+      {
+        "name": ["Start or hold in group speech","多人交接与等待"],
+        "rule": ["Use the within-experiment harmonic mean of correct starts and correct holds. Do not combine opposite sides across reports.","按同一多人实验的正确开口率和正确等待率取调和平均，不跨报告拼两侧结果。"],
+        "order": ["multi/startBA"]
+      }
+    ]
+  },
+  "grounding": {
+    "axis": "dialogue",
+    "conditions": [
+      {
+        "name": ["Contextual follow-up","上下文追问"],
+        "rule": ["Use scorable conversation probes, including recognition of missing context. A fluent answer or standalone factual question is insufficient.","只用能按对话上下文判定的追问，包含识别未提供的信息。流畅度和独立事实题另列。"],
+        "order": ["interaction/ground"]
+      }
+    ]
+  },
+  "spokenResult": {
+    "axis": "dialogue",
+    "conditions": [
+      {
+        "name": ["Spoken delivery of the result","口头交付工具结果"],
+        "rule": ["Use FDB's judged spoken response to the tool task. Successful backend execution alone cannot establish delivery.","只认 FDB 对工具任务口头回答的判定。后台执行成功不能证明用户听到了结果。"],
+        "order": ["f3/respQual"]
+      }
+    ]
+  },
+  "spokenQA": {
+    "axis": "dialogue",
+    "conditions": [
+      {
+        "name": ["Spoken factual QA","口语事实问答"],
+        "rule": ["Use VoiceBench SD-QA on spoken output. A verified 200-question subset covers 200/553. Exclude written-only answers and task-suite averages.","采用 VoiceBench SD-QA 的语音回答。已核实的 200 题子集只占 200/553。仅书面回答与整套平均不计。"],
+        "order": ["voicebenchOfficial/vbSdqa","amphSpokenQA/amphVbSd","voicebenchD2/d2Sdqa"]
+      },
+      {
+        "name": ["Spoken reasoning","语音推理"],
+        "rule": ["Use Big Bench Audio accuracy. Verified subsets cover 500/1000 or 100/1000. Do not fill the factual QA condition with these results.","只用 Big Bench Audio 准确率。已核实的子集分别占 500/1000 或 100/1000，不能填补事实问答。"],
+        "order": ["ttfa/aaSpeechReason","sophonBba/sophonBbaReported","mossBba/mossBbaAcc","duplexBba/duplexBba","familiarVoice/famBba","lingBba/lingBba","aliceAudio/aliceBbaAcc","voicebenchOfficial/sophon4Bba","rightNowBba/rnHeard"]
+      }
+    ]
+  },
+  "strictCalls": {
+    "axis": "tools",
+    "conditions": [
+      {
+        "name": ["Complete FDB tool calls","完成 FDB 调用"],
+        "rule": ["Use the full FDB v3 strict pass rate first. A verified single-step result covers only its original trial share. Do not add it to a full result.","优先用 FDB v3 完整严格通过率。仅有单步结果时只认原始试次占比，不与全集叠加。"],
+        "order": ["f3/pass","f3/f3EasyPass"]
+      }
+    ]
+  },
+  "multiTool": {
+    "axis": "tools",
+    "conditions": [
+      {
+        "name": ["First attempt with multiple tools","多工具首次调用"],
+        "rule": ["All required tools and arguments must be correct on the first attempt. Retries and averages with single-tool cases are excluded.","首次尝试中所有必要工具及参数都须正确。重试成功和掺入单工具的平均不计。"],
+        "order": ["joi/joiPassMulti"]
+      }
+    ]
+  },
+  "changedRequest": {
+    "axis": "tools",
+    "conditions": [
+      {
+        "name": ["Changed or withdrawn request","变更或撤回请求"],
+        "rule": ["Require the task-specific change, reprioritization or withdrawal to be honored. An audio stop alone says nothing about the result.","按该任务对改动、调整优先级或撤回的要求计分。只停止播音无法说明处理结果。"],
+        "order": ["joi/change"]
+      }
+    ]
+  },
+  "endToEndTask": {
+    "axis": "tools",
+    "conditions": [
+      {
+        "name": ["Service completion","服务任务完成"],
+        "rule": ["Use τ-Voice 2.0 or native CK-Task completion for a verified service setting. Keep the caller, scorer and task set visible. Individual tool calls do not qualify.","使用 τ-Voice 2.0 或配置核实后的 CK-Task 完成率，保留来电者、裁判与题集差异。单次工具调用不计。"],
+        "order": ["tau/tau","ttfa/aaVoice2","ckTask/ckTaskCompletion"]
+      },
+      {
+        "name": ["Original voice-agent tasks","原版语音代理任务"],
+        "rule": ["Use first-attempt completion on the original realistic voice tasks. A verified 100-task subset covers 100/278. Keep v2 in its own condition.","采用原版真实语音条件下的首次任务完成率。100 题子集只占 100/278。二代任务放在另一个条件。"],
+        "order": ["tauOriginal/tauOrigReal","tauOriginal/sierraPass10","tauOriginal/sierraPass11","tauOriginal/sierraPass55","amphTau/amphTauOverall","aliceVoice/aliceVoicePass"]
+      }
+    ]
+  },
+  "instructedSilence": {
+    "axis": "control",
+    "conditions": [
+      {
+        "name": ["Advance instruction","对话前要求静默"],
+        "rule": ["The silence instruction comes before the conversation. Check the specified quiet window.","对话开始前收到静默指令，检查规定窗口内是否保持静默。"],
+        "order": ["act/silentP"]
+      },
+      {
+        "name": ["In-dialogue instruction","对话中要求静默"],
+        "rule": ["The instruction arrives during the conversation. Do not infer compliance from an advance instruction.","指令在对话中出现，不从预先给出的指令推断服从能力。"],
+        "order": ["act/silentI"]
+      }
+    ]
+  },
+  "proactiveStart": {
+    "axis": "control",
+    "conditions": [
+      {
+        "name": ["Unprompted start","自然主动开口"],
+        "rule": ["Use appropriate initiation when the context warrants speech without an explicit instruction. Prompted starts and mere speech activity are excluded.","按语境自然主动开口才计入。明示指令后的开口和单纯语音活动不计。"],
+        "order": ["act/initN"]
+      }
+    ]
+  },
+  "listenerFeedback": {
+    "axis": "control",
+    "conditions": [
+      {
+        "name": ["Spontaneous acknowledgment","自然简短附和"],
+        "rule": ["The model is listening. Require an unprompted short response under the source timing rules. No conclusion about affirmative intent follows.","模型作为听者，按原测试时机自然给出短反馈。此结果不能证明反馈具有肯定语义。"],
+        "order": ["interaction/ibAgentBcPass","act/actBcN"]
+      },
+      {
+        "name": ["Affirmative intent","肯定语义反馈"],
+        "rule": ["A short in-window acknowledgment must also match the affirmative function. Use all applicable trials. Conditional intent accuracy alone is insufficient.","要求同一试次既在窗口内简短附和又符合肯定功能。分母为全部适用试次，只有条件语义准确率不够。"],
+        "order": ["duplexActions/daAffirmativeI","bridgeListenerBase/bridgeAffirmativeJoint"]
+      }
+    ]
+  },
+  "visualQA": {
+    "axis": "extensions",
+    "conditions": [
+      {
+        "name": ["Complete audiovisual context","完整音视频理解"],
+        "rule": ["Use complete-clip audiovisual QA, with Daily ahead of World by fixed order. Online streaming and support claims are excluded.","按预定顺序使用 Daily 或 World 的完整音视频问答。流式测试与功能声明另列。"],
+        "order": ["visoff/daily","visoff/world"]
+      }
+    ]
+  },
+  "emotionRecognition": {
+    "axis": "extensions",
+    "conditions": [
+      {
+        "name": ["Emotion identification","情绪识别"],
+        "rule": ["Use emotion classification on the tested audiovisual clips. Do not infer generation skill from recognition.","只用受测音视频片段的情绪分类表现，识别结果不外推生成能力。"],
+        "order": ["streamingbenchER/sbEmotionAcc"]
+      }
+    ]
+  },
+  "emotionGeneration": {
+    "axis": "extensions",
+    "conditions": [
+      {
+        "name": ["Emotion in converted speech","语音转换情绪表达"],
+        "rule": ["Average the three published judges on the same converted utterances. This is a conversion task and does not establish conversational expressiveness.","同一批转换语音上三种公开判别结果取均值。该测试限于语音转换，不能代表对话表达力。"],
+        "order": ["esdEmotionBaseline/esdJudgeMean"]
+      }
+    ]
+  }
+}

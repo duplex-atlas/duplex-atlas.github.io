@@ -45,7 +45,7 @@ function sortedGroups(rows) {
 }
 
 function status(ability) {
-  if (!ability.inputs.length) return ability.measuredEvidence.length ? "credit-only" : ability.versionCredit ? "version-only" : "unmeasured";
+  if (!ability.inputs.length) return ability.measuredEvidence.length ? "credit-only" : ability.otherRecords?.length ? "version-only" : "unmeasured";
   const measured = ability.inputs.some(i => i.kind === "observed");
   const predicted = ability.inputs.some(i => i.kind === "estimated");
   return predicted ? (measured ? "mixed" : "estimated") : "observed";
@@ -134,7 +134,8 @@ function checkContracts(engine, rows) {
       if (status(a) === "version-only") {
         assert.equal(a.score,null);
         assert.ok(!a.measuredEvidence.length && a.otherRecords.length);
-        close(a.versionCredit,engine.directCreditBudget/engine.boardScoreAxes.length,row.id);
+        close(a.versionCredit,0,row.id);
+        close(a.coverageCredit,0,row.id);
         close(a.performancePoints,0,row.id);
       }
       if (status(a) === "credit-only") {
@@ -173,7 +174,8 @@ function trialPlan(engine, axis, ids) {
 function simulate(engine, rows, axis, plan) {
   const oldCount = engine.boardScenarios[axis].length;
   const before = sortedGroups(rows);
-  const byId = new Map(before.map(g => [g.id, g]));
+  const queue = groupAtlasVariants(rows, rows, "awaiting");
+  const byId = new Map([...before,...queue].map(g => [g.id, g]));
   const extra = new Map();
   const projected = rows.map(row => {
     if (!Number.isFinite(row.score)) return row;
@@ -204,10 +206,11 @@ function simulate(engine, rows, axis, plan) {
     const score=row.coverageCredit+after;
     close(score, row.score-dilution+gain, "budget " + row.id);
     extra.set(row.id, {hits, dilution, gain});
-    return {...row, score};
+    return hits.length && row.tier==="evidence" ? {...row,score,tier:"composite",rank:1} : {...row, score};
   });
   const after = sortedGroups(projected);
-  assert.equal(before.length, after.length);
+  assert.ok(before.every(g=>after.some(h=>h.id===g.id)));
+  const entered = after.filter(g=>byId.get(g.id)?.awaiting).map(g=>g.id);
   const changes = after.map(group => {
     const prior = byId.get(group.id), row = group.leader, old = prior.leader;
     const {hits, dilution, gain} = extra.get(row.id);
@@ -220,8 +223,8 @@ function simulate(engine, rows, axis, plan) {
       complete:hits.length === plan.length && Math.abs(sum(row.abilities[axis].inputs.map(i => i.weight)) / engine.axisShares[axis] - 1) < 1e-8};
   });
   const n = predicate => changes.filter(predicate).length;
-  return {axis, plan, before:n(c => c.wasCovered), after:n(c => c.covered), complete:n(c => c.complete),
-    changedRanks:n(c => c.rank !== c.oldRank), representatives:n(c => c.oldRecord !== c.record),
+  return {axis, plan, entered, before:n(c => c.wasCovered), after:n(c => c.covered), complete:n(c => c.complete),
+    changedRanks:n(c => c.oldRank && c.rank !== c.oldRank), representatives:n(c => c.oldRank && c.oldRecord !== c.record),
     higher:n(c => c.score > c.oldScore + 1e-8), lower:n(c => c.score < c.oldScore - 1e-8),
     dilutedOnly:n(c => c.gain === 0 && c.dilution > 0 && c.oldRecord === c.record), changes};
 }
@@ -237,7 +240,10 @@ function coverage(engine, trial) {
       versionCredit:g.leader.versionCredit, measuredWeight:g.leader.measuredWeight, estimatedWeight:g.leader.estimatedWeight,
       axes:Object.fromEntries(engine.boardScoreAxes.map(axis => [axis, status(g.leader.abilities[axis])]))}));
     const experiment = trial ? simulate(engine, rows, trial.axis, trial.plan) : undefined;
-    reports.push({basis, repeat, series:groups.length, configurations:sum(groups.map(g => g.members.length)),
+    const awaiting=groupAtlasVariants(rows,rows,"awaiting");
+    reports.push({basis,repeat,series:groups.length,configurations:sum(groups.map(g=>g.members.length)),
+      scoredConfigurations:sum(groups.map(g=>g.members.filter(r=>r.inputs.length).length)),
+      awaitingSeries:awaiting.length,awaitingRecords:awaiting.flatMap(g=>g.members.map(r=>r.id)),
       routes:routes.size, creditOnly:sum(Object.values(axes).map(a => a.creditOnly)), versionOnly:sum(Object.values(axes).map(a=>a.versionOnly)), axes, records, experiment});
   }
   return {revision:data.revision, reports};

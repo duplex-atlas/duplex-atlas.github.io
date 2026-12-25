@@ -171,7 +171,14 @@ for (const [index, spec] of selected.entries()) {
 if (!id) {
   const report = gapReview(engine);
   const all = gapReview(engine, {configurations:true});
+  const ranked=groupAtlasVariants(engine.atlasBoard(),engine.atlasBoard());
+  assert.equal(report.records,ranked.length);
+  assert.equal(all.records,ranked.flatMap(g=>g.members).length+all.awaiting.flatMap(g=>g.records).length);
   for (const r of [report, all]) {
+    for(const link of r.versionOnly){
+      assert.equal(link.credit,0);
+      assert.ok(!r.gaps.some(g=>g.record===link.record && g.axis===link.axis));
+    }
     for (const gap of r.gaps) for (const pair of gap.overlaps) {
       // A direct target, even zero, blocks prediction across its registered family.
       const [targetId, targetMetric] = pair.target.split(":");

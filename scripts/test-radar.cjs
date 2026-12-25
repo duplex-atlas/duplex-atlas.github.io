@@ -71,7 +71,10 @@ for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
   assert.deepEqual(counts,{interrupt:10,turn:20,dialogue:10,control:30});
   assert.equal(record.measuredAxisCount,4);assert.equal(record.inputs.length,0);
   near(record.coverageCredit-record.versionCredit,20/7);
-  near(record.versionCredit,15/7);
+  near(record.versionCredit,0);
+  assert.equal(record.rank,null);
+  assert.equal(record.tier,"evidence");
+  assert.equal(keys.filter(k=>record.abilities[k].otherRecords.length).length,3);
   near(record.score,record.coverageCredit);
 }
 // Report places describe a fixed published panel, including configurations

@@ -72,7 +72,12 @@ function decisions() {
 function gapReview(engine, {model, configurations=false, repeat=engine.defaultRepeats, basis="mixed"} = {}) {
   const {codes, reasons} = decisions();
   const routes = performanceRoutes(engine);
-  const groups = sortedGroups(engine.atlasBoard(basis, repeat));
+  const board=engine.atlasBoard(basis, repeat);
+  const awaiting=groupAtlasVariants(board,board,"awaiting");
+  const groups=sortedGroups(board);
+  // Keep the headline representative cohort separate. All-setting gap
+  // inspection includes releases still waiting for their first measurement.
+  if(configurations || model)groups.push(...awaiting);
   const rows = groups.flatMap(g => g.members);
   const registryRows = new Map();
   for (const row of rows) {
@@ -133,7 +138,7 @@ function gapReview(engine, {model, configurations=false, repeat=engine.defaultRe
       if (status(ability) === "version-only") {
         assert.ok(ability.otherRecords.length && !ability.inputs.length && !ability.measuredEvidence.length);
         versionOnly.push({series:g.id,record:row.id,axis,supportingRecords:ability.otherRecords,
-          reason:"participation only, no local source measurement"});
+          credit:0,reason:"reference only, no local credit or performance input"});
       }
       if (status(ability) !== "credit-only") continue;
       const overlaps = [], observedTargets = [], skipped = [];
@@ -178,6 +183,7 @@ function gapReview(engine, {model, configurations=false, repeat=engine.defaultRe
   }
   assert.ok(records, "No matching release. Choose its representative or use --configurations with a record ID.");
   return {revision:data.revision, basis, repeat, records, creditOnly:gaps.length,
+    awaiting:awaiting.map(g=>({id:g.id,records:g.members.map(r=>r.id)})),
     versionOnlyCells:versionOnly.length,versionOnly,
     measuredTargetReview:gaps.filter(g => g.observedTargets.length).length,
     fourLineages:gaps.filter(g => g.maxLineages >= 4).length,

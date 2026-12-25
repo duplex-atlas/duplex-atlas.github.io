@@ -55,6 +55,8 @@ const inventory=JSON.parse(cp.execFileSync(process.execPath,[path.join(__dirname
 assert.ok(inventory.families.every(f=>f.registeredChannels.length),"register an author channel for each scenario family");
 const ranking=buildAtlasRanking(data,buildAtlasEstimates(data));
 const rows=ranking.atlasBoard(),groups=groupAtlasVariants(rows,rows);
+const awaiting=groupAtlasVariants(rows,rows,"awaiting").map(g=>({release:g.id,records:g.members.map(r=>r.id)}));
+const protocols=require("./audit-protocols.cjs").review();
 const candidateReviews=checkCandidates(rows);
 const counts={};
 for(const m of [...rows.map(r=>r.model),...ranking.baselines]){
@@ -79,10 +81,10 @@ const directRows=ranking.atlasBoard("measured");
 const directGroups=new Map(groupAtlasVariants(directRows,directRows).map(g=>[g.id,g]));
 const configurationSensitivity=groups.map(g=>{
   const measured=directGroups.get(g.id);
-  const lowest=g.members.reduce((a,b)=>a.score<b.score?a:b);
+  const lowest=g.members.filter(r=>r.tier==="composite").reduce((a,b)=>a.score<b.score?a:b);
   return {release:g.id,mixedRank:g.rank,measuredRank:measured?.rank??null,mixedScore:round(g.leader.score),
     measuredScore:round(measured?.leader.score),lowestObservedConfiguration:lowest.id,lowestScore:round(lowest.score),
-    span:round(g.leader.score-lowest.score),records:g.members.length};
+    span:round(g.leader.score-lowest.score),records:g.members.length,scoredRecords:g.members.filter(r=>r.tier==="composite").length};
 });
 const forecasts=transfers.rows.filter(r=>r.transfer.rankEligible && r.transfer.mode!=="single-anchor").map(r=>{
   const spec=data.transferSpecs.find(s=>s.id===r.id);
@@ -102,7 +104,8 @@ const forecasts=transfers.rows.filter(r=>r.transfer.rankEligible && r.transfer.m
 });
 // Freeze the method and the default ledger as well as the release order.
 const scoring={
-  adopted:"2026.12.24.1",basis:"mixed",repeatPolicy:ranking.defaultRepeats,
+  adopted:"2026.12.25.1",creditScope:"same setting only",eligibility:"at least one admitted performance input, including zero",
+  contracts:require("../research/behavior-contracts.json"),basis:"mixed",repeatPolicy:ranking.defaultRepeats,
   supersession:"verified official correction per metric and matched setting",
   nominalShares:ranking.axisShares,performance:ranking.performanceBudget,credit:ranking.directCreditBudget,
   core:ranking.coreAxes,reservePerCore:.04,coverage:"integral of 2c/(1+c) over 0..100",
@@ -117,13 +120,13 @@ const scoreDetails=groups.map(({id,leader:r})=>({
   abilities:Object.fromEntries(ranking.boardScoreAxes.map(k=>{
     const a=r.abilities[k];
     return [k,{display:round(a.score),lowerBound:a.inputs.some(i=>i.jointFloor),
-      performance:round(a.performancePoints),credit:round(a.coverageCredit+a.versionCredit)}];
+      performance:round(a.performancePoints),credit:round(a.coverageCredit)}];
   })),
   constraints:r.means.map(c=>({run:c.runId,metric:c.metricId,status:c.status,points:round(c.awarded)}))
 }));
-const result={revision:data.revision,scoring,scoreDetails,date:data.changes.find(c=>c.id===data.revision).date,
+const result={revision:data.revision,scoring,scoreDetails,awaiting,protocolReview:protocols,date:data.changes.find(c=>c.id===data.revision).date,
   knownRuns:data.runs.map(r=>r.id).sort(),forecasts,candidateReviews,approvals,protocol:"study-addition-v2",externalAudit,manifest:inventory.manifest,data:{registeredModels:Object.keys(data.models).length,
-  protocols:data.runs.length,sourceTables:data.publishedTables.length,groups:groups.length,counts},board,configurationSensitivity,
+  protocols:data.runs.length,sourceTables:data.publishedTables.length,groups:groups.length,awaiting:awaiting.length,counts},board,configurationSensitivity,
   calibration:{anchors:original,leaveOneOut:report.fixedCalibration,external:report.external,externalKyutai:report.externalKyutai},
   studyAdditions:gains,transferScreens:report.screens.map(s=>({name:s.name,anchors:s.anchors.length,decision:s.decision,
     tests:s.performance.map(p=>({method:p.estimator,modelMae:round(p.model.mae),providerMae:round(p.provider.mae),passed:p.passed}))})),

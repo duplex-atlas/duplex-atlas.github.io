@@ -12,7 +12,7 @@ async function poll(check, description, timeout=18000) {
   throw Error("Timed out: "+description+(last?" / "+last.message:""));
 }
 async function localServer(root) {
-  const allowed={"html":"text/html; charset=utf-8","js":"application/javascript; charset=utf-8","css":"text/css","woff2":"font/woff2","webp":"image/webp"};
+  const allowed={"html":"text/html; charset=utf-8","js":"application/javascript; charset=utf-8","css":"text/css","woff2":"font/woff2","webp":"image/webp","json":"application/json; charset=utf-8","csv":"text/csv; charset=utf-8"};
   if (!fs.existsSync(path.join(root,"atlas-data.js"))) throw Error("Pass path to voice-duplex-atlas");
   const server=http.createServer((req,res)=>{
     let urlPath=decodeURIComponent(new URL(req.url,"http://localhost/").pathname).replace(/\/$/,"/index.html");
@@ -24,7 +24,7 @@ async function localServer(root) {
   return {server,base:"http://127.0.0.1:"+server.address().port+"/"};
 }
 async function main() {
-  const arg=process.argv[2]||path.resolve(__dirname,"..");
+  const arg=process.argv.slice(2).find(value=>value!=="--score-receipt")||path.resolve(__dirname,"..");
   let server, base, child, ws;
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),"atlas-edge-studies-"));
   try {
@@ -398,6 +398,129 @@ async function main() {
       assert.equal(await ev("new URL(document.getElementById('language-switch').href).searchParams.get('candidate')"),"gptlive");
       console.log(lang+": default rank cards, ties, source withdrawals, dated downloads and challenge links verified for all releases.");
     }
+    async function checkReviewAndClocks(prefix,lang){
+      await nav(prefix+"#protocol-audit",lang,"#protocol-audit");
+      const rules=expected.protocolReview;
+      assert.equal(await count("#protocol-audit details[data-behavior]"),rules.behaviors);
+      assert.equal(await count("#protocol-audit .protocol-condition"),rules.conditions.length);
+      assert.equal(await count("#protocol-audit li[data-endpoint]"),rules.endpoints);
+      assert.equal(await count("#protocol-audit li[data-endpoint]:not(:has(a))"),0);
+      await click("#protocol-audit button");
+      assert.equal(await count("#protocol-audit details[open]"),rules.behaviors);
+      await widthOK();
+      const endpoints=await ev("[...document.querySelectorAll('#protocol-audit li[data-endpoint]')].map(x=>[x.dataset.endpoint,x.querySelector('a').href])");
+      for(const [id,href] of endpoints){
+        const [family,metric]=id.split("/"),u=new URL(href),q=u.searchParams;
+        if(u.hash==="#leaderboard"){
+          assert.equal(q.get("measure"),id);
+          assert.ok(engine.measuresFor(q.get("axis")).some(m=>m.family===family && m.metricId===metric));
+        }else if(u.hash==="#explore"){
+          const r=runIndex.get(q.get("run"));
+          assert.equal(r.family,family);
+          assert.ok(r.metrics.includes(metric));
+          assert.equal(q.get("metric"),metric);
+        }else{
+          assert.equal(u.hash,"#published");
+          assert.ok(db.publishedTables.some(t=>t.id===q.get("sourceTable")));
+        }
+      }
+      await click("#protocol-audit button");
+      assert.equal(await count("#protocol-audit details[open]"),0);
+      await nav(prefix+"?clock=stop#leaderboard",lang,"#leaderboard");
+      await poll(()=>count("[data-group-rank] .stability-chip"),"rank review");
+      const counters=await ev("[...document.querySelectorAll('[data-group-rank]')].map(r=>[r.dataset.release,r.querySelector('.rank-movement')?.textContent||'',r.querySelector('.stability-chip')?.classList.contains('single-source')])");
+      assert.equal(counters.length,releases);
+      for(const [id,arrow,risk] of counters){
+        const c=atlasInsights.changes.find(c=>c.id===id);
+        const src=atlasSourceAudit.output.find(s=>s.id===id);
+        assert.equal(risk,src.performanceSources===1,id);
+        if(!c||c.from===c.to)assert.equal(arrow,"",id);
+        else if(c.from)assert.equal(arrow,(c.from>c.to?"↑":"↓")+Math.abs(c.from-c.to),id);
+        else assert.equal(arrow,lang==="en"?"NEW":"新",id);
+      }
+      const first="[data-group-rank='1']";
+      await click(first+" .stability-chip");
+      assert.ok(await has("#board-evidence[open] .rank-review"));
+      assert.equal(await count(".rank-review .review-views li"),4);
+      assert.ok((await read(".rank-review")).includes(db.revision));
+      assert.ok((await read(".rank-review")).includes(String(atlasInsights.summary.sourceGroups)));
+      await click("#board-evidence .board-close");
+      assert.equal(await ev("document.querySelector('#board-clock').value"),"stop");
+      const clocks=await ev("Array.from(document.querySelector('#board-clock').options,o=>o.value)");
+      assert.equal(new Set(clocks).size,10);
+      const original=await actualRows();
+      for(const clock of clocks){
+        await set("#board-clock",clock);
+        const cells=await ev("[...document.querySelectorAll('[data-group-rank] [data-timing-metric]')].map(x=>[x.dataset.timingMetric,x.dataset.timingRun,x.querySelector('.board-timing-value').textContent])");
+        assert.ok(cells.length>0 && cells.length<releases,clock);
+        for(const [metric,runId,value] of cells){
+          assert.equal(metric,clock);
+          assert.ok(runIndex.get(runId).metrics.includes(clock));
+          assert.match(value,/^[0-9,.]+ s$/);
+          if(clock==="firstAudio")assert.ok(runId.startsWith("aa-speech-"));
+        }
+        assert.equal(await count("[data-group-rank] [data-capability='latency']:not([data-timing-metric]) .board-timing-value"),0);
+        await widthOK();
+      }
+      const toRank=rows=>rows.map(r=>[r.id,r.rank,r.score]);
+      assert.deepEqual(toRank(await actualRows()),toRank(original));
+      await click("#board-awaiting");
+      assert.equal(await count("#awaiting-results [data-awaiting]"),expected.awaiting.length);
+      assert.equal(await count("#awaiting-results [data-evidence-setting]"),expected.awaiting.flatMap(r=>r.records).length);
+      assert.equal(await count("#awaiting-results [data-group-rank],#awaiting-results [data-inspect='atlas-score']"),0);
+      await click("#awaiting-results [data-compare-record]");
+      assert.ok(await has("#awaiting-results .comparison-selected"));
+      await click("#awaiting-results .comparison-selected [data-compare-record]");
+      await click("#board-awaiting");
+      assert.equal(await count("#awaiting-results"),0);
+      assert.equal(await count("[data-group-rank]"),releases);
+      await set("#board-basis","measured");
+      assert.equal(await count("[data-group-rank] .stability-chip.single-source"),0);
+      assert.equal(await count("[data-group-rank] .rank-movement"),0);
+      for(const [ids,key] of [["gem31,aliceLive-fdb","reports"],["gem31,rt21","matched"]]){
+        const selected=ids.split(",").map(id=>releasesByRecord.get(id));
+        const pair=atlasHeadToHead(selected,atlasPairEvidence(selected,runIndex,db.metrics,lang!=="en",atlasTransferProtocol(db)));
+        const url=prefix+"?versus="+ids+"&vsView=evidence&vsStatus="+key+"#leaderboard";
+        await nav(url,lang,"#leaderboard");
+        await poll(()=>has("#release-comparison[open] .duel-evidence[open]"),"comparison evidence");
+        for(const [category,total] of Object.entries(pair.counts)){
+          assert.equal(await read("[data-pair-category='"+category+"'] strong"),String(total));
+          assert.equal(await count("[data-pair-type='"+category+"']:not([hidden])"),category===key?total:0);
+        }
+        assert.ok(pair.counts[key]>0);
+        if(db.revision==="2026.12.25.1"&&key==="reports"){
+          assert.equal(pair.counts.matched,0);
+          assert.equal(pair.counts.reports,4);
+        }
+        await click("[data-pair-filter='all']");
+        assert.equal(await count("[data-pair-type]:not([hidden])"),pair.rows.length);
+        await click("[data-pair-category='"+key+"']");
+        const saved=new URL(await ev("document.querySelector('.versus-url').value"));
+        assert.equal(saved.searchParams.get("vsStatus"),key);
+        assert.equal(saved.searchParams.get("vsView"),"evidence");
+        await widthOK();
+        await click("#release-comparison .board-close");
+      }
+      const records=expected.awaiting.flatMap(g=>g.records).slice(0,2);
+      if(records.length===2){
+        const pairs="?versus="+records.join(",");
+        await nav(prefix+pairs+"&vsView=evidence#leaderboard",lang,"#leaderboard");
+        await poll(()=>has("#release-comparison[open] .duel-evidence[open]"),"awaiting evidence");
+        assert.equal(await count(".duel-evidence [data-inspect=model]"),2);
+        assert.equal(await count(".duel-evidence [data-pair-type]"),0);
+        await click(".duel-evidence [data-inspect=model]");
+        assert.ok(await has("#board-evidence[open]"));
+        await click("#board-evidence .board-close");
+        await click("#release-comparison .board-dialog-head .board-clear");
+        await click("#release-comparison [data-inspect='atlas-score']");
+        assert.ok(await has("#board-evidence .board-credit-only"));
+        assert.equal(await count("#board-evidence .board-computed"),0);
+        assert.ok(await count("#board-evidence [data-endorsement]")>0);
+        await click("#board-evidence .board-close");
+        await click("#release-comparison .board-close");
+      }
+      console.log(lang+" checked every protocol link, four-policy rank ranges, ten clocks, waiting records and scored condition comparisons.");
+    }
     async function checkExamples(prefix,lang){
       await nav(prefix+"?example=gptlive12-release#score-example",lang,"#score-example");
       const evidence="#score-example .score-ledger ";
@@ -413,7 +536,7 @@ async function main() {
       assert.ok(!await has("#board-evidence [data-scenario=sideTalk], #board-evidence [data-scenario=backgroundSpeech]"));
       await click("#board-evidence .board-close");
       await nav(prefix+"?example=mini#score-example",lang,"#score-example");
-  assert.equal(await read(evidence+".balance-mean dd"),"47.809");
+  assert.equal(await read(evidence+".balance-mean dd"),"47.902");
   assert.equal(await read(evidence+".balance-scope dd"),"71.58%");
   assert.equal(await read(evidence+".balance-cost dd"),"−1.672");
   await click(evidence+".board-layers summary");await widthOK();
@@ -455,7 +578,7 @@ async function main() {
       }
       await nav(prefix+"?example=gptlive12-high#score-example",lang,"#score-example");
       assert.ok(!await has("#score-example [data-mean-status]"));
-      assert.ok(await has("#score-example .ledger-version"));
+      assert.ok(!await has("#score-example .ledger-version"));
       await click("#score-example .example-audit");
       for(const metric of ["aaInterruption","aaKeep","aaWait","aaTake","aaSpeechReason","tau"])
         assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric="+metric+"]').length"),1);
@@ -472,7 +595,7 @@ async function main() {
       await nav(prefix+"?versus=gptlive12-release,gptlive11-release#leaderboard",lang,"#leaderboard");
       assert.match(await read("dialog[open] [data-reported-mean=liveDistractors]"),/7\.144/);
       assert.match(await read("dialog[open] [data-reported-mean=livePair]"),/16\.821/);
-      console.log(lang+": joint floors, direct panels, version credit and separate configurations verified.");
+      console.log(lang+": joint floors, direct panels, linked sources and setting-only credit verified.");
       await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
       await widthOK();
       assert.equal(await ev("document.getElementById('example-record').value"),"qaudio");
@@ -503,7 +626,7 @@ async function main() {
         assert.equal(sample.estimate,!!row.estimatedCount);
         near(sample.sum[0],row.measuredPerformance+row.estimatedPerformance);
         near(sample.sum[1],row.coverageCredit);
-        assert.equal(sample.sum[2],Number(row.score.toFixed(1)));
+        assert.equal(sample.sum[2],row.inputs.length?Number(row.score.toFixed(1)):null);
         for(const axis of engine.boardScoreAxes){
           const a=row.abilities[axis];
           const [performance,credit,points]=sample.abilities[axis];
@@ -633,6 +756,8 @@ async function main() {
         assert.equal(cells.length,head.length);
         assert.deepEqual([+cells[0],+cells[1],cells[4],+cells[6]],[i+1,rank,id,score]);
         assert.equal(cells.at(-8),db.revision);
+        assert.equal(cells.at(-9),link.searchParams.get("clock")||"smoothLatency");
+        assert.equal(cells.at(-16),(100*row.measuredWeight).toFixed(1));
         assert.equal(cells[offset+10],row.means.filter(c=>c.status==="floor")
           .map(c=>c.metricId+" "+c.awarded.toFixed(4)).join(" | "));
         assert.equal(+cells[offset+11],row.creditAxisCount);
@@ -640,7 +765,7 @@ async function main() {
       row.rawQuality?.toFixed(4)||"",row.balanceCost.toFixed(4),
       (row.measuredPerformance+row.estimatedPerformance).toFixed(4),row.coverageCredit.toFixed(4),"mixed","mean"]);
         assert.equal(cells[offset+12],row.versionCredit.toFixed(4));
-        assert.equal(cells[offset+13],engine.boardScoreAxes.filter(k=>row.abilities[k].versionCredit)
+        assert.equal(cells[offset+13],engine.boardScoreAxes.filter(k=>row.abilities[k].otherRecords?.length)
           .map(k=>k+"="+row.abilities[k].otherRecords.join(",")).join(" | "));
         assert.ok(cells[offset+4],"missing evidence type in CSV");
         const origin=atlasProvenance.describe(row);
@@ -665,6 +790,7 @@ async function main() {
         });
         if(cells.at(-1)!==""){
           const runId=cells.at(-3),metricId=cells.at(-2);
+          assert.equal(metricId,cells.at(-9));
           const measured=row.model.evidence.latency.find(m=>m.runId===runId && m.metricId===metricId);
           assert.ok(measured && cells.at(-7) && cells.at(-6),id+" timing scope");
           assert.equal(cells.at(-1),atlasConditions.formatSeconds(measured.value,db.metrics[metricId].unit));
@@ -1073,7 +1199,12 @@ async function main() {
       await input("#board-search","GPT-Live-1 HalluFDB");
       const setup=local.find(r=>r.id==="gptlive-hallufdb");
       await set("#board-coverage",setup.inputs.length?"performance":"credit");
-      assert.ok((await actualRows()).some(row=>row.id===setup.id));
+      if(setup.inputs.length)assert.ok((await actualRows()).some(row=>row.id===setup.id));
+      else{
+        assert.ok(!(await actualRows()).some(row=>row.id===setup.id));
+        assert.ok(await has('[data-evidence-setting="'+setup.id+'"] .awaiting-fact a'));
+        assert.equal(await count('#unranked-settings [data-awaiting]'),0);
+      }
       await set("#board-coverage",setup.inputs.length?"credit":"performance");
       assert.ok(!(await actualRows()).some(row=>row.id===setup.id));
       await nav(prefix+"?board=capabilities&ability=control#leaderboard",lang,"#leaderboard");
@@ -1274,6 +1405,11 @@ async function main() {
       await input("#board-search","");
       for(const [kind,n] of [["estimated",summary.affectedByEstimates],["credit",summary.coverageOnly],["performance",releases-summary.coverageOnly]]){
         await set("#board-coverage",kind);assert.equal((await actualRows()).length,n,kind);
+        if(kind==="credit"){
+          assert.equal(await count("[data-awaiting]"),atlasInsights.awaiting);
+          assert.equal(await count("#board-results [data-atlas-rank]"),0);
+          assert.ok((await count("[data-awaiting] .awaiting-fact a"))>=atlasInsights.awaiting);
+        }
       }
       await set("#board-coverage","all");
       for(const basis of ["mixed","measured"])for(const policy of ["latest","mean"]){
@@ -1318,7 +1454,12 @@ async function main() {
       // different reports, regardless of which releases now lead.
       for(const [a,b,selector] of [["gem31","rt21",".versus-common"],["gem31","qaudio",".versus-separate"]]){
         await click("[data-compare-record='"+a+"']");
-        await click("[data-compare-record='"+b+"']");
+        const partner="[data-compare-record='"+b+"']";
+        if(!await count(partner)){
+          const release=atlasVariantFor(local.find(r=>r.id===b).model).id;
+          await click("[data-variant-toggle='"+release+"']");
+        }
+        await click(partner);
         await click(".versus-bar .versus-primary");
         assert.ok(await count(selector+" tbody tr")>0);
         assert.ok(await count(selector+" tbody a")>=2);
@@ -1341,6 +1482,7 @@ async function main() {
       await checkProvenance(prefix,lang);
       await checkEntry(prefix,lang);
       await checkExamples(prefix,lang);
+      await checkReviewAndClocks(prefix,lang);
       await checkFocusedViews(prefix,lang);
       await checkShortlists(prefix,lang);
       await checkPairFilters(prefix,lang);

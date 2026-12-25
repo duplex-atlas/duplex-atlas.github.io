@@ -420,8 +420,11 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       scenario("instructedSilence", "Stay silent on request", "按要求保持静默", metric("act", "silentP"), metric("act", "silentI")),
       scenario("proactiveStart", "Speak when the context calls for it", "情境需要时主动开口", metric("act", "initN")),
       scenario("listenerFeedback", "Give a brief acknowledgment as the listener", "作为听者适时简短附和",
-        nativeRoutes(metric("interaction", "ibAgentBcPass"), metric("act", "actBcN"),
-          metric("duplexActions", "daAffirmativeI"), metric("bridgeListenerBase", "bridgeAffirmativeJoint")))
+        // A general acknowledgment does not prove affirmative intent.
+        // Preserve the parent weight. Each independently tested condition
+        // owns half, including when the other condition is unobserved.
+        nativeRoutes(metric("interaction", "ibAgentBcPass"), metric("act", "actBcN")),
+        nativeRoutes(metric("duplexActions", "daAffirmativeI"), metric("bridgeListenerBase", "bridgeAffirmativeJoint")))
     ],
     extensions: [
       scenario("visualQA", "Answer questions about a complete audio–video clip", "根据完整的音视频片段回答问题",
@@ -1318,7 +1321,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const estimatedPerformance = total(estimated, "performancePoints");
     const coverageCredit = directCreditBudget * measuredAxisCount / boardScoreAxes.length;
     const score = axisCount && !configurationConflict ? measuredPerformance + estimatedPerformance + coverageCredit : null;
-    const tier = score === null ? "unscored" : "composite";
+    const tier = score === null ? "unscored" : inputs.length ? "composite" : "evidence";
     const covered=measuredWeight+estimatedWeight;
     const rawQuality=covered && !inputs.some(i=>i.jointFloor)
       ? sumBy(inputs,i=>i.weight*i.score)/covered : null;
@@ -1330,10 +1333,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, measuredAxisCount, coverageCredit};
   }
 
-  // The model release can have direct evidence in another reviewed setting.
-  // Share participation once, never values, predictions, latency or eligibility.
-  // Do not infer identity from a family, name, shared provider or similar score.
-  function applyVersionCredit(rows) {
+  // Related settings are navigable evidence. Their measurements do not
+  // earn credit here. Only the offline historical replay can opt back in.
+  function linkOtherSettings(rows) {
     const byId = new Map(rows.map(row => [row.id,row]));
     for (const row of rows) {
       row.versionCredit = 0;
@@ -1356,7 +1358,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
           if (a.measuredEvidence.length) continue;
           a.otherRecords = members.filter(r => r !== row && r.abilities[key].measuredEvidence.length)
             .map(r => r.id);
-          if (!a.otherRecords.length) continue;
+          if (!audit.legacyVersionCredit || !a.otherRecords.length) continue;
           a.versionCredit = directCreditBudget / boardScoreAxes.length;
           row.creditAxisCount++;
         }
@@ -1376,9 +1378,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const key = mode + "/" + policy;
     if (!boards.has(key)) {
       const rows = boardModels.map(model => boardRow(model, mode === "mixed", policy));
-      applyVersionCredit(rows);
+      linkOtherSettings(rows);
       boards.set(key, [
         ...assignRanks(rows.filter(row => row.tier === "composite")),
+        ...rows.filter(row => row.tier === "evidence").sort((a,b)=>a.id.localeCompare(b.id,"en")),
         ...rows.filter(row => row.tier === "unscored")
       ]);
     }
@@ -1393,10 +1396,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         input.routeStatus === "alternate" && ["newRequest", "acknowledgment", "sideTalk", "backgroundSpeech"].includes(input.scenarioId));
       const after=projectPerformance(row.inputs.filter(i=>!excludedInputs.includes(i)),row.means);
       const withheldPoints = row.measuredPerformance + row.estimatedPerformance - after.points;
-      return {id:row.id, score:row.score === null ? null : row.score - withheldPoints,
+      return {id:row.id, tier:row.tier, score:row.score === null ? null : row.score - withheldPoints,
         rank:null, withheldPoints, excludedInputs};
     });
-    return [...assignRanks(rows.filter(row => row.score !== null)), ...rows.filter(row => row.score === null)];
+    return [...assignRanks(rows.filter(row => row.tier==="composite")), ...rows.filter(row => row.tier!=="composite")];
   }
 
   function atlasCreditSensitivity(creditBudget, basis, repeatPolicy) {
@@ -1411,9 +1414,9 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         else measured += points;
       }
       const credit = creditBudget * row.creditAxisCount / boardScoreAxes.length;
-      return {id:row.id, model:row.model, score:measured + estimated + credit};
+      return {id:row.id, model:row.model, score:measured + estimated + credit, tier:row.tier, rank:null};
     });
-    return assignRanks(projections);
+    return [...assignRanks(projections.filter(p=>p.tier==="composite")), ...projections.filter(p=>p.tier==="evidence")];
   }
 
   function measuresFor(axis) {

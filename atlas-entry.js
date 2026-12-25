@@ -167,7 +167,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       row.inputs.some(i=>i.jointFloor)?t("Includes a joint floor","含合计下限"):t("Measured inputs","实测输入");
     headline.append(node("strong",fixed(row.score)),node("span",t("Atlas points","Atlas 综合分")),
       node("span",measured+t(" tested here"," 本配置实测")),node("span",evidence));
-    if(row.versionCredit)headline.append(node("span",row.creditAxisCount+"/"+axes.length+t(" credited across version"," 同版背书")));
+    headline.append(node("span",(100*row.measuredWeight).toFixed(1)+"%"+t(" measured by weight"," 实测权重覆盖")));
     const policy=box("p","entry-policy",t("Default board · reviewed report mean · ","默认主榜 · 核验后报告均值 · ")+data.revision);
     const open=link(t("Verify rank","核对名次"),boardUrl(g));
     const calc=link(t("Check score","复核计算"),local({example:row.id,...conditions},"score-example"));
@@ -209,10 +209,10 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       const ability=row.abilities[key];
       const cell=box("div","entry-axis");
       cell.dataset.key=key;
-      cell.dataset.proof=ability.inputs.length?"score":ability.measuredEvidence.length?"credit":ability.versionCredit?"version":"missing";
+      cell.dataset.proof=ability.inputs.length?"score":ability.measuredEvidence.length?"credit":ability.otherRecords?.length?"version":"missing";
       const v=ability.inputs.length?(ability.inputs.some(i=>i.kind==="estimated")?"≈ ":"")+fixed(ability.score):
         ability.measuredEvidence.length?t(fixed(ability.score)+" credit","背书 "+fixed(ability.score)):
-          ability.versionCredit?t("Other setting","同版背书"):t("No score","缺测");
+          ability.otherRecords?.length?t("Other setting · no points","其他配置 · 不计分"):t("No score","缺测");
       cell.append(node("span",labels[key]),node("strong",v));
       if(ability.inputs.some(i=>i.jointFloor))cell.append(node("small",t("Ability lower bound","本项下限")));
       grid.append(cell);

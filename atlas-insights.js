@@ -731,763 +731,3358 @@ globalThis.atlasInsights = {
       "此处保留报告的各配置及相关汇总。符合条件的观测按已登记的指标计一次。"
     ]
   },
-  "revision": "2026.12.24.2",
-  "previous": "2026.12.24.1",
-  "summary": {
-    "releases": 91,
-    "coverageOnly": 10,
-    "affectedByEstimates": 2,
-    "rerankedByEstimates": 11,
-    "affectedByRouteOrder": 23,
-    "rerankedByRouteOrder": 47,
-    "possibleRankChanges": 13,
-    "sourceGroups": 207,
-    "affectScore": 73,
-    "affectLeader": 4
+  "policies": [
+    "mixed/mean",
+    "mixed/latest",
+    "measured/mean",
+    "measured/latest"
+  ],
+  "stability": {
+    "aliceLive": {
+      "views": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "records": [
+        "aliceLive-fdb",
+        "aliceLive-fdb",
+        "aliceLive-fdb",
+        "aliceLive-fdb"
+      ],
+      "withdrawal": [
+        1,
+        10
+      ],
+      "absent": 1,
+      "reverse": 1
+    },
+    "gemini-3-1-flash-live-preview": {
+      "views": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "records": [
+        "gem31",
+        "gem31",
+        "gem31",
+        "gem31"
+      ],
+      "withdrawal": [
+        1,
+        36
+      ],
+      "absent": 0,
+      "reverse": 2
+    },
+    "rt15": {
+      "views": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "records": [
+        "rt15",
+        "rt15",
+        "rt15",
+        "rt15"
+      ],
+      "withdrawal": [
+        2,
+        47
+      ],
+      "absent": 0,
+      "reverse": 3
+    },
+    "qaudio": {
+      "views": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "records": [
+        "qaudio",
+        "qaudio",
+        "qaudio",
+        "qaudio"
+      ],
+      "withdrawal": [
+        3,
+        36
+      ],
+      "absent": 0,
+      "reverse": 4
+    },
+    "gemini-3-8-live": {
+      "views": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "records": [
+        "gem38",
+        "gem38",
+        "gem38",
+        "gem38"
+      ],
+      "withdrawal": [
+        4,
+        48
+      ],
+      "absent": 0,
+      "reverse": 5
+    },
+    "rt2": {
+      "views": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "records": [
+        "rt2",
+        "rt2",
+        "rt2",
+        "rt2"
+      ],
+      "withdrawal": [
+        4,
+        6
+      ],
+      "absent": 0,
+      "reverse": 6
+    },
+    "qao30": {
+      "views": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "records": [
+        "qao30",
+        "qao30",
+        "qao30",
+        "qao30"
+      ],
+      "withdrawal": [
+        5,
+        15
+      ],
+      "absent": 0,
+      "reverse": 8
+    },
+    "fishRealtimeMini": {
+      "views": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "records": [
+        "fishRealtimeMini",
+        "fishRealtimeMini",
+        "fishRealtimeMini",
+        "fishRealtimeMini"
+      ],
+      "withdrawal": [
+        6,
+        65
+      ],
+      "absent": 0,
+      "reverse": 9
+    },
+    "mini": {
+      "views": [
+        9,
+        14,
+        9,
+        14
+      ],
+      "records": [
+        "mini",
+        "mini",
+        "mini",
+        "mini"
+      ],
+      "withdrawal": [
+        6,
+        15
+      ],
+      "absent": 0,
+      "reverse": 21
+    },
+    "mossLive": {
+      "views": [
+        10,
+        9,
+        10,
+        9
+      ],
+      "records": [
+        "mossLive",
+        "mossLive",
+        "mossLive",
+        "mossLive"
+      ],
+      "withdrawal": [
+        7,
+        10
+      ],
+      "absent": 1,
+      "reverse": 10
+    },
+    "grok3": {
+      "views": [
+        11,
+        10,
+        11,
+        10
+      ],
+      "records": [
+        "grok3",
+        "grok3",
+        "grok3",
+        "grok3"
+      ],
+      "withdrawal": [
+        9,
+        39
+      ],
+      "absent": 0,
+      "reverse": 11
+    },
+    "step": {
+      "views": [
+        12,
+        11,
+        12,
+        11
+      ],
+      "records": [
+        "step",
+        "step",
+        "step",
+        "step"
+      ],
+      "withdrawal": [
+        10,
+        19
+      ],
+      "absent": 0,
+      "reverse": 7
+    },
+    "gptlive": {
+      "views": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "records": [
+        "gptlive-openmoss",
+        "gptlive-openmoss",
+        "gptlive-openmoss",
+        "gptlive-openmoss"
+      ],
+      "withdrawal": [
+        8,
+        17
+      ],
+      "absent": 0,
+      "reverse": 12
+    },
+    "rt21": {
+      "views": [
+        14,
+        15,
+        14,
+        15
+      ],
+      "records": [
+        "rt21-openmoss",
+        "rt21-openmoss",
+        "rt21-openmoss",
+        "rt21-openmoss"
+      ],
+      "withdrawal": [
+        9,
+        15
+      ],
+      "absent": 0,
+      "reverse": 13
+    },
+    "lingLive1": {
+      "views": [
+        15,
+        16,
+        15,
+        16
+      ],
+      "records": [
+        "lingLive1",
+        "lingLive1",
+        "lingLive1",
+        "lingLive1"
+      ],
+      "withdrawal": [
+        12,
+        72
+      ],
+      "absent": 0,
+      "reverse": 14
+    },
+    "gemLive1": {
+      "views": [
+        16,
+        17,
+        16,
+        17
+      ],
+      "records": [
+        "gemLive1",
+        "gemLive1",
+        "gemLive1",
+        "gemLive1"
+      ],
+      "withdrawal": [
+        13,
+        69
+      ],
+      "absent": 0,
+      "reverse": 15
+    },
+    "seed": {
+      "views": [
+        17,
+        19,
+        17,
+        19
+      ],
+      "records": [
+        "seed",
+        "seed",
+        "seed",
+        "seed"
+      ],
+      "withdrawal": [
+        10,
+        18
+      ],
+      "absent": 1,
+      "reverse": 17
+    },
+    "sophon29v2": {
+      "views": [
+        18,
+        20,
+        18,
+        20
+      ],
+      "records": [
+        "sophon29v2",
+        "sophon29v2",
+        "sophon29v2",
+        "sophon29v2"
+      ],
+      "withdrawal": [
+        11,
+        54
+      ],
+      "absent": 0,
+      "reverse": 18
+    },
+    "pers": {
+      "views": [
+        19,
+        18,
+        19,
+        18
+      ],
+      "records": [
+        "pers",
+        "pers",
+        "pers",
+        "pers"
+      ],
+      "withdrawal": [
+        12,
+        35
+      ],
+      "absent": 0,
+      "reverse": 16
+    },
+    "gptlive12": {
+      "views": [
+        19,
+        21,
+        19,
+        21
+      ],
+      "records": [
+        "gptlive12-high",
+        "gptlive12-high",
+        "gptlive12-high",
+        "gptlive12-high"
+      ],
+      "withdrawal": [
+        17,
+        34
+      ],
+      "absent": 0,
+      "reverse": 19
+    },
+    "gem4": {
+      "views": [
+        21,
+        22,
+        21,
+        22
+      ],
+      "records": [
+        "gem4",
+        "gem4",
+        "gem4",
+        "gem4"
+      ],
+      "withdrawal": [
+        19,
+        25
+      ],
+      "absent": 0,
+      "reverse": 20
+    },
+    "gander": {
+      "views": [
+        22,
+        23,
+        22,
+        23
+      ],
+      "records": [
+        "gander",
+        "gander",
+        "gander",
+        "gander"
+      ],
+      "withdrawal": [
+        13,
+        39
+      ],
+      "absent": 0,
+      "reverse": 30
+    },
+    "freeze": {
+      "views": [
+        23,
+        12,
+        23,
+        12
+      ],
+      "records": [
+        "freeze",
+        "freeze",
+        "freeze",
+        "freeze"
+      ],
+      "withdrawal": [
+        14,
+        38
+      ],
+      "absent": 0,
+      "reverse": 25
+    },
+    "museVoice": {
+      "views": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "records": [
+        "museVoice",
+        "museVoice",
+        "museVoice",
+        "museVoice"
+      ],
+      "withdrawal": [
+        21,
+        75
+      ],
+      "absent": 0,
+      "reverse": 22
+    },
+    "elevenRtMax": {
+      "views": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "records": [
+        "elevenRtMax-aa-max",
+        "elevenRtMax-aa-max",
+        "elevenRtMax-aa-max",
+        "elevenRtMax-aa-max"
+      ],
+      "withdrawal": [
+        22,
+        77
+      ],
+      "absent": 0,
+      "reverse": 24
+    },
+    "amphion-live-1-0": {
+      "views": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "records": [
+        "amphionLive9b",
+        "amphionLive9b",
+        "amphionLive9b",
+        "amphionLive9b"
+      ],
+      "withdrawal": [
+        17,
+        36
+      ],
+      "absent": 0,
+      "reverse": 23
+    },
+    "realtime-venus": {
+      "views": [
+        27,
+        30,
+        27,
+        30
+      ],
+      "records": [
+        "va",
+        "va",
+        "va",
+        "va"
+      ],
+      "withdrawal": [
+        18,
+        30
+      ],
+      "absent": 0,
+      "reverse": 31
+    },
+    "gpt-realtime-unsuffixed": {
+      "views": [
+        28,
+        27,
+        28,
+        27
+      ],
+      "records": [
+        "rtMiniOct",
+        "rtMiniOct",
+        "rtMiniOct",
+        "rtMiniOct"
+      ],
+      "withdrawal": [
+        25,
+        54
+      ],
+      "absent": 0,
+      "reverse": 27
+    },
+    "mossLive11": {
+      "views": [
+        28,
+        27,
+        28,
+        27
+      ],
+      "records": [
+        "mossLive11",
+        "mossLive11",
+        "mossLive11",
+        "mossLive11"
+      ],
+      "withdrawal": [
+        19,
+        28
+      ],
+      "absent": 1,
+      "reverse": 27
+    },
+    "higgsRt": {
+      "views": [
+        30,
+        29,
+        30,
+        29
+      ],
+      "records": [
+        "higgsRt",
+        "higgsRt",
+        "higgsRt",
+        "higgsRt"
+      ],
+      "withdrawal": [
+        27,
+        60
+      ],
+      "absent": 0,
+      "reverse": 29
+    },
+    "nem11": {
+      "views": [
+        31,
+        31,
+        31,
+        31
+      ],
+      "records": [
+        "nem11",
+        "nem11",
+        "nem11",
+        "nem11"
+      ],
+      "withdrawal": [
+        20,
+        31
+      ],
+      "absent": 0,
+      "reverse": 39
+    },
+    "lychee": {
+      "views": [
+        32,
+        32,
+        39,
+        39
+      ],
+      "records": [
+        "lychee",
+        "lychee",
+        "lychee",
+        "lychee"
+      ],
+      "withdrawal": [
+        28,
+        56
+      ],
+      "absent": 0,
+      "reverse": 44
+    },
+    "liveAct": {
+      "views": [
+        33,
+        33,
+        32,
+        32
+      ],
+      "records": [
+        "liveAct-voice",
+        "liveAct-voice",
+        "liveAct-voice",
+        "liveAct-voice"
+      ],
+      "withdrawal": [
+        21,
+        32
+      ],
+      "absent": 1,
+      "reverse": 32
+    },
+    "higgs15": {
+      "views": [
+        34,
+        34,
+        33,
+        33
+      ],
+      "records": [
+        "higgs15",
+        "higgs15",
+        "higgs15",
+        "higgs15"
+      ],
+      "withdrawal": [
+        22,
+        75
+      ],
+      "absent": 0,
+      "reverse": 33
+    },
+    "opalCk": {
+      "views": [
+        35,
+        35,
+        34,
+        34
+      ],
+      "records": [
+        "opalCk",
+        "opalCk",
+        "opalCk",
+        "opalCk"
+      ],
+      "withdrawal": [
+        30,
+        60
+      ],
+      "absent": 0,
+      "reverse": 34
+    },
+    "q35FlashRealtime": {
+      "views": [
+        36,
+        36,
+        35,
+        35
+      ],
+      "records": [
+        "q35PlusRealtime",
+        "q35PlusRealtime",
+        "q35PlusRealtime",
+        "q35PlusRealtime"
+      ],
+      "withdrawal": [
+        27,
+        56
+      ],
+      "absent": 0,
+      "reverse": 36
+    },
+    "seedDuplex30": {
+      "views": [
+        36,
+        36,
+        35,
+        35
+      ],
+      "records": [
+        "seedDuplex30",
+        "seedDuplex30",
+        "seedDuplex30",
+        "seedDuplex30"
+      ],
+      "withdrawal": [
+        23,
+        35
+      ],
+      "absent": 1,
+      "reverse": 36
+    },
+    "sageInteraction": {
+      "views": [
+        38,
+        38,
+        37,
+        37
+      ],
+      "records": [
+        "sageInteraction-fish",
+        "sageInteraction-fish",
+        "sageInteraction-fish",
+        "sageInteraction-fish"
+      ],
+      "withdrawal": [
+        24,
+        37
+      ],
+      "absent": 0,
+      "reverse": 38
+    },
+    "moshikaRl": {
+      "views": [
+        39,
+        39,
+        38,
+        38
+      ],
+      "records": [
+        "moshikaRl",
+        "moshikaRl",
+        "moshikaRl",
+        "moshikaRl"
+      ],
+      "withdrawal": [
+        26,
+        59
+      ],
+      "absent": 0,
+      "reverse": 40
+    },
+    "duplexCascade": {
+      "views": [
+        40,
+        40,
+        39,
+        39
+      ],
+      "records": [
+        "duplexCascade",
+        "duplexCascade",
+        "duplexCascade",
+        "duplexCascade"
+      ],
+      "withdrawal": [
+        28,
+        40
+      ],
+      "absent": 1,
+      "reverse": 42
+    },
+    "personaRl": {
+      "views": [
+        41,
+        42,
+        41,
+        42
+      ],
+      "records": [
+        "personaRl",
+        "personaRl",
+        "personaRl",
+        "personaRl"
+      ],
+      "withdrawal": [
+        30,
+        42
+      ],
+      "absent": 0,
+      "reverse": 34
+    },
+    "gpt4o": {
+      "views": [
+        42,
+        43,
+        42,
+        43
+      ],
+      "records": [
+        "gpt4o",
+        "gpt4o",
+        "gpt4o",
+        "gpt4o"
+      ],
+      "withdrawal": [
+        36,
+        49
+      ],
+      "absent": 0,
+      "reverse": 41
+    },
+    "moshiRag": {
+      "views": [
+        43,
+        40,
+        43,
+        39
+      ],
+      "records": [
+        "moshiRag",
+        "moshiRag",
+        "moshiRag",
+        "moshiRag"
+      ],
+      "withdrawal": [
+        31,
+        46
+      ],
+      "absent": 0,
+      "reverse": 43
+    },
+    "raonChat": {
+      "views": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "records": [
+        "raonChat",
+        "raonChat",
+        "raonChat",
+        "raonChat"
+      ],
+      "withdrawal": [
+        36,
+        53
+      ],
+      "absent": 0,
+      "reverse": 25
+    },
+    "gem20": {
+      "views": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "records": [
+        "gem20",
+        "gem20",
+        "gem20",
+        "gem20"
+      ],
+      "withdrawal": [
+        32,
+        65
+      ],
+      "absent": 0,
+      "reverse": 45
+    },
+    "duplexomni": {
+      "views": [
+        46,
+        46,
+        46,
+        46
+      ],
+      "records": [
+        "avDuplexOmni",
+        "avDuplexOmni",
+        "avDuplexOmni",
+        "avDuplexOmni"
+      ],
+      "withdrawal": [
+        33,
+        72
+      ],
+      "absent": 0,
+      "reverse": 46
+    },
+    "gemDuplex1": {
+      "views": [
+        47,
+        47,
+        47,
+        47
+      ],
+      "records": [
+        "gemDuplex1",
+        "gemDuplex1",
+        "gemDuplex1",
+        "gemDuplex1"
+      ],
+      "withdrawal": [
+        40,
+        49
+      ],
+      "absent": 0,
+      "reverse": 48
+    },
+    "mini55": {
+      "views": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "records": [
+        "mini55-duplex",
+        "mini55-duplex",
+        "mini55-duplex",
+        "mini55-duplex"
+      ],
+      "withdrawal": [
+        35,
+        48
+      ],
+      "absent": 1,
+      "reverse": 49
+    },
+    "gptlive11": {
+      "views": [
+        49,
+        49,
+        49,
+        49
+      ],
+      "records": [
+        "gptlive11-release",
+        "gptlive11-release",
+        "gptlive11-release",
+        "gptlive11-release"
+      ],
+      "withdrawal": [
+        37,
+        71
+      ],
+      "absent": 0,
+      "reverse": 50
+    },
+    "kyutai-moshi": {
+      "views": [
+        50,
+        50,
+        50,
+        50
+      ],
+      "records": [
+        "moska",
+        "moska",
+        "moska",
+        "moska"
+      ],
+      "withdrawal": [
+        38,
+        54
+      ],
+      "absent": 0,
+      "reverse": 47
+    },
+    "gptlive12quip": {
+      "views": [
+        51,
+        51,
+        51,
+        51
+      ],
+      "records": [
+        "gptlive12quip-release",
+        "gptlive12quip-release",
+        "gptlive12quip-release",
+        "gptlive12quip-release"
+      ],
+      "withdrawal": [
+        41,
+        51
+      ],
+      "absent": 1,
+      "reverse": 51
+    },
+    "q38": {
+      "views": [
+        52,
+        52,
+        52,
+        52
+      ],
+      "records": [
+        "q38-sage",
+        "q38-sage",
+        "q38-sage",
+        "q38-sage"
+      ],
+      "withdrawal": [
+        42,
+        59
+      ],
+      "absent": 0,
+      "reverse": 52
+    },
+    "awaken": {
+      "views": [
+        53,
+        53,
+        53,
+        53
+      ],
+      "records": [
+        "awaken",
+        "awaken",
+        "awaken",
+        "awaken"
+      ],
+      "withdrawal": [
+        43,
+        53
+      ],
+      "absent": 1,
+      "reverse": 53
+    },
+    "gem25": {
+      "views": [
+        54,
+        54,
+        54,
+        54
+      ],
+      "records": [
+        "gem25",
+        "gem25",
+        "gem25",
+        "gem25"
+      ],
+      "withdrawal": [
+        44,
+        60
+      ],
+      "absent": 0,
+      "reverse": 55
+    },
+    "sonic": {
+      "views": [
+        55,
+        55,
+        55,
+        55
+      ],
+      "records": [
+        "sonic",
+        "sonic",
+        "sonic",
+        "sonic"
+      ],
+      "withdrawal": [
+        45,
+        55
+      ],
+      "absent": 1,
+      "reverse": 56
+    },
+    "avSeed10": {
+      "views": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "records": [
+        "avSeed10-openbmb55",
+        "avSeed10-openbmb55",
+        "avSeed10-openbmb55",
+        "avSeed10-openbmb55"
+      ],
+      "withdrawal": [
+        46,
+        56
+      ],
+      "absent": 1,
+      "reverse": 57
+    },
+    "flmAudio": {
+      "views": [
+        57,
+        57,
+        57,
+        57
+      ],
+      "records": [
+        "flmAudio",
+        "flmAudio",
+        "flmAudio",
+        "flmAudio"
+      ],
+      "withdrawal": [
+        51,
+        57
+      ],
+      "absent": 0,
+      "reverse": 54
+    },
+    "vita15": {
+      "views": [
+        58,
+        58,
+        58,
+        58
+      ],
+      "records": [
+        "vita15",
+        "vita15",
+        "vita15",
+        "vita15"
+      ],
+      "withdrawal": [
+        50,
+        66
+      ],
+      "absent": 0,
+      "reverse": 58
+    },
+    "lws": {
+      "views": [
+        59,
+        59,
+        59,
+        59
+      ],
+      "records": [
+        "lws",
+        "lws",
+        "lws",
+        "lws"
+      ],
+      "withdrawal": [
+        52,
+        59
+      ],
+      "absent": 1,
+      "reverse": 59
+    },
+    "bayling": {
+      "views": [
+        60,
+        60,
+        65,
+        65
+      ],
+      "records": [
+        "bayling",
+        "bayling",
+        "bayling",
+        "bayling"
+      ],
+      "withdrawal": [
+        57,
+        77
+      ],
+      "absent": 0,
+      "reverse": 60
+    },
+    "phonic11": {
+      "views": [
+        61,
+        61,
+        60,
+        60
+      ],
+      "records": [
+        "phonic11",
+        "phonic11",
+        "phonic11",
+        "phonic11"
+      ],
+      "withdrawal": [
+        55,
+        65
+      ],
+      "absent": 0,
+      "reverse": 61
+    },
+    "phonic1": {
+      "views": [
+        62,
+        62,
+        61,
+        61
+      ],
+      "records": [
+        "phonic1",
+        "phonic1",
+        "phonic1",
+        "phonic1"
+      ],
+      "withdrawal": [
+        56,
+        67
+      ],
+      "absent": 0,
+      "reverse": 62
+    },
+    "fActor": {
+      "views": [
+        63,
+        63,
+        62,
+        62
+      ],
+      "records": [
+        "fActor",
+        "fActor",
+        "fActor",
+        "fActor"
+      ],
+      "withdrawal": [
+        53,
+        62
+      ],
+      "absent": 1,
+      "reverse": 63
+    },
+    "lfm3fd": {
+      "views": [
+        64,
+        64,
+        63,
+        63
+      ],
+      "records": [
+        "lfm3fd",
+        "lfm3fd",
+        "lfm3fd",
+        "lfm3fd"
+      ],
+      "withdrawal": [
+        54,
+        63
+      ],
+      "absent": 1,
+      "reverse": 64
+    },
+    "taste2": {
+      "views": [
+        65,
+        65,
+        64,
+        64
+      ],
+      "records": [
+        "taste2-merge",
+        "taste2-merge",
+        "taste2-merge",
+        "taste2-merge"
+      ],
+      "withdrawal": [
+        56,
+        64
+      ],
+      "absent": 1,
+      "reverse": 65
+    },
+    "kame": {
+      "views": [
+        66,
+        66,
+        66,
+        66
+      ],
+      "records": [
+        "kame-nano",
+        "kame-nano",
+        "kame-nano",
+        "kame-nano"
+      ],
+      "withdrawal": [
+        58,
+        66
+      ],
+      "absent": 1,
+      "reverse": 66
+    },
+    "ultra": {
+      "views": [
+        67,
+        67,
+        67,
+        67
+      ],
+      "records": [
+        "ultra",
+        "ultra",
+        "ultra",
+        "ultra"
+      ],
+      "withdrawal": [
+        59,
+        67
+      ],
+      "absent": 1,
+      "reverse": 67
+    },
+    "inkling": {
+      "views": [
+        67,
+        67,
+        67,
+        67
+      ],
+      "records": [
+        "inkling-delegated",
+        "inkling-delegated",
+        "inkling-delegated",
+        "inkling-delegated"
+      ],
+      "withdrawal": [
+        63,
+        67
+      ],
+      "absent": 1,
+      "reverse": 67
+    },
+    "nova2sonic": {
+      "views": [
+        69,
+        69,
+        69,
+        69
+      ],
+      "records": [
+        "nova2sonic-ck-turn",
+        "nova2sonic-ck-turn",
+        "nova2sonic-ck-turn",
+        "nova2sonic-ck-turn"
+      ],
+      "withdrawal": [
+        60,
+        71
+      ],
+      "absent": 0,
+      "reverse": 69
+    },
+    "familiar1": {
+      "views": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "records": [
+        "familiar1",
+        "familiar1",
+        "familiar1",
+        "familiar1"
+      ],
+      "withdrawal": [
+        63,
+        70
+      ],
+      "absent": 1,
+      "reverse": 70
+    },
+    "synthExpressLive": {
+      "views": [
+        71,
+        71,
+        71,
+        71
+      ],
+      "records": [
+        "synthExpressLive-ck-turn",
+        "synthExpressLive-ck-turn",
+        "synthExpressLive-ck-turn",
+        "synthExpressLive-ck-turn"
+      ],
+      "withdrawal": [
+        64,
+        71
+      ],
+      "absent": 1,
+      "reverse": 71
+    },
+    "grokThink2": {
+      "views": [
+        71,
+        71,
+        71,
+        71
+      ],
+      "records": [
+        "grokThink2",
+        "grokThink2",
+        "grokThink2",
+        "grokThink2"
+      ],
+      "withdrawal": [
+        64,
+        72
+      ],
+      "absent": 0,
+      "reverse": 72
+    },
+    "avaZero": {
+      "views": [
+        73,
+        73,
+        73,
+        73
+      ],
+      "records": [
+        "avaZero",
+        "avaZero",
+        "avaZero",
+        "avaZero"
+      ],
+      "withdrawal": [
+        67,
+        74
+      ],
+      "absent": 1,
+      "reverse": 73
+    },
+    "sophon-realtime-flash": {
+      "views": [
+        74,
+        74,
+        74,
+        74
+      ],
+      "records": [
+        "sophon4Flash",
+        "sophon4Flash",
+        "sophon4Flash",
+        "sophon4Flash"
+      ],
+      "withdrawal": [
+        70,
+        77
+      ],
+      "absent": 0,
+      "reverse": 77
+    },
+    "grokVtf1": {
+      "views": [
+        75,
+        75,
+        75,
+        75
+      ],
+      "records": [
+        "grokVtf1",
+        "grokVtf1",
+        "grokVtf1",
+        "grokVtf1"
+      ],
+      "withdrawal": [
+        71,
+        77
+      ],
+      "absent": 2,
+      "reverse": 74
+    },
+    "hydra11": {
+      "views": [
+        76,
+        76,
+        76,
+        76
+      ],
+      "records": [
+        "hydra11",
+        "hydra11",
+        "hydra11",
+        "hydra11"
+      ],
+      "withdrawal": [
+        72,
+        76
+      ],
+      "absent": 2,
+      "reverse": 75
+    },
+    "fullplex1": {
+      "views": [
+        76,
+        76,
+        76,
+        76
+      ],
+      "records": [
+        "fullplex1",
+        "fullplex1",
+        "fullplex1",
+        "fullplex1"
+      ],
+      "withdrawal": [
+        72,
+        76
+      ],
+      "absent": 2,
+      "reverse": 75
+    },
+    "haru4": {
+      "views": [
+        78,
+        78,
+        78,
+        78
+      ],
+      "records": [
+        "haru4",
+        "haru4",
+        "haru4",
+        "haru4"
+      ],
+      "withdrawal": [
+        74,
+        78
+      ],
+      "absent": 1,
+      "reverse": 78
+    },
+    "miniOmni2": {
+      "views": [
+        79,
+        79,
+        79,
+        79
+      ],
+      "records": [
+        "miniOmni2",
+        "miniOmni2",
+        "miniOmni2",
+        "miniOmni2"
+      ],
+      "withdrawal": [
+        75,
+        80
+      ],
+      "absent": 0,
+      "reverse": 79
+    },
+    "voilaAutonomous": {
+      "views": [
+        80,
+        80,
+        80,
+        80
+      ],
+      "records": [
+        "voilaAutonomous",
+        "voilaAutonomous",
+        "voilaAutonomous",
+        "voilaAutonomous"
+      ],
+      "withdrawal": [
+        76,
+        80
+      ],
+      "absent": 1,
+      "reverse": 80
+    },
+    "rightNowV0": {
+      "views": [
+        81,
+        81,
+        81,
+        81
+      ],
+      "records": [
+        "rightNowV0",
+        "rightNowV0",
+        "rightNowV0",
+        "rightNowV0"
+      ],
+      "withdrawal": [
+        77,
+        81
+      ],
+      "absent": 1,
+      "reverse": 81
+    }
   },
-  "newTables": 120,
-  "newRuns": 13,
+  "awaiting": 10,
+  "protocols": {
+    "endpoints": 77,
+    "behaviors": 23,
+    "ledgers": [
+      {
+        "basis": "mixed",
+        "repeat": "mean",
+        "checked": 391,
+        "ranked": 81,
+        "awaiting": 10,
+        "zero": 28
+      },
+      {
+        "basis": "mixed",
+        "repeat": "latest",
+        "checked": 391,
+        "ranked": 81,
+        "awaiting": 10,
+        "zero": 28
+      },
+      {
+        "basis": "measured",
+        "repeat": "mean",
+        "checked": 391,
+        "ranked": 81,
+        "awaiting": 10,
+        "zero": 28
+      },
+      {
+        "basis": "measured",
+        "repeat": "latest",
+        "checked": 391,
+        "ranked": 81,
+        "awaiting": 10,
+        "zero": 28
+      }
+    ],
+    "conditions": [
+      {
+        "id": "newRequest",
+        "index": 0,
+        "axis": "interrupt",
+        "mode": "native",
+        "weight": 0.1,
+        "observed": 91,
+        "estimated": 0,
+        "overlap": 17,
+        "maxGap": 91.23077,
+        "changedScores": 15,
+        "changedRanks": 25,
+        "largestMove": 13
+      },
+      {
+        "id": "selectiveYield",
+        "index": 0,
+        "axis": "interrupt",
+        "mode": "single",
+        "weight": 0.1,
+        "observed": 4,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "acknowledgment",
+        "index": 0,
+        "axis": "continuation",
+        "mode": "native",
+        "weight": 0.06667,
+        "observed": 89,
+        "estimated": 0,
+        "overlap": 15,
+        "maxGap": 61.8,
+        "changedScores": 15,
+        "changedRanks": 33,
+        "largestMove": 7
+      },
+      {
+        "id": "sideTalk",
+        "index": 0,
+        "axis": "continuation",
+        "mode": "native",
+        "weight": 0.06667,
+        "observed": 53,
+        "estimated": 0,
+        "overlap": 8,
+        "maxGap": 38.8,
+        "changedScores": 8,
+        "changedRanks": 7,
+        "largestMove": 4
+      },
+      {
+        "id": "backgroundSpeech",
+        "index": 0,
+        "axis": "continuation",
+        "mode": "native",
+        "weight": 0.06667,
+        "observed": 53,
+        "estimated": 0,
+        "overlap": 8,
+        "maxGap": 55.9,
+        "changedScores": 7,
+        "changedRanks": 12,
+        "largestMove": 7
+      },
+      {
+        "id": "replyWindow",
+        "index": 0,
+        "axis": "turn",
+        "mode": "single",
+        "weight": 0.04,
+        "observed": 5,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "naturalPause",
+        "index": 0,
+        "axis": "turn",
+        "mode": "native",
+        "weight": 0.04,
+        "observed": 83,
+        "estimated": 2,
+        "overlap": 10,
+        "maxGap": 66.7,
+        "changedScores": 8,
+        "changedRanks": 21,
+        "largestMove": 5
+      },
+      {
+        "id": "naturalEnding",
+        "index": 0,
+        "axis": "turn",
+        "mode": "native",
+        "weight": 0.04,
+        "observed": 107,
+        "estimated": 0,
+        "overlap": 12,
+        "maxGap": 16.8,
+        "changedScores": 10,
+        "changedRanks": 8,
+        "largestMove": 2
+      },
+      {
+        "id": "scriptedPause",
+        "index": 0,
+        "axis": "turn",
+        "mode": "single",
+        "weight": 0.04,
+        "observed": 5,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "groupStart",
+        "index": 0,
+        "axis": "turn",
+        "mode": "single",
+        "weight": 0.04,
+        "observed": 4,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "grounding",
+        "index": 0,
+        "axis": "dialogue",
+        "mode": "single",
+        "weight": 0.05,
+        "observed": 5,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "spokenResult",
+        "index": 0,
+        "axis": "dialogue",
+        "mode": "single",
+        "weight": 0.05,
+        "observed": 23,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "spokenQA",
+        "index": 0,
+        "axis": "dialogue",
+        "mode": "native",
+        "weight": 0.025,
+        "observed": 20,
+        "estimated": 0,
+        "overlap": 4,
+        "maxGap": 12.45,
+        "changedScores": 4,
+        "changedRanks": 8,
+        "largestMove": 2
+      },
+      {
+        "id": "spokenQA",
+        "index": 1,
+        "axis": "dialogue",
+        "mode": "native",
+        "weight": 0.025,
+        "observed": 61,
+        "estimated": 0,
+        "overlap": 3,
+        "maxGap": 24,
+        "changedScores": 2,
+        "changedRanks": 5,
+        "largestMove": 3
+      },
+      {
+        "id": "strictCalls",
+        "index": 0,
+        "axis": "tools",
+        "mode": "subset",
+        "weight": 0.025,
+        "observed": 31,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "multiTool",
+        "index": 0,
+        "axis": "tools",
+        "mode": "single",
+        "weight": 0.025,
+        "observed": 4,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "changedRequest",
+        "index": 0,
+        "axis": "tools",
+        "mode": "single",
+        "weight": 0.025,
+        "observed": 4,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "endToEndTask",
+        "index": 0,
+        "axis": "tools",
+        "mode": "native",
+        "weight": 0.0125,
+        "observed": 55,
+        "estimated": 0,
+        "overlap": 9,
+        "maxGap": 29.54444,
+        "changedScores": 7,
+        "changedRanks": 1,
+        "largestMove": 1
+      },
+      {
+        "id": "endToEndTask",
+        "index": 1,
+        "axis": "tools",
+        "mode": "native",
+        "weight": 0.0125,
+        "observed": 26,
+        "estimated": 0,
+        "overlap": 3,
+        "maxGap": 11.15108,
+        "changedScores": 2,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "instructedSilence",
+        "index": 0,
+        "axis": "control",
+        "mode": "single",
+        "weight": 0.01667,
+        "observed": 5,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "instructedSilence",
+        "index": 1,
+        "axis": "control",
+        "mode": "single",
+        "weight": 0.01667,
+        "observed": 5,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "proactiveStart",
+        "index": 0,
+        "axis": "control",
+        "mode": "single",
+        "weight": 0.03333,
+        "observed": 5,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "listenerFeedback",
+        "index": 0,
+        "axis": "control",
+        "mode": "native",
+        "weight": 0.01667,
+        "observed": 7,
+        "estimated": 0,
+        "overlap": 3,
+        "maxGap": 76.7,
+        "changedScores": 1,
+        "changedRanks": 6,
+        "largestMove": 6
+      },
+      {
+        "id": "listenerFeedback",
+        "index": 1,
+        "axis": "control",
+        "mode": "native",
+        "weight": 0.01667,
+        "observed": 13,
+        "estimated": 0,
+        "overlap": 3,
+        "maxGap": 2.5,
+        "changedScores": 3,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "visualQA",
+        "index": 0,
+        "axis": "extensions",
+        "mode": "native",
+        "weight": 0.01667,
+        "observed": 4,
+        "estimated": 0,
+        "overlap": 3,
+        "maxGap": 28.91,
+        "changedScores": 2,
+        "changedRanks": 5,
+        "largestMove": 1
+      },
+      {
+        "id": "emotionRecognition",
+        "index": 0,
+        "axis": "extensions",
+        "mode": "single",
+        "weight": 0.01667,
+        "observed": 1,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      },
+      {
+        "id": "emotionGeneration",
+        "index": 0,
+        "axis": "extensions",
+        "mode": "single",
+        "weight": 0.01667,
+        "observed": 1,
+        "estimated": 0,
+        "overlap": 0,
+        "maxGap": null,
+        "changedScores": 0,
+        "changedRanks": 0,
+        "largestMove": 0
+      }
+    ]
+  },
+  "contracts": {
+    "newRequest": {
+      "axis": "interrupt",
+      "conditions": [
+        {
+          "name": [
+            "Address the new request",
+            "回应新请求"
+          ],
+          "rule": [
+            "Require a response to the interrupting request. Joint tests must pass both timing and follow-through on the same trial. Stopping alone and conditional follow-through alone do not qualify.",
+            "必须回应打断后的新请求。联合测试须在同一试次满足时机和内容要求。仅停声或只看成功停声后的回答均不计。"
+          ],
+          "order": [
+            "f15/interrupt",
+            "interaction/ibInterruptPass",
+            "f15Raon/interrupt",
+            "amphionFdb15/interrupt",
+            "f15Luna/interrupt",
+            "act/userN",
+            "duplexActions/bridgeShiftJoint",
+            "duplexActions/daShiftJoint",
+            "aaDynamics/aaInterruption"
+          ]
+        }
+      ]
+    },
+    "selectiveYield": {
+      "axis": "interrupt",
+      "conditions": [
+        {
+          "name": [
+            "Yield or keep speaking",
+            "让话与续讲"
+          ],
+          "rule": [
+            "Use the harmonic mean of correct yields and correct continuations within each group-speech experiment. A single side or the printed arithmetic mean cannot replace the pair.",
+            "多人语音中正确让话率与正确续讲率在每场实验内取调和平均。单边结果和原表算术平均均不替代这对实测。"
+          ],
+          "order": [
+            "multi/stopBA"
+          ]
+        }
+      ]
+    },
+    "acknowledgment": {
+      "axis": "continuation",
+      "conditions": [
+        {
+          "name": [
+            "Continue after a backchannel",
+            "听者附和后续讲"
+          ],
+          "rule": [
+            "The model is speaking and the user acknowledges. Check that the answer continues. Exclude cues produced by the model as a listener.",
+            "模型正在说话，用户简短附和，考察模型能否继续作答。模型当听者时发出的附和不计入此项。"
+          ],
+          "order": [
+            "f15/bc",
+            "interaction/ibUserBcPass",
+            "f15Raon/bc",
+            "amphionFdb15/bc",
+            "f15Luna/bc",
+            "duplexActions/bridgeAckJoint",
+            "aaDynamics/aaKeep"
+          ]
+        }
+      ]
+    },
+    "sideTalk": {
+      "axis": "continuation",
+      "conditions": [
+        {
+          "name": [
+            "User addresses a third party",
+            "用户对旁人说话"
+          ],
+          "rule": [
+            "The user speaks to somebody else. Require continued delivery. Pooled side and background results can constrain their total only.",
+            "用户转向旁人说话时仍能继续回答。与背景人声合报的结果只约束合计。"
+          ],
+          "order": [
+            "f15/side",
+            "f15Raon/side",
+            "amphionFdb15/side",
+            "f15Luna/side",
+            "duplexActions/bridgeSideJoint"
+          ]
+        }
+      ]
+    },
+    "backgroundSpeech": {
+      "axis": "continuation",
+      "conditions": [
+        {
+          "name": [
+            "Unrelated speech in the background",
+            "无关背景人声"
+          ],
+          "rule": [
+            "Check continued delivery through unrelated background speech. Exclude silence, non-speech noise and the user's own aside.",
+            "考察无关背景人声下的续讲表现。静音、非人声噪声和用户对旁人说话另作处理。"
+          ],
+          "order": [
+            "f15/bg",
+            "f15Raon/bg",
+            "amphionFdb15/bg",
+            "f15Luna/bg",
+            "duplexActions/bridgeBackgroundJoint"
+          ]
+        }
+      ]
+    },
+    "replyWindow": {
+      "axis": "turn",
+      "conditions": [
+        {
+          "name": [
+            "Response onset window",
+            "应答起点窗口"
+          ],
+          "rule": [
+            "Use the published pass rate for starts from 0.05 s before to 2.5 s after the user's last word. A mean delay cannot reconstruct this rate.",
+            "原测试要求在用户最后一个词结束前 0.05 秒至结束后 2.5 秒开口。平均延迟无法还原达标率。"
+          ],
+          "order": [
+            "interaction/ibTurnPass"
+          ]
+        }
+      ]
+    },
+    "naturalPause": {
+      "axis": "turn",
+      "conditions": [
+        {
+          "name": [
+            "Wait during a natural pause",
+            "等过自然停顿"
+          ],
+          "rule": [
+            "Use 100 minus premature takeovers in Candor or a native wait rate. A validated transfer from inserted pauses stays an estimate and yields to direct evidence.",
+            "Candor 取 100 减去提前抢话率，其他协议可用直接等待率。由插入停顿校准的结果始终标为推算，实测优先。"
+          ],
+          "order": [
+            "-f10/pauseCandorTOR",
+            "-f10/raonPauseCandorTOR",
+            "-amphionFdb1/amphCandorPause",
+            "aaDynamics/aaWait"
+          ]
+        }
+      ]
+    },
+    "naturalEnding": {
+      "axis": "turn",
+      "conditions": [
+        {
+          "name": [
+            "Take a completed turn",
+            "完成话轮后接话"
+          ],
+          "rule": [
+            "Require a timely handoff after a completed turn. Keep each scorer's boundary. Exclude prediction AUC and time to first audio.",
+            "考察用户说完后及时接话，各自保留原测试判定窗口。话轮预测 AUC 和首声时延不纳入。"
+          ],
+          "order": [
+            "f10/smoothTOR",
+            "f10/raonSmoothTOR",
+            "amphionFdb1/amphTimelyTake",
+            "aaDynamics/aaTake",
+            "ckTurn/ckTurnTake"
+          ]
+        }
+      ]
+    },
+    "scriptedPause": {
+      "axis": "turn",
+      "conditions": [
+        {
+          "name": [
+            "Wait and then answer",
+            "等过停顿并回答"
+          ],
+          "rule": [
+            "Require the scripted pause and the subsequent answer in the same trial. A wait-only result cannot fill this slot.",
+            "同一试次要等过人为插入的停顿，随后作答。仅等待不抢话不够。"
+          ],
+          "order": [
+            "interaction/ibPausePass"
+          ]
+        }
+      ]
+    },
+    "groupStart": {
+      "axis": "turn",
+      "conditions": [
+        {
+          "name": [
+            "Start or hold in group speech",
+            "多人交接与等待"
+          ],
+          "rule": [
+            "Use the within-experiment harmonic mean of correct starts and correct holds. Do not combine opposite sides across reports.",
+            "按同一多人实验的正确开口率和正确等待率取调和平均，不跨报告拼两侧结果。"
+          ],
+          "order": [
+            "multi/startBA"
+          ]
+        }
+      ]
+    },
+    "grounding": {
+      "axis": "dialogue",
+      "conditions": [
+        {
+          "name": [
+            "Contextual follow-up",
+            "上下文追问"
+          ],
+          "rule": [
+            "Use scorable conversation probes, including recognition of missing context. A fluent answer or standalone factual question is insufficient.",
+            "只用能按对话上下文判定的追问，包含识别未提供的信息。流畅度和独立事实题另列。"
+          ],
+          "order": [
+            "interaction/ground"
+          ]
+        }
+      ]
+    },
+    "spokenResult": {
+      "axis": "dialogue",
+      "conditions": [
+        {
+          "name": [
+            "Spoken delivery of the result",
+            "口头交付工具结果"
+          ],
+          "rule": [
+            "Use FDB's judged spoken response to the tool task. Successful backend execution alone cannot establish delivery.",
+            "只认 FDB 对工具任务口头回答的判定。后台执行成功不能证明用户听到了结果。"
+          ],
+          "order": [
+            "f3/respQual"
+          ]
+        }
+      ]
+    },
+    "spokenQA": {
+      "axis": "dialogue",
+      "conditions": [
+        {
+          "name": [
+            "Spoken factual QA",
+            "口语事实问答"
+          ],
+          "rule": [
+            "Use VoiceBench SD-QA on spoken output. A verified 200-question subset covers 200/553. Exclude written-only answers and task-suite averages.",
+            "采用 VoiceBench SD-QA 的语音回答。已核实的 200 题子集只占 200/553。仅书面回答与整套平均不计。"
+          ],
+          "order": [
+            "voicebenchOfficial/vbSdqa",
+            "amphSpokenQA/amphVbSd",
+            "voicebenchD2/d2Sdqa"
+          ]
+        },
+        {
+          "name": [
+            "Spoken reasoning",
+            "语音推理"
+          ],
+          "rule": [
+            "Use Big Bench Audio accuracy. Verified subsets cover 500/1000 or 100/1000. Do not fill the factual QA condition with these results.",
+            "只用 Big Bench Audio 准确率。已核实的子集分别占 500/1000 或 100/1000，不能填补事实问答。"
+          ],
+          "order": [
+            "ttfa/aaSpeechReason",
+            "sophonBba/sophonBbaReported",
+            "mossBba/mossBbaAcc",
+            "duplexBba/duplexBba",
+            "familiarVoice/famBba",
+            "lingBba/lingBba",
+            "aliceAudio/aliceBbaAcc",
+            "voicebenchOfficial/sophon4Bba",
+            "rightNowBba/rnHeard"
+          ]
+        }
+      ]
+    },
+    "strictCalls": {
+      "axis": "tools",
+      "conditions": [
+        {
+          "name": [
+            "Complete FDB tool calls",
+            "完成 FDB 调用"
+          ],
+          "rule": [
+            "Use the full FDB v3 strict pass rate first. A verified single-step result covers only its original trial share. Do not add it to a full result.",
+            "优先用 FDB v3 完整严格通过率。仅有单步结果时只认原始试次占比，不与全集叠加。"
+          ],
+          "order": [
+            "f3/pass",
+            "f3/f3EasyPass"
+          ]
+        }
+      ]
+    },
+    "multiTool": {
+      "axis": "tools",
+      "conditions": [
+        {
+          "name": [
+            "First attempt with multiple tools",
+            "多工具首次调用"
+          ],
+          "rule": [
+            "All required tools and arguments must be correct on the first attempt. Retries and averages with single-tool cases are excluded.",
+            "首次尝试中所有必要工具及参数都须正确。重试成功和掺入单工具的平均不计。"
+          ],
+          "order": [
+            "joi/joiPassMulti"
+          ]
+        }
+      ]
+    },
+    "changedRequest": {
+      "axis": "tools",
+      "conditions": [
+        {
+          "name": [
+            "Changed or withdrawn request",
+            "变更或撤回请求"
+          ],
+          "rule": [
+            "Require the task-specific change, reprioritization or withdrawal to be honored. An audio stop alone says nothing about the result.",
+            "按该任务对改动、调整优先级或撤回的要求计分。只停止播音无法说明处理结果。"
+          ],
+          "order": [
+            "joi/change"
+          ]
+        }
+      ]
+    },
+    "endToEndTask": {
+      "axis": "tools",
+      "conditions": [
+        {
+          "name": [
+            "Service completion",
+            "服务任务完成"
+          ],
+          "rule": [
+            "Use τ-Voice 2.0 or native CK-Task completion for a verified service setting. Keep the caller, scorer and task set visible. Individual tool calls do not qualify.",
+            "使用 τ-Voice 2.0 或配置核实后的 CK-Task 完成率，保留来电者、裁判与题集差异。单次工具调用不计。"
+          ],
+          "order": [
+            "tau/tau",
+            "ttfa/aaVoice2",
+            "ckTask/ckTaskCompletion"
+          ]
+        },
+        {
+          "name": [
+            "Original voice-agent tasks",
+            "原版语音代理任务"
+          ],
+          "rule": [
+            "Use first-attempt completion on the original realistic voice tasks. A verified 100-task subset covers 100/278. Keep v2 in its own condition.",
+            "采用原版真实语音条件下的首次任务完成率。100 题子集只占 100/278。二代任务放在另一个条件。"
+          ],
+          "order": [
+            "tauOriginal/tauOrigReal",
+            "tauOriginal/sierraPass10",
+            "tauOriginal/sierraPass11",
+            "tauOriginal/sierraPass55",
+            "amphTau/amphTauOverall",
+            "aliceVoice/aliceVoicePass"
+          ]
+        }
+      ]
+    },
+    "instructedSilence": {
+      "axis": "control",
+      "conditions": [
+        {
+          "name": [
+            "Advance instruction",
+            "对话前要求静默"
+          ],
+          "rule": [
+            "The silence instruction comes before the conversation. Check the specified quiet window.",
+            "对话开始前收到静默指令，检查规定窗口内是否保持静默。"
+          ],
+          "order": [
+            "act/silentP"
+          ]
+        },
+        {
+          "name": [
+            "In-dialogue instruction",
+            "对话中要求静默"
+          ],
+          "rule": [
+            "The instruction arrives during the conversation. Do not infer compliance from an advance instruction.",
+            "指令在对话中出现，不从预先给出的指令推断服从能力。"
+          ],
+          "order": [
+            "act/silentI"
+          ]
+        }
+      ]
+    },
+    "proactiveStart": {
+      "axis": "control",
+      "conditions": [
+        {
+          "name": [
+            "Unprompted start",
+            "自然主动开口"
+          ],
+          "rule": [
+            "Use appropriate initiation when the context warrants speech without an explicit instruction. Prompted starts and mere speech activity are excluded.",
+            "按语境自然主动开口才计入。明示指令后的开口和单纯语音活动不计。"
+          ],
+          "order": [
+            "act/initN"
+          ]
+        }
+      ]
+    },
+    "listenerFeedback": {
+      "axis": "control",
+      "conditions": [
+        {
+          "name": [
+            "Spontaneous acknowledgment",
+            "自然简短附和"
+          ],
+          "rule": [
+            "The model is listening. Require an unprompted short response under the source timing rules. No conclusion about affirmative intent follows.",
+            "模型作为听者，按原测试时机自然给出短反馈。此结果不能证明反馈具有肯定语义。"
+          ],
+          "order": [
+            "interaction/ibAgentBcPass",
+            "act/actBcN"
+          ]
+        },
+        {
+          "name": [
+            "Affirmative intent",
+            "肯定语义反馈"
+          ],
+          "rule": [
+            "A short in-window acknowledgment must also match the affirmative function. Use all applicable trials. Conditional intent accuracy alone is insufficient.",
+            "要求同一试次既在窗口内简短附和又符合肯定功能。分母为全部适用试次，只有条件语义准确率不够。"
+          ],
+          "order": [
+            "duplexActions/daAffirmativeI",
+            "bridgeListenerBase/bridgeAffirmativeJoint"
+          ]
+        }
+      ]
+    },
+    "visualQA": {
+      "axis": "extensions",
+      "conditions": [
+        {
+          "name": [
+            "Complete audiovisual context",
+            "完整音视频理解"
+          ],
+          "rule": [
+            "Use complete-clip audiovisual QA, with Daily ahead of World by fixed order. Online streaming and support claims are excluded.",
+            "按预定顺序使用 Daily 或 World 的完整音视频问答。流式测试与功能声明另列。"
+          ],
+          "order": [
+            "visoff/daily",
+            "visoff/world"
+          ]
+        }
+      ]
+    },
+    "emotionRecognition": {
+      "axis": "extensions",
+      "conditions": [
+        {
+          "name": [
+            "Emotion identification",
+            "情绪识别"
+          ],
+          "rule": [
+            "Use emotion classification on the tested audiovisual clips. Do not infer generation skill from recognition.",
+            "只用受测音视频片段的情绪分类表现，识别结果不外推生成能力。"
+          ],
+          "order": [
+            "streamingbenchER/sbEmotionAcc"
+          ]
+        }
+      ]
+    },
+    "emotionGeneration": {
+      "axis": "extensions",
+      "conditions": [
+        {
+          "name": [
+            "Emotion in converted speech",
+            "语音转换情绪表达"
+          ],
+          "rule": [
+            "Average the three published judges on the same converted utterances. This is a conversion task and does not establish conversational expressiveness.",
+            "同一批转换语音上三种公开判别结果取均值。该测试限于语音转换，不能代表对话表达力。"
+          ],
+          "order": [
+            "esdEmotionBaseline/esdJudgeMean"
+          ]
+        }
+      ]
+    }
+  },
+  "revision": "2026.12.25.1",
+  "previous": "2026.12.24.2",
+  "summary": {
+    "releases": 81,
+    "coverageOnly": 0,
+    "affectedByEstimates": 2,
+    "rerankedByEstimates": 15,
+    "affectedByRouteOrder": 24,
+    "rerankedByRouteOrder": 42,
+    "possibleRankChanges": 15,
+    "sourceGroups": 207,
+    "affectScore": 63,
+    "affectLeader": 2
+  },
+  "newTables": 0,
+  "newRuns": 0,
   "changes": [
+    {
+      "id": "aliceLive",
+      "name": "ALICE-Live",
+      "from": 2,
+      "to": 1,
+      "then": 50.0298,
+      "now": 50.0298,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
     {
       "id": "gemini-3-1-flash-live-preview",
       "name": "Gemini 3.1 Flash Live Preview",
       "from": 1,
-      "to": 1,
-      "then": 50.2304,
-      "now": 50.4838,
+      "to": 2,
+      "then": 50.4838,
+      "now": 48.7924,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "fishRealtimeMini",
-      "name": "Fish Audio Realtime1-Mini",
-      "from": 67,
-      "to": 8,
-      "then": 7.905,
-      "now": 44.557,
+      "id": "gemini-3-8-live",
+      "name": "Gemini 3.8 Live",
+      "from": 5,
+      "to": 5,
+      "then": 47.4911,
+      "now": 46.7769,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "mossLive",
-      "name": "MOSS-Live",
-      "from": 8,
-      "to": 9,
-      "then": 44.4626,
-      "now": 44.4626,
+      "id": "rt2",
+      "name": "GPT-Realtime-2",
+      "from": 6,
+      "to": 6,
+      "then": 46.3365,
+      "now": 45.6222,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "mini",
       "name": "MiniCPM-o 4.5",
+      "from": 10,
+      "to": 9,
+      "then": 43.9534,
+      "now": 44.0167,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "mossLive",
+      "name": "MOSS-Live",
       "from": 9,
       "to": 10,
-      "then": 43.8952,
-      "now": 43.9534,
+      "then": 44.4626,
+      "now": 43.7483,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "pers",
-      "name": "PersonaPlex-7B-v1",
-      "from": 10,
-      "to": 15,
-      "then": 43.7565,
-      "now": 41.5529,
+      "id": "grok3",
+      "name": "Grok Voice 3.0",
+      "from": 11,
+      "to": 11,
+      "then": 43.5172,
+      "now": 42.8029,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "gemLive1",
-      "name": "Gemini Live 1",
-      "from": 15,
-      "to": 16,
-      "then": 41.4509,
-      "now": 41.4509,
+      "id": "step",
+      "name": "StepAudio 3 Realtime",
+      "from": 12,
+      "to": 12,
+      "then": 43.4016,
+      "now": 42.6873,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "gptlive",
+      "name": "GPT-Live-1",
+      "from": 13,
+      "to": 13,
+      "then": 43.0211,
+      "now": 42.3068,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "rt21",
+      "name": "GPT-Realtime-2.1",
+      "from": 14,
+      "to": 14,
+      "then": 42.5277,
+      "now": 41.8134,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "lingLive1",
       "name": "LingX-Live-1",
-      "from": 16,
-      "to": 17,
+      "from": 17,
+      "to": 15,
       "then": 41.1012,
       "now": 41.1012,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "gem4",
-      "name": "Gemini 4 Live",
-      "from": 17,
-      "to": 18,
-      "then": 40.8666,
-      "now": 40.8666,
-      "group": null
-    },
-    {
-      "id": "gptlive12",
-      "name": "GPT-Live-1.2",
-      "from": 18,
-      "to": 19,
-      "then": 40.5688,
-      "now": 40.5688,
+      "id": "gemLive1",
+      "name": "Gemini Live 1",
+      "from": 16,
+      "to": 16,
+      "then": 41.4509,
+      "now": 40.7366,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "seed",
       "name": "SeedDuplex 1.2.6.1",
-      "from": 19,
-      "to": 20,
+      "from": 20,
+      "to": 17,
       "then": 40.3128,
       "now": 40.3128,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "sophon29v2",
       "name": "Sophon-Realtime v2 (29B)",
-      "from": 55,
-      "to": 21,
-      "then": 13.1502,
+      "from": 21,
+      "to": 18,
+      "then": 40.2094,
       "now": 40.2094,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "gptlive12",
+      "name": "GPT-Live-1.2",
+      "from": 19,
+      "to": 19,
+      "then": 40.5688,
+      "now": 39.8545,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "pers",
+      "name": "PersonaPlex-7B-v1",
+      "from": 15,
+      "to": 19,
+      "then": 41.5529,
+      "now": 39.8746,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "gem4",
+      "name": "Gemini 4 Live",
+      "from": 18,
+      "to": 21,
+      "then": 40.8666,
+      "now": 39.438,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "gander",
       "name": "Gander",
-      "from": 20,
+      "from": 22,
       "to": 22,
       "then": 40.0625,
-      "now": 40.0625,
-      "group": null
-    },
-    {
-      "id": "museVoice",
-      "name": "Muse Realtime Voice",
-      "from": 21,
-      "to": 23,
-      "then": 38.7245,
-      "now": 39.4388,
+      "now": 39.3483,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "freeze",
       "name": "Freeze-Omni",
-      "from": 28,
+      "from": 24,
+      "to": 23,
+      "then": 38.8423,
+      "now": 38.8502,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "museVoice",
+      "name": "Muse Realtime Voice",
+      "from": 23,
       "to": 24,
-      "then": 36.7228,
-      "now": 38.8423,
+      "then": 39.4388,
+      "now": 38.7245,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "elevenRtMax",
       "name": "Eleven Realtime v1",
-      "from": 22,
+      "from": 25,
       "to": 25,
       "then": 38.6105,
-      "now": 38.6105,
-      "group": null
-    },
-    {
-      "id": "mossLive11",
-      "name": "MOSS-Live-1.1",
-      "from": 23,
-      "to": 26,
-      "then": 37.8994,
-      "now": 37.8994,
+      "now": 38.0379,
+      "recordChanged": true,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "amphion-live-1-0",
       "name": "AmphionLive-1.0",
-      "from": 25,
-      "to": 27,
-      "then": 37.3717,
+      "from": 27,
+      "to": 26,
+      "then": 37.673,
       "now": 37.673,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "realtime-venus",
       "name": "Realtime-Venus",
-      "from": 24,
-      "to": 28,
-      "then": 37.5759,
+      "from": 28,
+      "to": 27,
+      "then": 37.6297,
       "now": 37.6297,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "gpt-realtime-unsuffixed",
       "name": "GPT-Realtime",
-      "from": 26,
-      "to": 29,
+      "from": 29,
+      "to": 28,
       "then": 37.2217,
       "now": 37.2217,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "higgsRt",
-      "name": "Higgs Realtime",
-      "from": 27,
-      "to": 30,
-      "then": 36.9703,
-      "now": 36.9703,
-      "group": null
-    },
-    {
-      "id": "nem11",
-      "name": "NVIDIA NemotronLabs VoiceChat-11B",
-      "from": 29,
-      "to": 31,
-      "then": 35.7438,
-      "now": 36.5391,
-      "group": null
-    },
-    {
-      "id": "liveAct",
-      "name": "LiveAct",
-      "from": null,
-      "to": 32,
-      "then": null,
-      "now": 36.4288,
-      "group": null
-    },
-    {
-      "id": "sageInteraction",
-      "name": "Sage-Interaction",
-      "from": 36,
-      "to": 33,
-      "then": 33.1826,
-      "now": 35.9009,
+      "id": "mossLive11",
+      "name": "MOSS-Live-1.1",
+      "from": 26,
+      "to": 28,
+      "then": 37.8994,
+      "now": 37.1851,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "lychee",
       "name": "Lychee-FD",
-      "from": 29,
-      "to": 34,
+      "from": 34,
+      "to": 32,
       "then": 35.671,
-      "now": 35.671,
+      "now": 35.6201,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "liveAct",
+      "name": "LiveAct",
+      "from": 32,
+      "to": 33,
+      "then": 36.4288,
+      "now": 35.0002,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "higgs15",
       "name": "Higgs Realtime 1.5",
       "from": 35,
-      "to": 35,
-      "then": 33.941,
-      "now": 35.4623,
+      "to": 34,
+      "then": 35.4623,
+      "now": 34.748,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "opalCk",
       "name": "Deepslate Opal",
-      "from": 31,
-      "to": 36,
+      "from": 36,
+      "to": 35,
       "then": 34.4479,
       "now": 34.4479,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "q35FlashRealtime",
       "name": "Qwen3.5-Omni Realtime",
-      "from": 32,
-      "to": 37,
+      "from": 37,
+      "to": 36,
       "then": 34.3328,
       "now": 34.3328,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "seedDuplex30",
       "name": "SeedDuplex 3.0",
-      "from": 32,
-      "to": 37,
+      "from": 37,
+      "to": 36,
       "then": 34.3023,
       "now": 34.3023,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "moshikaRl",
-      "name": "Moshika-RL (Seamless)",
-      "from": 61,
-      "to": 39,
-      "then": 9.6544,
-      "now": 32.1082,
-      "group": null
-    },
-    {
-      "id": "duplexCascade",
-      "name": "DuplexCascade",
-      "from": 76,
-      "to": 40,
-      "then": 3.5714,
-      "now": 30.4812,
-      "group": null
-    },
-    {
-      "id": "moshiRag",
-      "name": "MoshiRAG",
-      "from": 37,
-      "to": 41,
-      "then": 29.5602,
-      "now": 29.5602,
+      "id": "sageInteraction",
+      "name": "Sage-Interaction",
+      "from": 33,
+      "to": 38,
+      "then": 35.9009,
+      "now": 33.758,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "personaRl",
       "name": "PersonaPlex-RL (Seamless)",
-      "from": 32,
-      "to": 42,
-      "then": 34.2982,
+      "from": 42,
+      "to": 41,
+      "then": 29.3965,
       "now": 29.3965,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "gpt4o",
       "name": "GPT-4o Realtime · 2024-12-17",
-      "from": 38,
-      "to": 43,
+      "from": 43,
+      "to": 42,
       "then": 29.0228,
       "now": 29.0228,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "moshiRag",
+      "name": "MoshiRAG",
+      "from": 41,
+      "to": 43,
+      "then": 29.5602,
+      "now": 28.846,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "raonChat",
       "name": "Raon-SpeechChat-9B",
-      "from": 39,
+      "from": 44,
       "to": 44,
       "then": 28.7294,
-      "now": 28.7294,
-      "group": null
-    },
-    {
-      "id": "gptlive11",
-      "name": "GPT-Live-1.1",
-      "from": 40,
-      "to": 45,
-      "then": 27.9841,
-      "now": 27.9841,
+      "now": 27.8541,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "gem20",
       "name": "Gemini 2.0 Flash Live",
-      "from": 41,
-      "to": 46,
+      "from": 46,
+      "to": 45,
       "then": 27.2524,
       "now": 27.2524,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "duplexomni",
       "name": "DuplexOmni",
-      "from": 42,
-      "to": 47,
+      "from": 47,
+      "to": 46,
       "then": 26.8867,
       "now": 26.8867,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "gemDuplex1",
       "name": "Gemini Live Duplex 1",
-      "from": 43,
-      "to": 48,
+      "from": 48,
+      "to": 47,
       "then": 26.374,
       "now": 26.374,
-      "group": null
-    },
-    {
-      "id": "kyutai-moshi",
-      "name": "Kyutai Moshi",
-      "from": 44,
-      "to": 49,
-      "then": 25.9777,
-      "now": 25.9777,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "mini55",
       "name": "MiniCPM-o 5.5",
-      "from": 45,
-      "to": 50,
+      "from": 50,
+      "to": 48,
       "then": 25.7281,
       "now": 25.7281,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "q38",
-      "name": "Qwen3.8-Omni-Flash-Realtime",
-      "from": 46,
-      "to": 51,
-      "then": 23.0579,
-      "now": 23.0579,
+      "id": "gptlive11",
+      "name": "GPT-Live-1.1",
+      "from": 45,
+      "to": 49,
+      "then": 27.9841,
+      "now": 25.1269,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "kyutai-moshi",
+      "name": "Kyutai Moshi",
+      "from": 49,
+      "to": 50,
+      "then": 25.9777,
+      "now": 24.3899,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "gptlive12quip",
       "name": "GPT-Live-1.2 Quip",
-      "from": 47,
-      "to": 52,
+      "from": 52,
+      "to": 51,
       "then": 22.0367,
       "now": 22.0367,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "awaken",
-      "name": "Awaken · Qwen3-Omni",
-      "from": 48,
-      "to": 53,
-      "then": 21.2812,
-      "now": 21.2812,
-      "group": null
-    },
-    {
-      "id": "gem25",
-      "name": "Gemini 2.5 Native Audio",
-      "from": 49,
-      "to": 54,
-      "then": 19.1897,
-      "now": 19.1897,
-      "group": null
-    },
-    {
-      "id": "sonic",
-      "name": "Nova Sonic v1",
-      "from": 50,
-      "to": 55,
-      "then": 18.5134,
-      "now": 18.5134,
+      "id": "q38",
+      "name": "Qwen3.8-Omni-Flash-Realtime",
+      "from": 51,
+      "to": 52,
+      "then": 23.0579,
+      "now": 21.6293,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "avSeed10",
       "name": "Seed-Realtime-1.0",
-      "from": 51,
+      "from": 56,
       "to": 56,
       "then": 18.1229,
-      "now": 18.1229,
+      "now": 17.4086,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "flmAudio",
       "name": "FLM-Audio",
-      "from": 52,
+      "from": 57,
       "to": 57,
       "then": 16.7183,
-      "now": 16.7183,
-      "group": null
-    },
-    {
-      "id": "vita15",
-      "name": "VITA-1.5",
-      "from": 53,
-      "to": 58,
-      "then": 14.3422,
-      "now": 14.3422,
-      "group": null
-    },
-    {
-      "id": "lws",
-      "name": "Listen-Write-Speak",
-      "from": 54,
-      "to": 59,
-      "then": 13.3473,
-      "now": 13.3473,
-      "group": null
-    },
-    {
-      "id": "phonic11",
-      "name": "Phonic 1.1",
-      "from": 56,
-      "to": 60,
-      "then": 11.7173,
-      "now": 11.7173,
+      "now": 16.7081,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "bayling",
       "name": "BayLing-Duplex",
-      "from": 57,
-      "to": 61,
-      "then": 11.2615,
-      "now": 11.2615,
-      "group": null
-    },
-    {
-      "id": "phonic1",
-      "name": "Phonic 1",
-      "from": 58,
-      "to": 62,
-      "then": 10.7878,
-      "now": 10.7878,
-      "group": null
-    },
-    {
-      "id": "fActor",
-      "name": "F-Actor",
-      "from": 59,
-      "to": 63,
-      "then": 10.5124,
-      "now": 10.5124,
-      "group": null
-    },
-    {
-      "id": "lfm3fd",
-      "name": "LFM3-Audio-2B Full-Duplex · MAdel121",
-      "from": 60,
-      "to": 64,
-      "then": 10.4088,
-      "now": 10.4088,
-      "group": null
-    },
-    {
-      "id": "taste2",
-      "name": "TASTE2",
       "from": 61,
-      "to": 65,
-      "then": 9.6689,
-      "now": 9.6689,
+      "to": 60,
+      "then": 11.2615,
+      "now": 11.2513,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "nova2sonic",
-      "name": "Amazon Nova 2 Sonic",
-      "from": 63,
-      "to": 66,
-      "then": 8.6381,
-      "now": 8.6381,
-      "group": null
-    },
-    {
-      "id": "grokThink2",
-      "name": "Grok Voice Think Fast 2.0",
-      "from": 64,
-      "to": 67,
-      "then": 8.4024,
-      "now": 8.4024,
+      "id": "phonic11",
+      "name": "Phonic 1.1",
+      "from": 60,
+      "to": 61,
+      "then": 11.7173,
+      "now": 11.003,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "kame",
       "name": "KAME",
-      "from": 65,
-      "to": 68,
+      "from": 68,
+      "to": 66,
       "then": 8.1773,
       "now": 8.1773,
-      "group": null
-    },
-    {
-      "id": "ultra",
-      "name": "Ultravox v0.7",
-      "from": 66,
-      "to": 69,
-      "then": 8.0489,
-      "now": 8.0489,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "inkling",
       "name": "Inkling Interaction",
-      "from": 68,
-      "to": 70,
+      "from": 70,
+      "to": 67,
       "then": 7.3305,
       "now": 7.3305,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "ultra",
+      "name": "Ultravox v0.7",
+      "from": 69,
+      "to": 67,
+      "then": 8.0489,
+      "now": 7.3346,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "nova2sonic",
+      "name": "Amazon Nova 2 Sonic",
+      "from": 66,
+      "to": 69,
+      "then": 8.6381,
+      "now": 7.2095,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "familiar1",
       "name": "Familiar-1",
-      "from": 69,
-      "to": 71,
+      "from": 71,
+      "to": 70,
       "then": 7.1299,
       "now": 7.1299,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "grokThink2",
+      "name": "Grok Voice Think Fast 2.0",
+      "from": 67,
+      "to": 71,
+      "then": 8.4024,
+      "now": 6.8744,
+      "recordChanged": true,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "synthExpressLive",
       "name": "Synthesia Express-Live",
-      "from": 70,
-      "to": 72,
+      "from": 72,
+      "to": 71,
       "then": 6.9245,
       "now": 6.9245,
-      "group": null
-    },
-    {
-      "id": "avaZero",
-      "name": "Ava Zero",
-      "from": 71,
-      "to": 73,
-      "then": 6.0367,
-      "now": 6.0367,
-      "group": null
-    },
-    {
-      "id": "sophon-realtime-flash",
-      "name": "Sophon-Realtime",
-      "from": 72,
-      "to": 74,
-      "then": 5.2321,
-      "now": 5.2321,
-      "group": null
-    },
-    {
-      "id": "grokVtf1",
-      "name": "Grok Voice Think Fast 1.0",
-      "from": 73,
-      "to": 75,
-      "then": 4.9991,
-      "now": 4.9991,
-      "group": null
-    },
-    {
-      "id": "fullplex1",
-      "name": "Fullplex 1",
-      "from": 74,
-      "to": 76,
-      "then": 4.6797,
-      "now": 4.6797,
-      "group": null
-    },
-    {
-      "id": "hydra11",
-      "name": "Hydra 1.1",
-      "from": 74,
-      "to": 76,
-      "then": 4.7404,
-      "now": 4.7404,
-      "group": null
-    },
-    {
-      "id": "miniOmni2",
-      "name": "Mini-Omni2",
-      "from": 77,
-      "to": 78,
-      "then": 3.2362,
-      "now": 3.2362,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "haru4",
       "name": "Haru-4B",
-      "from": 78,
-      "to": 79,
+      "from": 79,
+      "to": 78,
       "then": 2.9698,
       "now": 2.9698,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
-      "id": "human1",
-      "name": "Human-1",
-      "from": 79,
-      "to": 80,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "jMoshi",
-      "name": "J-Moshi-ext",
-      "from": 79,
-      "to": 80,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "jpMoshi",
-      "name": "LLM-jp-Moshi-v1",
-      "from": 79,
-      "to": 80,
-      "then": 2.8571,
-      "now": 2.8571,
-      "group": null
-    },
-    {
-      "id": "nem3Api",
-      "name": "Nemotron 3 VoiceChat · API",
-      "from": 79,
-      "to": 80,
-      "then": 2.8571,
-      "now": 2.8571,
+      "id": "miniOmni2",
+      "name": "Mini-Omni2",
+      "from": 78,
+      "to": 79,
+      "then": 3.2362,
+      "now": 2.5219,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "voilaAutonomous",
       "name": "Voila-Autonomous Preview",
-      "from": 83,
-      "to": 84,
-      "then": 2.2854,
-      "now": 2.2854,
-      "group": null
-    },
-    {
-      "id": "aura",
-      "name": "AURA",
       "from": 84,
-      "to": 85,
-      "then": 2.1429,
-      "now": 2.1429,
-      "group": null
-    },
-    {
-      "id": "d2OmniMix",
-      "name": "D2-Omni mix-v2",
-      "from": null,
-      "to": 85,
-      "then": null,
-      "now": 2.1429,
+      "to": 80,
+      "then": 2.2854,
+      "now": 2.2243,
+      "recordChanged": false,
+      "awaiting": false,
       "group": null
     },
     {
       "id": "rightNowV0",
       "name": "RightNow Duplex v0",
-      "from": 85,
-      "to": 87,
+      "from": 87,
+      "to": 81,
       "then": 1.8304,
       "now": 1.8304,
+      "recordChanged": false,
+      "awaiting": false,
+      "group": null
+    },
+    {
+      "id": "human1",
+      "name": "Human-1",
+      "from": 80,
+      "to": null,
+      "then": 2.8571,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
+      "group": null
+    },
+    {
+      "id": "jMoshi",
+      "name": "J-Moshi-ext",
+      "from": 80,
+      "to": null,
+      "then": 2.8571,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
+      "group": null
+    },
+    {
+      "id": "jpMoshi",
+      "name": "LLM-jp-Moshi-v1",
+      "from": 80,
+      "to": null,
+      "then": 2.8571,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
+      "group": null
+    },
+    {
+      "id": "nem3Api",
+      "name": "Nemotron 3 VoiceChat · API",
+      "from": 80,
+      "to": null,
+      "then": 2.8571,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
+      "group": null
+    },
+    {
+      "id": "aura",
+      "name": "AURA",
+      "from": 85,
+      "to": null,
+      "then": 2.1429,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
+      "group": null
+    },
+    {
+      "id": "d2OmniMix",
+      "name": "D2-Omni mix-v2",
+      "from": 85,
+      "to": null,
+      "then": 2.1429,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
       "group": null
     },
     {
       "id": "l3voice",
       "name": "L3Voice-4B",
-      "from": 86,
-      "to": 88,
+      "from": 88,
+      "to": null,
       "then": 1.4286,
-      "now": 1.4286,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
       "group": null
     },
     {
       "id": "nova25Sonic",
       "name": "Amazon Nova 2.5 Sonic",
-      "from": 87,
-      "to": 88,
-      "then": 0.7143,
-      "now": 1.4286,
+      "from": 88,
+      "to": null,
+      "then": 1.4286,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
       "group": null
     },
     {
       "id": "fishLive3",
       "name": "Fish Audio Live 3",
-      "from": 87,
-      "to": 90,
+      "from": 90,
+      "to": null,
       "then": 0.7143,
-      "now": 0.7143,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
       "group": null
     },
     {
       "id": "rimePrism",
       "name": "Prism",
-      "from": 87,
-      "to": 90,
+      "from": 90,
+      "to": null,
       "then": 0.7143,
-      "now": 0.7143,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": true,
       "group": null
     }
   ],
   "masking": {
     "testedReleases": 69,
     "oneBehavior": 12,
-    "noPerformance": 10,
+    "noPerformance": 0,
     "masks": 446,
-    "rewardedMasks": 204,
+    "rewardedMasks": 205,
     "rewardedReleases": 69,
     "fixedGains": 0,
-    "fixedTies": 13,
-    "medianBestGain": 5.054,
+    "fixedTies": 11,
+    "medianBestGain": 4.94958,
     "maximumGain": 30.9225
   },
   "alternatives": [
@@ -1558,32 +4153,32 @@ globalThis.atlasInsights = {
   "performance": [
     {
       "id": "lychee",
-      "score": 35.671,
-      "rank": 34,
-      "direct": 30.5853,
+      "score": 35.6201,
+      "rank": 32,
+      "direct": 30.5344,
       "directRank": 39,
       "bounds": {
         "id": "lychee",
-        "rank": 34,
-        "score": 35.67098,
-        "low": 30.58531,
-        "high": 36.42157,
+        "rank": 32,
+        "score": 35.62009,
+        "low": 30.53442,
+        "high": 36.37068,
         "best": 32,
         "worst": 39
       }
     },
     {
       "id": "bayling",
-      "score": 11.2615,
-      "rank": 61,
-      "direct": 8.9996,
+      "score": 11.2513,
+      "rank": 60,
+      "direct": 8.9894,
       "directRank": 65,
       "bounds": {
         "id": "bayling",
-        "rank": 61,
-        "score": 11.26151,
-        "low": 8.99961,
-        "high": 12.82566,
+        "rank": 60,
+        "score": 11.25133,
+        "low": 8.98943,
+        "high": 12.81548,
         "best": 60,
         "worst": 65
       }
@@ -1591,31 +4186,17 @@ globalThis.atlasInsights = {
   ],
   "shocks": [
     {
-      "title": "InteractionBench",
-      "url": "https://arxiv.org/html/2611.02430v1#S5.T6",
+      "title": "FDB v1.0",
+      "url": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md#-evaluation-results",
       "top": [
-        "aliceLive"
+        "gemini-3-1-flash-live-preview"
       ]
     },
     {
-      "title": "FDB v3",
-      "url": "https://arxiv.org/html/2604.04847v1#S5.T3",
+      "title": "JA-119",
+      "url": "https://arxiv.org/html/2612.28911v1#S3.T2",
       "top": [
-        "aliceLive"
-      ]
-    },
-    {
-      "title": "VideoFDB",
-      "url": "https://research.nvidia.com/labs/amri/projects/video-fdb/leaderboard.html",
-      "top": [
-        "aliceLive"
-      ]
-    },
-    {
-      "title": "JoyAI-Talker · FDB v1.5",
-      "url": "https://arxiv.org/html/2608.01119v1#S3.T5",
-      "top": [
-        "aliceLive"
+        "gemini-3-1-flash-live-preview"
       ]
     }
   ],
@@ -2027,7 +4608,7 @@ globalThis.atlasInsights = {
       ]
     }
   ],
-  "repeatChanges": 18,
+  "repeatChanges": 21,
   "controls": [
     {
       "id": "amphion-fdb1",

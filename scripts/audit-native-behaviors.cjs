@@ -19,9 +19,10 @@ function observed(run, row, metric) {
 }
 
 function verifyRoute(row, scenarioId, run, metric, value) {
-  const cell = members.get(row.model)?.inputs.find(input => input.scenarioId === scenarioId);
-  assert.ok(cell, row.model + "/" + scenarioId);
-  const readings = [cell, ...(cell.alternateRoutes || [])];
+  const cells=members.get(row.model)?.inputs.filter(i=>i.scenarioId===scenarioId);
+  assert.ok(cells?.length,row.model+"/"+scenarioId);
+  const readings=cells.flatMap(c=>[c,...(c.alternateRoutes||[])]);
+  const cell=cells.find(c=>[c,...(c.alternateRoutes||[])].some(item=>item.runId===run.id&&item.metricId===metric));
   const matches = readings.filter(item => item.runId === run.id && item.metricId === metric);
   assert.equal(matches.length, 1, row.model + "/" + metric + " measured once");
   assert.equal(matches[0].raw, value, row.model + "/" + metric + " traces to source");
@@ -223,7 +224,9 @@ assert.deepEqual(liveTask.alternateRoutes.map(t=>[t.metricId,t.raw]),[["aaVoice2
 assert.equal(liveHigh.inputs.length,6);
 assert.deepEqual(liveHigh.inputs.slice(0,4).map(i=>[i.metricId,i.raw]),[
   ["aaInterruption",94.974874],["aaKeep",95.876289],["aaWait",97.080292],["aaTake",87.288136]]);
-assert.equal(liveHigh.creditAxisCount,6);
+assert.equal(liveHigh.creditAxisCount,5);
+assert.equal(liveHigh.versionCredit,0);
+assert.equal(liveHigh.abilities.extensions.versionCredit,0);
 assert.deepEqual(liveHigh.abilities.extensions.otherRecords,["gptlive12-release","gptlive12-ck-eq"]);
 assert.deepEqual(members.get("gptlive12-ck-eq").inputs,[], "Human affect ratings stay on their original scale");
 assert.equal(liveHigh.abilities.extensions.score,null);

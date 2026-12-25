@@ -3025,6 +3025,7 @@
       "lingx-live-bba":{"tier":"厂商报告","name":"聆芯智语 · Big Bench Audio","short":"LingX · BBA","title":"模型正确回答了多少语音推理题？","method":"厂商报告原版 Big Bench Audio 成绩。其余四行转引 AA，本场景只取 LingX。","sample":"四类共 1,000 道语音题。","caveat":"AA 尚无独立推理分。78.09% 自测使用 τ-Voice 1.0，主榜任务表现取自 AA 2.0。"}
     },
     "changes": {
+      "2026.12.25.1":"沿用 12 月 24 日实测，复核全部 23 个行为。背书只计入本配置，主动简短附和与肯定性反馈分开计分。仅有背书的系列移至待评测区。新增排名稳定性、延迟口径和双模型共同实测对比。",
       "2026.12.24.2":"补录 FDB 实测后，Fish Audio Realtime1-Mini 从第 67 升至第 8。客户端纠错将 Higgs 打断应答率从 86% 更正为 91%。LiveAct 首次入榜排第 32。新增 NextDuplex、AnchorSpeech 和 CK-Turn 第二版等原表。",
       "2026.12.24.1": "三项核心交互占表现分的 60%，同协议复测默认取经核验的报告均值。单独收录 MiniCPM-o 5.5，补入 FDB v1.5、FDB v3 和 OmniLiveAct，并发布全榜回测。",
       "2026.12.21.1":"纳入 Sage-Interaction 的 FDB 复测后，MiniCPM-o 4.5 从第 4 升至第 1，按报告均值排第 3。ALICE-Live 首次上榜排第 5。补入 TASTE2、Listen-Write-Speak、μ-Bench、CK-EQ 分项、Fish 推理模式、Speko 通话、TurnBench 六份投稿、AICC 分时限结果、C3 和运行框架测试。",

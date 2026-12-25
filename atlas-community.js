@@ -518,7 +518,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       "在至少有四个共同模型谱系的指标间，筛查了 "+screen.screened+" 个有方向的组合，含 "+screen.withinStudy+" 个同报告组合。"+screen.missing+" 个有缺项，"+screen.apparentWins+" 个在初步回测中超过两种简单基准。计入排名前还需核实行为相同、条件可比，并在独立报告上验证。"));
     review.append(link(t("Read the decisions for each pair →","查看逐项判定 →"),results+"-screen.json"));
     if(audit.previous){
-      const kind=c=>c.group?"grouped":c.to==null?"removed":c.from==null?"new":
+      const kind=c=>c.awaiting?"awaiting":c.group?"grouped":c.to==null?"removed":c.from==null?"new":
         c.then!==c.now?"score":"rank";
       const moved=audit.changes.filter(c=>c.to && c.from && c.to!==c.from).length;
       const diff=node("details"),summary=node("summary",t("Inspect rank changes","查看名次变动明细")+" · "+audit.previous+" → "+audit.revision);
@@ -526,7 +526,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       const releaseLink=id=>link(modelName(id),"?series="+encodeURIComponent(id)+"#leaderboard");
       news.append(facts([[String(audit.newTables),t("Source tables added, net","净新增来源表")],[String(audit.newRuns),t("Evaluation protocols added, net","净新增评测协议")],[String(moved),t("Releases that changed rank","名次变化的发布系列")]]));
       const kinds={all:t("All changes","全部变动"),score:t("Score changed","分数变化"),new:t("New","新上榜"),
-        rank:t("Rank only","仅名次变化"),grouped:t("Grouped","合并"),removed:t("Removed","移出")};
+        rank:t("Rank only","仅名次变化"),grouped:t("Grouped","合并"),awaiting:t("Awaiting scores","待补可比结果"),removed:t("Removed","移出")};
       const filter=node("div");filter.className="change-filter";
       filter.setAttribute("role","group");filter.setAttribute("aria-label",t("Filter changes","筛选变动"));
       const search=node("input");search.type="search";search.id="change-search";
@@ -539,7 +539,7 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
       const ordered=[...audit.changes].sort((a,b)=>order.indexOf(kind(a))-order.indexOf(kind(b)) || (a.to??a.from)-(b.to??b.from));
       const nameFor=c=>c.to?modelName(c.id):c.name;
       const changeScore=c=>{
-        if(c.now==null)return score(c.then);
+        if(c.now==null)return score(c.then)+" → —";
         if(c.then==null||c.then===c.now)return score(c.now);
         // Small changes can be invisible at the leaderboard's one-decimal precision.
         const places=score(c.then)===score(c.now)?4:1;
@@ -549,7 +549,8 @@ globalThis.renderAtlasCommunity = function renderAtlasCommunity(data, ranking, r
         const item=node("div");
         const badge=node("span",kinds[kind(c)]);
         badge.className="change-kind "+kind(c);
-        item.append(c.to?releaseLink(c.id):node("span",c.name),badge);
+        item.append(c.to?releaseLink(c.id):c.awaiting?link(c.name,"?coverage=credit&series="+encodeURIComponent(c.id)+"#leaderboard"):node("span",c.name),badge);
+        if(c.recordChanged)item.append(node("small",t(" · Different representative"," · 代表配置变更")));
         if(c.group)item.append(" → ",releaseLink(c.group));
         return item;
       };

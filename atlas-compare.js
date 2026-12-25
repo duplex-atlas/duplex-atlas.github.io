@@ -2,7 +2,7 @@
 
 // Match only original, numeric cells from these exact records. Reprints,
 // transfer estimates and a second view of the same raw cell are not co-tests.
-globalThis.atlasPairEvidence = function atlasPairEvidence(selected, runs, metrics, zh) {
+globalThis.atlasPairEvidence = function atlasPairEvidence(selected, runs, metrics, zh, editions) {
   const byEndpoint=selected.map(r=>{
     const seen=new Map();
     for(const items of Object.values(r.model.evidence))for(const reading of items){
@@ -10,6 +10,7 @@ globalThis.atlasPairEvidence = function atlasPairEvidence(selected, runs, metric
       const source=run?.rows.find(row=>row.model===r.model.id);
       if(!source||source.citedFromRun||!metric||!Number.isFinite(reading.value))continue;
       if(source.values[run.metrics.indexOf(reading.metricId)]!==reading.value)continue;
+      if(editions?.archivedCell(run.id,r.model.id,reading.metricId))continue;
       seen.set(run.id+"/"+reading.metricId,{run,metric,reading});
     }
     return seen;
@@ -26,6 +27,49 @@ globalThis.atlasPairEvidence = function atlasPairEvidence(selected, runs, metric
   }
   common.sort((a,b)=>a.key.localeCompare(b.key,"en"));
   return {common,byEndpoint};
+};
+
+// One comparison per registered condition represented on either side. Keep
+// raw shared experiments separate from the conditions used by the composite.
+// A repeated report is never an extra vote. A pooled statistic is never
+// unpacked into invented per-condition observations.
+globalThis.atlasHeadToHead = function atlasHeadToHead(selected, evidence){
+  const rows=[];
+  const index=selected.map((r,i)=>{
+    const slots=new Map();
+    for(const input of r.inputs){
+      const ids=input.combinedBehaviors||[input.scenarioId];
+      const used=input.repeatSelection?.usedRunIds||[input.runId];
+      const raw=input.kind==="observed" && !input.combinedBehaviors && !input.components?.length &&
+        input.sourceMetricId===input.metricId ? used.map(run=>evidence.byEndpoint[i].get(run+"/"+input.metricId)).filter(Boolean):[];
+      for(const id of ids){
+        const key=id+"/"+input.conditionIndex;
+        slots.set(key,{input,raw});
+      }
+    }
+    return slots;
+  });
+  const counts={matched:0,reports:0,one:0,other:0};
+  for(const key of new Set(index.flatMap(s=>[...s.keys()]))){
+    const [left,right]=index.map(map=>map.get(key)),a=left?.input,b=right?.input;
+    const comparable=left?.raw.length && right?.raw.length && a.family===b.family &&
+      a.metricId===b.metricId && a.scope===b.scope && selected[0].model.id!==selected[1].model.id;
+    const joint=comparable?evidence.common.filter(m=>m.metricId===a.metricId &&
+      [left,right].every(c=>c.raw.some(x=>x.run.id===m.run.id))):[];
+    const exact=joint.filter(m=>m.verdict.status==="matched");
+    let category="other",reason="protocol";
+    if([left,right].some(c=>c?.input.combinedBehaviors)){reason="aggregate";}
+    else if([left,right].some(c=>c?.input.kind==="estimated")){reason="estimate";}
+    else if(!a||!b){category="one";reason="one";}
+    else if(!left.raw.length || !right.raw.length){reason="derived";}
+    else if(a.scope!==b.scope){reason="subset";}
+    else if(exact.length){category="matched";reason="matched";}
+    else if(comparable && !joint.length){category="reports";reason="reports";}
+    else if(joint.length){reason="conditions";}
+    counts[category]++;
+    rows.push({key,category,reason,joint,exact,sides:[left,right]});
+  }
+  return {rows,counts};
 };
 
 // Compare two actual scored records. A shared link pins both configurations and
@@ -57,7 +101,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
   modal.append(head,body);
   root.append(bar,modal);
   const rows = () => [...ids].map(id=>atlasRows().get(id)).filter(Boolean);
-  const permitted = row => row?.rank && atlasRecordTrack(row.model)==="release";
+  const permitted = row => (row?.rank || row?.tier==="evidence") && atlasRecordTrack(row.model)==="release";
   // Only share the literal model identity. A release family may include
   // different sizes or versions, which must keep their individual names.
   function commonModel(selected) {
@@ -88,7 +132,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     for(const box of root.querySelectorAll("input[data-compare-record]")){
       box.checked=ids.has(box.dataset.compareRecord);
       box.disabled=!box.checked && ids.size>=2;
-      box.closest("tr").classList.toggle("comparison-selected",box.checked);
+      box.closest("tr,.awaiting-record").classList.toggle("comparison-selected",box.checked);
     }
   }
   const radarKeys=["radarAxes","radarScale","radarMean"];
@@ -139,8 +183,9 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     const selected=rows();
     if(selected.length!==2)return;
     const url=new URL(shareLink());
+    if(state.clock)url.searchParams.set("clock",state.clock);
     const bar=el("div","versus-actions");
-    const explain=t("One record per column. A dash means no scored input, not a measured zero.",
+    const explain=t("Each column shows one setting. A dash marks a missing result. Measured zeros appear as 0.",
       "每列固定一个配置。横线表示缺少计分结果，实测零分会显示为 0。");
     const sourcePolicy=state.basis==="measured"?t("Measured only","仅实测"):t("Measured + estimated","实测＋推算");
     const repeats=state.repeats==="mean"?t("Report mean","报告均值"):t("Latest report","最新报告");
@@ -177,6 +222,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       focused=null;
       for(const element of body.children)element.hidden=false;
       radar.open=false;
+      evidence.open=false;
       body.scrollTop=0;
       saveSection("");
       showHeader();
@@ -219,12 +265,13 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
       for(const r of selected)fn(tr.insertCell(),r);
     };
     line(t("Atlas score","Atlas 综合分"),(cell,r)=>{
-      const score=inspect(r.model,"atlas-score","overall",scoreText(r.score,r.estimatedCount));
+      const score=inspect(r.model,"atlas-score","overall",r.inputs.length?scoreText(r.score,r.estimatedCount):t("Unranked","未排名"));
       cell.append(score,el("small","",r.inputs.length?measuredAbilities(r):t("Evidence credit only","仅实测背书")));
     },"versus-summary");
     line(t("Performance + credit","表现分＋背书分"),(cell,r)=>{
-      cell.textContent=(r.measuredPerformance+r.estimatedPerformance).toFixed(3)+" + "+r.coverageCredit.toFixed(3);
-      if (r.versionCredit) cell.append(el("small","",r.versionCredit.toFixed(3)+t(" credit from other settings"," 分来自同版其他配置背书")));
+      cell.textContent=r.inputs.length?(r.measuredPerformance+r.estimatedPerformance).toFixed(3)+" + "+r.coverageCredit.toFixed(3):
+        t("Test credit only","仅实测背书");
+      cell.append(el("small","",(100*r.measuredWeight).toFixed(1)+"%"+t(" measured by weight"," 实测权重覆盖")));
     });
     line(t("Scored behaviors","可计分行为"),(cell,r)=>{
       const covered=Object.values(r.abilities).reduce((n,a)=>n+a.coveredScenarios,0);
@@ -237,7 +284,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     for(const axis of ranking.boardScoreAxes){
       line(dimensions[axis],(cell,r)=>{
         const a=r.abilities[axis];
-        if(a.versionCredit && !a.inputs.length){cell.append(api.creditButton(r,axis));return;}
+        if(a.otherRecords?.length && !a.inputs.length && !a.measuredEvidence.length){cell.append(api.creditButton(r,axis));return;}
         if(!Number.isFinite(a.score)){cell.append("—",el("small","",t("No score","暂无分数")));return;}
         if(!a.inputs.length){cell.append(api.creditButton(r,axis));return;}
         const estimated=a.inputs.some(i=>i.kind==="estimated");
@@ -250,7 +297,7 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     }
     const clocks=selected.map(r=>timings.get(r.id));
     const timingStart=tbody.rows.length;
-    line(t("Latency (s) · not scored","延迟（秒）· 仅供参考，不计分"),(cell,r)=>{
+    line(t("Latency (s) · not scored","延迟（秒）· 仅供参考，不计分")+" · "+api.clocks[state.clock],(cell,r)=>{
       const item=timings.get(r.id);
       if(!item){cell.textContent="—";return;}
       cell.append(link(number(item.value,item.metric),metricLink(item.runId,item.metricId,r.model.id)),
@@ -346,7 +393,98 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     details.append(el("p","versus-note",t("A dash means no performance score for this behavior. Scores based on different tests, report means or estimates are flagged.",
       "横线表示该行为暂无表现分。不同评测、复测均值和含推算的结果均单独标记。")),detailTable);
     const overlap=el("details","versus-details versus-common");
-    const {common,byEndpoint}=atlasPairEvidence(selected,runs,data.metrics,zh);
+    const {common,byEndpoint}=atlasPairEvidence(selected,runs,data.metrics,zh,api.editions);
+    const comparison=atlasHeadToHead(selected,{common,byEndpoint});
+    const categories={matched:t("Matched tests","同场可比"),reports:t("Across reports","跨报告同指标"),
+      one:t("One side only","仅一方有分项"),other:t("Not comparable","不可直接比较")};
+    const explanations={
+      aggregate:t("A combined result constrains multiple behaviors. No separate rate was reported.","合计结果约束多个行为，没有独立公布的分项值。"),
+      estimate:t("At least one input is an estimate. It cannot establish a head-to-head result.","至少一方是推算，不能作为共同实测。"),
+      one:t("Only one setting has an admitted input for this condition. A gap does not establish failure.","这个条件只有一方有准入结果，缺项不能判负。"),
+      derived:t("One input is derived from components. Check its source before comparing.","有一方是由组成项还原的结果，请先核对来源。"),
+      subset:t("Different fractions of the task set were evaluated.","两侧覆盖的任务比例不同。"),
+      matched:t("Only common experiments with matched conditions are shown here.","这里只展示双方参与且协议匹配的共同实验。"),
+      reports:t("The metric is shared. Samples, judges or settings can differ between reports.","协议和指标相同，跨报告样本、裁判或配置可能不同。"),
+      protocol:t("The selected protocols or tested settings are different.","所选协议或测试条件不同。")
+    };
+    const summaryBox=el("section","duel-overview");
+    const intro=el("div","duel-intro");
+    intro.append(el("strong","",t("Head-to-head","直接对比")),el("span","",t("Conditions used in either score","两侧任一方计分的条件")));
+    const facts=el("div","duel-counts");
+    const evidence=el("details","versus-details duel-evidence");
+    evidence.append(el("summary","",t("Head-to-head · scored conditions","直接对比 · 计分条件")));
+    const switches=el("div","joint-choices duel-filters");
+    switches.setAttribute("role","group");
+    switches.setAttribute("aria-label",t("Select comparison type","选择对比类型"));
+    const conditionGrid=comparisonTable(),entries=[];
+    const subtitle=el("p","versus-note",t("One row per condition. Only matched measurements from the same experiment allow a direct comparison. Lower is better for ↓. See shared experiments for diagnostic metrics and timings.",
+      "每个条件一行。仅同场且协议匹配的实测可直接对比。↓ 表示越低越好。共同实验页还包含诊断指标与计时。"));
+    for(const item of comparison.rows){
+      const [id,index]=item.key.split("/"),spec=atlasInsights.contracts[id],part=spec.conditions[Number(index)];
+      const section=conditionGrid.createTBody(),tr=section.insertRow();
+      section.dataset.conditionKey=item.key;
+      section.dataset.pairType=item.category;
+      const label=el("th","",t(...part.name));
+      label.scope="row";
+      label.append(el("small","",categories[item.category]));
+      tr.append(label);
+      for(const [i,side] of item.sides.entries()){
+        const cell=tr.insertCell();
+        if(!side){cell.append("—");continue;}
+        const raw=item.category==="matched"?item.exact.map(v=>byEndpoint[i].get(v.key)):side.raw;
+        if(!raw.length){
+          const name=side.input.kind==="estimated"?t("Estimated","推算"):side.input.combinedBehaviors?t("Combined","合计"):t("Derived","折算");
+          const inspectKey=side.input.combinedBehaviors?"atlas-score":"atlas-ability";
+          cell.append(inspect(selected[i].model,inspectKey,inspectKey==="atlas-score"?"overall":spec.axis,name));
+        }
+        for(const {reading,run,metric} of raw){
+          const value=link(number(reading.value,metric),metricLink(run.id,reading.metricId,selected[i].model.id));
+          value.title=metric.definition;
+          cell.append(value,el("small","",(metric.direction==="down"?"↓ ":"")+run.short+" · "+metric.label));
+        }
+      }
+      const note=section.insertRow().insertCell();
+      note.colSpan=3;note.className="joint-reason";
+      note.textContent=item.reason==="conditions"?item.joint.map(x=>x.verdict.reason).join(" "):explanations[item.reason];
+      if(item.category==="matched")note.append(" ",item.exact[0].verdict.reason);
+      entries.push([section,item.category]);
+    }
+    function showEvidenceType(category="all"){
+      const key=Object.hasOwn(categories,category)&&comparison.counts[category]>0?category:"all";
+      for(const [block,type] of entries)block.hidden=key!=="all"&&key!==type;
+      for(const button of switches.children)button.setAttribute("aria-pressed",String(button.dataset.pairFilter===key));
+      saveSection("evidence",{status:key});
+    }
+    for(const [key,name] of Object.entries({all:t("All","全部"),...categories})){
+      const count=key==="all"?comparison.rows.length:comparison.counts[key];
+      const filter=action(name+" · "+count,"");
+      filter.dataset.pairFilter=key;
+      filter.disabled=!count;
+      filter.addEventListener("click",()=>showEvidenceType(key));
+      switches.append(filter);
+      if(key==="all")continue;
+      const fact=action("","");
+      fact.dataset.pairCategory=key;
+      fact.disabled=!count;
+      fact.append(el("strong","",String(count)),el("span","",name));
+      fact.onclick=()=>{showEvidenceType(key);goTo(evidence);};
+      facts.append(fact);
+    }
+    const warning=comparison.counts.matched?t("Compare only the matched conditions. Counts do not indicate wins.",
+      "只在同场可比的条件下比较。数量不表示胜场。"):t("No matched condition supports a direct win claim. Compare coverage and the individual reports.",
+        "没有同场可比的计分条件，不能据此判定直接胜负。请核对覆盖范围和原始报告。");
+    if(comparison.rows.length){
+      summaryBox.append(intro,facts,el("p","versus-note",warning));
+      evidence.append(switches,subtitle,conditionGrid);
+    }else{
+      const emptyInfo=t("Both settings have test evidence only. Open either record to inspect its reported measurements.",
+        "两项配置目前只有实测背书，均没有可直接比较的计分结果。可查看各自的原始实测。");
+      summaryBox.append(el("p","versus-note",emptyInfo));
+      evidence.append(el("p","versus-note",emptyInfo));
+      const links=el("div","versus-paths");
+      for(const row of selected)links.append(inspect(row.model,"model","",displayName(row.model)));
+      evidence.append(links);
+    }
     const matched=common.filter(item=>item.verdict.status==="matched").length;
     const summary=el("summary","",t("Same experiment and metric","同一实验的同一指标")+" · "+common.length);
     overlap.append(summary,el("p","versus-note",common.length?t(
@@ -463,37 +601,22 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     }
     // A common protocol alone is insufficient for a head-to-head. Preserve
     // raw reports separately and never align timing, estimates or averages.
-    const direct=selected.map((r,i)=>{
-      const eligible=new Set(r.inputs.filter(x=>x.kind==="observed" && x.metricId===x.sourceMetricId)
-        .map(x=>[x.family,x.metricId].join("/")));
-      const map=new Map();
-      for(const observation of byEndpoint[i].values()){
-        const {run,reading,metric}=observation;
-        const key=[run.family,reading.metricId].join("/");
-        if(!eligible.has(key)||metric.unit!=="%")continue;
-        if(!map.has(key))map.set(key,[]);
-        map.get(key).push(observation);
-      }
-      return map;
-    });
-    const disjoint=[...direct[0]].filter(([key,l])=>{
-      const r=direct[1].get(key);
-      return r && !l.some(a=>r.some(b=>a.run.id===b.run.id));
-    });
+    const disjoint=comparison.rows.filter(row=>row.category==="reports");
     const separate=el("details","versus-details versus-separate");
     if(disjoint.length){
       separate.append(el("summary","",t("Same metric in different reports","相同指标，来自不同报告")+" · "+disjoint.length),
-        el("p","versus-note",t("Each link opens a raw measurement. The protocol and percentage are shared, but the model setups and test dates can differ. No head-to-head winner is inferred.",
+        el("p","versus-note",t("Each link opens a raw measurement. Reports share a metric and protocol. Settings and dates can differ, so these results cannot establish a direct winner.",
           "每个链接打开一项原始实测。双方使用同一评测指标，但配置与时间可能不同，不能据此认定同场胜负。")));
       separate.open=!common.length;
       const grid=comparisonTable();
       const items=grid.createTBody();
-      for(const [key,obs] of disjoint){
+      for(const {sides} of disjoint){
+        const obs=sides[0].raw;
         const tr=items.insertRow(),title=el("th","",obs[0].metric.label);
         title.scope="row";tr.append(title);
         for(const [i,r] of selected.entries()){
           const cell=tr.insertCell();
-          for(const {reading,run,metric} of direct[i].get(key)){
+          for(const {reading,run,metric} of sides[i].raw){
             const value=link(number(reading.value,metric),metricLink(run.id,reading.metricId,r.model.id));
             value.title=metric.definition;
             cell.append(value,el("small","",run.name));
@@ -547,14 +670,15 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     jump(radar,t("Radar","雷达图"),"radar");
     jump(details,t("Behavior breakdown","逐项行为"),"behaviors");
     body.insertBefore(paths,bar.nextSibling);
-    body.append(table,el("p","versus-note",explain),radar,overlap);
+    body.append(summaryBox,table,el("p","versus-note",explain),evidence,radar,overlap);
     if(disjoint.length)body.append(separate);
     body.append(details);
-    for(const [target,section] of [[overlap,"joint"],[separate,"reports"],[details,"behaviors"],[radar,"radar"]]){
+    for(const [target,section] of [[evidence,"evidence"],[overlap,"joint"],[separate,"reports"],[details,"behaviors"],[radar,"radar"]]){
       target.querySelector("summary")?.addEventListener("click",event=>{
         event.preventDefault();
         if(focused===target){overview();return;}
         if(target===overlap && showConditions)showConditions();
+        else if(target===evidence)showEvidenceType();
         else saveSection(section);
         goTo(target);
       });
@@ -563,7 +687,9 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     body.scrollTop=0;
     showHeader();
     const section=params.has("versus") && params.get("vsView");
-    if(section==="joint" && showConditions){
+    if(section==="evidence"){
+      showEvidenceType(params.get("vsStatus"));goTo(evidence);
+    }else if(section==="joint" && showConditions){
       showConditions(params.get("vsStatus"),params.get("vsRun"),params.get("vsTiming")==="1");
       goTo(overlap);
     }else if(section==="radar"){

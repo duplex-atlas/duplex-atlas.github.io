@@ -13,9 +13,9 @@ const near = (x,y,label) => assert.ok(Number.isFinite(x) && Number.isFinite(y) &
 const byId = rows => new Map(rows.map(r=>[r.id,r]));
 const board = rows => byId(groupAtlasVariants(rows,rows));
 const metrics = new Set(["aaInterruption","aaKeep","aaWait","aaTake","ckTaskCompletion","ckTurnTake"]);
-const scoreKeys = ["baseline","floor","credit","floorCredit","panels","floorPanels","creditPanels","all","withoutAA","withoutCekura"];
+const scoreKeys = ["legacyCredit","legacyCreditFloor","settingCredit","settingCreditFloor","legacyCreditPanels","legacyCreditFloorPanels","settingCreditPanels","all","withoutAA","withoutCekura"];
 const engines = scoreKeys.map((key,i) => buildAtlasRanking(d,estimates,i < 8 ?
-  {disableFloor:!(i&1),disableVersionCredit:!(i&2),disablePanels:!(i&4)} :
+  {disableFloor:!(i&1),legacyVersionCredit:!(i&2),disablePanels:!(i&4)} :
   {disableAA:key==="withoutAA",disableCK:key==="withoutCekura"}));
 const current = engines[7];
 const hostRows=new Set(), members=new Set();
@@ -54,13 +54,19 @@ for (const [basis,repeat] of tests) {
   const records = [...after.values()].flatMap(g=>g.members);
   for (const r of rows[7]) {
     for (const i of [0,1,4,5]) {
-      const direct = index[i].get(r.id), credited = index[i+2].get(r.id);
+      const direct = index[i+2].get(r.id), credited = index[i].get(r.id);
+      assert.equal(direct.versionCredit,0);
       assert.deepEqual(selected(direct),selected(credited));
       assert.deepEqual(scores(direct),scores(credited));
       assert.equal(direct.tier,credited.tier);
       if (Number.isFinite(credited.score)) near(credited.score-direct.score,credited.versionCredit,r.id);
     }
-    for (const [axis,a] of Object.entries(r.abilities)) {
+    assert.equal(r.versionCredit,0);
+    assert.equal(r.creditAxisCount,r.measuredAxisCount);
+    const legacy=index[5].get(r.id);
+    for (const [axis,a] of Object.entries(legacy.abilities)) {
+      assert.deepEqual(r.abilities[axis].otherRecords,a.otherRecords);
+      assert.equal(r.abilities[axis].versionCredit,0);
       if (a.versionCredit) {
         assert.equal(a.measuredEvidence.length,0);
         near(a.versionCredit,5/7,r.id);

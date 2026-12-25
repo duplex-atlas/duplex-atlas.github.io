@@ -40,18 +40,14 @@ for(const run of runs.values())for(const r of run.rows){
   const list=run.metrics.map((metric,i)=>Number.isFinite(r.values[i])?findStudy(run,r.model,metric):null);
   cells.set(r,list);
 }
-function traces(row,pool=rows){
+function traces(row){
   const direct=new Set(),reference=new Set(),estimates=new Set();
   const performanceLinks=new Map(),evidenceLinks=new Map();
   for(const axis of ranking.boardScoreAxes){
     const a=row.abilities[axis];
-    const evidence = [...a.measuredEvidence];
-    for(const id of a.otherRecords){
-      const sibling = pool.find(r=>r.id===id);
-      assert.equal(sibling.model.id,row.model.id);
-      evidence.push(...sibling.abilities[axis].measuredEvidence);
-    }
-    for(const e of evidence){
+    // Other settings are discoverable, but contribute neither credit nor
+    // measurements to this representative. Mask all settings separately.
+    for(const e of a.measuredEvidence){
       const label=e.runId?findStudy(runs.get(e.runId),row.model.id,e.metricId,evidenceLinks):key(e.supplement.sourceUrl);
       reference.add(label);
     }
@@ -107,7 +103,7 @@ function assess(g){
     const eligible=reduced.filter(r=>ids.has(r.model.id)&&r.rank>0&&atlasRecordTrack(r.model)==="release"&&atlasVariantFor(r.model).id===g.id);
     const next=eligible.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0];
     if(next){
-      const remaining=traces(next,reduced);
+      const remaining=traces(next);
       for(const s of [remaining.direct,remaining.reference,remaining.estimates])
         assert.ok(!s.has(src),g.id+" "+src+" survived withdrawal");
     }

@@ -1,8 +1,8 @@
 // Register public sources before adding results. Keep each evaluation run separate.
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
-  "asOf": "2026-12-24",
-  "revision": "2026.12.24.2",
+  "asOf": "2026-12-25",
+  "revision": "2026.12.25.1",
   "creditCohorts": {
     "avSeed10": ["avSeed10","avSeed10-openbmb55"],
     "mini55": ["mini55-duplex","mini55-simplex"],
@@ -19327,6 +19327,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-25","id":"2026.12.25.1","text":"All 23 behaviors reviewed on the December 24 evidence. Only the tested setting earns credit. Spontaneous acknowledgments and affirmative feedback have separate conditions. Results without comparable performance remain in Awaiting scores. Compare rank stability, timed events and head-to-head evidence."},
     {"date":"2026-12-24","id":"2026.12.24.2","text":"Fish Audio Realtime1-Mini moves from #67 to #8 with new FDB evidence. A corrected client raises Higgs interruption response from 86% to 91%. LiveAct enters at #32. New reports include NextDuplex, AnchorSpeech and CK-Turn v2."},
     {"date":"2026-12-24","id":"2026.12.24.1","text":"Core speech controls now carry 60% of performance. Repeat tests use the reviewed report mean. MiniCPM-o 5.5 enters separately with FDB v1.5, FDB v3 and OmniLiveAct. Compare full results and sensitivity in the release review."},
     {"date":"2026-12-21","id":"2026.12.21.1","text":"MiniCPM-o 4.5 moves from fourth to first with the Sage-Interaction FDB results. It ranks third by report mean. ALICE-Live debuts at #5. Added TASTE2, Listen-Write-Speak, μ-Bench, CK-EQ ratings, Fish runtime tests, Speko calls, six TurnBench submissions, AICC deadlines, C3 and serving tests."},

@@ -158,9 +158,9 @@
     const caption=el("p","origin-intro",t(
       "Direct tests use the same scoring rules regardless of who ran them. Each ability earns credit once. A badge adds no points.",
       "厂商自测和第三方实测按相同规则计分。每项能力只拿一次背书，徽章不加分。"));
-    if(row.versionCredit)caption.append(" ",t(
-      "These labels describe tests on the selected setting. The score detail also lists other settings supporting "+row.versionCredit.toFixed(3)+" participation points.",
-      "这里标注的是本配置的来源。另有 "+row.versionCredit.toFixed(3)+" 分背书来自同版其他配置，点开总分可核对记录。"));
+    if(Object.values(row.abilities).some(a=>a.otherRecords?.length))caption.append(" ",t(
+      "Other settings are linked for inspection and contribute no points here.",
+      "其他配置仅供查阅，不给本配置加分。"));
     caption.append(" ",help(t("V1 evidence policy →","V1 来源审核规则 →")));
     section.append(caption);
     for(const a of info.awards)section.append(award(a));

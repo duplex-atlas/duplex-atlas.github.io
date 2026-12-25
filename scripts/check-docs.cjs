@@ -5,7 +5,12 @@ const d=globalThis.DUPLEX_ATLAS,root=path.resolve(__dirname,"..");
 const read=f=>fs.readFileSync(path.join(root,f),"utf8");
 const current=require("../research/releases/"+d.revision+".json");
 const tableCount=d.publishedTables.length;
-const configurations=current.board.reduce((total,group)=>total+group.members,0);
+const configurations=current.configurationSensitivity.reduce((total,group)=>total+group.scoredRecords,0);
+const pending=current.awaiting.length;
+assert.equal(pending,current.data.awaiting);
+assert.equal(current.board.length,current.data.groups);
+const records=current.board.reduce((total,group)=>total+group.members,0);
+assert.equal(records,current.configurationSensitivity.reduce((total,group)=>total+group.records,0));
 const researchRecords=Object.entries(current.data.counts).filter(([type])=>type!=="release")
   .reduce((n,[,count])=>n+count,0);
 const expandable=current.board.filter(group=>group.members>1).length;
@@ -24,6 +29,10 @@ for(const file of docs){
     const cn=file.includes("zh-CN");
     const currentChangeLink=text.split("<details>")[0];
     assert.ok(currentChangeLink.includes("reviews/"+d.revision+"-rank-changes.csv"),file+" stale news export");
+    for(const phrase of ["#protocol-audit","?clock=stop#leaderboard","?coverage=credit#leaderboard","vsView=evidence#leaderboard",
+      "reviews/"+d.revision+"-rule-replay.csv",cn?pending+" 个系列待补可比成绩":pending+" series awaiting comparable scores",
+      cn?(records-configurations)+" 条补充记录":(records-configurations)+" additional records"])
+      assert.ok(currentChangeLink.includes(phrase),file+" missing in current section "+phrase);
     const counts=cn?
       [current.data.groups+" 个上榜系列",configurations+" 条有分配置",tableCount+" 张来源表",researchRecords+" 条研究记录",
        expandable+" 个系列可展开",families+" 个场景协议族",d.runs.length+" 组评测"]:
@@ -69,6 +78,43 @@ function currentExample(policy){
 }
 const mean=currentExample("mean"),latest=currentExample("latest");
 const amphion=engine.atlasBoard("mixed","mean").find(r=>r.id==="amphionLive9b");
+const currentRows=engine.atlasBoard("mixed","mean");
+const firstThree=groupAtlasVariants(currentRows,currentRows).slice(0,3);
+for(const file of ["README.md","README.zh-CN.md"]){
+  const text=read(file),cn=file.includes("zh-CN");
+  const front=text.split("<details>")[0],body=text.split("</details>").at(-1);
+  const introduction=front.split("\n").find(line=>line.startsWith("**"+firstThree[0].name+"**"));
+  assert.ok(introduction,file+" revisit the leader and source note");
+  let pos=0;
+  for(const g of firstThree){
+    const label=introduction.indexOf("**"+g.name+"**",pos);
+    assert.ok(label>=0,file+" check the first three representatives");
+    pos=introduction.indexOf(g.leader.score.toFixed(1),label+g.name.length);
+    assert.ok(pos>=0,file+" stale score for "+g.name);
+  }
+  const example=body.split("\n").find(line=>line.includes("Freeze-Omni")&&line.includes("Full-Duplex-Bench#overview"));
+  assert.ok(example,file+" missing example of independent reruns");
+  for(const mode of ["mean","latest"]){
+    const row=engine.atlasBoard("mixed",mode).find(r=>r.id==="freeze");
+    for(const metric of ["interrupt","bc"]){
+      const input=row.inputs.find(i=>i.metricId===metric);
+      const value=Number(input.raw.toFixed(2))+"%";
+      assert.ok(example.includes(value),file+" stale Freeze-Omni "+mode+" "+metric+", expected "+value);
+    }
+  }
+  for(const id of ["lychee","bayling"]){
+    const group=current.configurationSensitivity.find(g=>g.release===id);
+    const name=id==="lychee"?"Lychee-FD":"BayLing-Duplex";
+    const ranks=[group.mixedRank,group.measuredRank].map(rank=>cn?"第 "+rank:"#"+rank);
+    const examples=body.split("\n").filter(line=>line.includes("Lychee-FD") && line.includes("BayLing-Duplex"));
+    assert.equal(examples.length,2,file+" check both estimated and measured examples for "+id);
+    for(const line of examples){
+      const afterName=line.slice(line.indexOf(name)+name.length);
+      const matches=afterName.match(cn?/第 \d+/g:/#\d+/g);
+      assert.deepEqual(matches?.slice(0,2),ranks,file+" stale comparison for "+id);
+    }
+  }
+}
 for(const file of ["index.html","zh/index.html"]){
   const html=read(file);
   assert.ok(html.includes(review),file+" review link");

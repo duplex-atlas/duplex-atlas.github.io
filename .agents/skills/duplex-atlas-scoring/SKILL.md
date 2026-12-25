@@ -5,6 +5,14 @@ description: Audit and maintain the Duplex Atlas leaderboard, ability and behavi
 
 # Duplex Atlas scoring
 
+## Start with the current rules
+
+Use the [behavior register](../../../research/behavior-contracts.json) and the [setting and eligibility review](../../../reviews/2026.12.25.1.md). For new evidence, resolve the public identity, tested configuration, experiment and trial definition before looking at points. Run `node scripts/audit-protocols.cjs --json`. Inspect the complete route order, condition widths and alternative-scorer spread for every affected behavior. A new protocol or condition requires a bilingual entry, explicit polarity and priority, an all-model replay and a public decision. Keep each listener condition separate.
+
+A qualifying direct test earns one ability credit on that setting. A single admitted performance input, including an observed zero, qualifies an otherwise eligible setting for ranking. An evidence-only setting stays unranked and discoverable. When an entire release has only evidence credit, put it in Awaiting scores. Never transfer participation, performance, a latency clock or an estimate between configurations. Recheck links in `creditCohorts` as metadata only.
+
+Compare the previous and proposed engines on fixed public observations in all four views. Attribute changes to evidence, scoring, representative selection, eligibility, ties or displaced peers. Refill the release and sensitivity snapshots before refreshing the website summary. Use the [fixed-data replay](../../../scripts/audit-december-25.cjs) as an example. Check source withdrawal, matched comparisons, measured coverage and both languages after release.
+
 Replay [the December 24 panels](../../../scripts/audit-december-24.py) with `--cache DIR --fetch` and again offline. Follow [the Fish correction and AnchorSpeech examples](../../../reviews/2026.12.24.2.md). Preserve the original date of a copied row. Match a revised cell to its earlier deployment, protocol and report. Check the replacement in both views, including changes detrimental to the model. A new clock, client setting or test population needs separate review. Verify the homepage examples and their rank changes in both languages.
 
 Run the [December 21 source replay](../../../scripts/audit-december-21.py) with `--cache DIR --fetch` and again offline. Check the FDB backchannel archive against the documented count. Keep thinking, local dialogue and remote task settings separate. Verify each pooled numerator, group size and failure class before assigning a joint contribution. Check spoken and written answer fields separately. Distinguish valid generations from emotion ratings and research previews from published endpoints.
@@ -34,7 +42,7 @@ node .agents/skills/duplex-atlas-scoring/scripts/audit-coverage.cjs --json
 
 On intake and both weekly reviews, [audit combined measurements](references/scoring-rules.md#reported-pairs) before prediction. Recompute the lowest supported total for an approved equal two- or four-task mean. Each ability displays its own lower bound. Count the joint contribution once. Leave all component rates null. Any eligible split including zero takes priority. Run `node scripts/audit-reported-means.cjs` and inspect the hidden four-way outcomes.
 
-Check the [deployment and panel rules](references/scoring-rules.md#reviewed-settings-and-independent-panels) on every model or benchmark change. Refresh the public row keys before enabling a route. Use audited cohort membership only for the single 5/7 participation award. Verify each performance input, time, estimate and filter on one setting. Trace direct-only panels to original endpoints, settings, event definitions and denominators. Report new or lost measurements, credibility issues and effects of withdrawing each source.
+Check the [deployment and panel rules](references/scoring-rules.md#reviewed-settings-and-independent-panels) on every model or benchmark change. Refresh the public row keys before enabling a route. Use the selected setting’s own direct evidence for the single 5/7 participation award. Verify each performance input, time, estimate and filter on one setting. Trace direct-only panels to original endpoints, settings, event definitions and denominators. Report new or lost measurements, credibility issues and effects of withdrawing each source.
 
 Run `node scripts/audit-evidence-policy.cjs` and the four-view coverage audit. During preparation the release gate writes the policy replay. Review all eight combinations, the two panel withdrawals, hidden configurations, exact representatives, ties and missingness. Check bilingual tables, score details, radar, CSV and the release comparison. Keep the published version immutable.
 
