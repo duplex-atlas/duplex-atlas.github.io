@@ -33,6 +33,8 @@ if(prepare){
   assert.ok(!invoke("git",["ls-tree","--name-only","HEAD","--",folder+rev+".json"],true).trim(),
     "preparation is for unpublished revisions only");
 }
+// Rebuild from unfiltered evidence before running any ranking checks.
+require("./audit-admission.cjs").check(d,!!prepare);
 for(const name of ["duplex-atlas-scoring/scripts/audit-scores","duplex-atlas-estimates/scripts/audit-transfers"])
   invoke(process.execPath,[".agents/skills/"+name+".cjs"]);
 run("audit-native-behaviors");

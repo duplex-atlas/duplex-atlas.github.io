@@ -10,6 +10,7 @@ const before=prior?require(file(prior.id)):null;
 const engine=buildAtlasRanking(d,buildAtlasEstimates(d));
 const rows=engine.atlasBoard(),groups=groupAtlasVariants(rows,rows);
 const awaiting=new Map(groupAtlasVariants(rows,rows,"awaiting").map(g=>[g.id,g]));
+const checking=new Map(groupAtlasVariants(rows,rows,"verification").map(g=>[g.id,g]));
 const policies=["mixed/mean","mixed/latest","measured/mean","measured/latest"];
 const boards=policies.map(policy=>{
   const rows=engine.atlasBoard(...policy.split("/"));
@@ -30,9 +31,10 @@ const changes=[];
 for(const id of new Set([...snapshot.board,...(before?.board||[])].map(row=>row.release))){
   const a=before?.board.find(r=>r.release===id),b=snapshot.board.find(r=>r.release===id);
   if(a && b && a.rank===b.rank && a.score===b.score && a.record===b.record)continue;
-  changes.push({id,name:groups.find(g=>g.id===id)?.name||awaiting.get(id)?.name||d.models[id]?.name||id,
+  changes.push({id,name:groups.find(g=>g.id===id)?.name||awaiting.get(id)?.name||checking.get(id)?.name||d.models[id]?.name||id,
     from:a?.rank??null,to:b?.rank??null,then:a?.score??null,now:b?.score??null,
     recordChanged:!!(a&&b&&a.record!==b.record),awaiting:!b&&awaiting.has(id),
+    held:checking.get(id)?.members.find(r=>r.id===a?.record && r.tier==="verification")?.id||null,
     group:!b?byRecord.get(a?.record)||null:null});
 }
 const meta=suite.uncertainty.byStudy;
@@ -47,7 +49,7 @@ const shocks=suite.influence.filter(i=>i.top.join("/")!==leaders.join("/")).map(
 }));
 const panelUse=Object.fromEntries(snapshot.manifest.tables.map(t=>[t.id,t.scope]));
 const panelNotes=Object.fromEntries(require("../research/table-policies.json").map(p=>[p.code,p.description]));
-const insight={panelUse,panelNotes,policies,stability,awaiting:awaiting.size,
+const insight={panelUse,panelNotes,policies,stability,awaiting:awaiting.size,verification:d.rankAdmission.selfReportHolds.length,
   protocols:snapshot.protocolReview,contracts:snapshot.scoring.contracts,revision:d.revision,previous:prior?.id||null,summary:suite.summary,
   newTables:snapshot.data.sourceTables-(before?.data.sourceTables||0),newRuns:snapshot.data.protocols-(before?.data.protocols||0),
   changes,masking:suite.masking.summary,alternatives:suite.alternatives.comparisons,performance:scores.map(s=>({id:s.release,score:s.mixedScore,rank:s.mixedRank,direct:s.measuredScore,directRank:s.measuredRank,

@@ -185,13 +185,15 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
       }
     }
     const confirmed=pairs.filter(p=>p.award);
-    const selfOnly=own.length && row.inputs.length && row.inputs.every(input=>{
-      if(input.kind!=="observed")return false;
+    // An estimate can affect points but never verifies a provider test.
+    const direct=row.inputs.filter(input=>input.kind==="observed");
+    const providerOnly=own.length>0 && direct.length>0 && direct.every(input=>{
       const sources=audit.inputsFor(input,row.model.id);
       return sources.length && sources.every(kind);
     });
+    const selfOnly=providerOnly && direct.length===row.inputs.length;
     const status=!self.length?"none":!own.length?"credit":selfOnly?"sole":"mixed";
-    const result={self,own,others,byline,status,pairs,confirmed,externalCore,info};
+    const result={self,own,others,byline,status,providerOnly,pairs,confirmed,externalCore,info};
     cache.set(row,result);
     return result;
   }
@@ -228,6 +230,13 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
       }
     }
   }
+  // A comparison of a credit-only self-report cannot corroborate performance.
+  // A cited copy or an estimate cannot be the independent side of a pair.
+  function requiresVerification(row){
+    if(!published(row))return false;
+    const x=describe(row);
+    return x.providerOnly && !x.pairs.some(p=>p.a.uses.has("score"));
+  }
   function matches(row,publisher="all",check="all"){
     if(publisher==="all"&&check==="all")return true;
     const x=describe(row);
@@ -251,6 +260,6 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
     const keep=row=>matches(row,publisher,check);
     return groups.filter(g=>keep(g.representative)).map(g=>({...g,members:g.members.filter(keep)}));
   }
-  return {byTeam,byId,types,proofTypes,directory,describe,matches,screen,warnings,
+  return {byTeam,byId,types,proofTypes,directory,describe,matches,screen,requiresVerification,warnings,
     keys:["all","self",...types,...directory.keys()]};
 };

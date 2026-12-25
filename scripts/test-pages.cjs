@@ -113,12 +113,12 @@ async function main() {
       return result;
     }
     async function checkReportPlaces(prefix,lang){
-      await nav(prefix+"?versus=mini,mossLive&vsView=radar#leaderboard",lang,"#leaderboard");
+      await nav(prefix+"?versus=mini,gptlive-openmoss&vsView=radar#leaderboard",lang,"#leaderboard");
       const radar="#release-comparison[open] .profile-table ";
       const info="#board-evidence[open] .credit-panel";
       await poll(()=>has(radar+".credit-reading"),"open credit evidence from radar");
       let total=0,target;
-      for(const [model,key] of [["mini","dialogue"],["mini","tools"],["mossLive","dialogue"],["mossLive","control"],["mossLive","tools"]]){
+      for(const [model,key] of [["mini","dialogue"],["mini","tools"],["gptlive","dialogue"],["gptlive","control"],["gptlive","tools"]]){
         const scored=model==="mini" || key==="dialogue";
         const label=(scored?"button[data-inspect=atlas-ability]:not(.credit-reading)":".credit-reading")+"[data-model='"+model+"'][data-key='"+key+"']";
         assert.equal(await count("#board-results [data-group-rank] "+label),1);
@@ -132,7 +132,7 @@ async function main() {
           assert.equal(await count(pane+" .board-condition[data-status=observed]"),model==="mini"&&key==="dialogue"?2:1);
           assert.equal(await count(pane+" [data-origin=estimated]"),0);
           const name=await read(pane+" .board-condition-grid");
-          const expected=key==="tools"?["10.1","τ-Voice"]:model==="mini"?["SD-QA","51","36"]:["88.4"];
+          const expected=key==="tools"?["10.1","τ-Voice"]:model==="mini"?["SD-QA","51","36"]:["80.8"];
           for(const text of expected)assert.ok(name.includes(text),name);
           await click(pane+" .board-condition-rules > summary");
           assert.equal(await count(pane+" .board-condition-rules[open]"),1);
@@ -164,8 +164,8 @@ async function main() {
         await click("#board-evidence .board-close");
       }
       assert.equal(total,18);
-      await nav(prefix+"?versus=familiar1,gptlive11-familiar-luna&vsView=radar#leaderboard",lang,"#leaderboard");
-      for(const [model,raw,rank] of [["familiar1","87.4",1],["gptlive11","78.9",2]]){
+      await nav(prefix+"?versus=mini,gptlive11-familiar-luna&vsView=radar#leaderboard",lang,"#leaderboard");
+      for(const [model,raw,rank] of [["gptlive11","78.9",2]]){
         const selector=radar+"button[data-model='"+model+"'][data-key='dialogue']";
         await poll(()=>has(selector),"paired BBA radar button "+model);
         await click(selector);
@@ -173,13 +173,14 @@ async function main() {
         assert.ok((await read("#board-evidence [data-scenario=spokenQA] .board-condition-grid")).includes(raw));
         await click(summary+">summary");
         assert.equal(await count(summary+" li"),2);
+        assert.match(await read(summary),/Familiar/i);
         assert.equal(await read(summary+" [aria-current=true] .peer-rank"),"#"+rank);
         assert.equal(await count(summary+" option"),4);
         await click("#board-evidence .board-close");
       }
       await nav(target,lang,"#explore");
       assert.equal(await ev("document.querySelector('#metric').value"),"mossToolSuccess");
-      assert.ok((await read(".finder-target")).includes("MOSS-Live"));
+      assert.ok((await read(".finder-target")).includes("GPT-Live-1"));
       console.log(lang+": verified source standings and links for "+total+" measurements.");
     }
 
@@ -234,11 +235,11 @@ async function main() {
       }
       assert.equal(runs.size,10);
       await widthOK();
-      await nav(prefix+"?versus=gem31,qaudio&vsView=radar&radarAxes=7&radarScale=relative#leaderboard",lang,"#leaderboard");
+      await nav(prefix+"?versus=gem31,qAudio31Plus&vsView=radar&radarAxes=7&radarScale=relative#leaderboard",lang,"#leaderboard");
       const both="#release-comparison .versus-radar";
       assert.ok(await has(both+" .profile-plot"));
       assert.equal(await count(both+" [data-spoke]"),7);
-      for(const [j,id] of ["gem31","qaudio"].entries()){
+      for(const [j,id] of ["gem31","qAudio31Plus"].entries()){
         const row=local.find(r=>r.id===id);
         for(const key of keys){
           const a=row.abilities[key];
@@ -271,7 +272,7 @@ async function main() {
       assert.equal(records.length,releases);
       for(const [id,role] of records)assert.equal(role,origins.describe(local.find(r=>r.id===id)).role);
       const dialog="#board-evidence[open] ";
-      for(const id of ["qaudio","gem31","lychee","nem11","phonic11"]){
+      for(const id of ["qAudio31Plus","gem31","lychee","nem11","phonic11"]){
         const tag=".board-atlas-table tr[data-model='"+id+"'] .origin-button";
         await click(tag);
         const info=origins.describe(local.find(r=>r.id===id));
@@ -388,6 +389,11 @@ async function main() {
       await click(".entry-versus");await route(lang,"#leaderboard");
       assert.ok(await has("#release-comparison .versus-radar[open] .profile-plot"));
       await click("#release-comparison .board-close");
+      await nav(prefix+"?candidate=aliceLive#get-listed",lang,"#get-listed");
+      assert.equal(await count("#entry-summary .entry-card"),0);
+      assert.ok(await has("#entry-summary [href*='review=aliceLive']"));
+      await set("#candidate","gptlive");
+      assert.ok(await has("#entry-summary .entry-card[data-release=gptlive]"));
       await nav(prefix+"?candidate=qaudio#source-check",lang,"#source-check");
       await widthOK();
       assert.ok(await has("#source-check[open] .withdrawal-row"));
@@ -413,15 +419,39 @@ async function main() {
       await match("alicization","all");
       assert.ok(await has("#publisher-strip"));
       assert.equal(await count("#board-publisher option"),publishers.keys.length);
-      await click("[data-group-rank] .origin-button[data-publisher=alicization]");
-      const panel="#board-evidence[open] .publisher-byline";
-      assert.equal(await ev("document.querySelector('"+panel+"').dataset.selfReport"),publishers.describe(local.find(r=>r.id==="aliceLive-fdb")).status);
-      assert.match(await read(panel),/Project Alicization/);
-      await click(panel+" a[href*='issuer=alicization']");
+      assert.equal((await actualRows()).length,0);
+      const held=local.filter(r=>r.tier==="verification");
+      const alice=held.filter(r=>r.model.id==="aliceLive");
+      assert.ok(alice.length>0);
+      assert.equal(await ev("new URL(document.querySelector('#board-verification').href).searchParams.get('review')"),"aliceLive");
+      assert.ok(await has(".board-empty a[href*='review=aliceLive']"));
+      await click("#board-verification");
+      await route(lang,"#verification");
+      assert.equal(await count("#verification [data-review]:not([hidden])"),alice.length);
+      const cards=await ev("Array.from(document.querySelectorAll('#verification [data-review]'),c=>[c.dataset.review,c.querySelectorAll('.verification-cells li').length])");
+      assert.deepEqual(cards.sort(),held.map(r=>[r.id,publishers.describe(r).own.length]).sort());
+      assert.equal(await count("#verification [data-group-rank],#verification [data-compare-record]"),0);
+      assert.equal(await count("#verification [data-review=aliceLive-fdb] li a[rel~=noopener]"),7);
+      await widthOK();
+      await input("#verification-search","Qwen Audio 3.0");
+      assert.ok(await has("#verification [data-review=qao30]"));
+      await nav(prefix+"?review=aliceLive-fdb#verification",lang,"#verification");
+      assert.equal(await count("#verification [data-review]:not([hidden])"),1);
+      await click("[data-review=aliceLive-fdb] a[href*='issuer=alicization']");
       await route(lang,"#publishers");
       assert.ok(await has("[data-issuer=alicization][open] .publisher-body"));
+      assert.ok(await has("[data-issuer=alicization] a[href*='review=alicization']"));
       assert.equal(await count("#publishers [data-issuer]:not([hidden])"),1);
       assert.equal(await count("#publishers [data-issuer]"),publishers.directory.size);
+      await nav(prefix+"?publisher=openbmb#leaderboard",lang,"#leaderboard");
+      await match("openbmb","all");
+      await click("[data-group-rank][data-model=mini] .origin-button[data-publisher~=openbmb]");
+      const panel="#board-evidence[open] .publisher-byline";
+      assert.equal(await ev("document.querySelector('"+panel+"').dataset.selfReport"),publishers.describe(local.find(r=>r.id==="mini")).status);
+      assert.match(await read(panel),/OpenBMB/);
+      await click(panel+" a[href*='issuer=openbmb']");
+      await route(lang,"#publishers");
+      assert.ok(await has("[data-issuer=openbmb][open] .publisher-body"));
       const stats=[...publishers.directory.values()];
       assert.equal(await count("#publishers .publisher-pairs li"),stats.reduce((n,v)=>n+v.pairs.size+v.creditPairs.size,0));
       assert.equal(await count("#publishers .publisher-pairs [data-both=true]"),stats.flatMap(v=>[...v.pairs.values()]).filter(x=>x.both).length);
@@ -549,7 +579,7 @@ async function main() {
       await set("#board-basis","measured");
       assert.equal(await count("[data-group-rank] .stability-chip.single-source"),0);
       assert.equal(await count("[data-group-rank] .rank-movement"),0);
-      for(const [ids,key] of [["gem31,aliceLive-fdb","reports"],["gem31,rt21","matched"]]){
+      for(const [ids,key] of [["gem31,mini","reports"],["gem31,rt21","matched"]]){
         const selected=ids.split(",").map(id=>releasesByRecord.get(id));
         const pair=atlasHeadToHead(selected,atlasPairEvidence(selected,runIndex,db.metrics,lang!=="en",atlasTransferProtocol(db)));
         const url=prefix+"?versus="+ids+"&vsView=evidence&vsStatus="+key+"#leaderboard";
@@ -560,9 +590,9 @@ async function main() {
           assert.equal(await count("[data-pair-type='"+category+"']:not([hidden])"),category===key?total:0);
         }
         assert.ok(pair.counts[key]>0);
-        if(db.revision==="2026.12.25.1"&&key==="reports"){
+        if(db.revision==="2026.12.25.2"&&key==="reports"){
           assert.equal(pair.counts.matched,0);
-          assert.equal(pair.counts.reports,4);
+          assert.equal(pair.counts.reports,2);
         }
         await click("[data-pair-filter='all']");
         assert.equal(await count("[data-pair-type]:not([hidden])"),pair.rows.length);
@@ -596,7 +626,9 @@ async function main() {
     async function checkExamples(prefix,lang){
       await nav(prefix+"?example=gptlive12-release#score-example",lang,"#score-example");
       const evidence="#score-example .score-ledger ";
-      assert.equal(await ev("document.getElementById('example-record').value"),"gptlive12-release");
+      assert.ok(await has("#score-example [data-record=gptlive12-release]"));
+      assert.ok(await has("#score-example .example-context a[href*='review=gptlive12-release']"));
+      assert.equal(await count("#score-example [href*='candidate=']"),0);
       assert.match(await read(evidence+'[data-mean-status="combined"]'),/94%[\s\S]*7\.144/);
       assert.match(await read(evidence+'[data-mean-status="floor"]'),/95\.5%[\s\S]*16\.821[\s\S]*191/);
       await widthOK();
@@ -628,8 +660,10 @@ async function main() {
   assert.ok(!await has("#board-evidence [data-input-metric=daily]"));
   await click("#board-evidence .board-close");
   await nav(prefix+"?versus=mini55-duplex,gemDuplex1-google#leaderboard",lang,"#leaderboard");
-  assert.equal(await ev("document.querySelectorAll('dialog[open] [data-reported-mean=f15Four]').length"),1);
-  assert.match(await read("dialog[open] [data-reported-mean=f15Four]"),/88\.3%[\s\S]*88\.4%/);
+  assert.equal(await count("#release-comparison[open],.versus-choice"),0);
+  assert.equal(await count("#pick-warning a[href*='#verification']"),2);
+  await nav(prefix+"?example=gemDuplex1-google#score-example",lang,"#score-example");
+  assert.match(await read(evidence+'[data-mean-status="floor"]'),/88\.4%/);
   await nav(prefix+"?example=aliceLive-fdb#score-example",lang,"#score-example");
       assert.match(await read(evidence+'[data-mean-status="combined"]'),/83\.5%[\s\S]*7\.312/);
       await click("#score-example .example-audit");
@@ -665,27 +699,28 @@ async function main() {
       await widthOK();
       await click("#board-evidence .board-close");
       await nav(prefix+"?versus=gptlive12-release,gptlive11-release#leaderboard",lang,"#leaderboard");
-      assert.match(await read("dialog[open] [data-reported-mean=liveDistractors]"),/7\.144/);
-      assert.match(await read("dialog[open] [data-reported-mean=livePair]"),/16\.821/);
+      assert.equal(await count("#release-comparison[open],.versus-choice"),0);
+      assert.equal(await count("#pick-warning a[href*='#verification']"),2);
+      assert.ok(!await has("[data-compare-record=gptlive12-release]"));
       console.log(lang+": joint floors, direct panels, linked sources and setting-only credit verified.");
-      await nav(prefix+"?example=qaudio#score-example",lang,"#score-example");
+      await nav(prefix+"?example=qAudio31Plus#score-example",lang,"#score-example");
       await widthOK();
-      assert.equal(await ev("document.getElementById('example-record').value"),"qaudio");
+      assert.equal(await ev("document.getElementById('example-record').value"),"qAudio31Plus");
       const groups=groupAtlasVariants(local,local);
       // Each picker change writes a shareable history entry. Exercise every
       // configuration in bounded batches so Chromium can still follow links.
       const examples=[], batches=[];
-      let batch=[], count=0;
+      let batch=[], batchSize=0;
       for(const group of groups){
-        if(batch.length && count+group.totalMembers>80){
-          batches.push(batch);batch=[];count=0;
+        if(batch.length && batchSize+group.totalMembers>80){
+          batches.push(batch);batch=[];batchSize=0;
         }
         batch.push(group.id);
-        count+=group.totalMembers;
+        batchSize+=group.totalMembers;
       }
       if(batch.length)batches.push(batch);
       for(const [index,ids] of batches.entries()){
-        if(index)await nav(prefix+"?example=qaudio&basis=mixed#score-example",lang,"#score-example");
+        if(index)await nav(prefix+"?example=qAudio31Plus&basis=mixed#score-example",lang,"#score-example");
         examples.push(...await ev("("+readEveryExample+")("+JSON.stringify(ids)+")"));
       }
       assert.equal(examples.length,groups.reduce((n,g)=>n+g.totalMembers,0));
@@ -746,12 +781,15 @@ async function main() {
       for(const [type,filter] of [
         ["rank",r=>r.to&&r.from&&!r.group&&r.now===r.then],
         ["new",r=>!r.from&&r.to&&!r.group],
-        ["score",r=>r.to&&r.from&&!r.group&&r.now!==r.then]
+        ["score",r=>r.to&&r.from&&!r.group&&r.now!==r.then],
+        ["held",r=>r.held&&!r.to]
       ]){
-        const expected=changes.filter(filter).map(c=>c.id).sort();
+        const expected=changes.filter(filter).map(c=>type==="held"?c.held:c.id).sort();
         if(!expected.length)continue;
         await click("[data-change='"+type+"']");
-        const shown=await ev("Array.from(document.querySelectorAll('#release-diff tbody th a'),a=>new URL(a.href).searchParams.get('series')).sort()");
+        const param=type==="held"?"review":"series";
+        const shown=await ev("Array.from(document.querySelectorAll('#release-diff tbody th a'),a=>new URL(a.href).searchParams.get('"+param+"')).filter(Boolean).sort()");
+        if(type==="score")assert.equal(await count("#release-diff tbody th a[href*='review=']"),changes.filter(c=>filter(c)&&c.held).length);
         assert.deepEqual(shown,expected);
         assert.equal(await ev("new URL(location.href).searchParams.get('change')"),type);
       }
@@ -999,7 +1037,7 @@ async function main() {
       assert.ok(await has("#weight-detail"));
       await click(".weight-filter .board-clear");
       for(const basis of ["mixed","measured"])for(const repeats of ["latest","mean"]){
-        const params=new URLSearchParams({basis,repeats,weight:"credit",factor:"0",q:"not-a-trial-filter",pick:"qaudio,gem31"});
+        const params=new URLSearchParams({basis,repeats,weight:"credit",factor:"0",q:"not-a-trial-filter",pick:"qAudio31Plus,gem31"});
         await nav(prefix+"?"+params+anchor,lang,anchor);
         const board=engine.atlasBoard(basis,repeats);
         const original=new Map(groupAtlasVariants(board,board).map(g=>[g.id,g]));
@@ -1066,11 +1104,12 @@ async function main() {
       await ev("document.querySelector('.versus-reset').focus()");
       await press("Enter",13);
       assert.equal(await ev("document.activeElement.id"),"board-search");
-      await pair("amphionLive9b","amphionLive4b");
+      await pair("elevenRtMax-aa-max","elevenRtMini-aa-mini");
       assert.equal(await count(headers+" caption"),0);
-      const sizes=await read(headers+" thead");
-      assert.equal(sizes.split("9B").length,2);
-      assert.equal(sizes.split("4B").length,2);
+      const sizes=await ev("Array.from(document.querySelectorAll('"+headers+" thead th[scope=col]'),v=>v.textContent)");
+      assert.equal(sizes.length,2);
+      assert.ok(sizes[0].includes("Max")&&!sizes[0].includes("Mini"));
+      assert.ok(sizes[1].includes("Mini")&&!sizes[1].includes("Max"));
       const shared=await pair("gem31","rt21"),matched=shared.filter(item=>item.verdict.status==="matched");
       assert.ok(matched.length && matched.length<shared.length);
       await click("[data-jump=matched]");
@@ -1115,7 +1154,7 @@ async function main() {
         await click(".joint-row .board-clear");
         assert.equal((await keys()).length,all.length);
       }
-      await pair("gem31","qaudio");
+      await pair("gem31","mini");
       assert.equal(await count("[data-jump=matched]"),0);
       await click("[data-jump=behaviors]");
       assert.ok(await count(".versus-details:not([hidden]) .versus-diff")>0);
@@ -1135,8 +1174,8 @@ async function main() {
       await nav(prefix+"?versus=gem31,gem31#leaderboard",lang,"#leaderboard");
       assert.ok(await has("#pick-warning"));
       assert.equal(await ev("location.search"),"?pick=gem31");
-      await click(".versus-reset");await click("[data-compare-record=qaudio]");
-      assert.equal(await ev("location.search"),"?pick=qaudio");
+      await click(".versus-reset");await click("[data-compare-record=qAudio31Plus]");
+      assert.equal(await ev("location.search"),"?pick=qAudio31Plus");
       console.log(lang+": matched and unmatched protocols, timing filters, links and mean provenance checked.");
     }
     async function checkShortlists(prefix,lang){
@@ -1315,16 +1354,23 @@ async function main() {
       await nav(prefix+"?record=amphion-live-1-0#records",lang,"#records");
       const family=groupAtlasVariants(local,local).find(g=>g.id==="amphion-live-1-0");
       assert.equal(await ev("document.querySelector('#record-list tr').dataset.record"),family.leader.id);
-      const [other]=family.members.filter(r=>r.id!==family.leader.id);
+      assert.ok(await has("#record-list [data-record=amphionLive4b] a[href*='review=amphionLive4b']"));
+      await nav(prefix+"?record=qaudio#records",lang,"#records");
+      const substituted=groupAtlasVariants(local,local).find(g=>g.id==="qaudio");
+      assert.equal(await ev("document.querySelector('#record-list tr').dataset.record"),substituted.leader.id);
+      const [other]=substituted.members.filter(r=>r.id!==substituted.leader.id);
       await click('#record-list [data-record="'+other.id+'"] [data-compare-ref]');
       await poll(()=>has("#release-comparison[open]"),"compare with ranked setting");
-      assert.equal(await ev("new URLSearchParams(location.search).get('versus')"),family.leader.id+","+other.id);
+      assert.equal(await ev("new URLSearchParams(location.search).get('versus')"),substituted.leader.id+","+other.id);
       await click("#release-comparison .board-close");
       await nav(prefix+"?profiles=AmphionLive&profile=amphionLive4b#library",lang,"#library");
-      assert.ok(await has('.card[open] [data-score-ref="amphionLive4b"]'));
-      await click('.card[open] [data-score-ref="amphionLive4b"]');
+      assert.ok(!await has('.card[open] [data-score-ref="amphionLive4b"]'));
+      await click('.card[open] a[href*="review=amphionLive4b"]');
+      await route(lang,"#verification");
+      assert.ok(await has("[data-review=amphionLive4b][open] .verification-cells"));
+      await click("[data-review=amphionLive4b] a[href*='example=amphionLive4b']");
       await route(lang,"#score-example");
-      assert.equal(await ev("document.getElementById('example-record').value"),"amphionLive4b");
+      assert.ok(await has("#score-example [data-record=amphionLive4b]"));
       await nav(prefix+"#explore",lang,"#explore");
       await input("#find-experiment","HalluFDB Gemini Lychee");
       assert.equal(await count(".experiment-hit"),0,"cannot merge terms from different tested systems");
@@ -1465,8 +1511,10 @@ async function main() {
       for(const key of ["open","hosted","app"]){
         await click("#board-access-"+key);
         const list=await actualRows();
-        if(key==="app")assert.ok(list.some(r=>r.id==="gptlive12quip-release"));
-        assert.ok(list.length>0 && list.length<releases && list.every(r=>local.find(v=>v.id===r.id).model.access===key));
+        const filtered=groupAtlasVariants(local,local.filter(r=>r.model.access===key)).filter(g=>g.representative.inputs.length);
+        assert.deepEqual(list.map(r=>r.id).sort(),filtered.map(g=>g.representative.id).sort());
+        assert.ok(list.every(r=>local.find(v=>v.id===r.id).model.access===key));
+        if(key==="app" && !list.length)assert.ok(await has(".board-empty a[href*='review=gptlive12quip-release']"));
       }
       await click("#board-access-all");
       await input("#board-search","Qwen Audio 3.0");assert.equal((await actualRows()).length,1);
@@ -1538,7 +1586,7 @@ async function main() {
       await click("#release-comparison .board-close");await click(".versus-reset");
       // Cover both a genuine co-test and matching protocol labels in
       // different reports, regardless of which releases now lead.
-      for(const [a,b,selector] of [["gem31","rt21",".versus-common"],["gem31","qaudio",".versus-separate"]]){
+      for(const [a,b,selector] of [["gem31","rt21",".versus-common"],["gem31","qAudio31Plus",".versus-separate"]]){
         await click("[data-compare-record='"+a+"']");
         const partner="[data-compare-record='"+b+"']";
         if(!await count(partner)){

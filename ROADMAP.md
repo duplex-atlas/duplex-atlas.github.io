@@ -6,7 +6,7 @@
 
 ### V1 · Public evidence · Live
 
-[Duplex Atlas](https://duplex-atlas.github.io/) compares public results for named releases and settings. [Source labels and review decisions](https://duplex-atlas.github.io/#evidence-policy) document who reports each measurement. Provider tests and third-party tests use the same eligibility and scoring rules. An independent reproduction badge applies to a specific measured outcome and has zero score weight. The [release protocol](research/protocol.md) governs updates.
+[Duplex Atlas](https://duplex-atlas.github.io/) compares public results for named releases and settings. [Source labels and review decisions](https://duplex-atlas.github.io/#evidence-policy) document who reports each measurement. The same formula applies across reporting teams. A setting with provider-only performance needs a third-party comparison on one scored metric for the same model and dataset. [Held settings](https://duplex-atlas.github.io/#verification) retain their public evidence and provisional calculations. An independent reproduction badge applies to a specific measured outcome and has zero score weight. The [release protocol](research/protocol.md) governs updates.
 
 ### V2 · Private held-out evaluation · Planned
 

@@ -43,6 +43,12 @@ Check [the current behavior map](../../duplex-atlas-scoring/references/scoring-r
 - Preserve original and 2.0 τ-Voice as distinct conditions. A statement of pass¹ alone does not identify a version. A first-attempt service completion rate cannot predict strict tool-call success without equivalent trial rules. For Sierra use the four count rows of the same named submission, require complete domain pass counts and pool over 278 trials. No integer solution, no reconstruction. Count a recovered result only once and never re-use it as a direct cell of another source.
 - When a new report could change empties, rerun both audits below, inspect even weak scores and repeat the scope checks. An observed alternative, a cross-benchmark prediction and a source-only result have distinct provenance. New QA and original-service routes start with direct measurements only. A future transfer must pass all gates and receive a separately documented approval before changing the allowed route.
 
+## Verify eligibility separately from transfer
+
+The [admission replay](../../../../reviews/2026.12.25.2.md) distinguishes an external comparison from a transferable score. An original measurement on the same model, named dataset and metric can corroborate a scored self-report even across settings. Keep the two measurements attached to their actual settings. Neither a match nor an institutional label changes calibration, pooled means, publication credit or the independent replication record.
+
+For a new model or benchmark, update original evaluator roles and dataset names, then rerun the [admission audit](../../../../scripts/audit-admission.cjs) on the new revision. If all direct performance is provider-reported and no scored provider metric has a third-party match, preserve the setting and its calculations with a null rank. A prediction, calibration anchor, reprint or credit-only self-report never supplies the missing comparison. Check held and eligible settings in the same gap audit. Keep the frozen forecast cohort intact through rank exits and re-entries. Verify that removing a source cannot leave an unsupported configuration ranked.
+
 ## Screen credit-only measurements
 
 Before counting a common model, match its specific deployment and study. In [Familiar’s paired QA](https://familiar.io/blog/introducing-familiar-1), only the 750 s speech comparison feeds the registered reasoning condition. The alternative deadline, written reference, MMSU, GPQA, IFEval and product average cannot fill SD-QA. Two systems in one study cannot independently validate a transfer.

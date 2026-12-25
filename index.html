@@ -11,29 +11,29 @@
   <link rel="alternate" hreflang="x-default" href="https://duplex-atlas.github.io/">
   <title>Duplex Atlas · Full-duplex model leaderboard</title>
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./leaderboard.css?ui=202612251">
-  <link rel="stylesheet" href="./release.css?ui=20261225101">
-  <script src="./atlas-data.js?ui=202612251" defer></script>
-  <script src="./atlas-conditions.js?ui=202612251" defer></script>
-  <script src="./atlas-ranking.js?ui=202612251" defer></script>
+  <link rel="stylesheet" href="./leaderboard.css?ui=202612252">
+  <link rel="stylesheet" href="./release.css?ui=202612252">
+  <script src="./atlas-data.js?ui=202612252" defer></script>
+  <script src="./atlas-conditions.js?ui=202612252" defer></script>
+  <script src="./atlas-ranking.js?ui=202612252" defer></script>
   <script src="./atlas-estimates.js" defer></script>
-  <script src="./atlas-transfer.js?ui=202612251" defer></script>
+  <script src="./atlas-transfer.js?ui=202612252" defer></script>
   <script src="./atlas-extensions.js" defer></script>
   <script src="./atlas-calibration.js" defer></script>
-  <script src="./atlas-insights.js?ui=202612251" defer></script>
-  <script src="./atlas-provenance.js?ui=202612251" defer></script>
-  <script src="./atlas-evidence-view.js?ui=202612251" defer></script>
-  <script src="./atlas.js?ui=20261225101" defer></script>
-  <script src="./atlas-families.js?ui=202612251" defer></script>
-  <script src="./atlas-radar.js?ui=202612251" defer></script>
-  <script src="./atlas-compare.js?ui=202612251" defer></script>
-  <script src="./atlas-source-audit.js?ui=202612251" defer></script>
-  <script src="./atlas-entry.js?ui=202612251" defer></script>
-  <script src="./atlas-community.js?ui=202612251" defer></script>
-  <script src="./atlas-review.js?ui=202612251" defer></script>
-  <script src="./atlas-publishers.js?ui=20261225101" defer></script>
-  <script src="./atlas-publisher-view.js?ui=20261225101" defer></script>
-  <script src="./leaderboard.js?ui=20261225101" defer></script>
+  <script src="./atlas-insights.js?ui=202612252" defer></script>
+  <script src="./atlas-provenance.js?ui=202612252" defer></script>
+  <script src="./atlas-evidence-view.js?ui=202612252" defer></script>
+  <script src="./atlas.js?ui=202612252" defer></script>
+  <script src="./atlas-families.js?ui=202612252" defer></script>
+  <script src="./atlas-radar.js?ui=202612252" defer></script>
+  <script src="./atlas-compare.js?ui=202612252" defer></script>
+  <script src="./atlas-source-audit.js?ui=202612252" defer></script>
+  <script src="./atlas-entry.js?ui=202612252" defer></script>
+  <script src="./atlas-community.js?ui=202612252" defer></script>
+  <script src="./atlas-review.js?ui=202612252" defer></script>
+  <script src="./atlas-publishers.js?ui=202612252" defer></script>
+  <script src="./atlas-publisher-view.js?ui=202612252" defer></script>
+  <script src="./leaderboard.js?ui=202612252" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">Skip to main content</a>
@@ -140,7 +140,7 @@
     <h2>What goes into the Atlas composite?</h2>
     <p><strong>Real-time interaction drives 60% of performance.</strong> Interruption handling, resistance to false interruptions and turn-taking start at 20% each. Dialogue takes 15%, tasks 10%, initiative and control 10%, and multimodal and affect 5%. Latency is shown separately in seconds.</p>
     <p><strong>5 points for directly tested abilities.</strong> One qualifying test on the selected setting earns 5/7 points for an ability, including a measured zero. “Other setting” opens a related experiment. Credit, performance and timing stay with the setting tested.</p>
-    <p><strong>Ranking requires at least one eligible performance input.</strong> A measured zero qualifies. Releases with only test credit appear in <a href="?coverage=credit#leaderboard">Awaiting scores</a>. The measured percentage beside each score is the nominal weight covered by directly scored inputs, including eligible aggregate constraints. Estimates and credit-only tests add no measured weight. Select the source count for four alternative views and source withdrawal checks.</p>
+    <p><strong>Ranking requires at least one eligible performance input.</strong> A measured zero qualifies. When the provider supplies all performance results, one of those metrics needs a third-party comparison on the same model and dataset. <a href="#verification">See settings on hold</a>. Releases with only test credit appear in <a href="?coverage=credit#leaderboard">Awaiting scores</a>. The measured percentage beside each score is the nominal weight covered by directly scored inputs, including eligible aggregate constraints. Estimates and credit-only tests add no measured weight. Select the source count for four alternative views and source withdrawal checks.</p>
     <p><strong>95 points for performance.</strong> Within the core 60%, each ability gets 16% and the weakest of the three determines the remaining 12%. A perfect ability cannot cover for a missing core result. The score card shows the deduction against three equal 20% shares.</p>
     <details class="index-input-list" id="coverage-method"><summary>How coverage and weak results change the score</summary>
     <p>Start with equal shares for behaviors within one ability. Divide a behavior between its conditions, then apply any documented sample fraction. Each input is on a higher-is-better 0–100 scale. The available-input mean is shown separately. Missing results have no recorded value.</p>
@@ -164,7 +164,7 @@
       <p><strong>When the average crosses abilities, minimize the total.</strong> A 95.5% mean fixes the sum of the two percentages at 191. Atlas checks every feasible split at which the order changes, together with both endpoints. The minimum total includes <strong>16.821 points</strong> allocated to this pair. Each ability column shows its own lower bound. The two column minima may occur at different splits, so use the ledger to reproduce the total.</p>
     <p><strong>MiniCPM-o 5.5.</strong> <a href="?sourceTable=mini55-duplex#published">OpenBMB’s four-task FDB v1.5 mean of 88.3%</a> fixes a sum of 353.2. Its joint contribution is 20.591 points. FDB v3 Pass@1 measures tools separately. The audiovisual QA result comes from a separate setting. <a href="?example=mini55-duplex#score-example">See this configuration</a></p>
       <p><strong>Which setting represents GPT-Live-1.2?</strong> The <a href="?example=gptlive12-release#score-example">unspecified-effort release test</a> earns 26.108 points. The <a href="?example=gptlive12-high#score-example">high-effort setting</a> leads with 39.855. High effort has 36.283 performance points and credit for five abilities. The <a href="?sourceTable=live12-video#published">streaming video tests</a> earn credit only on the release setting. The published scoring window and population cannot be matched to complete-clip QA.</p>
-      <p><strong>What if we know the success count?</strong> <a href="?sourceTable=alice-overlap#published">ALICE-Live resumed cleanly 167 times</a> across 100 side conversations and 100 background clips. There were 18 false responses and 15 other failures. The groups are equal in size, so 167/200 earns <strong>7.312 points</strong> once. Subtracting only false responses would overstate success. The individual rates remain unknown. <a href="?example=aliceLive-fdb#score-example">Check this setting</a> · <a href="?sourceTable=fdb-backchannel-count#published">Check the backchannel sample</a></p>
+      <p><strong>What if we know the success count?</strong> <a href="?sourceTable=alice-overlap#published">ALICE-Live resumed cleanly 167 times</a> across 100 side conversations and 100 background clips. There were 18 false responses and 15 other failures. The groups are equal in size, so 167/200 earns <strong>7.312 points</strong> once. Subtracting only false responses would overstate success. The individual rates remain unknown. <a href="?example=aliceLive-fdb#score-example">Check this unranked setting</a> · <a href="?sourceTable=fdb-backchannel-count#published">Check the backchannel sample</a></p>
     </details>
     <details id="independent-panels" class="index-input-list"><summary>When do AA and Cekura count?</summary>
       <p>These six direct measurements can fill an empty condition before any prediction. Existing eligible measurements have priority. We never pick the highest rate, stack results or use these panels to predict other tests.</p>
@@ -175,13 +175,13 @@
     <details id="native-evidence" class="index-input-list"><summary>How do spoken questions and service tasks count?</summary>
       <p><strong>MiniCPM-o 4.5.</strong> <a href="?run=amphion-spoken-qa&amp;metric=amphVbSd&amp;a=mini#explore">SD-QA scored 51/100</a> and <a href="?run=duplexomni-bba&amp;metric=duplexBba&amp;a=mini#explore">Big Bench Audio scored 36%</a>. Each covers 1/6 of dialogue. Their layers give 51 × 2/7 + 36 × (1/2 − 2/7) = 22.29. With credit, dialogue scores <strong>26.17</strong>. The 10.1% original τ-Voice rate on 278 tasks covers 1/8 of task execution, giving <strong>7.13</strong> with credit.</p>
       <p><strong>MOSS-Live.</strong> Spoken tool delivery scored 83/100 and Big Bench Audio scored 88.4%. Dialogue reaches <strong>59.03</strong> with credit. Its 57.93% τ-Voice result has no identified protocol version. Task execution gets test credit only. <a href="?versus=mini,mossLive&amp;vsView=radar#leaderboard">Compare the profiles</a></p>
-      <p id="repeat-example"><strong>How reruns affect MiniCPM-o 4.5.</strong> Six independent reports average 64.86% for interruption response. The latest two share a date. <a href="?sourceTable=anchor-fdb15#published">AnchorSpeech</a> reports 39% and <a href="?sourceTable=liveact-fdb15#published">LiveAct</a> reports 74%, so the tie gives 56.5%. Using report means across behaviors gives 44.0 at #9. Using the <a href="?repeats=latest#leaderboard">latest reruns</a> gives 42.2 at #14.</p>
+      <p id="repeat-example"><strong>How reruns affect MiniCPM-o 4.5.</strong> Six independent reports average 64.86% for interruption response. The latest two share a date. <a href="?sourceTable=anchor-fdb15#published">AnchorSpeech</a> reports 39% and <a href="?sourceTable=liveact-fdb15#published">LiveAct</a> reports 74%, so the tie gives 56.5%. Using report means across behaviors gives 44.0 at #6. Using the <a href="?repeats=latest#leaderboard">latest reruns</a> gives 42.2 at #10.</p>
       <p>Each condition uses the first eligible source in a fixed order. A documented subset covers only the tested fraction, such as 200/553, 500/1,000, 100/1,000 or 100/278.</p>
       <p><a href="https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking">Artificial Analysis</a> distinguishes original τ-Voice from 2.0. For original Sierra submissions, Atlas divides successful attempts by 278 across 50 airline, 114 retail and 114 telecom tasks. The versions keep their own budgets. All 29 displayed Agentic performance values matched the legacy field in this snapshot. Atlas uses only <code>tauVoiceV2.score</code> for 2.0. A legacy value can establish direct evidence when 2.0 is missing. <a href="?sourceTable=aa-speech#published">Compare both columns</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.17.1.md">Sources and sensitivity checks</a></p>
     </details>
     <p id="repeat-method"><strong>When does the latest result replace an older score?</strong> A verified official correction on a continuously updated board replaces only the affected metric for the same version, setting and protocol. A zero replaces the old value. An absent cell in a partial update leaves it in place unless withdrawn. FDB v1.0 turns, v1.5 overlaps and v3 tools measure different tasks. Each keeps its own results. For example, Fish Audio corrected a client that dropped replies. Higgs interruption response changed from <a href="?sourceTable=fish-atd-fdb15#published">86%</a> to <a href="?sourceTable=fish-b2#published">91%</a>. Both modes use 91%.</p>
     <p>For independent, reviewed reruns of the same test, the default is one vote per original report. Copies, multiple seeds and mirrored leaderboards get no extra votes. The <a href="?repeats=latest#leaderboard">latest rerun view</a> uses the most recent dated report and averages ties. An unambiguous matched FDB pass and spoken-response panel stays together. Open the input to see sources, dates and spread.</p>
-    <p><strong>Timing and direct comparisons.</strong> The unscored latency column defaults to the FDB turn-end response. Select <a href="?clock=stop#leaderboard">interruption stop time</a> or another clock to see that event alone. For the displayed setting, prefer the experiment used for performance, then source order. Raw seconds cannot establish a speed ranking without matching hardware, precision and clock. <a href="?versus=gem31,aliceLive-fdb&amp;vsView=evidence#leaderboard">Head-to-head</a> separates matched conditions, different reports, one-sided coverage and incompatible evidence. Missing results never count as losses.</p>
+    <p><strong>Timing and direct comparisons.</strong> The unscored latency column defaults to the FDB turn-end response. Select <a href="?clock=stop#leaderboard">interruption stop time</a> or another clock to see that event alone. For the displayed setting, prefer the experiment used for performance, then source order. Raw seconds cannot establish a speed ranking without matching hardware, precision and clock. <a href="?versus=gem31,mini&amp;vsView=evidence#leaderboard">Head-to-head</a> separates matched conditions, different reports, one-sided coverage and incompatible evidence. Missing results never count as losses.</p>
     <p id="config-method"><strong>How do partial evaluations affect a model’s rank?</strong> Each release receives the rank of its highest eligible configuration. Expand its reports or open Research records for evaluator backends and unresolved versions. GPT-Live-1 and GPT-Live-1.1 retain separate ranks. On CellCog’s delayed questions, both versions delegated 48 of 60. On Platin’s phone test they repeated 24 and 31 of 60 dictated details correctly. <a href="?q=GPT-Live-1#leaderboard">View GPT-Live configurations</a> · <a href="https://cellcog.ai/blog/gpt-live-1-1-vs-gpt-live-1/">CellCog results</a> · <a href="https://platindigital.net/en/blog/gpt-live-1-1/">Platin results</a></p>
     <details class="index-input-list"><summary>What else matters for a voice model?</summary><p>MultiTalkBench tests who said what in a longer, multi-speaker conversation. InteractionBench also tests whispering and responses to quiet or loud speech. These tasks use a benchmark-specific judge scale or combine listening and speaking in one published number. Inspect them in their original units. The current composite does not establish multilingual parity, speech naturalness, robustness across acoustic noise levels, or stability over long sessions. <a href="?run=mtalk&amp;metric=mtWho#explore">Speaker attribution</a> · <a href="?run=mtalk&amp;metric=mtEN#explore">Conversation results by language</a> · <a href="?run=interaction&amp;metric=whisper#explore">Whisper and volume tasks</a></p></details>
     <p><strong>BayLing-Duplex.</strong> Its authors measured whether it stopped within two seconds, then judged the answer to the new question on a 1–5 scale. Both measurements support interruption handling. HumDial separately measured false stops on listener backchannels. The source tables retain the original thresholds and units. The D2 evaluation also supplies the FDB v1.0 completed-turn takeover percentage used for turn-taking performance. <a href="?q=BayLing#leaderboard">BayLing’s score breakdown</a> · <a href="?run=bayling-instruct&amp;metric=bayQ2Quality#explore">Authors’ measurements</a> · <a href="https://arxiv.org/html/2610.35581v4#S5.T2">HumDial results</a> · <a href="https://arxiv.org/html/2610.17124v1#S4.T1">D2 results</a></p>
@@ -207,7 +207,7 @@
   </section>
   <section id="transfer-method" class="index-method">
     <h2>Estimating a score on a second dataset</h2>
-    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.25.1.md">Inspect this release’s evidence and rank changes</a></p>
+    <p>A cross-benchmark estimate needs shared model versions. When holding out each model and each model lineage, its error must beat both copying the source score and using the training models’ mean target score. A nearest-neighbor fit must also pass these checks near the candidate’s score. A direct measurement of the behavior takes precedence. <a href="?basis=measured#leaderboard">Compare the measured-only ranking</a> · <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/reviews/2026.12.25.2.md">Inspect this release’s evidence and rank changes</a></p>
     <p><strong>Seven shared models.</strong> FDB scores model speech on 137 synthetic clips and 216 natural Candor clips that contain mid-turn pauses. It detects takeovers from the transcript of each clip. Lychee-FD has a reported 10% synthetic takeover rate. Among seven calibration models, the three closest to 10% on synthetic speech saw their rates change by +10.2, +7.2 and +9.7 percentage points. The middle difference gives <strong>10 + 9.7 = 19.7%</strong> on Candor. Lower is better. The subset label comes from Diffuplex Table 2. Lychee’s own report describes the recommended settings and leaves its exact scoring thresholds unspecified. <a href="?axis=turn&amp;measure=transferCandorFromSynthetic#leaderboard">Inspect the seven reference models</a> · <a href="https://arxiv.org/html/2610.17780v1#S5.T2">Diffuplex Table 2</a></p>
     <details class="index-input-list"><summary>How accurate was the pause estimate on known results?</summary><p>Holding out each calibration model gave a mean absolute error of 6.61 points. Copying the synthetic rate gave 7.49, and predicting the other models’ mean Candor rate gave 25.45. The largest miss was 21.6 points. The two extreme source scores stay in this error calculation even though they fall outside the remaining models’ range. The calculation uses the raw predictions before any bounds check. Each anchor has a different lineage here, so both holdouts yield the same seven checks.</p><p>Tests on other reports hold out the evaluated lineage. A ranked prediction requires lower error than both baselines across at least two external study groups and two lineages. Every declared external case must be supported. Candidate source rates must fall inside both the calibration and external ranges. <a href="#reliability">See the current tests and errors</a></p></details>
     <p><strong>One shared model.</strong> GPT-Realtime-1.5 passed 100% of Joi-Bench single-tool cases and 75% of FDB v3 single-step cases. Grok Voice 3.0 and Gemini 3.8 Live each passed 58 of 60 Joi cases. Applying the shared model’s 25-point drop gives 96.67 − 25 ≈ <strong>72%</strong> for each on the FDB single-step subset. This single-anchor estimate is displayed for exploration and contributes zero performance points. Its perfect Joi score also limits the comparison near the top of the scale. <a href="?axis=tools&amp;measure=transferFdbEasyFromJoiSingle#leaderboard">Inspect both estimates</a> · <a href="https://arxiv.org/html/2611.12118v1#S5.T5">Joi Table 5</a> · <a href="https://arxiv.org/html/2604.04847v1#S5.T4">FDB Table 4</a></p>
@@ -347,6 +347,7 @@
           <p>Performance requires a matching behavior and protocol or a validated estimate. Missing behaviors keep their weight. Weak results stay visible. A release uses its best eligible whole record, keeping incompatible setups separate.</p>
           <p>Atlas publishes decisions and rank changes. Scores tied at one decimal share a rank. <a href="#atlas-method">Scoring rules</a> · <a href="#news">Decisions</a></p></section>
       </div>
+      <p class="origin-route"><a href="#verification">Settings awaiting checks</a> · Provider-only performance needs a third-party comparison on at least one scored metric from the same dataset. A credit-only match is insufficient. Other settings qualify separately.</p>
       <p class="origin-route"><a href="#evidence-policy">Source labels, independent reproduction and open reviews ↓</a></p>
       <details class="entry-integrity"><summary>How to make a result verifiable</summary>
         <p>Identify the operator and its relationship to the model. A public benchmark can host a provider’s own run. Separate the benchmark author, the team that ran the evaluation and any independent reproducer.</p>
@@ -357,7 +358,7 @@
     </section>
     <section id="evidence-policy" aria-labelledby="origin-title">
       <h2 id="origin-title">Who ran the tests?</h2>
-      <p><strong>V1 uses public evidence.</strong> Provider and third-party tests face the same admission checks and earn the same points for the same result. Select the source label beside a model to inspect the evidence for that setting.</p>
+      <p><strong>V1 uses public evidence.</strong> The same formula applies to all results. If performance comes entirely from the provider and no scored metric has a third-party result on the same model and dataset, the setting <a href="#verification">remains unranked</a>. Select the source label beside a model to inspect the evidence for that setting.</p>
       <p class="origin-route"><a href="#publishers">Browse self-reports by publisher and inspect external comparisons →</a></p>
       <div id="origin-stats"></div>
       <div class="origin-principles">
@@ -369,6 +370,7 @@
       <p class="origin-next"><strong>V2 · Planned</strong> A separate evaluation on private, held-out tasks would test public model versions under a shared protocol. V2 has no scores yet. <a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/ROADMAP.md">Read the roadmap ↗</a></p>
     </section>
     <section id="publishers" aria-labelledby="publishers-title"></section>
+    <section id="verification" aria-labelledby="verification-title"></section>
   </div>
   <div class="support-sections">
 <section><h2>Donations</h2><p id="funding-state">Donations are currently closed. A verified payment link will appear here when available.</p></section>

@@ -29,7 +29,7 @@ for(const file of docs){
     const cn=file.includes("zh-CN");
     const currentChangeLink=text.split("<details>")[0];
     assert.ok(currentChangeLink.includes("reviews/"+d.revision+"-rank-changes.csv"),file+" stale news export");
-    for(const phrase of ["#protocol-audit","#publishers","?check=matched#leaderboard","?check=paired#leaderboard","?clock=stop#leaderboard","?coverage=credit#leaderboard","vsView=evidence#leaderboard",
+    for(const phrase of ["#protocol-audit","#publishers","#verification","?check=matched#leaderboard","?check=paired#leaderboard","?clock=stop#leaderboard","?coverage=credit#leaderboard","vsView=evidence#leaderboard",
       "reviews/"+d.revision+"-rule-replay.csv",cn?pending+" 个系列待补可比成绩":pending+" series awaiting comparable scores",
       cn?(records-configurations)+" 条补充记录":(records-configurations)+" additional records"])
       assert.ok(currentChangeLink.includes(phrase),file+" missing in current section "+phrase);
@@ -85,14 +85,19 @@ const pub=buildAtlasPublishers(d,atlasProvenance,currentRows);
 const publishers=[...pub.directory.values()];
 const amount=key=>publishers.reduce((n,p)=>n+p[key].size,0);
 const both=publishers.flatMap(p=>[...p.pairs.values()]).filter(p=>p.both).length;
-const sole=pub.screen(currentGroups,"all","sole").length;
+const held=currentRows.filter(r=>r.tier==="verification");
+assert.equal(held.length,current.data.verification);
+assert.deepEqual(held.map(r=>r.id).sort(),current.verification.flatMap(g=>g.held).sort());
+assert.ok(held.every(r=>!r.rank&&pub.requiresVerification(r)));
+assert.ok(currentGroups.every(g=>!pub.requiresVerification(g.leader)));
 for(const file of ["README.md","README.zh-CN.md"]){
   const text=read(file),cn=file.includes("zh-CN");
   const front=text.split("<details>")[0],body=text.split("</details>").at(-1);
   const issuerTable=front.split(cn?"### 如何核对自报成绩":"### Checking a self-report")[1]?.split("\n## ")[0]||"";
-  const publisherCounts=cn?[publishers.length+" 个自报发布方",sole+" 个代表配置的表现分",amount("own")+" 条自报计分实测中有 "+amount("comparable")+" 条",
+  assert.ok(front.includes(held.length+(cn?" 个配置待核验":" settings on hold")),file+" held settings");
+  const publisherCounts=cn?[publishers.length+" 个自报发布方",amount("own")+" 条自报计分实测中有 "+amount("comparable")+" 条",
     "共 "+amount("pairs")+" 对",both+" 对同时计入","另外 "+(amount("pairs")-both)+" 对","还有 "+amount("creditPairs")+" 对"]:
-    [publishers.length+" reporting teams",sole+" rely entirely",amount("comparable")+" of "+amount("own")+" scored self-reports",
+    [publishers.length+" reporting teams",amount("comparable")+" of "+amount("own")+" scored self-reports",
       "yield "+amount("pairs")+" pairs","in "+both+" pairs","other "+(amount("pairs")-both)+" provide","additional "+amount("creditPairs")+" pairs"];
   for(const item of publisherCounts)assert.ok(issuerTable.includes(item),file+" revisit publisher totals "+item);
   const introduction=front.split("\n").find(line=>line.startsWith("**"+firstThree[0].name+"**"));

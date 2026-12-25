@@ -390,7 +390,10 @@ function auditRow(row, basis, policy, all) {
     assert.equal(row.fullCoverageRange, null, label);
     return;
   }
-  assert.equal(row.tier, measured + estimated ? "composite" : "evidence", label);
+  const held=data.rankAdmission?.selfReportHolds.includes(row.id) ||
+    data.rankAdmission?.additionalByView?.[basis+"/"+policy]?.includes(row.id);
+  assert.equal(row.tier, measured + estimated ? (held ? "verification" : "composite") : "evidence", label);
+  if (held) assert.equal(row.rank,null,label);
   if (!measured && !estimated) assert.equal(row.rank,null,label);
   const total = measuredPerformance + estimatedPerformance + coverageCredit;
   close(row.score, total, label);
@@ -710,8 +713,10 @@ function auditCollapsedBoard(rows) {
   const groups = groupRows(rows, rows);
   const waiting=groupRows(rows,rows,"awaiting");
   const records=rows.filter(r=>Number.isFinite(r.score) && atlasRecordTrack(r.model)==="release");
-  assert.deepEqual([...groups,...waiting].flatMap(g=>g.members.map(r=>r.id)).sort(),records.map(r=>r.id).sort(),
-    "each setting belongs to exactly one ranked or awaiting series");
+  const review=groupRows(rows,rows,"verification");
+  assert.ok(review.every(g=>g.rank===null && g.leader.tier==="verification" && g.members.every(r=>r.rank===null)));
+  assert.deepEqual([...groups,...waiting,...review].flatMap(g=>g.members.map(r=>r.id)).sort(),records.map(r=>r.id).sort(),
+    "each setting occurs exactly once across ranked, awaiting and held records");
   assert.ok(waiting.every(g=>g.rank===null && g.members.every(r=>!r.inputs.length && r.rank===null)));
   assert.ok(groups.every(g=>g.leader.inputs.length && g.leader.rank>0));
   assert.ok(!waiting.some(g=>groups.some(h=>g.id===h.id)));
@@ -734,6 +739,11 @@ function auditCollapsedBoard(rows) {
       allRanks.set(row.id, group.rank);
     }
   });
+  for (const group of [...review,...waiting]) for (const row of group.members) {
+    assert.equal(modelFor.get(row.model.id) ?? group.id, group.id);
+    modelFor.set(row.model.id,group.id);
+  }
+  assert.equal(groupRows(rows,review.flatMap(g=>g.members)).length,0);
   for (const versions of [["gptlive", "gptlive11"], ["qao30", "qaudio"],
      ["moska","moshikaRl"]]) {
     const [a,b] = versions.map(id => modelFor.get(id));
@@ -748,7 +758,7 @@ function auditCollapsedBoard(rows) {
   }
   const reversed = groupRows(rows, rows.slice().reverse());
   assert.deepEqual(reversed.map(g => g.representative.id), groups.map(g => g.representative.id).reverse());
-  const subset = rows.filter(row => ["amphionLive06b", "amphionLive4b"].includes(row.id));
+  const subset = rows.filter(row => ["gem31High", "gem31Min"].includes(row.id));
   const [narrowed] = groupRows(rows, subset);
   assert.deepEqual(narrowed.members, subset);
   assert.equal(narrowed.representative.score, highest(narrowed));
@@ -1168,7 +1178,13 @@ const reports = coverage(ranking).reports;
     assert.deepEqual(lost.map(c=>c.id).sort(), ["gptlive12","nova2sonic"]);
   }
   close(snapshot.changes.find(x => x.record === "mini").gain, 95*.15*(.418*(support(.3)-support(.1))+.043*(support(.6)-support(.4))+.36*(support(.4)-support(.3)-support(.2)+support(.1))), "two separate outcomes");
-  close(snapshot.changes.find(x => x.record === "mossLive").dilution, 95*.15*(.884*(support(1/6)-support(.1))+.83*(support(.5)-support(1/6)-support(.3)+support(.1))), "existing weight lost");
+  // The dilution fixture is a numerical counterfactual even when this
+  // configuration is withheld from the published ranking.
+  const unfiltered=globalThis.buildAtlasRanking({...data,rankAdmission:null},estimates);
+  const raw=coverage(unfiltered,{axis:"dialogue",plan:trialPlan(unfiltered,"dialogue",[hall,latest])}).reports[0].experiment;
+  if (data.rankAdmission?.selfReportHolds.includes("mossLive"))
+    assert.ok(!snapshot.changes.some(x=>x.record==="mossLive"));
+  close(raw.changes.find(x => x.record === "mossLive").dilution, 95*.15*(.884*(support(1/6)-support(.1))+.83*(support(.5)-support(1/6)-support(.3)+support(.1))), "existing weight lost");
   assert.deepEqual(coverage(ranking).reports, reports, "trial cannot modify the production board");
 }
 for (const report of reports) {

@@ -94,9 +94,40 @@ assert.ok(!unresolved.describe(get("mini")).pairs.some(p=>p.a.metric==="daily"))
 const diff=scratch([...noClip,["visoff","vision",{daily:"A different dataset",world:"WorldSense"}]]);
 assert.ok(!diff.describe(get("mini")).pairs.some(p=>p.a.metric==="daily"));
 assert.ok(diff.describe(get("mini")).pairs.some(p=>p.a.metric==="world"));
-if(data.revision==="2026.12.25.1"){
+// Remove all the independent tests for an otherwise admissible setting,
+// then restore them. Re-evaluate the raw evidence in both directions.
+const sage=get("sageInteraction-system");
+assert.equal(first(sage.id).status,"sole");
+assert.equal(directory.requiresVerification(sage),false);
+const noMatch=atlasPublisherDatasets.map(([id,citation,dataset,...rest])=>
+  ["f10-fish-open","f15-fish-open"].includes(id)?[id,citation,"Unrelated test dataset"]:[id,citation,dataset,...rest]);
+assert.ok(scratch(noMatch).requiresVerification(sage));
+assert.equal(scratch(atlasPublisherDatasets).requiresVerification(sage),false);
+const {afterWithdrawal}=require("./audit-admission.cjs");
+const sameModel=rows.filter(r=>r.model.id===sage.model.id);
+assert.ok(afterWithdrawal(data,sameModel).find(r=>r.id===sage.id).rank);
+assert.equal(afterWithdrawal(data,[sage])[0].rank,null,"the external setting was withdrawn");
+assert.equal(afterWithdrawal(data,[sage])[0].tier,"verification");
+assert.ok(sage.rank,"the diagnostic does not mutate the live setting");
+if(data.revision==="2026.12.25.2"){
   const stats=directory.proofTypes.map(k=>[k,screen(groups,"all",k).length]);
-  assert.deepEqual(Object.fromEntries(stats),{all:81,sole:18,mixed:21,credit:3,matched:13,paired:7,external:61,core:43,confirmed:0});
+  assert.deepEqual(Object.fromEntries(stats),{all:66,sole:0,mixed:21,credit:3,matched:12,paired:7,external:64,core:45,confirmed:0});
+  const held=rows.filter(r=>r.tier==="verification");
+  assert.equal(held.length,32);
+  assert.equal(held.reduce((n,r)=>n+describe(r).own.length,0),115);
+  assert.ok(held.every(r=>r.rank===null&&directory.requiresVerification(r)));
+  assert.ok(first("qao30").pairs.length && first("qao30").pairs.every(p=>!p.a.uses.has("score")));
+  assert.equal(get("qao30").tier,"verification","a credit-only match cannot restore eligibility");
+  assert.ok(!groups.some(g=>g.id==="aliceLive" || g.id==="mossLive"));
+  for(const [id,record] of [["qaudio","qAudio31Plus"],["qao30","qwen30PlusMoss-aa-plus"],["gptlive11","gptlive11-familiar-luna"]]){
+    const group=groups.find(g=>g.id===id);
+    assert.equal(group.leader.id,record);
+    assert.equal(group.leader.score,get(record).score);
+    assert.ok(group.members.every(r=>!directory.requiresVerification(r)));
+  }
+  assert.equal(get("gptlive12-release").tier,"verification");
+  assert.equal(get("gptlive12-high").tier,"composite");
+  assert.ok(get("sageInteraction-system").rank>0);
   assert.equal(registrations.length,34);
   assert.equal(registrations.filter(i=>i.own.size).length,30);
   assert.deepEqual(["own","comparable","pairs","creditPairs","confirmed"].map(totals),[181,33,50,60,0]);
@@ -106,6 +137,9 @@ if(data.revision==="2026.12.25.1"){
   assert.deepEqual(first("aliceLive-fdb").byline.map(p=>p.id),["alicization"]);
   assert.equal(first("aliceLive-fdb").own.length,7);
   assert.equal(first("aliceLive-fdb").pairs.length,0);
+  const alice=get("aliceLive-fdb");
+  const predicted={...alice,inputs:[...alice.inputs,{...alice.inputs[0],kind:"estimated"}]};
+  assert.ok(directory.requiresVerification(predicted),"an estimate cannot corroborate a self-report");
   assert.ok(!matches(get("aliceLive-fdb"),"qwen"));
   assert.ok(matches(get("qaudio"),"qwen","sole")&&matches(get("mossLive"),"openmoss","sole"));
   assert.ok(matches(get("gptlive12-high"),"openai","mixed"));

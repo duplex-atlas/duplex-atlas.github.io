@@ -286,6 +286,7 @@
     </div>
     <div class="board-meta"><div id="board-count" role="status"></div>
     <button type="button" id="board-awaiting"></button>
+    <a id="board-verification" href="#verification" hidden></a>
     <button type="button" id="board-require" aria-haspopup="dialog"></button>
     <button type="button" id="board-share" aria-haspopup="dialog">${t("Share / CSV","分享 / CSV")}</button>
     <button type="button" id="board-density" aria-pressed="false"></button>
@@ -351,7 +352,7 @@
   const calculations = find("board-calculations");
   const profileChart=createAtlasRadar({el,action,t,atlasRows,ranking,displayName,dimensions,inspect,creditButton,state});
   let defaultMap;
-  const publishers=createPublisherView({engine:ranking,audit:origins,data,el,link,t,find,state,metricLink,setState});
+  const publishers=createPublisherView({engine:ranking,audit:origins,data,el,link,t,find,state,metricLink,setState,displayName});
   const review=createAtlasReview({ranking,data,t,el,link,inspect,dimensions,displayName,nativeProtocol,creditResultLink,originButton,origins,state,
     defaultRows:()=>defaultMap ||= new Map(ranking.atlasBoard().map(r=>[r.id,r]))});
   const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,profileChart,
@@ -1442,7 +1443,7 @@
     const matchesVersion=/\d/.test(token);
     const exact=new Set(),broad=new Set();
     const candidates=rows.filter(row=>{
-      if((!row.rank && row.tier!=="evidence") || atlasRecordTrack(row.model)!=="release")return false;
+      if((!row.rank && row.tier!=="evidence" && row.tier!=="verification") || atlasRecordTrack(row.model)!=="release")return false;
       const doc=boardSearch.get(row.id);
       if(filters.series)return doc.series===filters.series;
       if(!term)return true;
@@ -1476,7 +1477,8 @@
       totals[current]++;
       return filters.evidence==="all" || filters.evidence===current;
     });
-    return {groups,totals,canExpand,scoped,eligible,awaiting,evidenceMatches};
+    const holds=eligible.filter(r=>r.tier==="verification" && publishers.book.matches(r,filters.publisher,filters.check));
+    return {groups,totals,canExpand,scoped,eligible,awaiting,evidenceMatches,holds};
   }
 
   const needsDialog=find("needs-dialog"),needsProof=find("needs-proof"),needsButton=find("board-require");
@@ -1807,6 +1809,7 @@
       if(!byModel.has(row.model.id))byModel.set(row.model.id,[]);
       byModel.get(row.model.id).push(row);
     }
+    const held=new Map(groupAtlasVariants(rows,rows,"verification").flatMap(g=>g.members.map(r=>[r.id,r.tier==="verification"?r.id:g.id])));
     const awaiting=new Map(groupAtlasVariants(rows,rows,"awaiting").flatMap(g=>g.members.map(r=>[r.id,g])));
     const href=(params,hash)=>"?"+new URLSearchParams({...params,basis:state.basis,repeats:state.repeats})+"#"+hash;
     atlasRecordLinks.connect(slot=>{
@@ -1842,6 +1845,9 @@
             slot.append(compare);
           }
         }
+      }else if(records.some(r=>held.has(r.id))){
+        const match=records.find(r=>r.tier==="verification")||records.find(r=>held.has(r.id));
+        slot.append(link(t("Awaiting verification","待核验"),publishers.reviewLink(held.get(match.id))));
       }else if(records.some(r=>awaiting.has(r.id))){
         const pending=awaiting.get(records.find(r=>awaiting.has(r.id)).id);
         slot.append(link(t("Awaiting results","待补可比结果"),href({coverage:"credit",series:pending.id},"leaderboard")));
@@ -1914,6 +1920,15 @@
 
     const selection = mainBoard && selectSettings();
     const pending=find("board-awaiting"),queue=selection && state.coverage==="credit";
+    const verification=find("board-verification"),holds=selection?.holds||[];
+    verification.hidden=!holds.length||queue;
+    if(holds.length){
+      const ids=new Set(holds.map(r=>atlasVariantFor(r.model).id));
+      const issuer=publishers.book.directory.has(state.publisher)?state.publisher:null;
+      verification.href=publishers.reviewLink(holds.length===1?holds[0].id:ids.size===1?[...ids][0]:issuer);
+      verification.textContent=t("On hold ","待核验 ")+holds.length;
+      verification.title=t("Settings awaiting a third-party comparison","等待第三方对照的配置");
+    }
     pending.hidden=!selection||(!queue && !selection.awaiting.length);
     pending.setAttribute("aria-pressed",String(!!queue));
     if(selection)pending.textContent=queue?t("Back to ranks","回到排名"):t("Awaiting ","待补 ")+selection.awaiting.length;
@@ -2005,7 +2020,14 @@
         show.onclick=()=>setState("coverage","credit");
         empty.append(show);
       }
-      const recoverable=mainBoard && (awaiting || suggestRelaxations(empty,selection));
+      const held=mainBoard && !queue && holds.length;
+      if(held){
+        if(!awaiting)empty.replaceChildren(el("strong","",t("Awaiting third-party verification","待第三方核验，暂不排名")));
+        empty.append(el("p","",t("All performance results are provider-reported. No scored self-report has an external match on the same model, dataset and metric.",
+          "表现分全部来自自报，计分项暂无同模型、同数据集、同指标的第三方对照。")));
+        empty.append(link(t("Inspect the unranked settings →","查看待核验配置及原始成绩 →"),verification.href));
+      }
+      const recoverable=mainBoard && (awaiting || held || suggestRelaxations(empty,selection));
       if(term.trim() && !recoverable){
         const message=el("p","",t("A research setup may be listed separately. ","研究专用配置可能单独收录。"));
         message.append(link(t("Search all records","搜索全部记录"),"?"+new URLSearchParams({recordsQuery:term.trim()})+"#records"));
@@ -2850,6 +2872,18 @@
     if(!groups.length){example.replaceChildren();return;}
     const params=new URLSearchParams(location.search);
     const target=params.get("example");
+    const held=target&&all.find(r=>r.id===target && r.tier==="verification");
+    if(held){
+      const title=el("h2","",displayName(held.model));
+      const context=el("div","example-context");
+      context.append(el("strong","",t("Unranked · provisional calculation","暂不排名 · 仅展示计算过程")),
+        link(t("Why this setting is on hold →","查看暂缓原因和各项实测 →"),publishers.reviewLink(target)),originButton(held,true));
+      const inspectAll=inspect(held.model,"atlas-score","overall",t("Inspect all measurements →","查看全部实测 →"));
+      inspectAll.classList.add("example-audit");
+      example.replaceChildren(title,context,scoreLedger(held),inspectAll,
+        link(t("See a ranked example","查看参排配置的计分示例"),"?#score-example"));
+      return;
+    }
     const visible=find("board-results").querySelectorAll("[data-group-rank]");
     const preference=target || (visible.length===1?visible[0].dataset.model:null);
     const requested=groups.find(g=>g.members.some(r=>r.id===preference));
@@ -2947,6 +2981,7 @@
     const [release] = globalThis.groupAtlasVariants([...atlasRows().values()], [row]);
     const archiveUrl = new URL(location.href); archiveUrl.search = ""; archiveUrl.searchParams.set("record", globalThis.atlasVariantFor(model).id); archiveUrl.hash = "records";
     container.append(link(t("All source records for this model", "查看该模型的全部来源记录"), archiveUrl.href));
+    if(row.tier==="verification")container.append(link(t("Unranked · awaiting a third-party comparison","暂不排名 · 待第三方核验"),publishers.reviewLink(row.id)));
     if(!row.inputs.length){
       container.append(el("p","board-credit-only",t("Unranked setting. Documented measurements earn participation credit only. A qualifying performance input is still needed.",
         "此配置没有排名。已有实测可作背书，尚待可比的表现结果。")),originButton(row,true));

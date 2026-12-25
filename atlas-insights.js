@@ -738,32 +738,12 @@ globalThis.atlasInsights = {
     "measured/latest"
   ],
   "stability": {
-    "aliceLive": {
+    "gemini-3-1-flash-live-preview": {
       "views": [
         1,
         1,
         1,
         1
-      ],
-      "records": [
-        "aliceLive-fdb",
-        "aliceLive-fdb",
-        "aliceLive-fdb",
-        "aliceLive-fdb"
-      ],
-      "withdrawal": [
-        1,
-        10
-      ],
-      "absent": 1,
-      "reverse": 1
-    },
-    "gemini-3-1-flash-live-preview": {
-      "views": [
-        2,
-        2,
-        2,
-        2
       ],
       "records": [
         "gem31",
@@ -773,17 +753,17 @@ globalThis.atlasInsights = {
       ],
       "withdrawal": [
         1,
-        36
+        32
       ],
       "absent": 0,
-      "reverse": 2
+      "reverse": 1
     },
     "rt15": {
       "views": [
-        3,
-        3,
-        3,
-        3
+        2,
+        2,
+        2,
+        2
       ],
       "records": [
         "rt15",
@@ -792,38 +772,18 @@ globalThis.atlasInsights = {
         "rt15"
       ],
       "withdrawal": [
-        2,
-        47
+        1,
+        37
       ],
       "absent": 0,
-      "reverse": 3
-    },
-    "qaudio": {
-      "views": [
-        4,
-        4,
-        4,
-        4
-      ],
-      "records": [
-        "qaudio",
-        "qaudio",
-        "qaudio",
-        "qaudio"
-      ],
-      "withdrawal": [
-        3,
-        36
-      ],
-      "absent": 0,
-      "reverse": 4
+      "reverse": 2
     },
     "gemini-3-8-live": {
       "views": [
-        5,
-        5,
-        5,
-        5
+        3,
+        3,
+        3,
+        3
       ],
       "records": [
         "gem38",
@@ -832,18 +792,18 @@ globalThis.atlasInsights = {
         "gem38"
       ],
       "withdrawal": [
-        4,
-        48
+        2,
+        38
       ],
       "absent": 0,
-      "reverse": 5
+      "reverse": 3
     },
     "rt2": {
       "views": [
-        6,
-        6,
-        6,
-        6
+        4,
+        4,
+        4,
+        4
       ],
       "records": [
         "rt2",
@@ -852,38 +812,18 @@ globalThis.atlasInsights = {
         "rt2"
       ],
       "withdrawal": [
-        4,
-        6
+        2,
+        4
       ],
       "absent": 0,
-      "reverse": 6
-    },
-    "qao30": {
-      "views": [
-        7,
-        7,
-        7,
-        7
-      ],
-      "records": [
-        "qao30",
-        "qao30",
-        "qao30",
-        "qao30"
-      ],
-      "withdrawal": [
-        5,
-        15
-      ],
-      "absent": 0,
-      "reverse": 8
+      "reverse": 4
     },
     "fishRealtimeMini": {
       "views": [
-        8,
-        8,
-        8,
-        8
+        5,
+        5,
+        5,
+        5
       ],
       "records": [
         "fishRealtimeMini",
@@ -892,18 +832,18 @@ globalThis.atlasInsights = {
         "fishRealtimeMini"
       ],
       "withdrawal": [
-        6,
-        65
+        4,
+        61
       ],
       "absent": 0,
-      "reverse": 9
+      "reverse": 6
     },
     "mini": {
       "views": [
-        9,
-        14,
-        9,
-        14
+        6,
+        10,
+        6,
+        10
       ],
       "records": [
         "mini",
@@ -912,38 +852,18 @@ globalThis.atlasInsights = {
         "mini"
       ],
       "withdrawal": [
-        6,
-        15
+        3,
+        11
       ],
       "absent": 0,
-      "reverse": 21
-    },
-    "mossLive": {
-      "views": [
-        10,
-        9,
-        10,
-        9
-      ],
-      "records": [
-        "mossLive",
-        "mossLive",
-        "mossLive",
-        "mossLive"
-      ],
-      "withdrawal": [
-        7,
-        10
-      ],
-      "absent": 1,
-      "reverse": 10
+      "reverse": 18
     },
     "grok3": {
       "views": [
-        11,
-        10,
-        11,
-        10
+        7,
+        6,
+        7,
+        6
       ],
       "records": [
         "grok3",
@@ -952,18 +872,18 @@ globalThis.atlasInsights = {
         "grok3"
       ],
       "withdrawal": [
-        9,
-        39
+        6,
+        32
       ],
       "absent": 0,
-      "reverse": 11
+      "reverse": 7
     },
     "step": {
       "views": [
-        12,
-        11,
-        12,
-        11
+        8,
+        7,
+        8,
+        7
       ],
       "records": [
         "step",
@@ -972,18 +892,18 @@ globalThis.atlasInsights = {
         "step"
       ],
       "withdrawal": [
-        10,
-        19
+        6,
+        16
       ],
       "absent": 0,
-      "reverse": 7
+      "reverse": 5
     },
     "gptlive": {
       "views": [
-        13,
-        13,
-        13,
-        13
+        9,
+        9,
+        9,
+        9
       ],
       "records": [
         "gptlive-openmoss",
@@ -992,18 +912,18 @@ globalThis.atlasInsights = {
         "gptlive-openmoss"
       ],
       "withdrawal": [
-        8,
-        17
+        4,
+        15
       ],
       "absent": 0,
-      "reverse": 12
+      "reverse": 8
     },
     "rt21": {
       "views": [
-        14,
-        15,
-        14,
-        15
+        10,
+        11,
+        10,
+        11
       ],
       "records": [
         "rt21-openmoss",
@@ -1012,18 +932,18 @@ globalThis.atlasInsights = {
         "rt21-openmoss"
       ],
       "withdrawal": [
-        9,
-        15
+        5,
+        11
       ],
       "absent": 0,
-      "reverse": 13
+      "reverse": 9
     },
     "lingLive1": {
       "views": [
-        15,
-        16,
-        15,
-        16
+        11,
+        12,
+        11,
+        12
       ],
       "records": [
         "lingLive1",
@@ -1032,18 +952,18 @@ globalThis.atlasInsights = {
         "lingLive1"
       ],
       "withdrawal": [
-        12,
-        72
+        9,
+        28
       ],
-      "absent": 0,
-      "reverse": 14
+      "absent": 1,
+      "reverse": 10
     },
     "gemLive1": {
       "views": [
-        16,
-        17,
-        16,
-        17
+        12,
+        13,
+        12,
+        13
       ],
       "records": [
         "gemLive1",
@@ -1052,18 +972,38 @@ globalThis.atlasInsights = {
         "gemLive1"
       ],
       "withdrawal": [
-        13,
-        69
+        10,
+        55
       ],
       "absent": 0,
-      "reverse": 15
+      "reverse": 11
+    },
+    "qao30": {
+      "views": [
+        13,
+        14,
+        13,
+        14
+      ],
+      "records": [
+        "qwen30PlusMoss-aa-plus",
+        "qwen30PlusMoss-aa-plus",
+        "qwen30PlusMoss-aa-plus",
+        "qwen30PlusMoss-aa-plus"
+      ],
+      "withdrawal": [
+        12,
+        16
+      ],
+      "absent": 0,
+      "reverse": 12
     },
     "seed": {
       "views": [
-        17,
-        19,
-        17,
-        19
+        14,
+        16,
+        14,
+        16
       ],
       "records": [
         "seed",
@@ -1072,18 +1012,18 @@ globalThis.atlasInsights = {
         "seed"
       ],
       "withdrawal": [
-        10,
-        18
+        6,
+        15
       ],
       "absent": 1,
-      "reverse": 17
+      "reverse": 14
     },
     "sophon29v2": {
       "views": [
-        18,
-        20,
-        18,
-        20
+        15,
+        17,
+        15,
+        17
       ],
       "records": [
         "sophon29v2",
@@ -1092,18 +1032,18 @@ globalThis.atlasInsights = {
         "sophon29v2"
       ],
       "withdrawal": [
-        11,
-        54
+        7,
+        57
       ],
       "absent": 0,
-      "reverse": 18
+      "reverse": 15
     },
     "pers": {
       "views": [
-        19,
-        18,
-        19,
-        18
+        16,
+        14,
+        16,
+        14
       ],
       "records": [
         "pers",
@@ -1112,18 +1052,18 @@ globalThis.atlasInsights = {
         "pers"
       ],
       "withdrawal": [
-        12,
-        35
+        8,
+        31
       ],
       "absent": 0,
-      "reverse": 16
+      "reverse": 12
     },
     "gptlive12": {
       "views": [
-        19,
-        21,
-        19,
-        21
+        16,
+        18,
+        16,
+        18
       ],
       "records": [
         "gptlive12-high",
@@ -1132,18 +1072,18 @@ globalThis.atlasInsights = {
         "gptlive12-high"
       ],
       "withdrawal": [
-        17,
-        34
+        15,
+        57
       ],
       "absent": 0,
-      "reverse": 19
+      "reverse": 16
     },
     "gem4": {
       "views": [
-        21,
-        22,
-        21,
-        22
+        18,
+        19,
+        18,
+        19
       ],
       "records": [
         "gem4",
@@ -1152,18 +1092,18 @@ globalThis.atlasInsights = {
         "gem4"
       ],
       "withdrawal": [
-        19,
-        25
+        16,
+        20
       ],
       "absent": 0,
-      "reverse": 20
+      "reverse": 17
     },
     "gander": {
       "views": [
-        22,
-        23,
-        22,
-        23
+        19,
+        20,
+        19,
+        20
       ],
       "records": [
         "gander",
@@ -1172,18 +1112,18 @@ globalThis.atlasInsights = {
         "gander"
       ],
       "withdrawal": [
-        13,
-        39
+        9,
+        35
       ],
       "absent": 0,
-      "reverse": 30
+      "reverse": 27
     },
     "freeze": {
       "views": [
-        23,
-        12,
-        23,
-        12
+        20,
+        8,
+        20,
+        8
       ],
       "records": [
         "freeze",
@@ -1192,18 +1132,18 @@ globalThis.atlasInsights = {
         "freeze"
       ],
       "withdrawal": [
-        14,
-        38
+        10,
+        35
       ],
       "absent": 0,
-      "reverse": 25
+      "reverse": 22
     },
     "museVoice": {
       "views": [
-        24,
-        24,
-        24,
-        24
+        21,
+        21,
+        21,
+        21
       ],
       "records": [
         "museVoice",
@@ -1212,18 +1152,18 @@ globalThis.atlasInsights = {
         "museVoice"
       ],
       "withdrawal": [
-        21,
-        75
+        18,
+        59
       ],
       "absent": 0,
-      "reverse": 22
+      "reverse": 19
     },
     "elevenRtMax": {
       "views": [
-        25,
-        25,
-        25,
-        25
+        22,
+        22,
+        22,
+        22
       ],
       "records": [
         "elevenRtMax-aa-max",
@@ -1232,18 +1172,18 @@ globalThis.atlasInsights = {
         "elevenRtMax-aa-max"
       ],
       "withdrawal": [
-        22,
-        77
+        19,
+        61
       ],
       "absent": 0,
-      "reverse": 24
+      "reverse": 21
     },
     "amphion-live-1-0": {
       "views": [
-        26,
-        26,
-        26,
-        26
+        23,
+        23,
+        23,
+        23
       ],
       "records": [
         "amphionLive9b",
@@ -1252,18 +1192,18 @@ globalThis.atlasInsights = {
         "amphionLive9b"
       ],
       "withdrawal": [
-        17,
-        36
+        12,
+        32
       ],
-      "absent": 0,
-      "reverse": 23
+      "absent": 1,
+      "reverse": 20
     },
     "realtime-venus": {
       "views": [
+        24,
         27,
-        30,
-        27,
-        30
+        24,
+        27
       ],
       "records": [
         "va",
@@ -1272,18 +1212,18 @@ globalThis.atlasInsights = {
         "va"
       ],
       "withdrawal": [
-        18,
-        30
+        13,
+        27
       ],
       "absent": 0,
-      "reverse": 31
+      "reverse": 28
     },
     "gpt-realtime-unsuffixed": {
       "views": [
-        28,
-        27,
-        28,
-        27
+        25,
+        24,
+        25,
+        24
       ],
       "records": [
         "rtMiniOct",
@@ -1292,18 +1232,18 @@ globalThis.atlasInsights = {
         "rtMiniOct"
       ],
       "withdrawal": [
-        25,
-        54
+        22,
+        44
       ],
       "absent": 0,
-      "reverse": 27
+      "reverse": 24
     },
     "mossLive11": {
       "views": [
-        28,
-        27,
-        28,
-        27
+        25,
+        24,
+        25,
+        24
       ],
       "records": [
         "mossLive11",
@@ -1312,18 +1252,18 @@ globalThis.atlasInsights = {
         "mossLive11"
       ],
       "withdrawal": [
-        19,
-        28
+        14,
+        25
       ],
       "absent": 1,
-      "reverse": 27
+      "reverse": 24
     },
     "higgsRt": {
       "views": [
-        30,
-        29,
-        30,
-        29
+        27,
+        26,
+        27,
+        26
       ],
       "records": [
         "higgsRt",
@@ -1332,18 +1272,18 @@ globalThis.atlasInsights = {
         "higgsRt"
       ],
       "withdrawal": [
-        27,
-        60
+        23,
+        48
       ],
       "absent": 0,
-      "reverse": 29
+      "reverse": 26
     },
     "nem11": {
       "views": [
-        31,
-        31,
-        31,
-        31
+        28,
+        28,
+        28,
+        28
       ],
       "records": [
         "nem11",
@@ -1352,18 +1292,18 @@ globalThis.atlasInsights = {
         "nem11"
       ],
       "withdrawal": [
-        20,
-        31
+        15,
+        28
       ],
       "absent": 0,
-      "reverse": 39
+      "reverse": 35
     },
     "lychee": {
       "views": [
-        32,
-        32,
-        39,
-        39
+        29,
+        29,
+        36,
+        36
       ],
       "records": [
         "lychee",
@@ -1372,38 +1312,18 @@ globalThis.atlasInsights = {
         "lychee"
       ],
       "withdrawal": [
-        28,
-        56
+        24,
+        49
       ],
       "absent": 0,
-      "reverse": 44
-    },
-    "liveAct": {
-      "views": [
-        33,
-        33,
-        32,
-        32
-      ],
-      "records": [
-        "liveAct-voice",
-        "liveAct-voice",
-        "liveAct-voice",
-        "liveAct-voice"
-      ],
-      "withdrawal": [
-        21,
-        32
-      ],
-      "absent": 1,
-      "reverse": 32
+      "reverse": 41
     },
     "higgs15": {
       "views": [
-        34,
-        34,
-        33,
-        33
+        30,
+        30,
+        29,
+        29
       ],
       "records": [
         "higgs15",
@@ -1412,18 +1332,18 @@ globalThis.atlasInsights = {
         "higgs15"
       ],
       "withdrawal": [
-        22,
-        75
+        16,
+        58
       ],
       "absent": 0,
-      "reverse": 33
+      "reverse": 29
     },
     "opalCk": {
       "views": [
-        35,
-        35,
-        34,
-        34
+        31,
+        31,
+        30,
+        30
       ],
       "records": [
         "opalCk",
@@ -1432,18 +1352,18 @@ globalThis.atlasInsights = {
         "opalCk"
       ],
       "withdrawal": [
-        30,
-        60
+        25,
+        48
       ],
       "absent": 0,
-      "reverse": 34
+      "reverse": 30
     },
     "q35FlashRealtime": {
       "views": [
-        36,
-        36,
-        35,
-        35
+        32,
+        32,
+        31,
+        31
       ],
       "records": [
         "q35PlusRealtime",
@@ -1452,18 +1372,18 @@ globalThis.atlasInsights = {
         "q35PlusRealtime"
       ],
       "withdrawal": [
-        27,
-        56
+        23,
+        49
       ],
       "absent": 0,
-      "reverse": 36
+      "reverse": 32
     },
     "seedDuplex30": {
       "views": [
-        36,
-        36,
-        35,
-        35
+        32,
+        32,
+        31,
+        31
       ],
       "records": [
         "seedDuplex30",
@@ -1472,18 +1392,18 @@ globalThis.atlasInsights = {
         "seedDuplex30"
       ],
       "withdrawal": [
-        23,
-        35
+        18,
+        31
       ],
       "absent": 1,
-      "reverse": 36
+      "reverse": 32
     },
     "sageInteraction": {
       "views": [
-        38,
-        38,
-        37,
-        37
+        34,
+        34,
+        33,
+        33
       ],
       "records": [
         "sageInteraction-fish",
@@ -1492,18 +1412,18 @@ globalThis.atlasInsights = {
         "sageInteraction-fish"
       ],
       "withdrawal": [
-        24,
-        37
+        19,
+        59
       ],
       "absent": 0,
-      "reverse": 38
+      "reverse": 34
     },
     "moshikaRl": {
       "views": [
-        39,
-        39,
-        38,
-        38
+        35,
+        35,
+        34,
+        34
       ],
       "records": [
         "moshikaRl",
@@ -1512,18 +1432,38 @@ globalThis.atlasInsights = {
         "moshikaRl"
       ],
       "withdrawal": [
-        26,
-        59
+        21,
+        34
+      ],
+      "absent": 1,
+      "reverse": 36
+    },
+    "qaudio": {
+      "views": [
+        35,
+        36,
+        34,
+        35
+      ],
+      "records": [
+        "qAudio31Plus",
+        "qAudio31Plus",
+        "qAudio31Plus",
+        "qAudio31Plus"
+      ],
+      "withdrawal": [
+        21,
+        58
       ],
       "absent": 0,
-      "reverse": 40
+      "reverse": 36
     },
     "duplexCascade": {
       "views": [
-        40,
-        40,
-        39,
-        39
+        37,
+        37,
+        36,
+        36
       ],
       "records": [
         "duplexCascade",
@@ -1532,18 +1472,18 @@ globalThis.atlasInsights = {
         "duplexCascade"
       ],
       "withdrawal": [
-        28,
-        40
+        24,
+        37
       ],
       "absent": 1,
-      "reverse": 42
+      "reverse": 39
     },
     "personaRl": {
       "views": [
-        41,
-        42,
-        41,
-        42
+        38,
+        39,
+        38,
+        39
       ],
       "records": [
         "personaRl",
@@ -1552,18 +1492,18 @@ globalThis.atlasInsights = {
         "personaRl"
       ],
       "withdrawal": [
-        30,
-        42
+        26,
+        39
       ],
       "absent": 0,
-      "reverse": 34
+      "reverse": 30
     },
     "gpt4o": {
       "views": [
-        42,
-        43,
-        42,
-        43
+        39,
+        40,
+        39,
+        40
       ],
       "records": [
         "gpt4o",
@@ -1572,18 +1512,18 @@ globalThis.atlasInsights = {
         "gpt4o"
       ],
       "withdrawal": [
-        36,
-        49
+        31,
+        40
       ],
       "absent": 0,
-      "reverse": 41
+      "reverse": 38
     },
     "moshiRag": {
       "views": [
-        43,
         40,
-        43,
-        39
+        37,
+        40,
+        36
       ],
       "records": [
         "moshiRag",
@@ -1592,18 +1532,18 @@ globalThis.atlasInsights = {
         "moshiRag"
       ],
       "withdrawal": [
-        31,
-        46
+        27,
+        41
       ],
-      "absent": 0,
-      "reverse": 43
+      "absent": 1,
+      "reverse": 40
     },
     "raonChat": {
       "views": [
-        44,
-        44,
-        44,
-        44
+        41,
+        41,
+        41,
+        41
       ],
       "records": [
         "raonChat",
@@ -1612,18 +1552,18 @@ globalThis.atlasInsights = {
         "raonChat"
       ],
       "withdrawal": [
-        36,
-        53
+        30,
+        46
       ],
       "absent": 0,
-      "reverse": 25
+      "reverse": 22
     },
     "gem20": {
       "views": [
-        45,
-        45,
-        45,
-        45
+        42,
+        42,
+        42,
+        42
       ],
       "records": [
         "gem20",
@@ -1632,18 +1572,18 @@ globalThis.atlasInsights = {
         "gem20"
       ],
       "withdrawal": [
-        32,
-        65
+        28,
+        55
       ],
       "absent": 0,
-      "reverse": 45
+      "reverse": 42
     },
     "duplexomni": {
       "views": [
-        46,
-        46,
-        46,
-        46
+        43,
+        43,
+        43,
+        43
       ],
       "records": [
         "avDuplexOmni",
@@ -1652,18 +1592,18 @@ globalThis.atlasInsights = {
         "avDuplexOmni"
       ],
       "withdrawal": [
-        33,
-        72
+        29,
+        45
       ],
-      "absent": 0,
-      "reverse": 46
+      "absent": 1,
+      "reverse": 43
     },
     "gemDuplex1": {
       "views": [
-        47,
-        47,
-        47,
-        47
+        44,
+        44,
+        44,
+        44
       ],
       "records": [
         "gemDuplex1",
@@ -1672,58 +1612,18 @@ globalThis.atlasInsights = {
         "gemDuplex1"
       ],
       "withdrawal": [
-        40,
-        49
+        36,
+        44
       ],
       "absent": 0,
-      "reverse": 48
-    },
-    "mini55": {
-      "views": [
-        48,
-        48,
-        48,
-        48
-      ],
-      "records": [
-        "mini55-duplex",
-        "mini55-duplex",
-        "mini55-duplex",
-        "mini55-duplex"
-      ],
-      "withdrawal": [
-        35,
-        48
-      ],
-      "absent": 1,
-      "reverse": 49
-    },
-    "gptlive11": {
-      "views": [
-        49,
-        49,
-        49,
-        49
-      ],
-      "records": [
-        "gptlive11-release",
-        "gptlive11-release",
-        "gptlive11-release",
-        "gptlive11-release"
-      ],
-      "withdrawal": [
-        37,
-        71
-      ],
-      "absent": 0,
-      "reverse": 50
+      "reverse": 45
     },
     "kyutai-moshi": {
       "views": [
-        50,
-        50,
-        50,
-        50
+        45,
+        45,
+        45,
+        45
       ],
       "records": [
         "moska",
@@ -1732,38 +1632,18 @@ globalThis.atlasInsights = {
         "moska"
       ],
       "withdrawal": [
-        38,
-        54
+        31,
+        46
       ],
       "absent": 0,
-      "reverse": 47
-    },
-    "gptlive12quip": {
-      "views": [
-        51,
-        51,
-        51,
-        51
-      ],
-      "records": [
-        "gptlive12quip-release",
-        "gptlive12quip-release",
-        "gptlive12quip-release",
-        "gptlive12quip-release"
-      ],
-      "withdrawal": [
-        41,
-        51
-      ],
-      "absent": 1,
-      "reverse": 51
+      "reverse": 44
     },
     "q38": {
       "views": [
-        52,
-        52,
-        52,
-        52
+        46,
+        46,
+        46,
+        46
       ],
       "records": [
         "q38-sage",
@@ -1772,38 +1652,18 @@ globalThis.atlasInsights = {
         "q38-sage"
       ],
       "withdrawal": [
-        42,
-        59
+        33,
+        51
       ],
       "absent": 0,
-      "reverse": 52
-    },
-    "awaken": {
-      "views": [
-        53,
-        53,
-        53,
-        53
-      ],
-      "records": [
-        "awaken",
-        "awaken",
-        "awaken",
-        "awaken"
-      ],
-      "withdrawal": [
-        43,
-        53
-      ],
-      "absent": 1,
-      "reverse": 53
+      "reverse": 46
     },
     "gem25": {
       "views": [
-        54,
-        54,
-        54,
-        54
+        47,
+        47,
+        47,
+        47
       ],
       "records": [
         "gem25",
@@ -1812,18 +1672,18 @@ globalThis.atlasInsights = {
         "gem25"
       ],
       "withdrawal": [
-        44,
-        60
+        34,
+        52
       ],
       "absent": 0,
-      "reverse": 55
+      "reverse": 48
     },
     "sonic": {
       "views": [
-        55,
-        55,
-        55,
-        55
+        48,
+        48,
+        48,
+        48
       ],
       "records": [
         "sonic",
@@ -1832,18 +1692,18 @@ globalThis.atlasInsights = {
         "sonic"
       ],
       "withdrawal": [
-        45,
-        55
+        35,
+        48
       ],
       "absent": 1,
-      "reverse": 56
+      "reverse": 49
     },
     "avSeed10": {
       "views": [
-        56,
-        56,
-        56,
-        56
+        49,
+        49,
+        49,
+        49
       ],
       "records": [
         "avSeed10-openbmb55",
@@ -1852,18 +1712,18 @@ globalThis.atlasInsights = {
         "avSeed10-openbmb55"
       ],
       "withdrawal": [
-        46,
-        56
+        36,
+        49
       ],
       "absent": 1,
-      "reverse": 57
+      "reverse": 50
     },
     "flmAudio": {
       "views": [
-        57,
-        57,
-        57,
-        57
+        50,
+        50,
+        50,
+        50
       ],
       "records": [
         "flmAudio",
@@ -1872,18 +1732,18 @@ globalThis.atlasInsights = {
         "flmAudio"
       ],
       "withdrawal": [
-        51,
-        57
+        42,
+        50
       ],
       "absent": 0,
-      "reverse": 54
+      "reverse": 47
     },
     "vita15": {
       "views": [
-        58,
-        58,
-        58,
-        58
+        51,
+        51,
+        51,
+        51
       ],
       "records": [
         "vita15",
@@ -1892,38 +1752,18 @@ globalThis.atlasInsights = {
         "vita15"
       ],
       "withdrawal": [
-        50,
-        66
+        40,
+        56
       ],
       "absent": 0,
-      "reverse": 58
-    },
-    "lws": {
-      "views": [
-        59,
-        59,
-        59,
-        59
-      ],
-      "records": [
-        "lws",
-        "lws",
-        "lws",
-        "lws"
-      ],
-      "withdrawal": [
-        52,
-        59
-      ],
-      "absent": 1,
-      "reverse": 59
+      "reverse": 51
     },
     "bayling": {
       "views": [
-        60,
-        60,
-        65,
-        65
+        52,
+        52,
+        55,
+        55
       ],
       "records": [
         "bayling",
@@ -1932,18 +1772,18 @@ globalThis.atlasInsights = {
         "bayling"
       ],
       "withdrawal": [
-        57,
-        77
+        45,
+        63
       ],
       "absent": 0,
-      "reverse": 60
+      "reverse": 52
     },
     "phonic11": {
       "views": [
-        61,
-        61,
-        60,
-        60
+        53,
+        53,
+        52,
+        52
       ],
       "records": [
         "phonic11",
@@ -1952,18 +1792,18 @@ globalThis.atlasInsights = {
         "phonic11"
       ],
       "withdrawal": [
-        55,
-        65
+        44,
+        55
       ],
       "absent": 0,
-      "reverse": 61
+      "reverse": 53
     },
     "phonic1": {
       "views": [
-        62,
-        62,
-        61,
-        61
+        54,
+        54,
+        53,
+        53
       ],
       "records": [
         "phonic1",
@@ -1972,18 +1812,18 @@ globalThis.atlasInsights = {
         "phonic1"
       ],
       "withdrawal": [
-        56,
-        67
+        45,
+        58
       ],
       "absent": 0,
-      "reverse": 62
+      "reverse": 54
     },
     "fActor": {
       "views": [
-        63,
-        63,
-        62,
-        62
+        55,
+        55,
+        54,
+        54
       ],
       "records": [
         "fActor",
@@ -1992,58 +1832,18 @@ globalThis.atlasInsights = {
         "fActor"
       ],
       "withdrawal": [
-        53,
-        62
+        43,
+        54
       ],
       "absent": 1,
-      "reverse": 63
-    },
-    "lfm3fd": {
-      "views": [
-        64,
-        64,
-        63,
-        63
-      ],
-      "records": [
-        "lfm3fd",
-        "lfm3fd",
-        "lfm3fd",
-        "lfm3fd"
-      ],
-      "withdrawal": [
-        54,
-        63
-      ],
-      "absent": 1,
-      "reverse": 64
-    },
-    "taste2": {
-      "views": [
-        65,
-        65,
-        64,
-        64
-      ],
-      "records": [
-        "taste2-merge",
-        "taste2-merge",
-        "taste2-merge",
-        "taste2-merge"
-      ],
-      "withdrawal": [
-        56,
-        64
-      ],
-      "absent": 1,
-      "reverse": 65
+      "reverse": 55
     },
     "kame": {
       "views": [
-        66,
-        66,
-        66,
-        66
+        56,
+        56,
+        56,
+        56
       ],
       "records": [
         "kame-nano",
@@ -2052,18 +1852,18 @@ globalThis.atlasInsights = {
         "kame-nano"
       ],
       "withdrawal": [
-        58,
-        66
+        46,
+        56
       ],
       "absent": 1,
-      "reverse": 66
+      "reverse": 56
     },
     "ultra": {
       "views": [
-        67,
-        67,
-        67,
-        67
+        57,
+        57,
+        57,
+        57
       ],
       "records": [
         "ultra",
@@ -2072,18 +1872,18 @@ globalThis.atlasInsights = {
         "ultra"
       ],
       "withdrawal": [
-        59,
-        67
+        47,
+        57
       ],
       "absent": 1,
-      "reverse": 67
+      "reverse": 57
     },
     "inkling": {
       "views": [
-        67,
-        67,
-        67,
-        67
+        57,
+        57,
+        57,
+        57
       ],
       "records": [
         "inkling-delegated",
@@ -2092,18 +1892,18 @@ globalThis.atlasInsights = {
         "inkling-delegated"
       ],
       "withdrawal": [
-        63,
-        67
+        49,
+        57
       ],
       "absent": 1,
-      "reverse": 67
+      "reverse": 57
     },
     "nova2sonic": {
       "views": [
-        69,
-        69,
-        69,
-        69
+        59,
+        59,
+        59,
+        59
       ],
       "records": [
         "nova2sonic-ck-turn",
@@ -2112,38 +1912,18 @@ globalThis.atlasInsights = {
         "nova2sonic-ck-turn"
       ],
       "withdrawal": [
-        60,
-        71
+        48,
+        60
       ],
       "absent": 0,
-      "reverse": 69
-    },
-    "familiar1": {
-      "views": [
-        70,
-        70,
-        70,
-        70
-      ],
-      "records": [
-        "familiar1",
-        "familiar1",
-        "familiar1",
-        "familiar1"
-      ],
-      "withdrawal": [
-        63,
-        70
-      ],
-      "absent": 1,
-      "reverse": 70
+      "reverse": 59
     },
     "synthExpressLive": {
       "views": [
-        71,
-        71,
-        71,
-        71
+        60,
+        60,
+        60,
+        60
       ],
       "records": [
         "synthExpressLive-ck-turn",
@@ -2152,18 +1932,18 @@ globalThis.atlasInsights = {
         "synthExpressLive-ck-turn"
       ],
       "withdrawal": [
-        64,
-        71
+        51,
+        60
       ],
       "absent": 1,
-      "reverse": 71
+      "reverse": 60
     },
     "grokThink2": {
       "views": [
-        71,
-        71,
-        71,
-        71
+        60,
+        60,
+        60,
+        60
       ],
       "records": [
         "grokThink2",
@@ -2172,58 +1952,38 @@ globalThis.atlasInsights = {
         "grokThink2"
       ],
       "withdrawal": [
-        64,
-        72
+        51,
+        62
       ],
       "absent": 0,
-      "reverse": 72
+      "reverse": 61
     },
-    "avaZero": {
+    "gptlive11": {
       "views": [
-        73,
-        73,
-        73,
-        73
+        62,
+        62,
+        62,
+        62
       ],
       "records": [
-        "avaZero",
-        "avaZero",
-        "avaZero",
-        "avaZero"
+        "gptlive11-familiar-luna",
+        "gptlive11-familiar-luna",
+        "gptlive11-familiar-luna",
+        "gptlive11-familiar-luna"
       ],
       "withdrawal": [
-        67,
-        74
-      ],
-      "absent": 1,
-      "reverse": 73
-    },
-    "sophon-realtime-flash": {
-      "views": [
-        74,
-        74,
-        74,
-        74
-      ],
-      "records": [
-        "sophon4Flash",
-        "sophon4Flash",
-        "sophon4Flash",
-        "sophon4Flash"
-      ],
-      "withdrawal": [
-        70,
-        77
+        54,
+        63
       ],
       "absent": 0,
-      "reverse": 77
+      "reverse": 61
     },
     "grokVtf1": {
       "views": [
-        75,
-        75,
-        75,
-        75
+        63,
+        63,
+        63,
+        63
       ],
       "records": [
         "grokVtf1",
@@ -2232,58 +1992,18 @@ globalThis.atlasInsights = {
         "grokVtf1"
       ],
       "withdrawal": [
-        71,
-        77
+        56,
+        63
       ],
       "absent": 2,
-      "reverse": 74
-    },
-    "hydra11": {
-      "views": [
-        76,
-        76,
-        76,
-        76
-      ],
-      "records": [
-        "hydra11",
-        "hydra11",
-        "hydra11",
-        "hydra11"
-      ],
-      "withdrawal": [
-        72,
-        76
-      ],
-      "absent": 2,
-      "reverse": 75
-    },
-    "fullplex1": {
-      "views": [
-        76,
-        76,
-        76,
-        76
-      ],
-      "records": [
-        "fullplex1",
-        "fullplex1",
-        "fullplex1",
-        "fullplex1"
-      ],
-      "withdrawal": [
-        72,
-        76
-      ],
-      "absent": 2,
-      "reverse": 75
+      "reverse": 63
     },
     "haru4": {
       "views": [
-        78,
-        78,
-        78,
-        78
+        64,
+        64,
+        64,
+        64
       ],
       "records": [
         "haru4",
@@ -2292,18 +2012,18 @@ globalThis.atlasInsights = {
         "haru4"
       ],
       "withdrawal": [
-        74,
-        78
+        60,
+        64
       ],
       "absent": 1,
-      "reverse": 78
+      "reverse": 64
     },
     "miniOmni2": {
       "views": [
-        79,
-        79,
-        79,
-        79
+        65,
+        65,
+        65,
+        65
       ],
       "records": [
         "miniOmni2",
@@ -2312,18 +2032,18 @@ globalThis.atlasInsights = {
         "miniOmni2"
       ],
       "withdrawal": [
-        75,
-        80
+        61,
+        66
       ],
       "absent": 0,
-      "reverse": 79
+      "reverse": 65
     },
     "voilaAutonomous": {
       "views": [
-        80,
-        80,
-        80,
-        80
+        66,
+        66,
+        66,
+        66
       ],
       "records": [
         "voilaAutonomous",
@@ -2332,34 +2052,15 @@ globalThis.atlasInsights = {
         "voilaAutonomous"
       ],
       "withdrawal": [
-        76,
-        80
+        62,
+        66
       ],
       "absent": 1,
-      "reverse": 80
-    },
-    "rightNowV0": {
-      "views": [
-        81,
-        81,
-        81,
-        81
-      ],
-      "records": [
-        "rightNowV0",
-        "rightNowV0",
-        "rightNowV0",
-        "rightNowV0"
-      ],
-      "withdrawal": [
-        77,
-        81
-      ],
-      "absent": 1,
-      "reverse": 81
+      "reverse": 66
     }
   },
   "awaiting": 10,
+  "verification": 32,
   "protocols": {
     "endpoints": 77,
     "behaviors": 23,
@@ -2368,32 +2069,36 @@ globalThis.atlasInsights = {
         "basis": "mixed",
         "repeat": "mean",
         "checked": 391,
-        "ranked": 81,
+        "ranked": 66,
         "awaiting": 10,
+        "verification": 22,
         "zero": 28
       },
       {
         "basis": "mixed",
         "repeat": "latest",
         "checked": 391,
-        "ranked": 81,
+        "ranked": 66,
         "awaiting": 10,
+        "verification": 22,
         "zero": 28
       },
       {
         "basis": "measured",
         "repeat": "mean",
         "checked": 391,
-        "ranked": 81,
+        "ranked": 66,
         "awaiting": 10,
+        "verification": 22,
         "zero": 28
       },
       {
         "basis": "measured",
         "repeat": "latest",
         "checked": 391,
-        "ranked": 81,
+        "ranked": 66,
         "awaiting": 10,
+        "verification": 22,
         "zero": 28
       }
     ],
@@ -2410,7 +2115,7 @@ globalThis.atlasInsights = {
         "maxGap": 91.23077,
         "changedScores": 15,
         "changedRanks": 25,
-        "largestMove": 13
+        "largestMove": 12
       },
       {
         "id": "selectiveYield",
@@ -2437,8 +2142,8 @@ globalThis.atlasInsights = {
         "overlap": 15,
         "maxGap": 61.8,
         "changedScores": 15,
-        "changedRanks": 33,
-        "largestMove": 7
+        "changedRanks": 32,
+        "largestMove": 8
       },
       {
         "id": "sideTalk",
@@ -2465,8 +2170,8 @@ globalThis.atlasInsights = {
         "overlap": 8,
         "maxGap": 55.9,
         "changedScores": 7,
-        "changedRanks": 12,
-        "largestMove": 7
+        "changedRanks": 13,
+        "largestMove": 8
       },
       {
         "id": "replyWindow",
@@ -2494,7 +2199,7 @@ globalThis.atlasInsights = {
         "maxGap": 66.7,
         "changedScores": 8,
         "changedRanks": 21,
-        "largestMove": 5
+        "largestMove": 6
       },
       {
         "id": "naturalEnding",
@@ -2577,7 +2282,7 @@ globalThis.atlasInsights = {
         "overlap": 4,
         "maxGap": 12.45,
         "changedScores": 4,
-        "changedRanks": 8,
+        "changedRanks": 6,
         "largestMove": 2
       },
       {
@@ -2590,9 +2295,9 @@ globalThis.atlasInsights = {
         "estimated": 0,
         "overlap": 3,
         "maxGap": 24,
-        "changedScores": 2,
-        "changedRanks": 5,
-        "largestMove": 3
+        "changedScores": 1,
+        "changedRanks": 1,
+        "largestMove": 1
       },
       {
         "id": "strictCalls",
@@ -2647,7 +2352,7 @@ globalThis.atlasInsights = {
         "overlap": 9,
         "maxGap": 29.54444,
         "changedScores": 7,
-        "changedRanks": 1,
+        "changedRanks": 2,
         "largestMove": 1
       },
       {
@@ -2660,7 +2365,7 @@ globalThis.atlasInsights = {
         "estimated": 0,
         "overlap": 3,
         "maxGap": 11.15108,
-        "changedScores": 2,
+        "changedScores": 1,
         "changedRanks": 0,
         "largestMove": 0
       },
@@ -2745,7 +2450,7 @@ globalThis.atlasInsights = {
         "overlap": 3,
         "maxGap": 28.91,
         "changedScores": 2,
-        "changedRanks": 5,
+        "changedRanks": 3,
         "largestMove": 1
       },
       {
@@ -3296,790 +3001,1003 @@ globalThis.atlasInsights = {
       ]
     }
   },
-  "revision": "2026.12.25.1",
-  "previous": "2026.12.24.2",
+  "revision": "2026.12.25.2",
+  "previous": "2026.12.25.1",
   "summary": {
-    "releases": 81,
+    "releases": 66,
     "coverageOnly": 0,
     "affectedByEstimates": 2,
-    "rerankedByEstimates": 15,
-    "affectedByRouteOrder": 24,
-    "rerankedByRouteOrder": 42,
-    "possibleRankChanges": 15,
+    "rerankedByEstimates": 13,
+    "affectedByRouteOrder": 22,
+    "rerankedByRouteOrder": 37,
+    "possibleRankChanges": 13,
     "sourceGroups": 207,
-    "affectScore": 63,
-    "affectLeader": 2
+    "affectScore": 56,
+    "affectLeader": 4
   },
   "newTables": 0,
   "newRuns": 0,
   "changes": [
     {
-      "id": "aliceLive",
-      "name": "ALICE-Live",
-      "from": 2,
-      "to": 1,
-      "then": 50.0298,
-      "now": 50.0298,
-      "recordChanged": false,
-      "awaiting": false,
-      "group": null
-    },
-    {
       "id": "gemini-3-1-flash-live-preview",
       "name": "Gemini 3.1 Flash Live Preview",
-      "from": 1,
-      "to": 2,
-      "then": 50.4838,
+      "from": 2,
+      "to": 1,
+      "then": 48.7924,
       "now": 48.7924,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "rt15",
+      "name": "GPT-Realtime-1.5",
+      "from": 3,
+      "to": 2,
+      "then": 48.4784,
+      "now": 48.4784,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gemini-3-8-live",
       "name": "Gemini 3.8 Live",
       "from": 5,
-      "to": 5,
-      "then": 47.4911,
+      "to": 3,
+      "then": 46.7769,
       "now": 46.7769,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "rt2",
       "name": "GPT-Realtime-2",
       "from": 6,
-      "to": 6,
-      "then": 46.3365,
+      "to": 4,
+      "then": 45.6222,
       "now": 45.6222,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "fishRealtimeMini",
+      "name": "Fish Audio Realtime1-Mini",
+      "from": 8,
+      "to": 5,
+      "then": 44.557,
+      "now": 44.557,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "mini",
       "name": "MiniCPM-o 4.5",
-      "from": 10,
-      "to": 9,
-      "then": 43.9534,
+      "from": 9,
+      "to": 6,
+      "then": 44.0167,
       "now": 44.0167,
       "recordChanged": false,
       "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "mossLive",
-      "name": "MOSS-Live",
-      "from": 9,
-      "to": 10,
-      "then": 44.4626,
-      "now": 43.7483,
-      "recordChanged": false,
-      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "grok3",
       "name": "Grok Voice 3.0",
       "from": 11,
-      "to": 11,
-      "then": 43.5172,
+      "to": 7,
+      "then": 42.8029,
       "now": 42.8029,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "step",
       "name": "StepAudio 3 Realtime",
       "from": 12,
-      "to": 12,
-      "then": 43.4016,
+      "to": 8,
+      "then": 42.6873,
       "now": 42.6873,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gptlive",
       "name": "GPT-Live-1",
       "from": 13,
-      "to": 13,
-      "then": 43.0211,
+      "to": 9,
+      "then": 42.3068,
       "now": 42.3068,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "rt21",
       "name": "GPT-Realtime-2.1",
       "from": 14,
-      "to": 14,
-      "then": 42.5277,
+      "to": 10,
+      "then": 41.8134,
       "now": 41.8134,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "lingLive1",
       "name": "LingX-Live-1",
-      "from": 17,
-      "to": 15,
+      "from": 15,
+      "to": 11,
       "then": 41.1012,
       "now": 41.1012,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gemLive1",
       "name": "Gemini Live 1",
       "from": 16,
-      "to": 16,
-      "then": 41.4509,
+      "to": 12,
+      "then": 40.7366,
       "now": 40.7366,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "qao30",
+      "name": "Qwen Audio 3.0 Realtime",
+      "from": 7,
+      "to": 13,
+      "then": 44.8958,
+      "now": 40.5736,
+      "recordChanged": true,
+      "awaiting": false,
+      "held": "qao30",
       "group": null
     },
     {
       "id": "seed",
       "name": "SeedDuplex 1.2.6.1",
-      "from": 20,
-      "to": 17,
+      "from": 17,
+      "to": 14,
       "then": 40.3128,
       "now": 40.3128,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "sophon29v2",
       "name": "Sophon-Realtime v2 (29B)",
-      "from": 21,
-      "to": 18,
+      "from": 18,
+      "to": 15,
       "then": 40.2094,
       "now": 40.2094,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gptlive12",
       "name": "GPT-Live-1.2",
       "from": 19,
-      "to": 19,
-      "then": 40.5688,
+      "to": 16,
+      "then": 39.8545,
       "now": 39.8545,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "pers",
       "name": "PersonaPlex-7B-v1",
-      "from": 15,
-      "to": 19,
-      "then": 41.5529,
+      "from": 19,
+      "to": 16,
+      "then": 39.8746,
       "now": 39.8746,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gem4",
       "name": "Gemini 4 Live",
-      "from": 18,
-      "to": 21,
-      "then": 40.8666,
+      "from": 21,
+      "to": 18,
+      "then": 39.438,
       "now": 39.438,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gander",
       "name": "Gander",
       "from": 22,
-      "to": 22,
-      "then": 40.0625,
+      "to": 19,
+      "then": 39.3483,
       "now": 39.3483,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "freeze",
       "name": "Freeze-Omni",
-      "from": 24,
-      "to": 23,
-      "then": 38.8423,
+      "from": 23,
+      "to": 20,
+      "then": 38.8502,
       "now": 38.8502,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "museVoice",
       "name": "Muse Realtime Voice",
-      "from": 23,
-      "to": 24,
-      "then": 39.4388,
+      "from": 24,
+      "to": 21,
+      "then": 38.7245,
       "now": 38.7245,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "elevenRtMax",
       "name": "Eleven Realtime v1",
       "from": 25,
-      "to": 25,
-      "then": 38.6105,
+      "to": 22,
+      "then": 38.0379,
       "now": 38.0379,
-      "recordChanged": true,
+      "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "amphion-live-1-0",
       "name": "AmphionLive-1.0",
-      "from": 27,
-      "to": 26,
+      "from": 26,
+      "to": 23,
       "then": 37.673,
       "now": 37.673,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "realtime-venus",
       "name": "Realtime-Venus",
-      "from": 28,
-      "to": 27,
+      "from": 27,
+      "to": 24,
       "then": 37.6297,
       "now": 37.6297,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gpt-realtime-unsuffixed",
       "name": "GPT-Realtime",
-      "from": 29,
-      "to": 28,
+      "from": 28,
+      "to": 25,
       "then": 37.2217,
       "now": 37.2217,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "mossLive11",
       "name": "MOSS-Live-1.1",
-      "from": 26,
-      "to": 28,
-      "then": 37.8994,
+      "from": 28,
+      "to": 25,
+      "then": 37.1851,
       "now": 37.1851,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "higgsRt",
+      "name": "Higgs Realtime",
+      "from": 30,
+      "to": 27,
+      "then": 36.9703,
+      "now": 36.9703,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "nem11",
+      "name": "NVIDIA NemotronLabs VoiceChat-11B",
+      "from": 31,
+      "to": 28,
+      "then": 36.5391,
+      "now": 36.5391,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "lychee",
       "name": "Lychee-FD",
-      "from": 34,
-      "to": 32,
-      "then": 35.671,
+      "from": 32,
+      "to": 29,
+      "then": 35.6201,
       "now": 35.6201,
       "recordChanged": false,
       "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "liveAct",
-      "name": "LiveAct",
-      "from": 32,
-      "to": 33,
-      "then": 36.4288,
-      "now": 35.0002,
-      "recordChanged": false,
-      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "higgs15",
       "name": "Higgs Realtime 1.5",
-      "from": 35,
-      "to": 34,
-      "then": 35.4623,
+      "from": 34,
+      "to": 30,
+      "then": 34.748,
       "now": 34.748,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "opalCk",
       "name": "Deepslate Opal",
-      "from": 36,
-      "to": 35,
+      "from": 35,
+      "to": 31,
       "then": 34.4479,
       "now": 34.4479,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "q35FlashRealtime",
       "name": "Qwen3.5-Omni Realtime",
-      "from": 37,
-      "to": 36,
+      "from": 36,
+      "to": 32,
       "then": 34.3328,
       "now": 34.3328,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "seedDuplex30",
       "name": "SeedDuplex 3.0",
-      "from": 37,
-      "to": 36,
+      "from": 36,
+      "to": 32,
       "then": 34.3023,
       "now": 34.3023,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "sageInteraction",
       "name": "Sage-Interaction",
-      "from": 33,
-      "to": 38,
-      "then": 35.9009,
+      "from": 38,
+      "to": 34,
+      "then": 33.758,
       "now": 33.758,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "moshikaRl",
+      "name": "Moshika-RL (Seamless)",
+      "from": 39,
+      "to": 35,
+      "then": 32.1082,
+      "now": 32.1082,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "qaudio",
+      "name": "Qwen Audio 3.1 Realtime",
+      "from": 4,
+      "to": 35,
+      "then": 48.1218,
+      "now": 32.1004,
+      "recordChanged": true,
+      "awaiting": false,
+      "held": "qaudio",
+      "group": null
+    },
+    {
+      "id": "duplexCascade",
+      "name": "DuplexCascade",
+      "from": 40,
+      "to": 37,
+      "then": 30.4812,
+      "now": 30.4812,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "personaRl",
       "name": "PersonaPlex-RL (Seamless)",
-      "from": 42,
-      "to": 41,
+      "from": 41,
+      "to": 38,
       "then": 29.3965,
       "now": 29.3965,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gpt4o",
       "name": "GPT-4o Realtime · 2024-12-17",
-      "from": 43,
-      "to": 42,
+      "from": 42,
+      "to": 39,
       "then": 29.0228,
       "now": 29.0228,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "moshiRag",
       "name": "MoshiRAG",
-      "from": 41,
-      "to": 43,
-      "then": 29.5602,
+      "from": 43,
+      "to": 40,
+      "then": 28.846,
       "now": 28.846,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "raonChat",
       "name": "Raon-SpeechChat-9B",
       "from": 44,
-      "to": 44,
-      "then": 28.7294,
+      "to": 41,
+      "then": 27.8541,
       "now": 27.8541,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gem20",
       "name": "Gemini 2.0 Flash Live",
-      "from": 46,
-      "to": 45,
+      "from": 45,
+      "to": 42,
       "then": 27.2524,
       "now": 27.2524,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "duplexomni",
       "name": "DuplexOmni",
-      "from": 47,
-      "to": 46,
+      "from": 46,
+      "to": 43,
       "then": 26.8867,
       "now": 26.8867,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "gemDuplex1",
       "name": "Gemini Live Duplex 1",
-      "from": 48,
-      "to": 47,
+      "from": 47,
+      "to": 44,
       "then": 26.374,
       "now": 26.374,
       "recordChanged": false,
       "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "mini55",
-      "name": "MiniCPM-o 5.5",
-      "from": 50,
-      "to": 48,
-      "then": 25.7281,
-      "now": 25.7281,
-      "recordChanged": false,
-      "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "gptlive11",
-      "name": "GPT-Live-1.1",
-      "from": 45,
-      "to": 49,
-      "then": 27.9841,
-      "now": 25.1269,
-      "recordChanged": false,
-      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "kyutai-moshi",
       "name": "Kyutai Moshi",
-      "from": 49,
-      "to": 50,
-      "then": 25.9777,
+      "from": 50,
+      "to": 45,
+      "then": 24.3899,
       "now": 24.3899,
       "recordChanged": false,
       "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "gptlive12quip",
-      "name": "GPT-Live-1.2 Quip",
-      "from": 52,
-      "to": 51,
-      "then": 22.0367,
-      "now": 22.0367,
-      "recordChanged": false,
-      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "q38",
       "name": "Qwen3.8-Omni-Flash-Realtime",
-      "from": 51,
-      "to": 52,
-      "then": 23.0579,
+      "from": 52,
+      "to": 46,
+      "then": 21.6293,
       "now": 21.6293,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "gem25",
+      "name": "Gemini 2.5 Native Audio",
+      "from": 54,
+      "to": 47,
+      "then": 19.1897,
+      "now": 19.1897,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "sonic",
+      "name": "Nova Sonic v1",
+      "from": 55,
+      "to": 48,
+      "then": 18.5134,
+      "now": 18.5134,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "avSeed10",
       "name": "Seed-Realtime-1.0",
       "from": 56,
-      "to": 56,
-      "then": 18.1229,
+      "to": 49,
+      "then": 17.4086,
       "now": 17.4086,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "flmAudio",
       "name": "FLM-Audio",
       "from": 57,
-      "to": 57,
-      "then": 16.7183,
+      "to": 50,
+      "then": 16.7081,
       "now": 16.7081,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "vita15",
+      "name": "VITA-1.5",
+      "from": 58,
+      "to": 51,
+      "then": 14.3422,
+      "now": 14.3422,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "bayling",
       "name": "BayLing-Duplex",
-      "from": 61,
-      "to": 60,
-      "then": 11.2615,
+      "from": 60,
+      "to": 52,
+      "then": 11.2513,
       "now": 11.2513,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "phonic11",
       "name": "Phonic 1.1",
-      "from": 60,
-      "to": 61,
-      "then": 11.7173,
+      "from": 61,
+      "to": 53,
+      "then": 11.003,
       "now": 11.003,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "phonic1",
+      "name": "Phonic 1",
+      "from": 62,
+      "to": 54,
+      "then": 10.7878,
+      "now": 10.7878,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "fActor",
+      "name": "F-Actor",
+      "from": 63,
+      "to": 55,
+      "then": 10.5124,
+      "now": 10.5124,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "kame",
       "name": "KAME",
-      "from": 68,
-      "to": 66,
+      "from": 66,
+      "to": 56,
       "then": 8.1773,
       "now": 8.1773,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "inkling",
       "name": "Inkling Interaction",
-      "from": 70,
-      "to": 67,
+      "from": 67,
+      "to": 57,
       "then": 7.3305,
       "now": 7.3305,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "ultra",
       "name": "Ultravox v0.7",
-      "from": 69,
-      "to": 67,
-      "then": 8.0489,
+      "from": 67,
+      "to": 57,
+      "then": 7.3346,
       "now": 7.3346,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "nova2sonic",
       "name": "Amazon Nova 2 Sonic",
-      "from": 66,
-      "to": 69,
-      "then": 8.6381,
+      "from": 69,
+      "to": 59,
+      "then": 7.2095,
       "now": 7.2095,
       "recordChanged": false,
       "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "familiar1",
-      "name": "Familiar-1",
-      "from": 71,
-      "to": 70,
-      "then": 7.1299,
-      "now": 7.1299,
-      "recordChanged": false,
-      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "grokThink2",
       "name": "Grok Voice Think Fast 2.0",
-      "from": 67,
-      "to": 71,
-      "then": 8.4024,
+      "from": 71,
+      "to": 60,
+      "then": 6.8744,
       "now": 6.8744,
-      "recordChanged": true,
+      "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "synthExpressLive",
       "name": "Synthesia Express-Live",
-      "from": 72,
-      "to": 71,
+      "from": 71,
+      "to": 60,
       "then": 6.9245,
       "now": 6.9245,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "gptlive11",
+      "name": "GPT-Live-1.1",
+      "from": 49,
+      "to": 62,
+      "then": 25.1269,
+      "now": 6.7838,
+      "recordChanged": true,
+      "awaiting": false,
+      "held": "gptlive11-release",
+      "group": null
+    },
+    {
+      "id": "grokVtf1",
+      "name": "Grok Voice Think Fast 1.0",
+      "from": 75,
+      "to": 63,
+      "then": 4.9991,
+      "now": 4.9991,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "haru4",
       "name": "Haru-4B",
-      "from": 79,
-      "to": 78,
+      "from": 78,
+      "to": 64,
       "then": 2.9698,
       "now": 2.9698,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "miniOmni2",
       "name": "Mini-Omni2",
-      "from": 78,
-      "to": 79,
-      "then": 3.2362,
+      "from": 79,
+      "to": 65,
+      "then": 2.5219,
       "now": 2.5219,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
       "group": null
     },
     {
       "id": "voilaAutonomous",
       "name": "Voila-Autonomous Preview",
-      "from": 84,
-      "to": 80,
-      "then": 2.2854,
+      "from": 80,
+      "to": 66,
+      "then": 2.2243,
       "now": 2.2243,
       "recordChanged": false,
       "awaiting": false,
+      "held": null,
+      "group": null
+    },
+    {
+      "id": "aliceLive",
+      "name": "ALICE-Live",
+      "from": 1,
+      "to": null,
+      "then": 50.0298,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "aliceLive-fdb",
+      "group": null
+    },
+    {
+      "id": "mossLive",
+      "name": "MOSS-Live",
+      "from": 10,
+      "to": null,
+      "then": 43.7483,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "mossLive",
+      "group": null
+    },
+    {
+      "id": "liveAct",
+      "name": "LiveAct",
+      "from": 33,
+      "to": null,
+      "then": 35.0002,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "liveAct-voice",
+      "group": null
+    },
+    {
+      "id": "mini55",
+      "name": "MiniCPM-o 5.5",
+      "from": 48,
+      "to": null,
+      "then": 25.7281,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "mini55-duplex",
+      "group": null
+    },
+    {
+      "id": "gptlive12quip",
+      "name": "GPT-Live-1.2 Quip",
+      "from": 51,
+      "to": null,
+      "then": 22.0367,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "gptlive12quip-release",
+      "group": null
+    },
+    {
+      "id": "awaken",
+      "name": "Awaken · Qwen3-Omni",
+      "from": 53,
+      "to": null,
+      "then": 21.2812,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "awaken",
+      "group": null
+    },
+    {
+      "id": "lws",
+      "name": "Listen-Write-Speak",
+      "from": 59,
+      "to": null,
+      "then": 13.3473,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "lws",
+      "group": null
+    },
+    {
+      "id": "lfm3fd",
+      "name": "LFM3-Audio-2B Full-Duplex · MAdel121",
+      "from": 64,
+      "to": null,
+      "then": 10.4088,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "lfm3fd",
+      "group": null
+    },
+    {
+      "id": "taste2",
+      "name": "TASTE2",
+      "from": 65,
+      "to": null,
+      "then": 9.6689,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "taste2-merge",
+      "group": null
+    },
+    {
+      "id": "familiar1",
+      "name": "Familiar-1",
+      "from": 70,
+      "to": null,
+      "then": 7.1299,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "familiar1",
+      "group": null
+    },
+    {
+      "id": "avaZero",
+      "name": "Ava Zero",
+      "from": 73,
+      "to": null,
+      "then": 6.0367,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "avaZero",
+      "group": null
+    },
+    {
+      "id": "sophon-realtime-flash",
+      "name": "Sophon-Realtime",
+      "from": 74,
+      "to": null,
+      "then": 5.2321,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "sophon4Flash",
+      "group": null
+    },
+    {
+      "id": "fullplex1",
+      "name": "Fullplex 1",
+      "from": 76,
+      "to": null,
+      "then": 4.6797,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "fullplex1",
+      "group": null
+    },
+    {
+      "id": "hydra11",
+      "name": "Hydra 1.1",
+      "from": 76,
+      "to": null,
+      "then": 4.7404,
+      "now": null,
+      "recordChanged": false,
+      "awaiting": false,
+      "held": "hydra11",
       "group": null
     },
     {
       "id": "rightNowV0",
       "name": "RightNow Duplex v0",
-      "from": 87,
-      "to": 81,
+      "from": 81,
+      "to": null,
       "then": 1.8304,
-      "now": 1.8304,
+      "now": null,
       "recordChanged": false,
       "awaiting": false,
-      "group": null
-    },
-    {
-      "id": "human1",
-      "name": "Human-1",
-      "from": 80,
-      "to": null,
-      "then": 2.8571,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "jMoshi",
-      "name": "J-Moshi-ext",
-      "from": 80,
-      "to": null,
-      "then": 2.8571,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "jpMoshi",
-      "name": "LLM-jp-Moshi-v1",
-      "from": 80,
-      "to": null,
-      "then": 2.8571,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "nem3Api",
-      "name": "Nemotron 3 VoiceChat · API",
-      "from": 80,
-      "to": null,
-      "then": 2.8571,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "aura",
-      "name": "AURA",
-      "from": 85,
-      "to": null,
-      "then": 2.1429,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "d2OmniMix",
-      "name": "D2-Omni mix-v2",
-      "from": 85,
-      "to": null,
-      "then": 2.1429,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "l3voice",
-      "name": "L3Voice-4B",
-      "from": 88,
-      "to": null,
-      "then": 1.4286,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "nova25Sonic",
-      "name": "Amazon Nova 2.5 Sonic",
-      "from": 88,
-      "to": null,
-      "then": 1.4286,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "fishLive3",
-      "name": "Fish Audio Live 3",
-      "from": 90,
-      "to": null,
-      "then": 0.7143,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
-      "group": null
-    },
-    {
-      "id": "rimePrism",
-      "name": "Prism",
-      "from": 90,
-      "to": null,
-      "then": 0.7143,
-      "now": null,
-      "recordChanged": false,
-      "awaiting": true,
+      "held": "rightNowV0",
       "group": null
     }
   ],
   "masking": {
-    "testedReleases": 69,
-    "oneBehavior": 12,
+    "testedReleases": 59,
+    "oneBehavior": 7,
     "noPerformance": 0,
-    "masks": 446,
-    "rewardedMasks": 205,
-    "rewardedReleases": 69,
+    "masks": 403,
+    "rewardedMasks": 185,
+    "rewardedReleases": 59,
     "fixedGains": 0,
     "fixedTies": 11,
     "medianBestGain": 4.94958,
@@ -4154,49 +4072,64 @@ globalThis.atlasInsights = {
     {
       "id": "lychee",
       "score": 35.6201,
-      "rank": 32,
+      "rank": 29,
       "direct": 30.5344,
-      "directRank": 39,
+      "directRank": 36,
       "bounds": {
         "id": "lychee",
-        "rank": 32,
+        "rank": 29,
         "score": 35.62009,
         "low": 30.53442,
         "high": 36.37068,
-        "best": 32,
-        "worst": 39
+        "best": 29,
+        "worst": 36
       }
     },
     {
       "id": "bayling",
       "score": 11.2513,
-      "rank": 60,
+      "rank": 52,
       "direct": 8.9894,
-      "directRank": 65,
+      "directRank": 55,
       "bounds": {
         "id": "bayling",
-        "rank": 60,
+        "rank": 52,
         "score": 11.25133,
         "low": 8.98943,
         "high": 12.81548,
-        "best": 60,
-        "worst": 65
+        "best": 52,
+        "worst": 55
       }
     }
   ],
   "shocks": [
     {
-      "title": "FDB v1.0",
-      "url": "https://github.com/DanielLin94144/Full-Duplex-Bench/blob/35c6a95dfb0070341b148498d590b589e0f0ce55/v1_v1.5/README.md#-evaluation-results",
+      "title": "InteractionBench",
+      "url": "https://arxiv.org/html/2611.02430v1#S5.T6",
       "top": [
-        "gemini-3-1-flash-live-preview"
+        "rt15"
       ]
     },
     {
-      "title": "JA-119",
-      "url": "https://arxiv.org/html/2612.28911v1#S3.T2",
+      "title": "AnchorSpeech",
+      "url": "https://arxiv.org/html/2609.05592v2#S5.T2",
       "top": [
-        "gemini-3-1-flash-live-preview"
+        "gemini-3-1-flash-live-preview",
+        "rt15"
+      ]
+    },
+    {
+      "title": "FDB v3",
+      "url": "https://arxiv.org/html/2604.04847v1#S5.T3",
+      "top": [
+        "rt15"
+      ]
+    },
+    {
+      "title": "JoyAI-Talker · FDB v1.5",
+      "url": "https://arxiv.org/html/2608.01119v1#S3.T5",
+      "top": [
+        "rt15"
       ]
     }
   ],
@@ -4608,7 +4541,7 @@ globalThis.atlasInsights = {
       ]
     }
   ],
-  "repeatChanges": 21,
+  "repeatChanges": 22,
   "controls": [
     {
       "id": "amphion-fdb1",

@@ -1,8 +1,10 @@
 "use strict";
-globalThis.createPublisherView=function createPublisherView({engine,audit,data,el,link,t,find,state,metricLink,setState}){
+globalThis.createPublisherView=function createPublisherView({engine,audit,data,el,link,t,find,state,metricLink,setState,displayName}){
   const defaults=engine.atlasBoard("mixed","mean");
   const book=buildAtlasPublishers(data,audit,defaults);
   const {describe,directory,byId}=book;
+  const holds=defaults.filter(r=>r.tier==="verification");
+  const reviewLink=id=>id?"?review="+encodeURIComponent(id)+"#verification":"?#verification";
   const names={
     all:t("All publishers","全部发布方"),self:t("Any self-report","含自报实测"),
     company:t("Companies","企业"),research:t("Academic & research","高校与研究机构"),
@@ -198,7 +200,8 @@ globalThis.createPublisherView=function createPublisherView({engine,audit,data,e
       "The totals cover every public setting under the default report mean. Each self-reported value counts once per setting, even if several teams tested it. A comparison links two original results for the same model, named dataset and metric. Different settings can appear here. A match alone grants no extra points or reproduction badge.",
       "按默认报告均值统计全部公开配置，每个配置内每条自报计分实测只计一次。对照只要求同模型、同一数据集和同一指标，双方均须有原始实测。不同配置可以并排查看。找到对照不会自动合并分数或获得独立复现标记。"));
     const menu=el("div","publisher-links");
-    for(const [key,label] of [["sole",t("Self-reports only","表现分纯自报")],["matched",t("Same dataset, including credit","同数据集有对照（含背书）")],["paired",t("Both results scored","两边均计分")],["core",t("Three core areas tested externally","三项核心均有外部实测")]]){
+    if(holds.length)menu.append(link(t("Awaiting checks","待核验配置")+" · "+holds.length,reviewLink()));
+    for(const [key,label] of [["matched",t("Same dataset, including credit","同数据集有对照（含背书）")],["paired",t("Both results scored","两边均计分")],["core",t("Three core areas tested externally","三项核心均有外部实测")]]){
       const n=leaders.filter(r=>book.matches(r,"all",key)).length;
       menu.append(link(label+" · "+n,"?check="+key+"#leaderboard"));
     }
@@ -243,6 +246,8 @@ globalThis.createPublisherView=function createPublisherView({engine,audit,data,e
         details.append(disputed);
       }
       const nav=el("div","publisher-links");
+      const pending=holds.filter(r=>describe(r).byline.includes(pub));
+      if(pending.length)nav.append(link(t("Awaiting checks · ","查看待核验配置 · ")+pending.length,reviewLink(pub.id)));
       if(chosen)nav.append(link(t("Ranked representatives · ","主榜当前代表配置 · ")+chosen,shortLinks(pub)));
       for(const id of item.series)nav.append(link(bySeries.get(id),"?record="+encodeURIComponent(id)+"#records"));
       details.append(nav);
@@ -287,7 +292,97 @@ globalThis.createPublisherView=function createPublisherView({engine,audit,data,e
     narrow();
     mount.replaceChildren(heading,description,stats,note,menu,controls,list);
   }
+  // This directory has no rank order. Include only actual scored holds,
+  // keeping related participation-only records in the source archive.
+  function renderVerification(){
+    const section=document.getElementById("verification");
+    const params=new URLSearchParams(location.search);
+    const requested=params.get("review");
+    const admitted=new Map(groupAtlasVariants(defaults,defaults).map(g=>[g.id,g.leader]));
+    const heading=el("h2","",t("Awaiting third-party checks","待第三方核验"));
+    heading.id="verification-title";
+    const why=el("p","publisher-note",t(
+      "These settings have no rank. All performance results come from the model provider. None has a third-party result for the same model, named dataset and metric. Open a setting to inspect its measurements.",
+      "以下配置暂不排名。全部表现分来自模型方自报，参与计分的指标都缺少同模型、同数据集、同指标的第三方实测。展开配置可核对原始数值。"));
+    const how=el("p","publisher-note",t(
+      "One matching original third-party test on a scored self-report can lift the hold at the next review. A match on participation credit alone, a copied result or an estimate cannot. Settings keep their own scores. A comparison does not establish independent reproduction.",
+      "只要一项计分自报有同数据集第三方原始实测可对照，复核后即可解除暂缓。仅背书项有对照、转载或推算均不算。不同配置各算各的分，找到对照也不等于通过独立复现。"));
+    const nav=el("div","publisher-links");
+    nav.append(link(t("Submit a public test →","补充公开实测 →"),"#get-listed"),
+      link(t("Publisher records","发布机构档案"),"?#publishers"),link(t("Back to rankings","返回主榜"),"?#leaderboard"));
+    const controls=el("div","publisher-search verification-search"),search=el("input"),result=el("span");
+    search.id="verification-search";search.type="search";
+    search.placeholder=t("Model, setting or publisher","模型、配置或发布机构");
+    search.setAttribute("aria-label",search.placeholder);
+    result.setAttribute("role","status");
+    controls.append(search,result);
+    const normalize=s=>s.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu,"");
+    const list=el("div","publisher-list"),cards=[];
+    const ordered=[...holds].sort((a,b)=>displayName(a.model).localeCompare(displayName(b.model),"en",{numeric:true})||a.id.localeCompare(b.id,"en"));
+    for(const row of ordered){
+      const id=row.id,group=atlasVariantFor(row.model),other=admitted.get(group.id);
+      const info=describe(row),setting=displayName(row.model),team=info.byline.map(sourceName).join(" / ");
+      const card=el("details","publisher-record"),head=el("summary"),body=el("div","publisher-body");
+      card.dataset.review=id;
+      head.append(el("strong","",setting),el("span","publisher-kind",team),
+        el("span","",t(quantity(info.own.length,"result","results"),info.own.length+" 条计分实测")),
+        el("span","verification-tag",t("Unranked","暂不排名")));
+      if(other){
+        const replacement=el("p","publisher-open",t("This release is ranked using a different setting. ","同系列由其他合格配置参排。"));
+        replacement.append(link(displayName(other.model)+" →","?series="+encodeURIComponent(group.id)+"#leaderboard"));
+        body.append(replacement);
+      }
+      if(info.pairs.length)body.append(el("p","",t(
+        "External comparisons here cover participation credit only. No scored self-report has a match.",
+        "已有外部对照的自报仅用于背书。计入表现分的自报仍无对照。")));
+      const cells=el("ul","verification-cells");
+      for(const cell of info.own){
+        const metric=data.metrics[cell.metric],run=data.runs.find(r=>r.id===cell.runId);
+        const value=Number(cell.value.toFixed(5))+(/^[%/]/.test(metric.unit)?metric.unit:" "+metric.unit);
+        const item=el("li");
+        const name=link(run.short+" · "+metric.label,metricLink(cell.runId,cell.metric,cell.model));
+        item.append(name,el("strong","",value),link(t("Source ↗","原文 ↗"),cell.url,true));
+        cells.append(item);
+      }
+      const links=el("div","publisher-links");
+      links.append(link(t("Score calculation","查看计算过程"),"?example="+encodeURIComponent(id)+"#score-example"),
+        link(t("All records","全部记录"),"?record="+encodeURIComponent(group.id)+"#records"));
+      for(const pub of info.byline)links.append(link(sourceName(pub),"?issuer="+encodeURIComponent(pub.id)+"#publishers"));
+      links.append(link(t("Link to this setting","本配置链接"),reviewLink(id)));
+      body.append(cells,links);
+      card.append(head,body);list.append(card);
+      const terms=[id,group.name,group.nameZh,setting,team,...info.byline.map(p=>p.team)].filter(Boolean).map(normalize);
+      cards.push({card,terms,id,series:group.id,byline:info.byline});
+    }
+    const exact=cards.some(c=>c.id===requested);
+    const chosen=cards.filter(c=>exact?c.id===requested:requested&&(c.series===requested||c.byline.some(p=>p.id===requested)));
+    if(chosen.length){
+      for(const c of chosen)c.card.open=true;
+      nav.prepend(link(t("Show all settings","全部待核验配置")+" · "+cards.length,"?#verification"));
+    }else if(requested)nav.prepend(el("span","",t("This setting is not on the current hold list.","此配置不在本期待核验名单。")));
+    const filter=locked=>{
+      const key=normalize(search.value);let n=0;
+      for(const c of cards){
+        c.card.hidden=locked?!chosen.includes(c):!!key&&!c.terms.some(s=>s.includes(key));
+        if(!c.card.hidden)n++;
+      }
+      result.textContent=t(n+" of "+cards.length+" settings",n+" / "+cards.length+" 个配置");
+    };
+    search.addEventListener("input",()=>{
+      const url=new URL(location.href);
+      if(url.searchParams.has("review")){
+        url.searchParams.delete("review");
+        try{history.replaceState(history.state,"",url);}catch(e){if(e.name!=="SecurityError")throw e;}
+      }
+      filter(false);
+    });
+    filter(!!chosen.length);
+    const rule=el("details","verification-rule");
+    rule.append(el("summary","",t("How does a setting qualify?","怎样恢复参排？")),how);
+    section.replaceChildren(heading,why,rule,nav,controls,list);
+  }
   render();
+  renderVerification();
   function reset(){expanded=false;state.publisher="all";state.check="all";}
-  return {book,controls,headers,filesFor,badge,addByline,reset};
+  return {book,controls,headers,filesFor,badge,addByline,reset,reviewLink};
 };

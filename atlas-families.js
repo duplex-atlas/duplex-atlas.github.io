@@ -142,12 +142,23 @@ globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSort
   // A zero on a scored test qualifies. Participation alone can never
   // displace a performance-bearing record, even after a weight change.
   const evidence = r => r.tier === "evidence";
+  const review=track==="verification",held=new Set(),admitted=new Set();
+  for(const r of allRows){
+    if(!Number.isFinite(r.score)||atlasRecordTrack(r.model)!=="release")continue;
+    if(r.tier==="verification")held.add(atlasVariantFor(r.model).id);
+    else if(r.rank>0 && !evidence(r))admitted.add(atlasVariantFor(r.model).id);
+  }
   const byScore = (a,b) => Number(evidence(a))-Number(evidence(b)) ||
     b.score - a.score || a.id.localeCompare(b.id,"en");
   for (const row of allRows) {
     if (globalThis.atlasRecordTrack(row.model) !== "release") continue;
-    if (!Number.isFinite(row.score) || (!evidence(row) && !(row.rank>0))) continue;
+    if (!Number.isFinite(row.score)) continue;
     const variant = globalThis.atlasVariantFor(row.model);
+    // Keep evidence-only siblings with an entirely suspended series. A
+    // qualified sibling remains eligible on its own measurements alone.
+    const onHold=row.tier==="verification" ||
+      (evidence(row) && held.has(variant.id) && !admitted.has(variant.id));
+    if(review!==onHold || (!review && !evidence(row) && !(row.rank>0)))continue;
     let group = models.get(variant.id);
     if (!group) {
       group = {id:variant.id, name:variant.name, nameZh:variant.nameZh, rank:null,
@@ -159,8 +170,8 @@ globalThis.groupAtlasVariants = function groupAtlasVariants(allRows, visibleSort
     byRow.set(row.id, group);
   }
   // Eligibility is decided on the entire release, before UI filters.
-  for (const group of models.values()) group.awaiting = evidence(group.leader);
-  const ordered = [...models.values()].filter(g=>!g.awaiting).sort((a,b)=>byScore(a.leader,b.leader));
+  for (const group of models.values()) group.awaiting = !review && evidence(group.leader);
+  const ordered = [...models.values()].filter(g=>!review && !g.awaiting).sort((a,b)=>byScore(a.leader,b.leader));
   ordered.forEach((group, index) => {
     const previous = ordered[index - 1];
     group.rank = previous && previous.leader.score.toFixed(1) === group.leader.score.toFixed(1)

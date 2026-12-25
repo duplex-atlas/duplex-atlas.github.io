@@ -2,7 +2,8 @@
 // Row values follow the run's metric order. Use null for missing values and 0 for measured zeros.
 globalThis.DUPLEX_ATLAS = {
   "asOf": "2026-12-25",
-  "revision": "2026.12.25.1",
+  "revision": "2026.12.25.2",
+  "rankAdmission": {"selfReportHolds":["aliceLive-alice-bba","aliceLive-fdb","aliceLive-voice-v1","amphionLive06b","amphionLive17b","amphionLive4b","avaZero","awaken","familiar1","fullplex1","gemDuplex1-google","gptlive11-release","gptlive12-release","gptlive12quip-release","hydra11","lfm3fd","liveAct-asr","liveAct-ds","liveAct-native","liveAct-voice","lws","mini55-duplex","mini55-simplex","mossLive","qao30","qaudio","rightNowV0","sophon29v2-earlier-gateway","sophon32Flash","sophon4Flash","taste2-direct","taste2-merge"],"additionalByView":{}},
   "creditCohorts": {
     "avSeed10": ["avSeed10","avSeed10-openbmb55"],
     "mini55": ["mini55-duplex","mini55-simplex"],
@@ -19327,6 +19328,7 @@ globalThis.DUPLEX_ATLAS = {
     ]
   },
   "changes": [
+    {"date":"2026-12-25","id":"2026.12.25.2","text":"32 settings await external verification. Their performance comes entirely from self-reports with no same-dataset comparison on a scored metric. 15 series leave the ranking, three switch settings and Gemini 3.1 Flash Live Preview leads. Scores and evidence are preserved."},
     {"date":"2026-12-25","id":"2026.12.25.1","text":"All 23 behaviors reviewed on the December 24 evidence. Only the tested setting earns credit. Spontaneous acknowledgments and affirmative feedback have separate conditions. Results without comparable performance remain in Awaiting scores. Compare rank stability, timed events and head-to-head evidence."},
     {"date":"2026-12-24","id":"2026.12.24.2","text":"Fish Audio Realtime1-Mini moves from #67 to #8 with new FDB evidence. A corrected client raises Higgs interruption response from 86% to 91%. LiveAct enters at #32. New reports include NextDuplex, AnchorSpeech and CK-Turn v2."},
     {"date":"2026-12-24","id":"2026.12.24.1","text":"Core speech controls now carry 60% of performance. Repeat tests use the reviewed report mean. MiniCPM-o 5.5 enters separately with FDB v1.5, FDB v3 and OmniLiveAct. Compare full results and sensitivity in the release review."},

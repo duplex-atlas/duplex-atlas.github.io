@@ -5,6 +5,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const root=path.resolve(__dirname,"..");
 for(const id of ["data","conditions","transfer","estimates","extensions","ranking","families"])require(path.join(root,"atlas-"+id+".js"));
+const {afterWithdrawal}=require("./audit-admission.cjs");
 const d=DUPLEX_ATLAS,protocol=atlasTransferProtocol(d),extensions=buildAtlasExtensions(d);
 const ranking=buildAtlasRanking(d,buildAtlasEstimates(d));
 const rows=ranking.atlasBoard("mixed","mean"),board=groupAtlasVariants(rows,rows);
@@ -100,7 +101,10 @@ function assess(g){
       publishedTables:d.publishedTables.map(t=>key(t.url)===src?{...t,rows:[]}:t),
       servingComparison:key(d.sources.dailyServing?.url)===src?null:d.servingComparison}:masked;
     const reduced=buildAtlasRanking(target,predictions).atlasBoard("mixed","mean");
-    const eligible=reduced.filter(r=>ids.has(r.model.id)&&r.rank>0&&atlasRecordTrack(r.model)==="release"&&atlasVariantFor(r.model).id===g.id);
+    const rechecked=afterWithdrawal(target,reduced.filter(r=>ids.has(r.model.id)));
+    const eligible=rechecked.filter(r=>r.rank>0&&atlasRecordTrack(r.model)==="release"&&atlasVariantFor(r.model).id===g.id);
+    const newlyHeld=rechecked.filter(r=>r.tier==="verification" && atlasVariantFor(r.model).id===g.id &&
+      reduced.some(v=>v.id===r.id && v.rank>0)).map(r=>r.id).sort();
     const next=eligible.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0];
     if(next){
       const remaining=traces(next);
@@ -114,7 +118,7 @@ function assess(g){
     const url=d.sources[primary]?.url||[...urls][0];
     assert.ok(url && key(url)===src && url.startsWith("https://"),"missing citation "+src);
     const tied=!!next && board.some(x=>x!==g&&fixed(x.leader.score)===fixed(next.score));
-    changes.push({study:src,citation:primary||null,...(extra.length?{extra}:{}),...(primary?{}:{url}),record:next?.id||null,rank,tied,
+    changes.push({study:src,citation:primary||null,...(newlyHeld.length?{newlyHeld}:{}),...(extra.length?{extra}:{}),...(primary?{}:{url}),record:next?.id||null,rank,tied,
       score:next?fixed(next.score):null,inputs:next?.inputs.length??0,coverage:next?.measuredAxisCount??0,credited:next?.creditAxisCount??0});
   }
   changes.sort((a,b)=>(a.score??-1)-(b.score??-1)||a.study.localeCompare(b.study,"en"));
@@ -126,12 +130,13 @@ function assess(g){
 const output=board.map(assess);
 const reports=output.filter(x=>x.performanceSources>0);
 const scoreDown=r=>r.changes.some(s=>s.score===null||s.score<r.score);
-const losePerformance=r=>r.changes.some(s=>s.inputs===0);
+const losePerformance=r=>r.changes.some(s=>s.inputs===0 && !s.newlyHeld);
 const summary={revision:d.revision,series:output.length,cases:output.reduce((n,g)=>n+g.checks,0),
   withDirect:reports.length,singleDirect:reports.filter(x=>x.performanceSources===1).length,
   wouldLoseScore:output.filter(scoreDown).length,
   wouldLoseRank:output.filter(r=>r.changes.some(s=>!s.rank)).length,
   wouldLosePerformance:reports.filter(losePerformance).length,
+  wouldLoseVerification:reports.filter(r=>r.changes.some(s=>!s.rank&&s.newlyHeld)).length,
   couldRise:output.filter(x=>x.changes.some(c=>c.score>x.score)).length};
 const file=path.join(root,"atlas-source-audit.js");
 const report={summary,output};

@@ -3,6 +3,7 @@
 // analyses without network calls. All inputs are versioned public cells.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 for(const f of ["data","conditions","estimates","transfer","extensions","ranking","families"])require("../atlas-"+f+".js");
+const {afterWithdrawal}=require("./audit-admission.cjs");
 const d=DUPLEX_ATLAS, protocol=atlasTransferProtocol(d);
 // Normalize a tiny negative delta rounded to -0 before JSON serializes it as 0.
 const round=x=>Number.isFinite(x)?Number(x.toFixed(5))+0:null;
@@ -75,7 +76,8 @@ const stress=[
 
 function build(data=d,mode="mixed",reverseRoutes=false,repeat="mean"){
   const r=buildAtlasRanking(data, mode==="measured"?{rows:[]}:buildAtlasEstimates(data),{reverseRoutes});
-  const rows=r.atlasBoard(mode,repeat);
+  const results=r.atlasBoard(mode,repeat);
+  const rows=data===d?results:afterWithdrawal(data,results);
   const groups=groupAtlasVariants(rows,rows);
   return new Map(groups.map(g=>[g.id,g]));
 }

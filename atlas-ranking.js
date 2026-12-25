@@ -1371,6 +1371,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     }
   }
 
+  // Freeze eligibility separately from the calculation. The release gate
+  // rebuilds these IDs from the raw provider/external cells before publication.
+  // An alternative scoring view cannot undo a hold on the main board.
+  const verificationHolds=new Set(data.rankAdmission?.selfReportHolds||[]);
   const boards = new Map();
   function atlasBoard(basis = "mixed", repeatPolicy = defaultRepeats) {
     const mode = basis === "measured" ? "measured" : "mixed";
@@ -1379,9 +1383,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     if (!boards.has(key)) {
       const rows = boardModels.map(model => boardRow(model, mode === "mixed", policy));
       linkOtherSettings(rows);
+      const additional=new Set(data.rankAdmission?.additionalByView?.[key]||[]);
+      for(const row of rows){
+        if(row.tier==="composite" && (verificationHolds.has(row.id)||additional.has(row.id)))
+          row.tier="verification";
+      }
       boards.set(key, [
         ...assignRanks(rows.filter(row => row.tier === "composite")),
         ...rows.filter(row => row.tier === "evidence").sort((a,b)=>a.id.localeCompare(b.id,"en")),
+        ...rows.filter(row => row.tier === "verification").sort((a,b)=>a.id.localeCompare(b.id,"en")),
         ...rows.filter(row => row.tier === "unscored")
       ]);
     }
@@ -1416,7 +1426,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       const credit = creditBudget * row.creditAxisCount / boardScoreAxes.length;
       return {id:row.id, model:row.model, score:measured + estimated + credit, tier:row.tier, rank:null};
     });
-    return [...assignRanks(projections.filter(p=>p.tier==="composite")), ...projections.filter(p=>p.tier==="evidence")];
+    return [...assignRanks(projections.filter(p=>p.tier==="composite")), ...projections.filter(p=>p.tier!=="composite")];
   }
 
   function measuresFor(axis) {

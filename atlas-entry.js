@@ -7,6 +7,8 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
   if(!select || !groups.length)return;
   const roster=[...groups].sort((a,b)=>b.leader.score-a.leader.score || a.id.localeCompare(b.id,"en"));
   const first=roster[0];
+  const defaults=ranking.atlasBoard();
+  const held=groupAtlasVariants(defaults,defaults,"verification");
   const name=g=>zh&&g.nameZh?g.nameZh:g.name;
   const setting=g=>{
     const m=g.leader.model,c=m.boardConfig;
@@ -63,8 +65,8 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     const note=box("p","",t("What if one report were unavailable?","如果拿掉一份报告会怎样？"));
     const anchor=link(t("Link to this check","本次复核链接"),checkUrl(g));
     intro.append(note,anchor);
-    const info=node("p",t("Start from "+fixed(x.score)+" points and "+rank(g)+". Remove this series’ results from one source at a time, including copies and alternate settings. Reselect the best remaining record. Other releases keep their published scores.",
-      "从 "+fixed(x.score)+" 分、"+rank(g)+" 出发。每次只移除该系列在一个来源中的结果，包括转载和其他配置，再选剩余配置中综合分最高的记录。其他系列保留已发布的分数。"));
+    const info=node("p",t("Start from "+fixed(x.score)+" points and "+rank(g)+". Remove this series’ results from one source at a time, including copies and alternate settings. Recheck external comparisons and select the highest-scoring eligible setting. Other releases keep their published scores.",
+      "从 "+fixed(x.score)+" 分、"+rank(g)+" 出发。每次只移除该系列在一个来源中的结果，包括转载和其他配置，重新核验第三方对照后，再选剩余合格配置中综合分最高的记录。其他系列保留已发布的分数。"));
     const disclaimer=node("p",t("Source counts use the representative’s directly scored measurements. Tables in one publication count together. Multiple publications can share an evaluator. A score change shows dependence on evidence and cannot establish misconduct.",
       "来源数只统计主榜代表直接计入表现分的实测。同一报告的多张表合计一份，不同报告也可能由同一团队运行。分数变化反映证据依赖程度，不能据此认定存在不当行为。"));
     const current=box("div","source-current");
@@ -91,7 +93,9 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
       const alt=box("div","withdrawal-result");
       const label=c.rank?(c.tied?t("Tied ","并列 "):"")+"#"+c.rank:t("Unranked","无排名");
       alt.append(node("strong",c.rank?fixed(c.score)+" · "+label:label));
-      if(!c.rank)alt.append(node("span",t("No eligible record remains","无合格记录可替代")));
+      if(!c.rank)alt.append(node("span",c.newlyHeld?
+        t("Only unverified provider results remain","剩余计分实测均为无第三方对照的自报"):
+        t("No eligible record remains","无合格记录可替代")));
       else{
         const selected=g.members.find(r=>r.id===c.record);
         const alternate=selected?setting({...g,leader:selected}):c.record;
@@ -99,6 +103,7 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
         if(!c.inputs)alt.append(node("small",t("Credit only","仅背书")));
         if(c.credited!==x.credited)alt.append(node("small",t("Abilities credited · ","背书能力数 · ")+x.credited+" → "+c.credited));
       }
+      if(c.newlyHeld?.includes(x.record)&&c.rank)alt.append(node("small",t("Current setting loses verification","原配置失去第三方对照")));
       line.append(publisher,alt);return line;
     };
     const list=box("ul","withdrawal-list");
@@ -241,6 +246,17 @@ globalThis.renderAtlasEntry=function renderAtlasEntry({data,ranking,groups,zh,t,
     const params=new URLSearchParams(location.search);
     const id=params.get("candidate"),g=roster.find(x=>x.id===id);
     const old=params.get("snapshot");
+    const missing=id&&!g&&held.find(h=>h.id===id||h.members.some(r=>r.id===id));
+    if(missing){
+      select.selectedIndex=-1;
+      select.title=t("Select a ranked release","选择在榜系列");
+      const note=box("p","entry-notice",name(missing)+t(" is on hold. This setting has no rank card. "," 暂缓参排，暂无排名卡。"));
+      note.append(link(t("See the measurements →","查看待核验实测 →"),local({review:id},"verification")));
+      summary.replaceChildren(note);
+      byId("source-check").hidden=true;
+      if(location.hash==="#source-check")summary.scrollIntoView({block:"center"});
+      return;
+    }
     const notice=id&&!g?t("This release is not on the current board. Showing the leader.","该系列不在当前主榜上，已显示榜首。"):
       old&&old!==data.revision?t("This shared view has been updated. The card shows the current release.","分享时的榜单已更新，卡片展示当前版本。"):"";
     render(g||first,notice,old);

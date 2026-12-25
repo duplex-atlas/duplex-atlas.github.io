@@ -775,6 +775,12 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
         ?t(" · Same setting twice. Pick a different second setting."," · 两侧是同一配置，请再选一个不同配置。")
         :requested.length>2?t(" · Only two settings can be compared. Review the selection."," · 只能对比两个配置，请检查已勾选项。")
         :t(" · Incomplete comparison. Check the selected settings."," · 对比配置不完整，请检查已勾选项。"));
+      for(const id of new Set(requested)){
+        const row=atlasRows().get(id);
+        if(row?.tier!=="verification")continue;
+        note.append(" ",link(displayName(row.model)+t(" · On hold"," · 待核验"),
+          "?review="+encodeURIComponent(row.id)+"#verification"));
+      }
       note.id="pick-warning";
       root.querySelector("#board-count").append(note);
     }

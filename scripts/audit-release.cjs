@@ -56,6 +56,11 @@ assert.ok(inventory.families.every(f=>f.registeredChannels.length),"register an 
 const ranking=buildAtlasRanking(data,buildAtlasEstimates(data));
 const rows=ranking.atlasBoard(),groups=groupAtlasVariants(rows,rows);
 const awaiting=groupAtlasVariants(rows,rows,"awaiting").map(g=>({release:g.id,records:g.members.map(r=>r.id)}));
+const verification=groupAtlasVariants(rows,rows,"verification").map(g=>({
+  release:g.id,held:g.members.filter(r=>r.tier==="verification").map(r=>r.id),
+  related:g.members.filter(r=>r.tier==="evidence").map(r=>r.id),
+  eligibleRepresentative:groups.find(other=>other.id===g.id)?.leader.id??null
+}));
 const protocols=require("./audit-protocols.cjs").review();
 const candidateReviews=checkCandidates(rows);
 const counts={};
@@ -105,6 +110,8 @@ const forecasts=transfers.rows.filter(r=>r.transfer.rankEligible && r.transfer.m
 // Freeze the method and the default ledger as well as the release order.
 const scoring={
   adopted:"2026.12.25.1",creditScope:"same setting only",eligibility:"at least one admitted performance input, including zero",
+  admission:{adopted:"2026.12.25.2",rule:"hold provider-only performance without an external result matching a scored provider metric on the same model and named dataset",
+    ...data.rankAdmission},
   contracts:require("../research/behavior-contracts.json"),basis:"mixed",repeatPolicy:ranking.defaultRepeats,
   supersession:"verified official correction per metric and matched setting",
   nominalShares:ranking.axisShares,performance:ranking.performanceBudget,credit:ranking.directCreditBudget,
@@ -124,9 +131,9 @@ const scoreDetails=groups.map(({id,leader:r})=>({
   })),
   constraints:r.means.map(c=>({run:c.runId,metric:c.metricId,status:c.status,points:round(c.awarded)}))
 }));
-const result={revision:data.revision,scoring,scoreDetails,awaiting,protocolReview:protocols,date:data.changes.find(c=>c.id===data.revision).date,
+const result={revision:data.revision,scoring,scoreDetails,awaiting,verification,protocolReview:protocols,date:data.changes.find(c=>c.id===data.revision).date,
   knownRuns:data.runs.map(r=>r.id).sort(),forecasts,candidateReviews,approvals,protocol:"study-addition-v2",externalAudit,manifest:inventory.manifest,data:{registeredModels:Object.keys(data.models).length,
-  protocols:data.runs.length,sourceTables:data.publishedTables.length,groups:groups.length,awaiting:awaiting.length,counts},board,configurationSensitivity,
+  protocols:data.runs.length,sourceTables:data.publishedTables.length,groups:groups.length,awaiting:awaiting.length,verification:data.rankAdmission.selfReportHolds.length,counts},board,configurationSensitivity,
   calibration:{anchors:original,leaveOneOut:report.fixedCalibration,external:report.external,externalKyutai:report.externalKyutai},
   studyAdditions:gains,transferScreens:report.screens.map(s=>({name:s.name,anchors:s.anchors.length,decision:s.decision,
     tests:s.performance.map(p=>({method:p.estimator,modelMae:round(p.model.mae),providerMae:round(p.provider.mae),passed:p.passed}))})),
