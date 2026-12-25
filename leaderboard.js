@@ -207,7 +207,7 @@
     interrupt: ["interrupt"], continue: ["bc", "side", "bg"], tools: ["pass"]
   };
   const accessNames = {all:t("All", "全部"), open:t("Open weights", "开放权重"), hosted:t("Hosted API", "托管 API"), app:t("Hosted app", "托管应用")};
-  const defaults = {board:"atlas", basis:"mixed", repeats:ranking.defaultRepeats, access:"all", clock:"smoothLatency", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:"", evidence:"all", needs:"", proof:"measured", related:""};
+  const defaults = {board:"atlas", basis:"mixed", repeats:ranking.defaultRepeats, access:"all", clock:"smoothLatency", publisher:"all", check:"all", coverage:"all", density:"compact", sort:"overall", scope:"combined", ability:"all", axis:"overall", measure:"reference", axisRun:"all", column:"", direction:"", q:"", series:"", evidence:"all", needs:"", proof:"measured", related:""};
   const state = {...defaults};
   function atlasRows(basis = state.basis) {
     const key = basis + "/" + state.repeats;
@@ -263,6 +263,10 @@
     </div>
     </div><details id="board-options-drawer" open><summary>${t("Scoring and sorting options", "评分与排序选项")}</summary><div class="board-options">
       <label id="board-coverage-option">${t("Overall evidence", "综合分证据")}<select id="board-coverage"><option value="all">${t("All releases", "全部模型")}</option><option value="performance">${t("Performance scored", "有表现分")}</option><option value="credit">${t("Awaiting scores", "待补可比结果")}</option><option value="estimated">${t("Includes estimates", "含推算分")}</option></select></label>
+      <div id="board-publisher-option">
+        <div><label for="board-publisher">${t("Self-report by","自报发布方")}</label><button type="button" id="board-publisher-more" aria-controls="publisher-strip" aria-expanded="false">${t("Checks","核验")}</button></div>
+        <select id="board-publisher"></select>
+      </div>
       <label id="board-basis-option">${t("Score inputs", "综合分依据")}<select id="board-basis"><option value="mixed">${t("Measured + estimated", "实测＋推算")}</option><option value="measured">${t("Measured only", "仅实测")}</option></select></label>
       <label id="board-clock-option">${t("Time in seconds · unscored","延迟（秒）· 不计分")}<select id="board-clock"></select></label>
       <label id="board-repeat-option">${t("Repeat measurements", "同指标复测")}<select id="board-repeat"><option value="mean">${t("Reviewed report mean", "核验后报告均值")}</option><option value="latest">${t("Latest report", "最新报告")}</option></select></label>
@@ -275,6 +279,11 @@
       <a id="board-score-help" class="board-fdb-option" href="#fdb-method">${scoringHelp}</a>
       <label class="board-matrix-option">${t("Capabilities", "查看能力")}<select id="board-ability"></select></label>
     </div><div id="board-mobile-options"></div></details>
+    <div id="publisher-strip" hidden>
+      <div id="publisher-caption"></div>
+      <label for="board-publisher-check">${t("Evidence check","来源核验")}<select id="board-publisher-check"></select></label>
+      <div id="publisher-context"></div>
+    </div>
     <div class="board-meta"><div id="board-count" role="status"></div>
     <button type="button" id="board-awaiting"></button>
     <button type="button" id="board-require" aria-haspopup="dialog"></button>
@@ -342,6 +351,7 @@
   const calculations = find("board-calculations");
   const profileChart=createAtlasRadar({el,action,t,atlasRows,ranking,displayName,dimensions,inspect,creditButton,state});
   let defaultMap;
+  const publishers=createPublisherView({engine:ranking,audit:origins,data,el,link,t,find,state,metricLink,setState});
   const review=createAtlasReview({ranking,data,t,el,link,inspect,dimensions,displayName,nativeProtocol,creditResultLink,originButton,origins,state,
     defaultRows:()=>defaultMap ||= new Map(ranking.atlasBoard().map(r=>[r.id,r]))});
   const comparison = createAtlasComparison({root,state,atlasRows,ranking,t,el,action,link,displayName,configLabel,dimensions,measuredAbilities,profileChart,
@@ -386,7 +396,7 @@
   function readState() {
     const params = new URLSearchParams(location.search);
     const allowed = {
-      board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], repeats:["latest","mean"], access:Object.keys(accessNames), clock:Object.keys(clocks), coverage:["all","performance","credit","estimated"], density:["compact","detailed"], sort:Object.keys(scoreNames),
+      board:["atlas", "fdb", "capabilities"], basis:["mixed", "measured"], repeats:["latest","mean"], access:Object.keys(accessNames), clock:Object.keys(clocks), publisher:publishers.book.keys, check:publishers.book.proofTypes, coverage:["all","performance","credit","estimated"], density:["compact","detailed"], sort:Object.keys(scoreNames),
       scope:["combined", "report"], ability:["all", ...ranking.capabilities], axis:["overall", ...tableAxes],
       evidence:Object.keys(evidenceNames), proof:["measured","scored","direct"], related:["1"]
     };
@@ -471,7 +481,7 @@
     return button;
   }
   function originButton(row,full=false) {
-    return originUI.button(row,inspect(row.model,"provenance","", ""),full);
+    return publishers.badge(row,originUI.button(row,inspect(row.model,"provenance","", ""),full),full);
   }
   function estimateText(row) {
     if (row.transfer) {
@@ -1450,8 +1460,9 @@
     const totals={all:0,measured:0,estimated:0,credit:0,missing:0};
     // The single-column evidence chips classify the displayed representative.
     // They never cherry-pick a different member to fill a missing score.
-    const awaiting=groupAtlasVariants(rows,eligible,"awaiting");
-    const matched=groupAtlasVariants(rows,eligible);
+    const screen=groups=>publishers.book.screen(groups,filters.publisher,filters.check);
+    const awaiting=screen(groupAtlasVariants(rows,eligible,"awaiting"));
+    const matched=screen(groupAtlasVariants(rows,eligible));
     const evidenceMatches=term && ["all","credit"].includes(filters.coverage) && filters.evidence==="all" ?
       matched.filter(g=>!g.representative.inputs.length):[];
     const pool=filters.coverage==="credit"?awaiting:matched.filter(g=>g.representative.tier==="composite");
@@ -1585,10 +1596,12 @@
     }
     if(state.access!=="all")offer("access","all",t("Any access","不限开放方式"));
     if(state.evidence!=="all")offer("evidence","all",t("Any evidence for ","不限证据类型 · ")+dimensions[activeAbility()]);
+    if(state.publisher!=="all")offer("publisher","all",t("All publishers","全部发布方"));
+    if(state.check!=="all")offer("check","all",t("All evidence sources","不限核验条件"));
     if(state.coverage!=="all")offer("coverage","all",t("Any overall evidence","不限综合分证据"));
     for(const key of keys)offer("needs",keys.filter(k=>k!==key).join(","),t("Remove ","去掉 ")+dimensions[key],()=>removeNeed(key));
     if(keys.length && state.proof!=="direct")offer("proof","direct",t("Accept direct tests with credit only","改为有实测背书即可"));
-    if((state.q || state.series) && (keys.length || state.access!=="all" || state.evidence!=="all" || state.coverage!=="all") && !choices.childElementCount)
+    if((state.q || state.series) && (keys.length || state.access!=="all" || state.evidence!=="all" || state.coverage!=="all" || state.publisher!=="all" || state.check!=="all") && !choices.childElementCount)
       offer(state.series?"series":"q","",t("Clear search only","仅清除搜索词"));
     if(!choices.childElementCount)return false;
     empty.append(el("p","",t("Change one filter and keep the rest.","仅调整一个条件，其余筛选保持不变。")),choices);
@@ -1652,7 +1665,7 @@
     const url=new URL(location.href);
     const params=new URLSearchParams({basis:state.basis,repeats:state.repeats,
       column:state.column||"overall",direction:tableDirection(),snapshot:data.revision});
-    for(const key of ["access","clock","coverage","density","evidence","q","series","needs","proof","related"]){
+    for(const key of ["access","clock","publisher","check","coverage","density","evidence","q","series","needs","proof","related"]){
       if(state[key]!==defaults[key])params.set(key,state[key]);
     }
     const picked=comparison.selection();
@@ -1682,6 +1695,7 @@
       t("Other-setting credit (points)","其他配置背书分"),t("Related settings for reference","相关配置 ID（仅供参考）"),
       t("Nominal coverage (%)","名义覆盖率（%）"),t("Available-input mean","已有结果加权均值"),t("Core balance deduction","核心短板扣分"),
       t("Performance points","表现分"),t("Direct credit","实测背书分"),t("Score inputs","评分依据"),t("Repeats","复测处理"),t("Sort by","排序依据"),t("Direction","排序方向"),
+      ...publishers.headers,
       t("Direct nominal coverage (%)","直接实测名义覆盖率（%）"),t("Default performance sources","默认代表表现来源数"),
       t("Prior published rank","上版默认名次"),t("Published rank","本版默认名次"),
       t("Ranks · mixed mean / mixed latest / measured mean / measured latest","名次 · 混合均值 / 混合最新 / 实测均值 / 实测最新"),
@@ -1713,7 +1727,7 @@
           .map(k=>k+"="+row.abilities[k].otherRecords.join(",")).join(" | "),
         (100*(1-row.unknownWeight)).toFixed(4),row.rawQuality?.toFixed(4),row.balanceCost.toFixed(4),
         (row.measuredPerformance+row.estimatedPerformance).toFixed(4),row.coverageCredit.toFixed(4),
-        state.basis,state.repeats,state.column||"overall",tableDirection(),...review.columns(variants),data.revision,
+        state.basis,state.repeats,state.column||"overall",tableDirection(),...publishers.filesFor(row),...review.columns(variants),data.revision,
         timing?.metric.label,timing?.run.name,timing?.cohort||timing?.condition,timing?.configuration,
         timing?.runId,timing?.metricId,timing?atlasConditions.formatSeconds(timing.value,timing.metric.unit):"");
       return values;
@@ -1769,6 +1783,7 @@
   function clearFilters(){
     const clear=action(t("Clear filters","清除筛选"),"board-clear");
     clear.addEventListener("click",()=>{
+      publishers.reset();
       state.access="all";state.coverage="all";state.evidence="all";
       state.needs="";state.proof=defaults.proof;
       setState("q","");
@@ -1871,6 +1886,7 @@
     find("board-atlas-sort").value = state.axis;
     const withinExperiment = atlas && state.axis !== "overall";
     if (withinExperiment && !find("board-options-drawer").open) find("board-options-drawer").open=true;
+    publishers.controls(currentView==="atlas");
     find("board-coverage-option").hidden = !atlas || withinExperiment;
     find("board-options-drawer").classList.toggle("rank-options",currentView==="atlas");
     refreshBasisShortcut();
@@ -1939,7 +1955,7 @@
         t("Updated since sharing. Showing ","分享后榜单已更新，当前为 ")+data.revision));
       if(state.basis==="measured")count.append(" · ",el("span","policy-flag",t("Measured only","仅实测")));
       if(state.repeats==="latest")count.append(" · ",el("span","policy-flag",t("Latest report","复测取最新")));
-      if (term.trim() || state.access!=="all" || state.coverage!=="all" || state.evidence!=="all" || state.needs) {
+      if (term.trim() || state.access!=="all" || state.publisher!=="all" || state.check!=="all" || state.coverage!=="all" || state.evidence!=="all" || state.needs) {
         // Keep filters in their own controls. Repeat a collapsed option only
         // when the option itself would otherwise be invisible on a phone.
         if(short && state.coverage!=="all" && state.coverage!=="credit")
@@ -3131,6 +3147,7 @@
           "?"+new URLSearchParams({candidate:family.id,snapshot:data.revision})+"#get-listed"));
       body.append(languageResults(record),chart,tools);
     }
+    if(kind==="provenance" && record)publishers.addByline(body,record);
     if (model.boardConfig && kind!=="radar") {
       const scope = el("div", "board-config-sources");
       scope.append(el("strong", "", t("Tested configuration", "受测配置") + " · " + configLabel(model)));
@@ -3211,7 +3228,7 @@
     const button = event.target.closest("button[data-access]");
     if (button) setState("access", button.dataset.access);
   });
-  for (const [key, id] of [["clock","board-clock"],["coverage","board-coverage"],["basis","board-basis"],["repeats","board-repeat"],["scope","board-scope"],["sort","board-sort"],["ability","board-ability"],["axis","board-atlas-sort"],["measure","board-native-measure"],["axisRun","board-axis-run"]]) {
+  for (const [key, id] of [["publisher","board-publisher"],["check","board-publisher-check"],["clock","board-clock"],["coverage","board-coverage"],["basis","board-basis"],["repeats","board-repeat"],["scope","board-scope"],["sort","board-sort"],["ability","board-ability"],["axis","board-atlas-sort"],["measure","board-native-measure"],["axisRun","board-axis-run"]]) {
     find(id).addEventListener("change", event => setState(key, event.target.value));
   }
   find("board-density").addEventListener("click",()=>setState("density",state.density==="compact"?"detailed":"compact"));

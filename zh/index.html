@@ -12,7 +12,7 @@
   <title>Duplex Atlas · 全双工模型排行榜</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../leaderboard.css?ui=202612251">
-  <link rel="stylesheet" href="../release.css?ui=202612251">
+  <link rel="stylesheet" href="../release.css?ui=20261225101">
   <script src="../atlas-data.js?ui=202612251" defer></script>
   <script src="../atlas-zh.js?ui=202612251" defer></script>
   <script src="../atlas-conditions.js?ui=202612251" defer></script>
@@ -24,7 +24,7 @@
   <script src="../atlas-insights.js?ui=202612251" defer></script>
   <script src="../atlas-provenance.js?ui=202612251" defer></script>
   <script src="../atlas-evidence-view.js?ui=202612251" defer></script>
-  <script src="../atlas.js?ui=202612251" defer></script>
+  <script src="../atlas.js?ui=20261225101" defer></script>
   <script src="../atlas-families.js?ui=202612251" defer></script>
   <script src="../atlas-radar.js?ui=202612251" defer></script>
   <script src="../atlas-compare.js?ui=202612251" defer></script>
@@ -32,7 +32,9 @@
   <script src="../atlas-entry.js?ui=202612251" defer></script>
   <script src="../atlas-community.js?ui=202612251" defer></script>
   <script src="../atlas-review.js?ui=202612251" defer></script>
-  <script src="../leaderboard.js?ui=202612251" defer></script>
+  <script src="../atlas-publishers.js?ui=20261225101" defer></script>
+  <script src="../atlas-publisher-view.js?ui=20261225101" defer></script>
+  <script src="../leaderboard.js?ui=20261225101" defer></script>
 </head>
 <body>
 <a class="skip" href="#leaderboard">跳至主要内容</a>
@@ -357,6 +359,7 @@
     <section id="evidence-policy" aria-labelledby="origin-title">
       <h2 id="origin-title">这些结果是谁测的？</h2>
       <p><strong>V1 汇总公开评测。</strong>厂商自测与第三方实测采用相同准入条件，同样的结果得同样的分数。点击模型旁的来源标签，可查看当前配置的证据。</p>
+      <p class="origin-route"><a href="#publishers">按发布机构查看自报成绩与外部对照 →</a></p>
       <div id="origin-stats"></div>
       <div class="origin-principles">
         <section><h3>来源标注</h3><p>“自测”指模型团队评测自己的版本，“第三方”指其他团队评测。提交类标签只说明谁提交了结果。作者有重叠、测评方未确认的情况分别标明。“多来源”指同一配置有多类来源。</p></section>
@@ -366,6 +369,7 @@
       <div id="origin-decisions"></div>
       <p class="origin-next"><strong>V2 · 规划中</strong> 计划使用私有留出测试集，按统一协议对公开模型版本进行独立评测，单列结果。目前尚无 V2 成绩。<a href="https://github.com/duplex-atlas/duplex-atlas.github.io/blob/main/ROADMAP.md#中文">查看规划 ↗</a></p>
     </section>
+    <section id="publishers" aria-labelledby="publishers-title"></section>
   </div>
   <div class="support-sections">
 <section><h2>捐赠</h2><p id="funding-state">暂未开通收款。开通后将在这里提供经核实的官方链接。</p></section>

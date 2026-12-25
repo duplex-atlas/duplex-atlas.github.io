@@ -47,6 +47,7 @@ run("test-head-to-head");
 run("test-replication");
 run("audit-provenance");
 run("test-provenance");
+run("test-publishers");
 run("audit-source-dependence",prepare?"--write":"--check");
 run("scan-overlaps",prepare?"--write":"--check");
 for(const script of ["audit-release","audit-robustness","build-insights"])run(script,...(prepare?["--write"]:[]));

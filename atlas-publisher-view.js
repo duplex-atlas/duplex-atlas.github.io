@@ -1,0 +1,293 @@
+"use strict";
+globalThis.createPublisherView=function createPublisherView({engine,audit,data,el,link,t,find,state,metricLink,setState}){
+  const defaults=engine.atlasBoard("mixed","mean");
+  const book=buildAtlasPublishers(data,audit,defaults);
+  const {describe,directory,byId}=book;
+  const names={
+    all:t("All publishers","全部发布方"),self:t("Any self-report","含自报实测"),
+    company:t("Companies","企业"),research:t("Academic & research","高校与研究机构"),
+    joint:t("Industry and research","产学研联合署名"),project:t("Project or community","项目与开源社区"),
+    byline:t("Individual or account","个人或账号署名")
+  };
+  const checks={all:t("All evidence","全部证据"),sole:t("All performance self-reported","表现分仅来自自报"),
+    mixed:t("Self-report plus other inputs","自报与其他结果共同计分"),
+    credit:t("Self-report for credit only","自报只计背书"),
+    matched:t("Same-dataset comparison","同数据集有外部对照"),
+    paired:t("Both results count toward performance","自报和外部对照都计表现分"),
+    external:t("Any external performance","有外部实测计表现分"),
+    core:t("All three core abilities tested externally","三项核心能力均有外部实测"),
+    confirmed:t("Reviewed reproduction of a self-report","自报有审核通过的独立复现")};
+  const short={sole:t("Self-reported performance only","表现分全由自报支撑"),
+    mixed:t("Mixed performance evidence","表现分包含自报和其他输入"),
+    credit:t("Self-report supports credit only","自报只作背书"),
+    none:t("No self-report on this setting","本配置无自报")};
+  const sourceName=pub=>t(...pub.name);
+  const quantity=(n,singular,plural)=>n+" "+(n===1?singular:plural);
+  const titleFor=key=>names[key]||sourceName(byId.get(key));
+  const shortLinks=pub=>"?publisher="+encodeURIComponent(pub.id)+"#leaderboard";
+  const display=[...directory.values()].sort((a,b)=>a.pub.name[0].localeCompare(b.pub.name[0],"en"));
+  const addGroup=(select,title)=>{
+    const group=el("optgroup");group.label=title;
+    select.append(group);return group;
+  };
+  const selector=find("board-publisher"),proof=find("board-publisher-check");
+  const filter=find("board-publisher-more"),strip=find("publisher-strip");
+  let expanded=false;
+  selector.add(new Option(names.all,"all"));
+  selector.add(new Option(names.self,"self"));
+  const classes=addGroup(selector,t("By organization type","按发布方类型"));
+  for(const type of book.types)classes.append(new Option(names[type],type));
+  const institutions=addGroup(selector,t("By reporting team","按自报机构或团队"));
+  for(const {pub} of display)institutions.append(new Option(sourceName(pub),pub.id));
+  for(const [id,text] of Object.entries(checks))proof.add(new Option(text,id));
+  filter.addEventListener("click",()=>{
+    expanded=strip.hidden;
+    if(!expanded){state.publisher="all";setState("check","all");}
+    else {controls(true);proof.focus({preventScroll:true});}
+  });
+  function controls(enabled){
+    const active=state.publisher!=="all"||state.check!=="all";
+    find("board-publisher-option").hidden=!enabled;
+    selector.value=state.publisher;
+    selector.title=titleFor(state.publisher);
+    proof.value=state.check;
+    strip.hidden=!enabled||(!active&&!expanded);
+    filter.setAttribute("aria-expanded",String(!strip.hidden));
+    filter.textContent=strip.hidden?t("Checks","核验"):t("Reset","重置");
+    if(!enabled||strip.hidden)return;
+    const label=find("publisher-caption");
+    label.replaceChildren(el("strong","",titleFor(state.publisher)));
+    const org=byId.get(state.publisher);
+    if(org)label.append(" · ",link(names[org.type]+" ↗",org.url,true));
+    label.append(el("small","",t("Filters the current representative. Ranks and scores stay fixed.",
+       "只筛当前代表配置，保留原全榜名次与分数。")));
+    const summary=find("publisher-context");
+    const text=state.check==="core"?t("Requires external measurements of interruption handling, false-stop resistance and turn-taking on this setting.",
+      "打断处理、抗误打断和话轮时机三项都须有本配置的外部直接计分实测。"):
+      state.check==="matched"?t("Same model, dataset and metric. Includes credit-only tests and external results from other settings.",
+        "同模型、同数据集、同指标。包含仅作背书的实测及其他配置下的外部结果。"):
+      state.check==="paired"?t("The self-report and external result both contribute to this setting’s performance.",
+        "同数据集的自报和外部结果都计入当前配置的表现分。"):
+      state.check==="confirmed"?t("Two original runs must clear a documented independent review of one reported metric.",
+        "同一自报指标的两次原始实测必须经过公开的独立复现审核。"):
+      state.check==="external"?t("Requires a directly scored third-party measurement. A submission alone does not qualify.",
+        "需有第三方直接计分实测，仅向外部榜单提交不算。"):
+      t("Use the source label beside each model to see who ran its tests.","点模型旁的来源标签查看具体测试方。");
+    const issuer=org?.id||(book.types.includes(state.publisher)?state.publisher:"");
+    summary.replaceChildren(el("small","",text),link(org?t("View this publisher →","查看本机构档案 →"):t("Publisher records →","发布机构档案 →"),
+      (issuer?"?issuer="+issuer:"?")+"#publishers"));
+  }
+  function filesFor(row){
+    const info=describe(row);
+    return [state.publisher,state.check,info.byline.map(p=>p.id).join(" / "),info.byline.map(sourceName).join(" / "),
+      [...new Set(info.byline.map(p=>names[p.type]))].join(" / "),info.status,
+      info.own.length,info.pairs.length,info.pairs.filter(x=>x.both).length,
+      [...new Set(info.pairs.map(x=>x.dataset))].sort().join(" / "),info.confirmed.length,info.externalCore.length];
+  }
+  const headers=[t("Publisher filter","发布机构筛选"),t("Evidence check","核验筛选"),t("Self-report publisher ID","自报机构 ID"),
+    t("Self-report publisher","自报发布方"),t("Publisher type","发布方类型"),t("Self-report role","自报作用"),
+    t("Self-reported scored cells","自报计分实测数"),t("Same-dataset pairs incl. credit","同数据集对照数（含背书）"),
+    t("Pairs scored together","同时计表现分的对照数"),t("Matched datasets","有对照的数据集"),
+    t("Reviewed reproductions","已审核复现配对数"),t("Core areas with external tests","有外部计分实测的核心能力数")];
+  function badge(row,button,full){
+    const res=describe(row);
+    if(!res.byline.length)return button;
+    const subtitle=res.byline.map(sourceName).join(" / ")+" · "+short[res.status];
+    button.dataset.publisher=res.byline.map(p=>p.id).join(" ");
+    button.dataset.selfReport=res.status;
+    button.title=subtitle+" · "+button.title;
+    button.setAttribute("aria-label",button.title);
+    if(!full && res.status==="sole"){
+      button.classList.add("only-self");
+      // Preserve pending review labels and identify hosted provider submissions.
+      button.firstChild.nodeValue=res.self.every(x=>x.submitted)?
+        t("Provider entry only","仅自报提交计分"):t("Self-test only","仅自测计分");
+    }
+    return button;
+  }
+  function addByline(body,row){
+    const info=describe(row);
+    if(!info.byline.length)return;
+    const panel=el("section","publisher-byline");
+    panel.dataset.selfReport=info.status;
+    panel.append(el("strong","",short[info.status]));
+    for(const pub of info.byline){
+      const why=el("p","");
+      why.append(link(sourceName(pub)+" ↗",pub.url,true)," · "+names[pub.type]);
+      panel.append(why);
+      if(pub.note)panel.append(el("p","",t(...pub.note)));
+    }
+    const observed=info.own.length;
+    const studies=new Set(info.self.map(x=>x.study)).size;
+    const matched=new Set(info.pairs.filter(p=>p.a.uses.has("score")).map(p=>p.a.runId+"/"+p.a.metric)).size;
+    const both=info.pairs.filter(p=>p.both).length;
+    const line=el("p","",t("The self-reports come from "+studies+(studies===1?" source. ":" sources. ")+observed+(observed===1?" result contributes":" results contribute")+" to performance.",
+      "自报来自 "+studies+" 份来源，"+observed+" 条实测计入表现分。"));
+    if(observed&&info.pairs.length)line.append(t(" Of these, "+matched+(matched===1?" has":" have")+" an external match on the same dataset.",
+      "其中 "+matched+" 条有同数据集外部对照。"));
+    panel.append(line);
+    if(info.pairs.length){
+      panel.append(el("p","",t("Both sides count toward performance in "+quantity(both,"pair","pairs")+". "+quantity(info.confirmed.length,"pair has","pairs have")+" passed reproduction review.",
+        "有 "+both+" 对同时计入本配置的表现分。通过独立复现审核的有 "+info.confirmed.length+" 对。")));
+      const pairs=info.pairs.map(c=>({...c,row}));
+      for(const scored of [true,false]){
+        const items=pairs.filter(c=>c.a.uses.has("score")===scored);
+        if(items.length)panel.append(pairList(items,scored));
+      }
+    }else panel.append(el("p","",t(
+      "Atlas has no same-dataset comparison for this model's self-reports in this setting. Reproduction remains unverified.",
+      "本配置的自报实测暂无同数据集、同指标的外部对照。独立复现情况待核。")));
+    const nav=el("div","publisher-links");
+    for(const pub of info.byline){
+      const rec=directory.get(pub.id);
+      if(rec)nav.append(link(t("Team record · ","机构档案 · ")+sourceName(pub),"?issuer="+pub.id+"#publishers"));
+    }
+    nav.append(link(t("All publishers","全部发布机构"),"?#publishers"));
+    panel.append(nav);
+    body.append(panel);
+  }
+  function pairList(list,scored){
+    const detail=el("details","publisher-pairs");
+    detail.dataset.scope=scored?"scored":"credit";
+    const title=scored?t("Compare scored self-reports","对照计入表现分的自报实测"):t("Compare credit-only self-reports","对照只作背书的自报实测");
+    detail.append(el("summary","",title+" · "+list.length));
+    const items=el("ol");
+    for(const {a,b,row,award,dataset,both,here} of list){
+      const li=el("li"),metric=data.metrics[a.metric];
+      li.dataset.both=String(both);
+      li.dataset.dataset=dataset;
+      const direction=metric.direction==="down"?t("Lower is better","越低越好"):
+        metric.direction==="up"?t("Higher is better","越高越好"):t("Descriptive","仅说明");
+      const scope=both?t("Both scored","双方均计分"):!here?t("External result from a different setting","外部结果来自其他配置"):
+        scored?t("Only the self-report is scored","仅自报计表现分"):t("Self-report for credit only","自报只计背书");
+      li.append(el("small","",dataset+" · "+scope),el("strong","",row.model.name+" · "+metric.label+" · "+direction));
+      for(const [label,cell] of [[t("Self-report","自报"),a],[b.team,b]]){
+        const line=el("div"),value=Number(cell.value.toFixed(5))+(/^[%/]/.test(metric.unit)?metric.unit:" "+metric.unit);
+        const entry=link(value,metricLink(cell.runId,cell.metric,cell.model));
+        entry.setAttribute("aria-label",[label,dataset,metric.label,value].join(" · "));
+        line.append(el("span","",label),entry,link(t("Source ↗","原文 ↗"),cell.url,true));
+        li.append(line);
+      }
+      if(award)li.append(link(t("Independent review","复现审核"),award.url,true));
+      items.append(li);
+    }
+    detail.append(items);
+    return detail;
+  }
+  function render(){
+    const mount=document.getElementById("publishers"),url=new URL(location.href);
+    const pick=url.searchParams.get("issuer");
+    let exact=directory.has(pick)?pick:"";
+    const liveGroups=groupAtlasVariants(defaults,defaults);
+    const leaders=liveGroups.map(g=>g.leader);
+    const heading=el("h2","",t("Self-reports by publisher","按发布机构核对自报成绩"));
+    heading.id="publishers-title";
+    const description=el("p","publisher-note",t(
+      "This directory identifies the team behind each self-report, including named submissions hosted elsewhere. Publisher identity carries no ranking weight and implies no endorsement.",
+      "按实际署名或提交成绩的团队归档。第三方网站托管的厂商提交仍算自报。机构归属只说明出处，不等于机构担保，也不给分数加权。"));
+    const stats=el("div","publisher-kpis");
+    const total=key=>display.reduce((s,e)=>s+e[key].size,0);
+    for(const [value,name] of [
+      [display.length,t("Reporting teams","自报发布方")],
+      [total("own"),t("Self-reported scored values","自报计分实测")],
+      [total("comparable"),t("With a same-dataset match","其中有同数据集对照")],
+      [total("confirmed"),t("Independently reproduced","通过独立复现审核")]]){
+      const n=el("div");n.append(el("strong","",String(value)),el("span","",name));stats.append(n);
+    }
+    const note=el("p","publisher-note",t(
+      "The totals cover every public setting under the default report mean. Each self-reported value counts once per setting, even if several teams tested it. A comparison links two original results for the same model, named dataset and metric. Different settings can appear here. A match alone grants no extra points or reproduction badge.",
+      "按默认报告均值统计全部公开配置，每个配置内每条自报计分实测只计一次。对照只要求同模型、同一数据集和同一指标，双方均须有原始实测。不同配置可以并排查看。找到对照不会自动合并分数或获得独立复现标记。"));
+    const menu=el("div","publisher-links");
+    for(const [key,label] of [["sole",t("Self-reports only","表现分纯自报")],["matched",t("Same dataset, including credit","同数据集有对照（含背书）")],["paired",t("Both results scored","两边均计分")],["core",t("Three core areas tested externally","三项核心均有外部实测")]]){
+      const n=leaders.filter(r=>book.matches(r,"all",key)).length;
+      menu.append(link(label+" · "+n,"?check="+key+"#leaderboard"));
+    }
+    const controls=el("div","publisher-search"),search=el("input"),type=el("select"),result=el("span");
+    search.type="search";search.id="issuer-search";
+    search.placeholder=t("Find a publisher, team or model","搜索机构、团队或模型");
+    search.setAttribute("aria-label",search.placeholder);
+    type.id="issuer-type";
+    type.setAttribute("aria-label",t("Publisher type","发布方类型"));
+    for(const id of ["all",...book.types])type.add(new Option(names[id],id));
+    if(book.types.includes(pick))type.value=pick;
+    result.setAttribute("role","status");
+    controls.append(search,type,result);
+    const list=el("div","publisher-list"),cards=[];
+    const bySeries=new Map();
+    for(const r of defaults)if(atlasRecordTrack(r.model)==="release"){
+      const g=atlasVariantFor(r.model);bySeries.set(g.id,t(g.name,g.nameZh||g.name));
+    }
+    const normalize=s=>s.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu,"");
+    for(const item of display){
+      const {pub}=item,card=el("details","publisher-record"),head=el("summary");
+      card.dataset.issuer=pub.id;
+      const chosen=leaders.filter(r=>book.matches(r,pub.id,"all")).length;
+      const count=(n,en,cn)=>el("span","",n+" "+t(en,cn));
+      head.append(el("strong","",sourceName(pub)),el("span","publisher-kind",names[pub.type]),
+        count(item.own.size,"scored","条计分实测"),count(item.comparable.size,"scored with a match","条计分实测有对照"));
+      card.append(head);
+      const details=el("div","publisher-body");
+      const authors=el("p","");
+      authors.append(link(t("Attribution source ↗","署名依据 ↗"),pub.url,true),
+        " · "+t("Report label ","报告署名 ")+pub.team);
+      details.append(authors);
+      if(pub.note)details.append(el("p","",t(...pub.note)));
+      const summary=t(quantity(item.studies.size,"source","sources")+" across "+quantity(item.settings.size,"setting","settings")+". Self-reported results count toward performance in "+quantity(item.scored.size,"setting","settings")+". ",
+        item.studies.size+" 份来源。"+item.settings.size+" 个配置有自报实测，"+item.scored.size+" 个计入表现分。")+
+        t(quantity(item.pairs.size,"comparison","comparisons")+" for scored self-reports. "+quantity(item.confirmed.size,"scored value","scored values")+" passed reproduction review.",
+        "计分自报有 "+item.pairs.size+" 对同数据集对照。"+item.confirmed.size+" 条计分自报通过独立复现审核。");
+      details.append(el("p","",summary));
+      if(item.pending.size){
+        const disputed=el("p","publisher-open",t("Unresolved discrepancy · ","待核实的来源差异 · "));
+        for(const issue of item.pending.values())disputed.append(link(t(...issue.title),"#evidence-policy"));
+        details.append(disputed);
+      }
+      const nav=el("div","publisher-links");
+      if(chosen)nav.append(link(t("Ranked representatives · ","主榜当前代表配置 · ")+chosen,shortLinks(pub)));
+      for(const id of item.series)nav.append(link(bySeries.get(id),"?record="+encodeURIComponent(id)+"#records"));
+      details.append(nav);
+      if(item.pairs.size)details.append(pairList([...item.pairs.values()],true));
+      if(item.creditPairs.size)details.append(pairList([...item.creditPairs.values()],false));
+      const refs=el("details","publisher-sources"),refsList=el("ul");
+      refs.append(el("summary","",t("Table links and submissions","表格链接与提交记录")+" · "+item.sources.size));
+      for(const src of item.sources.values()){
+        const entry=el("li");
+        entry.append(link(src.label,src.url,true));
+        if(src.proof && src.proof!==src.url)entry.append(" · ",link(t("Submission · ","提交记录 · ")+data.models[src.model].name,src.proof,true));
+        refsList.append(entry);
+      }
+      refs.append(refsList);
+      details.append(refs);
+      card.append(details);list.append(card);
+      const terms=[...pub.name,pub.id,pub.team,...[...item.series].map(id=>bySeries.get(id))].map(normalize);
+      cards.push({pub,card,terms});
+      if(pick===pub.id){search.value=sourceName(pub);card.open=true;}
+    }
+    function narrow(){
+      const term=normalize(search.value);let shown=0;
+      for(const {pub,card,terms} of cards){
+        card.hidden=exact?pub.id!==exact:
+          (type.value!=="all"&&type.value!==pub.type)||(!!term&&!terms.some(s=>s.includes(term)));
+        if(!card.hidden)shown++;
+      }
+      result.textContent=shown+" / "+display.length;
+    }
+    function searchDirectory(){
+      // A team permalink is exact. Free-text search can also find coauthors.
+      exact="";
+      const next=new URL(location.href);
+      if(next.searchParams.has("issuer")){
+        next.searchParams.delete("issuer");
+        try{history.replaceState(null,"",next);}catch(e){if(e.name!=="SecurityError")throw e;}
+      }
+      narrow();
+    }
+    type.addEventListener("change",searchDirectory);
+    search.addEventListener("input",searchDirectory);
+    narrow();
+    mount.replaceChildren(heading,description,stats,note,menu,controls,list);
+  }
+  render();
+  function reset(){expanded=false;state.publisher="all";state.check="all";}
+  return {book,controls,headers,filesFor,badge,addByline,reset};
+};

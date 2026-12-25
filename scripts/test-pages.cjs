@@ -53,7 +53,7 @@ async function main() {
     const nav=async (url,lang,hash,table)=>{const r=await cdp("Page.navigate",{url:new URL(url,base).href});assert.ok(!r.errorText,r.errorText);await route(lang,hash,table);};
     const switchLang=async (lang,hash,table)=>{await ev("document.querySelector('#language-switch').click()");await route(lang,hash,table);};
     const root=path.resolve(__dirname,"..");
-    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights","atlas-source-audit","atlas-provenance"]) require(path.join(root,file+".js"));
+    for (const file of ["atlas-data","atlas-conditions","atlas-transfer","atlas-estimates","atlas-extensions","atlas-ranking","atlas-families","atlas-radar","atlas-compare","atlas-insights","atlas-source-audit","atlas-provenance","atlas-publishers"]) require(path.join(root,file+".js"));
     const db=globalThis.DUPLEX_ATLAS, engine=globalThis.buildAtlasRanking(db,globalThis.buildAtlasEstimates(db));
     const receipts={revision:db.revision,modes:[],fdb:{}};
 
@@ -398,6 +398,78 @@ async function main() {
       assert.equal(await ev("new URL(document.getElementById('language-switch').href).searchParams.get('candidate')"),"gptlive");
       console.log(lang+": default rank cards, ties, source withdrawals, dated downloads and challenge links verified for all releases.");
     }
+    async function checkPublishers(prefix,lang){
+      const groups=groupAtlasVariants(local,local);
+      const ranks=new Map(groups.map(g=>[g.representative.id,g.rank]));
+      const match=async(pub,check)=>{
+        const shown=await actualRows();
+        const expected=publishers.screen(groups,pub,check).map(g=>g.representative.id);
+        assert.deepEqual(shown.map(r=>r.id).sort(),expected.sort(),pub+"/"+check);
+        for(const r of shown)assert.equal(r.rank,ranks.get(r.id),r.id);
+        await widthOK();
+        return shown;
+      };
+      await nav(prefix+"?publisher=alicization#leaderboard",lang,"#leaderboard");
+      await match("alicization","all");
+      assert.ok(await has("#publisher-strip"));
+      assert.equal(await count("#board-publisher option"),publishers.keys.length);
+      await click("[data-group-rank] .origin-button[data-publisher=alicization]");
+      const panel="#board-evidence[open] .publisher-byline";
+      assert.equal(await ev("document.querySelector('"+panel+"').dataset.selfReport"),publishers.describe(local.find(r=>r.id==="aliceLive-fdb")).status);
+      assert.match(await read(panel),/Project Alicization/);
+      await click(panel+" a[href*='issuer=alicization']");
+      await route(lang,"#publishers");
+      assert.ok(await has("[data-issuer=alicization][open] .publisher-body"));
+      assert.equal(await count("#publishers [data-issuer]:not([hidden])"),1);
+      assert.equal(await count("#publishers [data-issuer]"),publishers.directory.size);
+      const stats=[...publishers.directory.values()];
+      assert.equal(await count("#publishers .publisher-pairs li"),stats.reduce((n,v)=>n+v.pairs.size+v.creditPairs.size,0));
+      assert.equal(await count("#publishers .publisher-pairs [data-both=true]"),stats.flatMap(v=>[...v.pairs.values()]).filter(x=>x.both).length);
+      await nav(prefix+"?issuer=nvidia#publishers",lang,"#publishers");
+      assert.equal(await count("#publishers [data-issuer]:not([hidden])"),1);
+      assert.ok(await has("[data-issuer=nvidia][open] .publisher-body"));
+      await input("#issuer-search","MiniCPM");
+      assert.ok(!new URL(await ev("location.href")).searchParams.has("issuer"));
+      assert.ok(await has("[data-issuer=openbmb]"));
+      await set("#issuer-type","company");
+      assert.ok(!await has("[data-issuer=openbmb]"));
+      await set("#issuer-type","all");
+      await click("[data-issuer=openbmb]>summary");
+      const daily="[data-issuer=openbmb] [data-scope=scored]";
+      await click(daily+" summary");
+      assert.ok(await has(daily+" li[data-dataset=Daily-Omni]"));
+      const links=await ev("Array.from(document.querySelectorAll('"+daily+" li[data-dataset=Daily-Omni] div a:not([target])'),a=>new URL(a.href).searchParams.get('run'))");
+      assert.ok(links.includes("openbmb-clip-qa")&&links.includes("visoff"));
+      await widthOK();
+      await nav(prefix+"?check=matched#leaderboard",lang,"#leaderboard");
+      const rows=await match("all","matched");
+      const saved=await checkExport(rows,"overall",lang,"-publisher");
+      assert.equal(saved.searchParams.get("check"),"matched");
+      await set("#board-publisher-check","paired");
+      await match("all","paired");
+      await set("#board-publisher","nvidia");
+      await match("nvidia","paired");
+      await click("#board-publisher-more");
+      await match("all","all");
+      assert.ok(!await has("#publisher-strip"));
+      await click("#board-publisher-more");
+      for(const key of ["sole","mixed","credit","external","core","confirmed"]){
+        await set("#board-publisher-check",key);
+        await match("all",key);
+      }
+      await set("#board-publisher-check","sole");
+      await set("#board-publisher","project");
+      await match("project","sole");
+      await click("#board-count .board-clear");
+      assert.ok(!await has("#publisher-strip"));
+      await match("all","all");
+      await nav(prefix+"?publisher=undeclared&check=unknown#leaderboard",lang,"#leaderboard");
+      await match("all","all");
+      assert.ok(!await has("#publisher-strip"));
+      await nav(prefix+"?board=fdb&publisher=alicization#leaderboard",lang,"#leaderboard");
+      assert.ok(!await has("#board-publisher-option")&&!await has("#publisher-strip"));
+      console.log(lang+" checked publisher records, dataset matches, representative ranks, filters and CSV.");
+    }
     async function checkReviewAndClocks(prefix,lang){
       await nav(prefix+"#protocol-audit",lang,"#protocol-audit");
       const rules=expected.protocolReview;
@@ -731,8 +803,9 @@ async function main() {
       assert.ok(page<=screen+2,"page overflows by "+(page-screen)+" pixels");
     }
     const local=engine.atlasBoard();
-    async function checkExport(visible,axis,lang){
-      const folder=path.join(profile,"exports-"+axis+"-"+lang);
+    const publishers=buildAtlasPublishers(db,atlasProvenance,local);
+    async function checkExport(visible,axis,lang,suffix=""){
+      const folder=path.join(profile,"exports-"+axis+"-"+lang+suffix);
       fs.mkdirSync(folder);
       await cdp("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:folder});
       await click("#board-share");await widthOK();
@@ -758,6 +831,19 @@ async function main() {
         assert.equal(cells.at(-8),db.revision);
         assert.equal(cells.at(-9),link.searchParams.get("clock")||"smoothLatency");
         assert.equal(cells.at(-16),(100*row.measuredWeight).toFixed(1));
+        const at=head.findIndex(x=>x==="Publisher filter"||x==="发布机构筛选");
+        assert.ok(at>0);
+        const attribution=publishers.describe(row);
+        assert.equal(cells[at],link.searchParams.get("publisher")||"all");
+        assert.equal(cells[at+1],link.searchParams.get("check")||"all");
+        assert.equal(cells[at+2],attribution.byline.map(p=>p.id).join(" / "));
+        assert.equal(cells[at+5],attribution.status);
+        assert.equal(+cells[at+6],attribution.own.length);
+        assert.equal(+cells[at+7],attribution.pairs.length);
+        assert.equal(+cells[at+8],attribution.pairs.filter(p=>p.both).length);
+        assert.equal(cells[at+9],[...new Set(attribution.pairs.map(p=>p.dataset))].sort().join(" / "));
+        assert.equal(+cells[at+10],attribution.confirmed.length);
+        assert.equal(+cells[at+11],attribution.externalCore.length);
         assert.equal(cells[offset+10],row.means.filter(c=>c.status==="floor")
           .map(c=>c.metricId+" "+c.awarded.toFixed(4)).join(" | "));
         assert.equal(+cells[offset+11],row.creditAxisCount);
@@ -1483,6 +1569,7 @@ async function main() {
       await checkEntry(prefix,lang);
       await checkExamples(prefix,lang);
       await checkReviewAndClocks(prefix,lang);
+      await checkPublishers(prefix,lang);
       await checkFocusedViews(prefix,lang);
       await checkShortlists(prefix,lang);
       await checkPairFilters(prefix,lang);

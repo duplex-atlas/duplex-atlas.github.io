@@ -11,6 +11,7 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 | 入口 | 可以查看什么 |
 | --- | --- |
 | [综合榜](https://duplex-atlas.github.io/zh/) | 筛选开放方式，或用 `AmphionLive9B`、`百聆` 等名称搜索。点系列名可展开配置，手机点「详情」查看全部能力和延迟。按能力排序时保留当前指标，名次仍是全榜综合名次。 |
+| [按发布机构查自报](https://duplex-atlas.github.io/zh/#publishers) | 按实际署名或提交成绩的机构与团队筛选。[表现分仅来自自报](https://duplex-atlas.github.io/zh/?check=sole#leaderboard)、[同数据集有对照](https://duplex-atlas.github.io/zh/?check=matched#leaderboard)和[两边都计入表现分](https://duplex-atlas.github.io/zh/?check=paired#leaderboard)均保留当前代表配置与全榜名次。点来源标签可查看双方原文。 |
 | [六轴雷达图](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&vsView=radar#leaderboard) · [相对刻度](https://duplex-atlas.github.io/zh/?versus=gem31,qaudio&vsView=radar&radarScale=relative#leaderboard) | 在主表点「雷达图」，或选中两行，点「对比」再点「雷达图」。可显示全榜均值、切换七轴、查看原始分和各轴参照数，点读数查来源。 |
 | [申请上榜](https://duplex-atlas.github.io/zh/#get-listed) · [GPT-Live-1 排名卡](https://duplex-atlas.github.io/zh/?candidate=gptlive#get-listed) | 对比榜首、查看补测清单、下载带日期的排名卡，或提交公开结果。 |
 | [必备能力多选](https://duplex-atlas.github.io/zh/?access=open&needs=interrupt,continuation,tools#leaderboard) | 点「能力多选」要求**同一配置**同时满足多项条件。数字显示加选某项后剩余的系列数。默认每项至少有一个行为计入表现分，该项不含推算，实测零分也算。可切换到允许推算，或放宽到有实测背书即可。 |
@@ -31,6 +32,12 @@ Duplex Atlas 汇集公开论文和厂商报告中的全双工语音评测结果�
 同一版本占一行，按未舍入综合分选出最高分的合格配置。表现和背书都只取该配置。53 个系列可展开，查看其他尺寸、设置或局部测试。筛选后保留系列全榜名次，可以显示其他符合要求的配置。上榜系列共有 171 条有分配置和 118 条补充记录。[另外 10 个系列](https://duplex-atlas.github.io/zh/?coverage=credit#leaderboard)只有背书，14 条记录保留原始实测入口，暂不排位。
 
 **ALICE-Live** 以 50.0 分列第一，**Gemini 3.1 Flash Live Preview** 为 48.8 分，**GPT-Realtime-1.5** 为 48.5 分。四种口径下 ALICE-Live 均为第一，其直接表现只来自一份[作者自测](https://arxiv.org/html/2612.28911v1#S3.T2)，撤去这份来源后将失去排名资格。
+
+### 如何核对自报成绩
+
+[发布机构档案](https://duplex-atlas.github.io/zh/#publishers)按默认的核验后报告均值统计，共有 **34 个自报发布方**。81 个上榜系列中，**18 个代表配置的表现分全部来自自报**。[Project Alicization 档案](https://duplex-atlas.github.io/zh/?issuer=alicization#publishers)包含多种配置。[主榜代表配置](https://duplex-atlas.github.io/zh/?publisher=alicization#leaderboard)有 7 条自报实测计入表现分，当前收录范围内尚无同数据集外部对照。
+
+**181 条自报计分实测中有 33 条**能找到同模型、同一数据集、同一指标的外部结果。一条自报可对应多份外部报告，共 50 对，其中 37 对同时计入同一配置的表现分，另外 13 对供参考。还有 60 对涉及只作背书的自报实测，单独列出。[MiniCPM 示例](https://duplex-atlas.github.io/zh/?issuer=openbmb#publishers)分开展示 Daily-Omni 和 WorldSense。数据集相同不自动获得复现标记或额外分数。[三项核心均有外部实测](https://duplex-atlas.github.io/zh/?check=core#leaderboard)要求当前配置的打断、抗误打断和话轮时机均有第三方实测计入表现分。
 
 ## 12 月 25 日计分复核
 
