@@ -31,6 +31,55 @@
         "reason": "VoiceChat 11B was used for calibration.",
         "evidence": "fishFirst",
         "hash": "c28c8f57803b04b23b9655e3e3031dcef60bd86be58c86a863f3fd9ad8c52629"
+      },
+      {
+        "run": "shen-executable-tools-timing",
+        "model": "mos",
+        "reason": "The model is in the frozen calibration set.",
+        "evidence": "shenTiming",
+        "hash": "24577ad16fbc1686501b7e2c61a791015a598dc393261ddaff5d8c401aac9e6c"
+      },
+      {
+        "run": "shen-executable-tools-timing",
+        "model": "nem11",
+        "reason": "The model is in the frozen calibration set.",
+        "evidence": "shenTiming",
+        "hash": "24577ad16fbc1686501b7e2c61a791015a598dc393261ddaff5d8c401aac9e6c"
+      },
+      {
+        "run": "shen-standalone-venus-timing",
+        "model": "vo",
+        "reason": "A front-end or agent control in the same paper does not provide a second independent test of the evaluated system.",
+        "evidence": "shenTiming",
+        "hash": "55f7aae9fe6672774008a7496b3a0e1c56b8f184f2589ba28dfb5690f54cd6e1"
+      },
+      {
+        "run": "shen-qwen-agent-tools-timing",
+        "model": "nem11",
+        "reason": "The model is in the frozen calibration set.",
+        "evidence": "shenTiming",
+        "hash": "fa15c1aa78e3e56a25a03598ab57351367d21cf10fbf3c399249a2b94461c1b7"
+      },
+      {
+        "run": "shen-qwen-agent-tools-timing",
+        "model": "qao30",
+        "reason": "A front-end or agent control in the same paper does not provide a second independent test of the evaluated system.",
+        "evidence": "shenTiming",
+        "hash": "fa15c1aa78e3e56a25a03598ab57351367d21cf10fbf3c399249a2b94461c1b7"
+      },
+      {
+        "run": "shen-duplex-agent-tools-timing",
+        "model": "nem11",
+        "reason": "The model is in the frozen calibration set.",
+        "evidence": "shenTiming",
+        "hash": "12b2bf75b18547b3c17130670fe0cfead5e373c85f1f9f09144ce0d2a2ea2302"
+      },
+      {
+        "run": "shen-duplex-agent-tools-timing",
+        "model": "qao30",
+        "reason": "A front-end or agent control in the same paper does not provide a second independent test of the evaluated system.",
+        "evidence": "shenTiming",
+        "hash": "12b2bf75b18547b3c17130670fe0cfead5e373c85f1f9f09144ce0d2a2ea2302"
       }
     ],
     "batches": [
@@ -155,6 +204,23 @@
           "liveactDetails"
         ],
         "note": "The unmarked MiniCPM-o 4.5 baseline is a new paired run. Preserve the Qwen lineage holdout. The marked comparisons are citations. The merged LiveAct adapter and base share the same study and the same backbone, so their errors count within one study and lineage."
+      },
+      {
+        "revision": "2026.12.26.1",
+        "runs": {
+          "shen-executable-tools-timing": [
+            "moshiRag",
+            "mini",
+            "gander",
+            "vo",
+            "qao30"
+          ]
+        },
+        "evidence": [
+          "shenTiming",
+          "shenMethods"
+        ],
+        "note": "Table 5 reports paired synthetic and Candor pause results. Treat the five non-anchor systems as one study. Keep the agent and standalone controls in the source tables only."
       }
     ]
   }

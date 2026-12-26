@@ -98,7 +98,14 @@ globalThis.atlasTransferProtocol = function atlasTransferProtocol(data) {
   // Calibration, screening and forecasts must always use cell()/original().
   const archivedCell=(run,model,metric)=>inactive.has(keyOf(run,model,metric))
     ? rawCell(run,model,metric) : null;
-  return {studyKey,lineage,cell,original,macro,archivedCell};
+  // A reprint cannot verify itself. Re-read each witness after withdrawals.
+  function providerPeers(runId,model,metric){
+    return data.rankAdmission?.checks?.[model]?.[runId]?.[metric]?.filter(id=>{
+      const other=cell(id,model,metric);
+      return other && !other.copy && other.value>=0 && (data.metrics[metric].unit!=="%" || other.value<=100);
+    });
+  }
+  return {studyKey,lineage,cell,original,macro,archivedCell,providerPeers};
 };
 
 
@@ -423,13 +430,14 @@ globalThis.buildAtlasTransfers = function buildAtlasTransfers(data, specs = data
       } : null;
       // The frozen bridge has one anchor per lineage. A sibling should
       // first be evaluated with that lineage removed and a new receipt.
-      const rankEligible = !single && external?.passed === true &&
+      const unverifiedProvider=protocol.providerPeers(sourceRun.id,modelId,inputMetric)?.length===0;
+      const rankEligible = !unverifiedProvider && !single && external?.passed === true &&
         !anchors.some(a=>a.family===protocol.lineage(modelId)) &&
         value >= independentRange.min && value <= independentRange.max && validation.mae < validation.identityMae &&
         validation.familyMae < validation.familyIdentityMae &&
         (!localValidation || (beatsBoth(localValidation.model) && beatsBoth(localValidation.provider)));
       const transfer = {source:{...spec.source,runId:sourceRun.id}, target:{...spec.target,runId:targetTables[0].id}, sourceValue:value, offset,
-        ...(sourceObservation ? {sourceObservation} : {}),rankEligible,localValidation,independentRange,external,
+        ...(sourceObservation ? {sourceObservation} : {}),unverifiedProvider,rankEligible,localValidation,independentRange,external,
         mode:single ? "single-anchor" : "multi-anchor", estimator, anchors:neighbors,
         calibrationAnchors:anchors, anchorCount:anchors.length, validation};
       const parts = neighbors.map(anchor => "(" + fmt(anchor.target) + " − " + fmt(anchor.source) + ")");

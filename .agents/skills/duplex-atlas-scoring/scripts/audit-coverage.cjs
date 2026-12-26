@@ -241,9 +241,17 @@ function coverage(engine, trial) {
       axes:Object.fromEntries(engine.boardScoreAxes.map(axis => [axis, status(g.leader.abilities[axis])]))}));
     const experiment = trial ? simulate(engine, rows, trial.axis, trial.plan) : undefined;
     const awaiting=groupAtlasVariants(rows,rows,"awaiting");
+    const verification=groupAtlasVariants(rows,rows,"verification");
+    const released=rows.filter(r=>atlasRecordTrack(r.model)==="release"&&Number.isFinite(r.score));
+    assert.deepEqual([...groups,...awaiting,...verification].flatMap(g=>g.members.map(r=>r.id)).sort(),
+      released.map(r=>r.id).sort(),"Check every configuration with evidence");
     reports.push({basis,repeat,series:groups.length,configurations:sum(groups.map(g=>g.members.length)),
       scoredConfigurations:sum(groups.map(g=>g.members.filter(r=>r.inputs.length).length)),
       awaitingSeries:awaiting.length,awaitingRecords:awaiting.flatMap(g=>g.members.map(r=>r.id)),
+      totalPublicWithEvidence:released.length,
+      verificationRecords:verification.flatMap(g=>g.members.map(r=>r.id)),
+      pendingScores:released.filter(r=>r.tier==="verification").map(r=>r.id),
+      blocked:released.filter(r=>r.review?.withheld.length).map(r=>({id:r.id,tier:r.tier,items:r.review.withheld})),
       routes:routes.size, creditOnly:sum(Object.values(axes).map(a => a.creditOnly)), versionOnly:sum(Object.values(axes).map(a=>a.versionOnly)), axes, records, experiment});
   }
   return {revision:data.revision, reports};

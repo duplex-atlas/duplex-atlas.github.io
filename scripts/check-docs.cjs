@@ -84,7 +84,8 @@ const firstThree=currentGroups.slice(0,3);
 const pub=buildAtlasPublishers(d,atlasProvenance,currentRows);
 const publishers=[...pub.directory.values()];
 const amount=key=>publishers.reduce((n,p)=>n+p[key].size,0);
-const both=publishers.flatMap(p=>[...p.pairs.values()]).filter(p=>p.both).length;
+const preferred=publishers.flatMap(p=>[...p.creditPairs.values()]).filter(p=>p.preferred).length;
+assert.equal(amount("own"),amount("comparable"),"Every active provider input needs a match");
 const held=currentRows.filter(r=>r.tier==="verification");
 assert.equal(held.length,current.data.verification);
 assert.deepEqual(held.map(r=>r.id).sort(),current.verification.flatMap(g=>g.held).sort());
@@ -95,10 +96,10 @@ for(const file of ["README.md","README.zh-CN.md"]){
   const front=text.split("<details>")[0],body=text.split("</details>").at(-1);
   const issuerTable=front.split(cn?"### 如何核对自报成绩":"### Checking a self-report")[1]?.split("\n## ")[0]||"";
   assert.ok(front.includes(held.length+(cn?" 个配置待核验":" settings on hold")),file+" held settings");
-  const publisherCounts=cn?[publishers.length+" 个自报发布方",amount("own")+" 条自报计分实测中有 "+amount("comparable")+" 条",
-    "共 "+amount("pairs")+" 对",both+" 对同时计入","另外 "+(amount("pairs")-both)+" 对","还有 "+amount("creditPairs")+" 对"]:
-    [publishers.length+" reporting teams",amount("comparable")+" of "+amount("own")+" scored self-reports",
-      "yield "+amount("pairs")+" pairs","in "+both+" pairs","other "+(amount("pairs")-both)+" provide","additional "+amount("creditPairs")+" pairs"];
+  const publisherCounts=cn?[publishers.length+" 个自报发布方",amount("own")+" 条自报计分实测",amount("comparable")+" 条均有同数据集对照",
+    preferred+" 对优先采用第三方",amount("provisional")+" 条自报仅用于暂缓"]:
+    [publishers.length+" reporting teams",amount("own")+" scored self-reports",amount("comparable")+" same-dataset matches",
+      "priority in "+preferred+" comparisons",amount("provisional")+" self-reports appear in provisional"];
   for(const item of publisherCounts)assert.ok(issuerTable.includes(item),file+" revisit publisher totals "+item);
   const introduction=front.split("\n").find(line=>line.startsWith("**"+firstThree[0].name+"**"));
   assert.ok(introduction,file+" revisit the leader and source note");
@@ -128,13 +129,17 @@ for(const file of ["README.md","README.zh-CN.md"]){
     for(const line of examples){
       const afterName=line.slice(line.indexOf(name)+name.length);
       const matches=afterName.match(cn?/第 \d+/g:/#\d+/g);
-      assert.deepEqual(matches?.slice(0,2),ranks,file+" stale comparison for "+id);
+      const expectedRanks=[...new Set(ranks)];
+      assert.deepEqual(matches?.slice(0,expectedRanks.length),expectedRanks,file+" stale comparison for "+id);
     }
   }
 }
 for(const file of ["index.html","zh/index.html"]){
   const html=read(file);
   assert.ok(html.includes(review),file+" review link");
+  const assets=[...html.matchAll(/<(?:script src|link rel="stylesheet" href)="(\.{1,2}\/[^"]+\.(?:js|css))(?:\?ui=(\d+))?"/g)];
+  assert.ok(assets.some(m=>m[1].endsWith("/atlas-data.js")) && assets.some(m=>m[1].endsWith("/atlas-ranking.js")));
+  for(const [,name,revision] of assets)assert.equal(revision,d.revision.replaceAll(".",""),file+" stale version on "+name);
   const cn=file.startsWith("zh/");
   const example=html.split('id="repeat-example">')[1].split("</p>")[0].replace(/<[^>]+>/g,"");
   for(const r of [mean,latest]){

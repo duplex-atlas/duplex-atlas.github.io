@@ -764,7 +764,8 @@ globalThis.createAtlasComparison = function createAtlasComparison(api) {
     const param=compareNow?query.get("versus"):query.get("pick");
     if(!param)return;
     ids.clear();
-    const requested=param.split(",");
+    const redirects=globalThis.DUPLEX_ATLAS?.recordRedirects;
+    const requested=param.split(",").map(id=>Object.hasOwn(redirects||{},id)?redirects[id]:id);
     for(const id of requested.slice(0,2))if(permitted(atlasRows().get(id)))ids.add(id);
     sync();
     if(compareNow && ids.size===2 && requested.length===2)open();

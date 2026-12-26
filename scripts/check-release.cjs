@@ -32,6 +32,12 @@ if(prepare){
   assert.equal(oldId,prior,"choose the published commit matching the previous snapshot");
   assert.ok(!invoke("git",["ls-tree","--name-only","HEAD","--",folder+rev+".json"],true).trim(),
     "preparation is for unpublished revisions only");
+  for(const page of ["index.html","zh/index.html"]){
+    const source=fs.readFileSync(page,"utf8");
+    const update=source.replace(/(<(?:script src|link rel="stylesheet" href)="\.{1,2}\/[\w.\-]+\.(?:css|js))(?:\?ui=\d+)?"/g,
+      (_,src)=>src+"?ui="+rev.replaceAll(".","")+'"');
+    if(source!==update)fs.writeFileSync(page,update);
+  }
 }
 // Rebuild from unfiltered evidence before running any ranking checks.
 require("./audit-admission.cjs").check(d,!!prepare);
@@ -50,6 +56,9 @@ run("test-replication");
 run("audit-provenance");
 run("test-provenance");
 run("test-publishers");
+run("test-admission");
+invoke(process.execPath,[".agents/skills/duplex-atlas-scoring/scripts/audit-coverage.cjs","--json"],true);
+run("audit-report-groups");
 run("audit-source-dependence",prepare?"--write":"--check");
 run("scan-overlaps",prepare?"--write":"--check");
 for(const script of ["audit-release","audit-robustness","build-insights"])run(script,...(prepare?["--write"]:[]));
@@ -112,6 +121,7 @@ for(const line of views.trim().split("\n").slice(1)){
 }
 assert.equal(expected.size,0,"missing ranking views");
 if(cp.spawnSync("git",["cat-file","-e",previous+":atlas-data.js"],{cwd:root,stdio:"ignore"}).status===0){
+  if(rev==="2026.12.26.1")run("audit-december-26",...(prepare?["--write"]:[]));
   if(rev==="2026.12.25.1")run("audit-december-25",...(prepare?["--write"]:[]));
   if(rev==="2026.12.24.1")run("audit-december-24",...(prepare?["--write"]:[]));
   const rerun=invoke(process.execPath,["scripts/compare-releases.cjs",previous,"--views"],true);

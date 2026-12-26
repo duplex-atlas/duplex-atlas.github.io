@@ -51,7 +51,7 @@ const predictions = rows.filter(row=>row.id===pause.id).map(r=>{
   const o=r.transfer.sourceObservation;
   if (o) assert.ok(Math.abs(raw(o.runId,r.modelId,o.metricId)+r.transfer.sourceValue-100)<1e-8);
   return {model:r.modelId,reported:o?.value??r.transfer.sourceValue,source:r.transfer.sourceValue,
-    target:r.value,rankEligible:r.transfer.rankEligible,local:r.transfer.localValidation,
+    target:r.value,rankEligible:r.transfer.rankEligible,unverifiedProvider:r.transfer.unverifiedProvider,local:r.transfer.localValidation,
     formula:r.formula,sourceUrl:data.sources[runs.get(r.runId).citation].url};
 });
 const validation=pause.validation;
@@ -63,7 +63,9 @@ for (const [model,reference] of Object.entries(expected)) {
     Number.isFinite(run.rows.find(r=>r.model===model)?.values[run.metrics.indexOf("pauseCandorTOR")]));
   if (nativeTarget) { assert.ok(!row,"Direct target must retire the estimate for "+model); continue; }
   assert.ok(row && Math.abs(row.target-reference)<1e-7,"Review changed evidence for "+model);
-  assert.equal(row.rankEligible,!["d2Q80","d2Q160","d2Q320"].includes(model),"Review local holdouts for "+model);
+  assert.equal(row.unverifiedProvider,model==="lychee","Review provider lineage for "+model);
+  assert.equal(row.rankEligible,!row.unverifiedProvider && !["d2Q80","d2Q160","d2Q320"].includes(model),
+    "Review input verification and local holdouts for "+model);
 }
 assert.ok(rows.filter(r=>r.transfer.mode==="single-anchor").every(r=>r.transfer.rankEligible===false));
 assert.ok(validation.folds.length===pause.anchors.length && validation.familyFolds.length===pause.anchors.length);

@@ -53,7 +53,7 @@ for (const basis of ["mixed","measured"]) for (const repeats of ["latest","mean"
       assert.equal(item.sourceMetricId,item.metricId);
       const src = runs.get(item.sourceRunId);
       const row = src.rows.find(w=>w.model===r.model.id);
-      assert.ok(!row.citedFromRun && r.config.runIds.includes(src.id));
+      assert.ok(!row.citedFromRun && (r.config?.runIds||r.model.reportGroup?.importedRuns)?.includes(src.id));
       const source = tables.get(src.publishedTable);
       const col = source.columns.findIndex(v=>v[0]===src.sourceTableScores[item.metricId]);
       const rec = source.rows.find(w=>w[0]===row.sourceTableName);
@@ -129,10 +129,13 @@ assert.deepEqual(active.ranked().map(r=>[r.id,r.score]),separate.ranked().map(r=
 // duplicated, copied, unresolved or configuration-incompatible claim.
 function variant(edit,id="gptlive12-release",runId=pairRun.id){
   const copy=structuredClone(data), run=copy.runs.find(r=>r.id===runId);
-  const cfg=copy.boardConfigurations.find(c=>c.id===id);
+  const cfg=copy.boardConfigurations.find(c=>c.id===id)||copy.settingJoins?.find(c=>c.id===id);
   const row=run.rows.find(r=>r.model===cfg.modelId);
   const table=copy.publishedTables.find(t=>t.id===run.publishedTable);
   const record=table.rows.find(r=>r[0]===row.sourceTableName);
+  // Counterfactual fixtures isolate the aggregate arithmetic. The real
+  // four-view replay above keeps the production admission policy intact.
+  copy.rankAdmission=null;
   edit({copy,cfg,run,row,table,record});
   return buildAtlasRanking(copy).atlasBoard().find(r=>r.id===id);
 }
@@ -183,7 +186,7 @@ for (const edit of [
   ({copy})=>{delete copy.metrics.liveDistractors.aggregate},
   ({cfg})=>{cfg.runIds=cfg.runIds.filter(id=>id!==pairRun.id)}
 ]) assert.equal(mean(variant(edit)),undefined);
-assert.equal(mean(variant(({record})=>{record[6]="τ-M"},"gemDuplex1-openai12")),undefined);
+assert.equal(mean(variant(({record})=>{record[6]="τ-M"},"gemDuplex1")),undefined);
 for(const split of [["side",0],["bg",75]]){
   const r=variant(({copy,cfg,row,record})=>{
     row.values[0]=record[4]=null;

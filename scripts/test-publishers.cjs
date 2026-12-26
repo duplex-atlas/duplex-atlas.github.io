@@ -31,7 +31,7 @@ for(const item of registrations){
     assert.ok(matches(row,item.pub.type));
     for(const c of describe(row).self.filter(c=>c.team===item.pub.team)){
       assert.ok(!c.origin&&!c.copy);
-      if(c.uses.has("score"))sourceLedger.add(id+"/"+tag(c));
+      if(c.uses.has("score") && row.tier==="composite")sourceLedger.add(id+"/"+tag(c));
       if(c.submitted&&c.proof)assert.ok([...item.sources.values()].some(s=>s.proof===c.proof&&s.url===c.url));
     }
   }

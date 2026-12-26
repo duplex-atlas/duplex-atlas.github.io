@@ -78,7 +78,8 @@
     ["MTR-DuplexBench", "mtr-isolated-success", {external:"freeze mos"}],
     ["FD-Bench", "fd-rate-5-e fd-rate-5-m fd-rate-5-h", {external:"freeze mosko vita15"}],
     ["DuplexSpeechBench", "dsb-persona-floor", {external:"fActor gem38 gptlive mini step va"}],
-    ["HalluFDB", "hallufdb-en-content hallufdb-en-paired hallufdb-en", {external:"gem38 gptlive lychee mini qAudio31Plus"}],
+    ["NSV-Shift", "nsv-shift", {external:"gem38 gptlive grokThink2 qwen30PlusMoss rt21"}],
+    ["HalluFDB", "hallufdb-en-content hallufdb-en-paired hallufdb-en", {external:"gem38 gptlive lychee mini", linked:"qAudio31Plus"}],
     ["Kyutai & Gradium", "kyutai-fdb1 kyutai-fdb2", {provider:"moshikaRl personaRl"}],
     ["Dong et al. · DuplexAct", "dong-affirmative-listener duplexact-actions", {external:"bayling flmAudio freeze gem31 grok lychee mini miniOmni2 mosko q35FlashRealtime raonChat rt21 vita15 voilaAutonomous"}],
     ["BRIDGE", "bridge-affirmative-listener bridge-speaker-base bridge-listener-base", {external:"freeze lychee mini mos"}],
@@ -101,9 +102,9 @@
     ["Zhang et al. · LWS", "f10-lws lws-voicebench-spoken", {provider:"lws"}],
     ["OpenMOSS", "moss-mu-tasks", {provider:"mossLive11"}],
     ["Cekura", "cekura-eq-human", {external:"elevenRtMini gem38 gptlive11 grok3 phonic11 rt21"}],
-    ["Shen et al. · DuplexAgent-RSI", "shen-executable-tools", {external:"gander mini mos moshiRag nem11 qao30 vo"}],
-    ["Shen et al. · DuplexAgent-RSI", "shen-standalone-venus", {external:"vo"}],
-    ["Shen et al. · DuplexAgent-RSI", "shen-qwen-agent-tools shen-duplex-agent-tools", {external:"nem11 qao30"}],
+    ["Shen et al. · DuplexAgent-RSI", "shen-executable-tools shen-executable-tools-timing", {external:"gander mini mos moshiRag nem11 qao30 vo"}],
+    ["Shen et al. · DuplexAgent-RSI", "shen-standalone-venus shen-standalone-venus-timing", {external:"vo"}],
+    ["Shen et al. · DuplexAgent-RSI", "shen-qwen-agent-tools shen-duplex-agent-tools shen-qwen-agent-tools-timing shen-duplex-agent-tools-timing", {external:"nem11 qao30"}],
     ["OpenMOSS", "moss-fdb1 moss-fdb15 moss-fdb2 moss-fdb3 moss-bba moss-tau", {provider:"mossLive", external:"gptlive qwen30FlashMoss qwen30PlusMoss rt21 seedOpenMoss"}],
     ["AV-DuplexBench", "avduplex-main", {external:"avAura avDuplexOmni avJoyVl avMini26 avQwenCascade avSeed10 gander gem38 gem4 mini mossLive q38 vo"}],
     ["Voice Arena", "jarvis-human-calls", {external:"gem31 gem38 gem38Extended gptlive11 grokThink2 rt21"}],
@@ -220,7 +221,7 @@
     }
   };
   const affiliations = {
-    aura: "aurastreamTable", mini: "cpmpaper", human1: "human1Study", pers: "persona"
+    qAudio31Plus: "hallAffiliations", aura: "aurastreamTable", mini: "cpmpaper", human1: "human1Study", pers: "persona"
   };
 
   // Extra primary references when a leaderboard supplies the displayed cells.

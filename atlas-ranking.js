@@ -42,7 +42,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "m3ChatTurnLatency", "m3ChatTimingMae", "m3ChatPauseLatency", "m3ChatBcLatency", "m3ChatBargeLatency", "m3QaTurnLatency", "m3QaBargeLatency",
       "actAgentLatency", "actUserLatency", "actResistLatency", "actInitLatency", "spekoFirstSoundMs", "spekoAnswerMs", "cellFirstSound", "ckTaskP50",
       "mtLiveOnset", "mtLiveStop"],
-    dialogue: ["aliceIF","aliceTask","aliceBbaAcc","ja119Topic","sageLlama","sageAlpaca","bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc","famBba","famMmsu","famGpqa","famIfeval","rkInstruction",
+    dialogue: ["vbObqa","vbMmsu","aliceIF","aliceTask","aliceBbaAcc","ja119Topic","sageLlama","sageAlpaca","bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc","famBba","famMmsu","famGpqa","famIfeval","rkInstruction",
       "vbSdqa","amphVbSd","d2Sdqa","aaSpeechReason","sophonBbaReported","mossBbaAcc","duplexBba","lingBba","sophon4Bba","rnHeard",
       "indicAnswer","fxTopic",
       "jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup",
@@ -86,7 +86,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       "humeUnderstand","humeAlign","lavVisual","lavAbstain","tmlQivd","omniNccs","omniIA","vfGround","omniDescribe",
       "avVisualIsr", "avVisualNqrr", "avVisualFir", "avVisualSrr", "avVisualPrr", "avVisualSprr", "ckEqToneResponse", "ckEqUnderstanding", "ckEqExpression", "dwPositive", "dwIgnore",
       "daily", "world", "stream", "ovo", "pauc", "probe", "ovb", "lvo",
-    "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
+    "nsvPolarity", "nsvEmotion", "sbEmotionAcc", "meldEmotion", "esdControl", ...esdJudges, "esdJudgeMean"];
   const capabilityFor = new Map();
   for (const [capability, metrics] of Object.entries(metricGroups)) {
     for (const metric of metrics) capabilityFor.set(metric, capability);
@@ -266,7 +266,10 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       const separateRuns = new Set([...registered.flatMap(config => config.runIds),
         ...(data.boardEvidenceOnlyRuns?.[model.id] || [])]);
       const defaultRuns = new Set([...runs.keys()].filter(id => !separateRuns.has(id)));
-      configurations.unshift(scopeBoardModel(model, defaultRuns, null));
+      const primary = scopeBoardModel(model, defaultRuns, null);
+      const joined = data.settingJoins?.find(c=>c.id===model.id && c.modelId===model.id);
+      if (joined?.sourceIds.every(id=>data.sources[id]?.url)) primary.reportGroup=joined;
+      configurations.unshift(primary);
     }
     return configurations;
   });
@@ -475,7 +478,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       amphionFdb1:["amphNoResponse","amphEarlyCut","amphSyntheticPause"], rightNowTurn:["rnCleanTurn"], f2:["aliceTT","f2DailyTT","f2CorrectionTT","f2EntityTT","f2SafetyTT","raonSessionTT"], f10:["pauseSynTOR", "raonPauseSynTOR", "d2PauseSuccess"],
       f3:["f3TakeTurn", "f3Early"], multi:["start", "falseStart"], interaction:["ibBargeIn"], speko:["spekoOvertalk", "spekoEarlyAnswer"], ckTask:["ckTaskTurn"],
       instructS2S:["bayTurn3s"], duplexActions:["daWaitI", "daTakeI"], m3duplex:["m3ChatTurn", "m3ChatPause", "m3QaTurn"]},
-    dialogue: {aliceJa:["ja119Topic"], sageKnowledge:["sageLlama","sageAlpaca"],
+    dialogue: {f10:["vbObqa","vbMmsu"], aliceJa:["ja119Topic"], sageKnowledge:["sageLlama","sageAlpaca"],
       bridgeDuplex:["bdMtrDq","bdMtrCc","bdBehaviorDq","bdBehaviorCc"],
       familiarVoice:["famMmsu","famGpqa","famIfeval"], roark14Calls:["rkInstruction"],
       indic:["indicAnswer"], flexi:["fxTopic"], jpConversation:["jpRelevance","jpNatural","jpMulti","jpLookup","jpNoLookup"],
@@ -509,7 +512,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       ckEQ:["ckEqToneResponse","ckEqUnderstanding","ckEqExpression"], dwOmni:["dwPositive","dwIgnore"],
       vislive:["stream", "ovo", "pauc", "probe"], visoff:["ovb", "lvo"],
       tasteVstyle:["tasteHappy","tasteSad","tasteSurprise","tasteFear","tasteAngry"],
-      miniMeld:["meldEmotion"], miniAffectControl:["esdControl"], esdEmotionBaseline:esdJudges}
+      nsvShift:["nsvPolarity","nsvEmotion"], miniMeld:["meldEmotion"], miniAffectControl:["esdControl"], esdEmotionBaseline:esdJudges}
   };
   for (const [axis, families] of Object.entries(additionalEvidence)) {
     for (const [family, metricIds] of Object.entries(families)) {
@@ -786,22 +789,44 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     return 1;
   }
 
+  // Admission is local to one reported measurement. A matching dataset
+  // in a different setting verifies that metric, never imports its value.
+  // Recheck the witness against live cells so study withdrawals fail closed.
+  function admitted(model, runId, metricId, candidates = [], panel, estimate = false) {
+    const check = model.screen?.cells[runId]?.[metricId];
+    if (!check) return true; // Not a provider cell.
+    const peers = sourceEditions?.providerPeers?.(runId,model.id,metricId) || [];
+    // Prefer independent observations within the registered setting. Context
+    // from another setting never suppresses or averages into this one.
+    const independent = peers.filter(id => candidates.some(x => x.runId === id) &&
+      !panel?.excludedRunIds?.includes(id) && (!panel || panel.reports.some(r => r.runId === id)));
+    if (peers.length && !independent.length) return true;
+    const reason = estimate ? "estimate" : independent.length ? "independent" : "unmatched";
+    model.screen.log.set([runId,metricId,reason].join("/"),{runId,metricId,reason,independent});
+    return false;
+  }
+
   function boardInput(model, axis, protocol, includeEstimates, selectedInputs, repeatPolicy) {
     const alternatives = Array.isArray(protocol) ? protocol : [protocol];
     for (const {family, metricId} of alternatives) {
-      const actual = model.evidence[capabilityFor.get(metricId)].filter(reading => {
+      const candidates = model.evidence[capabilityFor.get(metricId)].filter(reading => {
         const run = runs.get(reading.runId);
         return reading.metricId === metricId && run.family === family &&
           data.sources[run.metricSources?.[metricId] || run.citation]?.url && !isAttributedCopy(reading, model.id) &&
           eligiblePerformanceRow(run, model.id) && nativeScope(run, model.id, metricId) > 0;
       });
-      let reading = actual[0];
-      let otherReadings = [];
-      let repeatSelection;
       const panels = (data.repeatPanels || []).filter(panel =>
         panel.family === family && panel.models.includes(model.id) && panel.metrics.includes(metricId));
       if (panels.length > 1) return null;
       const repeatPanel = panels[0];
+      const actual = !model.screen ? candidates : candidates.filter(item => item.components?.length
+        ? item.components.map(c=>admitted(model,c.runId,c.metricId)).every(Boolean)
+        : admitted(model,item.runId,metricId,candidates,repeatPanel));
+      // Never turn a withheld direct result into an inferred result.
+      if (candidates.length && !actual.length) continue;
+      let reading = actual[0];
+      let otherReadings = [];
+      let repeatSelection;
       if (actual.length === 1 && repeatPanel?.excludedRunIds?.includes(reading.runId)) return null;
       const revised = repeatPanel?.reports.some(r=>r.officialSeries || r.revisionSource);
       if (actual.length > 1 || (actual.length===1 && revised)) {
@@ -844,13 +869,15 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
         sourceMetricId = metricId;
       } else {
         const matching = includeEstimates && !nativePopulations[metricId] && !panelMetrics[metricId] ? (estimates?.byModel.get(model.id) || []).filter(row =>
-          rankableTransfer(row.transfer) && row.transfer.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
+          (rankableTransfer(row.transfer) || row.transfer?.unverifiedProvider) && row.transfer.target.metricId === metricId && runs.get(row.transfer.target.runId)?.family === family &&
           (family !== "visoff" || eligiblePerformanceRow(runs.get(row.transfer.target.runId), model.id)) &&
           (!model.allowedRuns || [row.transfer.target.runId, row.transfer.source.runId]
             .every(id => model.allowedRuns.has(id)))) : [];
-        if (matching.length > 1) return null;
-        if (!matching.length) continue;
-        const estimate = matching[0];
+        const eligible = matching.filter(row => admitted(model,row.transfer.source.runId,
+          row.transfer.sourceObservation?.metricId || row.transfer.source.metricId,[],null,true) && rankableTransfer(row.transfer));
+        if (eligible.length > 1) return null;
+        if (!eligible.length) continue;
+        const estimate = eligible[0];
         raw = estimate.value;
         estimateId = estimate.id;
         runId = estimate.transfer.target.runId;
@@ -926,7 +953,8 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     if (!run || data.metrics[metricId]?.aggregate !== (policy.systems?"equal-four":"equal-pair") ||
         run.family !== family || run.citation !== citation || run.publishedTable !== table ||
         run.sourceTableScores?.[metricId] !== column || !source || !source.url ||
-        data.sources[citation]?.url !== source.url || !model.boardConfig?.sourceIds?.includes(citation) ||
+        data.sources[citation]?.url !== source.url ||
+        !(model.boardConfig || (model.reportGroup?.importedRuns.includes(runId) && model.reportGroup))?.sourceIds?.includes(citation) ||
         !model.allowedRuns?.has(runId) || data.metrics[metricId]?.direction !== "up" ||
         data.metrics[metricId].unit !== "%") return null;
     const records = run.rows.filter(row => row.model === model.id);
@@ -956,7 +984,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
           cell("BC trials") !== 98 || cell("Interrupt trials") !== 200 ||
           !Number.isInteger(bc) || bc < 0 || bc > 98 || Math.round(1000 * bc / 98)/10 !== cell("BC resume (%)") ||
           !Number.isInteger(responded) || responded < 0 || responded > 200 || responded/2 !== cell("Interrupt response (%)") ||
-          !model.boardConfig.sourceIds.includes("fdbInventory") || !data.sources.fdbInventory?.url ||
+          !model.boardConfig?.sourceIds.includes("fdbInventory") || !data.sources.fdbInventory?.url ||
           record.inferenceConfig.backend !== "Qwen3.8-27B" || record.inferenceConfig.precision !== "BF16" ||
           n !== policy.trials || cell("Side trials") !== n/2 || cell("Background trials") !== n/2 ||
           ![kept,failed,other].every(x => Number.isInteger(x) && x >= 0) ||
@@ -1136,7 +1164,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
     const claims = [];
     for (const policy of meanPolicies) {
       const raw = eligibleMean(model, policy);
-      if (raw === null) continue;
+      if (raw === null || !admitted(model,policy.runId,policy.metricId)) continue;
       const parts = policy.behaviors.map(id => {
         const axis = boardScoreAxes.find(k => boardScenarios[k].some(s => s.id === id));
         const def = boardScenarios[axis]?.find(s => s.id === id);
@@ -1285,11 +1313,27 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
   }
 
   function boardRow(model, includeEstimates, repeatPolicy) {
-    const {abilities, inputs, means} = selectPerformance(model, includeEstimates, repeatPolicy);
+    const cells = data.rankAdmission?.checks?.[model.id];
+    const screen = cells && {cells,log:new Map()};
+    let evaluated = screen ? {...model,screen} : model;
+    let selected = selectPerformance(evaluated, includeEstimates, repeatPolicy);
+    let provisional = false;
+    if (screen?.log.size && !selected.inputs.some(i=>i.kind==="observed")) {
+      // Preserve a readable diagnostic calculation in the verification list.
+      // It is never fed into selection, including filtered or alternate views.
+      const original = selectPerformance(model, includeEstimates, repeatPolicy);
+      if (original.inputs.some(i=>i.kind==="observed")) {
+        selected = original;
+        evaluated = model;
+        provisional = true;
+      }
+    }
+    const review = screen?.log.size ? {provisional,withheld:[...screen.log.values()]} : null;
+    const {abilities, inputs, means} = selected;
     const id = model.boardConfig?.id || model.id;
     const key = repeatPolicy + "/" + id;
     if (!endorsementCache.has(key)) {
-      const directInputs = includeEstimates ? selectPerformance(model, false, repeatPolicy).inputs : inputs;
+      const directInputs = includeEstimates ? selectPerformance(evaluated, false, repeatPolicy).inputs : inputs;
       endorsementCache.set(key, directEndorsements(model, directInputs));
     }
     const evidence = endorsementCache.get(key);
@@ -1327,7 +1371,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       ? sumBy(inputs,i=>i.weight*i.score)/covered : null;
     const fullCoverageRange = score === null ? null : [score, Math.min(100,
       projectPerformance(inputs,means,{},true).points+directCreditBudget)];
-    return {id, model, config:model.boardConfig || null, abilities, inputs, means, axisCount, sourceFamilies, configurationConflict,
+    return {id, model, config:model.boardConfig || null, review, abilities, inputs, means, axisCount, sourceFamilies, configurationConflict,
       estimatedCount:estimated.length, observedCount:observed.length, tier, score, fullCoverageRange, rank:null,
       balanceCost:projection.balanceCost, weakestCore:projection.weakest, rawQuality,
       measuredWeight, estimatedWeight, unknownWeight, measuredPerformance, estimatedPerformance, measuredAxisCount, coverageCredit};
@@ -1385,7 +1429,7 @@ globalThis.buildAtlasRanking = function buildAtlasRanking(data, estimates = glob
       linkOtherSettings(rows);
       const additional=new Set(data.rankAdmission?.additionalByView?.[key]||[]);
       for(const row of rows){
-        if(row.tier==="composite" && (verificationHolds.has(row.id)||additional.has(row.id)))
+        if(row.tier==="composite" && (row.review?.provisional||verificationHolds.has(row.id)||additional.has(row.id)))
           row.tier="verification";
       }
       boards.set(key, [

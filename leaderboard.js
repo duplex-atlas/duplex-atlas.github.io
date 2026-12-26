@@ -2164,10 +2164,12 @@
       group.append(el("p","board-transfer-check",t(
         "For the candidate’s nearest references, held-out errors (adjusted / copy / target mean) were " +
         check(localCheck.model) + " by model and " + check(localCheck.provider) + " by lineage. " +
-        (row.transfer.rankEligible ? "The estimate qualifies for the mixed board." : "This local check keeps the estimate exploratory."),
+        (row.transfer.unverifiedProvider ? "The provider input lacks an independent match. This estimate is for research only." :
+          row.transfer.rankEligible ? "The estimate qualifies for the mixed board." : "This local check keeps the estimate exploratory."),
         "只看与这个候选最接近的参照，逐模型留出的误差（校准 / 照搬来源 / 训练集目标均值）为 " +
         check(localCheck.model) + "，按模型谱系留出为 " + check(localCheck.provider) + "。" +
-        (row.transfer.rankEligible ? "该估计可进入混合榜。" : "这组邻近样本的检验未通过，仅展示探索值。"))));
+        (row.transfer.unverifiedProvider ? "来源是缺少独立对照的自测，此估算只作研究展示。" :
+          row.transfer.rankEligible ? "该估计可进入混合榜。" : "这组邻近样本的检验未通过，仅展示探索值。"))));
     }
     const external = row.transfer.external;
     if (external?.tests.length) {
@@ -2761,7 +2763,9 @@
       "表现分已包含核心扣分。点下面的能力名称可复算达标层次并查看原表。")));
     how.append(el("strong","",pointsFormat.format(performance+row.balanceCost)+" − "+
       pointsFormat.format(row.balanceCost)+" ≈ "+pointsFormat.format(performance)));
-    card.append(total,balance,how,note,table);
+    card.append(total,balance,how,note);
+    publishers.addReview(card,row);
+    card.append(table);
     if (showMeans) for (const claim of row.means) card.append(meanNote(row,claim));
     return card;
   }
@@ -2871,7 +2875,8 @@
     const groups=globalThis.groupAtlasVariants(all,all).sort((a,b)=>a.rank-b.rank||b.leader.score-a.leader.score||a.id.localeCompare(b.id));
     if(!groups.length){example.replaceChildren();return;}
     const params=new URLSearchParams(location.search);
-    const target=params.get("example");
+    const exampleId=params.get("example"), redirects=globalThis.DUPLEX_ATLAS.recordRedirects||{};
+    const target=Object.hasOwn(redirects,exampleId)?redirects[exampleId]:exampleId;
     const held=target&&all.find(r=>r.id===target && r.tier==="verification");
     if(held){
       const title=el("h2","",displayName(held.model));

@@ -249,5 +249,12 @@
     "pairs": [
       "amphion-tau-voice:amphTauOverall/amphion-fdb3:pass"
     ]
+  },
+  {
+    "code": "shenSourceHoldout",
+    "pairs": [
+      "shen-executable-tools-timing:pauseSynTOR/shen-executable-tools-timing:pauseCandorTOR"
+    ],
+    "reason": "Table 5 reports both rates, so there is no missing target. Evaluate the frozen predictor as one study. Exclude the two calibration models and the standalone or agent control rows."
   }
 ]

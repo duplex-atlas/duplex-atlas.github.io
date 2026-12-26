@@ -9,13 +9,13 @@ const files=["index.html","zh/index.html","atlas-data.js","atlas-zh.js","atlas-r
   ...["","-sensitivity","-screen"].map(s=>"research/releases/"+DUPLEX_ATLAS.revision+s+".json"),
   "reviews/"+DUPLEX_ATLAS.revision+"-rank-changes.csv","reviews/"+DUPLEX_ATLAS.revision+"-views.csv",
   "reviews/"+DUPLEX_ATLAS.revision+".md",
-  ...["-rule-replay.csv","-scoring.csv"].map(s=>"reviews/"+DUPLEX_ATLAS.revision+s)
+  ...["-rule-replay.csv","-scoring.csv","-attribution.csv"].map(s=>"reviews/"+DUPLEX_ATLAS.revision+s)
     .filter(f=>fs.existsSync(path.join(root,f))),
   "research/validation-study.md","research/replication-study.md","research/replications.json",
   ...cp.execFileSync("git",["ls-tree","-r","--name-only","HEAD","--","reviews/"],{cwd:root,encoding:"utf8"})
     .split(/\r?\n/).filter(f=>/^reviews\/sources-[\w-]+\.json$/.test(f)),
   "research/protocol.md","research/behavior-contracts.json","research/candidate-decisions.json","research/overlap-adjudications.json",
-  "research/table-policies.json","README.md","README.zh-CN.md","ROADMAP.md","duplex-signal.webp",
+  "research/table-policies.json","research/setting-separations.json","README.md","README.zh-CN.md","ROADMAP.md","duplex-signal.webp",
   "fonts/source-sans-3-latin.woff2","fonts/source-serif-4-latin.woff2"];
 async function verify(file){
   const url=new URL(file,"https://duplex-atlas.github.io/");url.searchParams.set("revision",sha);

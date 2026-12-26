@@ -1,9 +1,27 @@
 # Do pause-transfer estimates generalize to additional full-duplex voice studies?
 
 **A retrospective replication of the Duplex Atlas release-level evaluation**
-Public research supplement · Atlas `2026.12.24.2` · 24 December 2026
+Public research supplement · Atlas `2026.12.26.1` · 26 December 2026
 
-[Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.24.2-sensitivity.json) · [Admission records](replications.json)
+[Initial study](validation-study.md) · [Interactive audit](https://duplex-atlas.github.io/#reliability) · [中文审计](https://duplex-atlas.github.io/zh/#reliability) · [Data and predictions](releases/2026.12.26.1-sensitivity.json) · [Admission records](replications.json)
+
+## December 26 follow-up
+
+[Shen et al., Table 5](https://arxiv.org/html/2610.11299v1#S5.T5) measures premature takeover on both synthetic pauses and natural Candor pauses. The source was published before the initial study and indexed later. This is a retrospective test. Five non-anchor systems belong to one study. The two models used for calibration and five additional control or agent conditions stay outside the independent sample. The [exclusion list](replications.json) records each decision.
+
+| System | Synthetic (%) | Prediction (%) | Candor (%) | Absolute error, points |
+| --- | ---: | ---: | ---: | ---: |
+| MiniCPM-o 4.5 | 13.2 | 20.4 | 22.2 | 1.8 |
+| Gander | 0 | 7.2 | 1.9 | 5.3 |
+| Realtime-Venus-Omni | 0 | 7.2 | 1.9 | 5.3 |
+| Qwen-Realtime | 7.4 | 14.6 | 27.8 | 13.2 |
+| MoshiRAG | 100 | Abstain | 98.1 | Outside 0–64.2 after removing the Moshi lineage |
+
+Using the original study and lineage weighting, the latest block gives errors of 6.033, 6.167 and 25.725 points for calibration, copying the input and predicting the training target mean. All five targets are directly measured, so no new predictions enter the ranking.
+
+The follow-up cohort now covers 36 of 39 attempts in 10 studies and 13 lineages. Mean absolute errors are 9.662, 10.531 and 23.442 points. Resampling studies gives a 95% interval of −1.99 to 3.57 points for improvement over copying. It includes zero. Pooling the original and follow-up studies yields 56 tests in 16 studies, errors of 8.325, 10.673 and 23.571 and a study interval of 0.12 to 4.44. These results leave the frozen estimator in place and do not justify broader extrapolation.
+
+A separate source check removes the Lychee-FD estimate from ranking. Diffuplex identifies a self-reported source without a matching independent measurement. The diagnostic prediction remains available. BayLing-Duplex retains an eligible source. See the [ranking replay](../reviews/2026.12.26.1.md) and [validation data](releases/2026.12.26.1-sensitivity.json).
 
 ## December 24 follow-up
 

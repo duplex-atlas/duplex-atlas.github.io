@@ -104,7 +104,7 @@ function assess(g){
     const rechecked=afterWithdrawal(target,reduced.filter(r=>ids.has(r.model.id)));
     const eligible=rechecked.filter(r=>r.rank>0&&atlasRecordTrack(r.model)==="release"&&atlasVariantFor(r.model).id===g.id);
     const newlyHeld=rechecked.filter(r=>r.tier==="verification" && atlasVariantFor(r.model).id===g.id &&
-      reduced.some(v=>v.id===r.id && v.rank>0)).map(r=>r.id).sort();
+      rows.some(v=>v.id===r.id && v.rank>0)).map(r=>r.id).sort();
     const next=eligible.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0];
     if(next){
       const remaining=traces(next);

@@ -25,8 +25,8 @@
       "dfPause",
       "lycheePaper"
     ],
-    "decision": "rank",
-    "reason": "The original Lychee-FD value matches the synthetic subset identified by Diffuplex. Preserve both sources and the uncertainty about the exact detection threshold. One independent observation."
+    "decision": "diagnostic",
+    "reason": "Diffuplex attributes the synthetic pause result to Lychee-FD. The original provider input has no independent observation on the same dataset. Preserve the calibrated estimate for research only."
   },
   {
     "bridge": "transferCandorFromSynthetic",

@@ -1,0 +1,61 @@
+[
+  {
+    "family": [
+      "f10",
+      "shenExactTools"
+    ],
+    "name": "Shen et al. · DuplexAgent-RSI",
+    "channels": [
+      "https://arxiv.org/abs/2610.11299",
+      "https://arxiv.org/html/2610.11299",
+      "https://amphionteam.github.io/DuplexAgent-RSI-Demo/"
+    ],
+    "finding": "Match the delegation symbols across Tables 4 and 5 before using a takeover rate."
+  },
+  {
+    "family": [],
+    "name": "Xing-Audio · turn detection",
+    "channels": [
+      "https://arxiv.org/abs/2612.14389",
+      "https://arxiv.org/html/2612.14389",
+      "https://github.com/XingChen-AGI/Xing-Audio-InteractionEval"
+    ],
+    "finding": "Tables 15 and 16 cover state classification. Confirm the tier independently for each table."
+  },
+  {
+    "family": [],
+    "name": "LibriSpeech-Real-QA",
+    "channels": [
+      "https://arxiv.org/abs/2611.06496",
+      "https://arxiv.org/html/2611.06496",
+      "https://zxzxz-1.github.io/librispeech-real-qa-demo/",
+      "https://github.com/zxzxz-1/librispeech-real-qa-demo"
+    ],
+    "finding": "Keep test-clean and test-other, timing origin and grace periods separate."
+  },
+  {
+    "family": [
+      "nsvShift"
+    ],
+    "name": "NSV-Shift",
+    "channels": [
+      "https://arxiv.org/abs/2609.33899",
+      "https://arxiv.org/html/2609.33899",
+      "https://github.com/ChenzwNina/nsv-construction",
+      "https://github.com/ChenzwNina/nsv-construction/commits/main/",
+      "https://raw.githubusercontent.com/ChenzwNina/nsv-construction/main/model_testing/config.py"
+    ],
+    "finding": "Verify adapter IDs, voices and denominators before updating emotion evidence."
+  },
+  {
+    "family": [
+      "halluFdb"
+    ],
+    "name": "HalluFDB · author affiliations",
+    "channels": [
+      "https://arxiv.org/abs/2612.08536",
+      "https://arxiv.org/html/2612.08536"
+    ],
+    "finding": "Check the author affiliations of every revised paper and keep affiliated tests separate from third parties."
+  }
+]

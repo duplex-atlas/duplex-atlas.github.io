@@ -75,15 +75,18 @@ function gapReview(engine, {model, configurations=false, repeat=engine.defaultRe
   const board=engine.atlasBoard(basis, repeat);
   const awaiting=groupAtlasVariants(board,board,"awaiting");
   const groups=sortedGroups(board);
-  // Keep the headline representative cohort separate. All-setting gap
-  // inspection includes releases still waiting for their first measurement.
-  if(configurations || model)groups.push(...awaiting);
+  const verification=groupAtlasVariants(board,board,"verification");
+  // Held releases need rechecking when the next independent result arrives.
+  // Keep their evidence visible to the reviewer without adding training pairs.
+  if(configurations || model)groups.push(...awaiting,...verification);
   const rows = groups.flatMap(g => g.members);
   const registryRows = new Map();
   for (const row of rows) {
+    if(row.tier==="verification")continue;
     if (!registryRows.has(row.model.id)) registryRows.set(row.model.id, []);
     const observations = new Set(engine.boardScoreAxes.flatMap(axis => row.abilities[axis].measuredEvidence
-      .filter(e => e.runId).map(e => e.runId + "/" + e.metricId)));
+      .filter(e => e.runId && registry.providerPeers(e.runId,row.model.id,e.metricId)?.length!==0)
+      .map(e => e.runId + "/" + e.metricId)));
     registryRows.get(row.model.id).push(observations);
   }
   const targets = [];
@@ -155,6 +158,10 @@ function gapReview(engine, {model, configurations=false, repeat=engine.defaultRe
         const meta = data.metrics[e.metricId];
         const source = {run:e.runId, metric:e.metricId, raw:e.raw};
         const key = e.runId ? e.runId + ":" + e.metricId : "table:" + e.family;
+        if (e.runId && registry.providerPeers(e.runId,row.model.id,e.metricId)?.length===0) {
+          skipped.push({key, reason:"provider result lacks an independent match on this dataset and metric"});
+          continue;
+        }
         if (meta?.directOnly) {
           skipped.push({key, reason:"a reviewed direct-only protocol cannot train a transfer"});
           continue;
@@ -176,7 +183,7 @@ function gapReview(engine, {model, configurations=false, repeat=engine.defaultRe
           overlaps.push(...pairs);
         }
       }
-      gaps.push({series:g.id, record:row.id, rank:g.rank, axis, measurements:ability.measuredEvidence.length,
+      gaps.push({series:g.id, record:row.id, tier:row.tier, rank:g.rank, axis, measurements:ability.measuredEvidence.length,
         maxLineages:Math.max(0, ...overlaps.map(x => x.maxLineages)), rangeSupported:overlaps.some(x => x.rangeSupported),
         observedTargets, skipped, overlaps});
     }
@@ -184,6 +191,8 @@ function gapReview(engine, {model, configurations=false, repeat=engine.defaultRe
   assert.ok(records, "No matching release. Choose its representative or use --configurations with a record ID.");
   return {revision:data.revision, basis, repeat, records, creditOnly:gaps.length,
     awaiting:awaiting.map(g=>({id:g.id,records:g.members.map(r=>r.id)})),
+    verification:verification.map(g=>({id:g.id,records:g.members.map(r=>r.id),
+      held:g.members.filter(r=>r.tier==="verification").map(r=>r.id)})),
     versionOnlyCells:versionOnly.length,versionOnly,
     measuredTargetReview:gaps.filter(g => g.observedTargets.length).length,
     fourLineages:gaps.filter(g => g.maxLineages >= 4).length,

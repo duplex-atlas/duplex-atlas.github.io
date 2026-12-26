@@ -102,7 +102,9 @@
       "eot-official-pt",
       "eot-official-tr",
       "eot-official-zh",
-      "eot-official-subsets"
+      "eot-official-subsets",
+      "xing-dialects",
+      "xing-easyturn"
     ]
   },
   {
@@ -124,7 +126,6 @@
       "amphion17-t4-navi",
       "duplex-mpe-sgl-native",
       "duplex-mpe-sgl-probes",
-      "shen-timing-systems",
       "aa-arena-harnesses",
       "amphion-memory-adapter",
       "amphion-memory-merged",
@@ -427,7 +428,11 @@
       "mini-910c-tail",
       "mini-910c-wer",
       "mini-910c-memory",
-      "liveact-tool-sweep"
+      "liveact-tool-sweep",
+      "libri-sampling",
+      "nsv-labels",
+      "nsv-sounds",
+      "nsv-writers"
     ]
   },
   {
@@ -572,7 +577,11 @@
       "spoken-qa-moshi",
       "voicebench-nemotron",
       "venus-memory",
-      "c3-judges"
+      "c3-judges",
+      "libri-lexical-count",
+      "libri-lexical-detect",
+      "libri-semantic-count",
+      "libri-semantic-detect"
     ]
   },
   {

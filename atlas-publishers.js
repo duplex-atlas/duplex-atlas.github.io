@@ -63,6 +63,8 @@ globalThis.atlasPublisherRegister = [
 // by metric. An evaluation family may contain several datasets and a dataset
 // may be evaluated by different protocols. This index never pools scores.
 globalThis.atlasPublisherDatasets = [
+  ["f10-qwen","qa10","FDB v1.0"],
+  ["shen-executable-tools-timing","shenTiming",{pauseSynTOR:"FDB v1.0",pauseCandorTOR:"FDB v1.0",smoothTOR:"FDB v1.0",f10IntrTor:"FDB v1.0",vbObqa:"VoiceBench OBQA",vbMmsu:"VoiceBench MMSU"}],
   ["sophon-29b-fdb1","sophon29Card","FDB v1.0"],
   ["f10-fish-open","fishFirst","FDB v1.0"],
   ["f10-personaplex-release","persCheckpoints","FDB v1.0"],
@@ -181,7 +183,9 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
         const here=info.measured.find(x=>x.runId===b.runId && x.metric===a.metric && external(x));
         const both=!!(a.uses.has("score") && here?.uses.has("score"));
         const award=info.awards.find(v=>v.first===a.runId && v.repeat===b.runId && v.metric===a.metric && v.model===a.model);
-        pairs.push({a,b,award,dataset:name,both,here:!!here});
+        const preferred=!!(here?.uses.has("score") && !a.uses.has("score") &&
+          row.review?.withheld.some(x=>x.metricId===a.metric&&x.runId===a.runId&&x.independent.includes(b.runId)));
+        pairs.push({a,b,award,dataset:name,both,preferred,here:!!here});
       }
     }
     const confirmed=pairs.filter(p=>p.award);
@@ -193,7 +197,15 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
     });
     const selfOnly=providerOnly && direct.length===row.inputs.length;
     const status=!self.length?"none":!own.length?"credit":selfOnly?"sole":"mixed";
-    const result={self,own,others,byline,status,providerOnly,pairs,confirmed,externalCore,info};
+    // A combined mean or repeated report still contributes just one input.
+    // Attribute its points only when every contributing source is independent.
+    const independent=direct.filter(i=>{
+      const sources=audit.inputsFor(i,row.model.id);
+      return sources.length && sources.every(external);
+    });
+    const externalPoints=independent.reduce((s,i)=>s+i.performancePoints,0);
+    const result={self,own,others,byline,status,providerOnly,pairs,confirmed,externalCore,info,externalPoints,
+      externalInputs:independent.length};
     cache.set(row,result);
     return result;
   }
@@ -207,14 +219,17 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
       let item=directory.get(pub.id);
       if(!item){
         item={pub,series:new Set(),settings:new Set(),scored:new Set(),studies:new Set(),
-          own:new Set(),comparable:new Set(),pairs:new Map(),creditPairs:new Map(),confirmed:new Set(),pending:new Map(),sources:new Map()};
+          own:new Set(),provisional:new Set(),comparable:new Set(),pairs:new Map(),creditPairs:new Map(),confirmed:new Set(),pending:new Map(),sources:new Map()};
         directory.set(pub.id,item);
       }
       item.series.add(atlasVariantFor(row.model).id);
       item.settings.add(row.id);
       for(const cell of result.self.filter(c=>c.team===pub.team)){
         const key=row.id+"/"+inputKey(cell);
-        if(cell.uses.has("score")){item.scored.add(row.id);item.own.add(key);}
+        if(cell.uses.has("score")){
+          if(row.tier==="verification")item.provisional.add(key);
+          else {item.scored.add(row.id);item.own.add(key);}
+        }
         item.studies.add(cell.study);
         const proof=cell.submitted?cell.proof:null;
         const label=runs.get(cell.runId).short||runs.get(cell.runId).name;
@@ -223,7 +238,7 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
       }
       for(const pair of result.pairs.filter(p=>p.a.team===pub.team)){
         const {a,b,award}=pair;
-        const key=row.id+"/"+inputKey(a),scored=a.uses.has("score");
+        const key=row.id+"/"+inputKey(a),scored=row.tier!=="verification"&&a.uses.has("score");
         if(scored)item.comparable.add(key);
         (scored?item.pairs:item.creditPairs).set(key+"/"+inputKey(b),{...pair,row});
         if(scored&&award)item.confirmed.add(key);
@@ -235,7 +250,8 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
   function requiresVerification(row){
     if(!published(row))return false;
     const x=describe(row);
-    return x.providerOnly && !x.pairs.some(p=>p.a.uses.has("score"));
+    return !!row.review?.provisional || x.own.some(cell=>!x.pairs.some(p=>
+      p.a.runId===cell.runId && p.a.metric===cell.metric && p.a.uses.has("score")));
   }
   function matches(row,publisher="all",check="all"){
     if(publisher==="all"&&check==="all")return true;
@@ -249,7 +265,7 @@ globalThis.buildAtlasPublishers=function buildAtlasPublishers(data,audit,default
     if(check==="matched" || check==="paired" || check==="confirmed")return x.pairs.some(pair=>{
       const pub=byTeam.get(pair.a.team);
       if(!["all","self",pub?.id,pub?.type].includes(publisher))return false;
-      return check==="matched" || (check==="paired"?pair.both:!!pair.award);
+      return check==="matched" || (check==="paired"?pair.preferred:!!pair.award);
     });
     return false;
   }

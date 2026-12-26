@@ -4,6 +4,22 @@
 (() => {
   const text = {
     "sources": {
+      "nsvSetup": {"name":"NSV-Shift · 模型版本与评分方法"},
+      "nsvCode": {"name":"NSV-Shift · 公开接口配置"},
+      "libriSetup": {"name":"LibriSpeech-Real-QA · 接口版本"},
+      "libriDemo": {"name":"LibriSpeech-Real-QA · 作者示例"},
+      "hallAffiliations": {"name":"HalluFDB · 清华大学与阿里巴巴作者署名"},
+      "xingEasy": {"name":"Xing-Audio · EasyTurn 话轮状态识别"},
+      "xingDialect": {"name":"Xing-Audio · 三组数据的话轮检测"},
+      "nsvMain": {"name":"NSV-Shift · 非言语发声、情绪与回复适应"},
+      "nsvSounds": {"name":"NSV-Shift · 各类发声识别"},
+      "nsvLabels": {"name":"NSV-Shift · 按情绪标签分解识别结果"},
+      "nsvWriters": {"name":"NSV-Shift · 文本对照组"},
+      "libriTable2": {"name":"LibriSpeech-Real-QA · 词汇检测"},
+      "libriTable3": {"name":"LibriSpeech-Real-QA · 词汇计数"},
+      "libriTable4": {"name":"LibriSpeech-Real-QA · 语义检测"},
+      "libriTable5": {"name":"LibriSpeech-Real-QA · 语义计数"},
+      "libriTable6": {"name":"LibriSpeech-Real-QA · 采样比例消融"},
       "q31flashDoc":{"name":"阿里云百炼 · Qwen Audio 3.1 Realtime Flash"},
       "ckQwenLive":{"name":"Cekura · Qwen Audio 3.1 Live 配合 Qwen4-Max"},
       "ckQwenSetting":{"name":"Cekura · CK-Task 通话配置"},
@@ -1369,6 +1385,8 @@
       "higgs15":{"access":"托管 API","scope":"实时语音","input":"语音和文本","output":"语音","feature":"Fish Audio 使用公开的 1.5 服务，关闭推理并保留默认话轮检测。"}
     },
     "metrics": {
+      "nsvPolarity": {"label":"NSV · 情绪极性","definition":"判断末位说话者情绪是否负面，44 段录音，使用论文公布的整数百分比。"},
+      "nsvEmotion": {"label":"NSV · 细粒度情绪","definition":"在 44 段音频中识别说话者的具体情绪，使用论文公布的整数百分比。"},
       "f15Four": {"label":"FDB v1.5 四项均值","definition":"打断应答和附和、旁谈、背景人声三种续说表现的四项均值。未披露的四项分别留空。"},
       "mbStream": {"label":"Omni-StreamingEval","definition":"作者公布的流式交互总分。"},
       "mbPro": {"label":"OmniPro","definition":"作者公布的主动交互总分。"},
@@ -2097,6 +2115,11 @@
       "lingBba":{"label":"Big Bench Audio · 聆芯智语","definition":"开发方公布 1,000 道语音推理题的正确率。未提供同次时延数据。"}
     },
     "runs": {
+      "nsv-shift": {"tier":"扩展评测","rows":{"rt21":{"setup":"gpt-realtime-2.1 · cedar"},"gem38":{"setup":"gemini-3.8-live · Puck"},"gptlive":{"setup":"gpt-live-1 · cedar"},"qwen30PlusMoss":{"setup":"qwen-audio-3.0-realtime-plus · longanqian"},"grokThink2":{"setup":"grok-voice-think-fast-2.0 · ara"}},"name":"NSV-Shift · 口语情绪识别","short":"NSV-Shift","title":"模型能否听出最后一位说话者的情绪？","method":"模型听录音后口头回答选择题，按选项精确匹配。情绪极性和细粒度标签都指最后一个话轮。","sample":"22 对样本，共 44 段录音。表 1 给出整数百分比。","caveat":"两个问题在对应声线配置上共用一次实测背书。主榜视听情绪识别还要求视频输入。"},
+      "shen-executable-tools-timing": {"tier":"扩展评测","rows":{"mos":{"setup":"Moshi"},"moshiRag":{"setup":"MoshiRAG"},"mini":{"setup":"MiniCPM-o 4.5"},"gander":{"setup":"Gander"},"vo":{"setup":"Realtime-Venus-Omni"},"nem11":{"setup":"VoiceChat"},"qao30":{"setup":"Qwen-Realtime"}},"name":"Shen 等 · 实际测试系统 · 话轮与口语问答","short":"Shen 等 · 实际测试系统 · FDB v1","title":"停顿时能否等待，说完后能否接话？","method":"表 5 按实时节奏输入 FDB v1 音频，以实质性应答判定接话。四个比例乘以 100 转为百分数。另两项为 VoiceBench 口语选择题。","sample":"Shen 等 · 表 5，配置及代理开关沿用表 4。","caveat":"停顿时抢话率越低越好。打断后的接话率及口语选择题保留实测背书，分别与 FDB v1.5 和 SD-QA 分开。"},
+      "shen-standalone-venus-timing": {"tier":"扩展评测","rows":{"vo":{"setup":"Realtime-Omni-9B"}},"name":"Shen 等 · 单独前端 · 话轮与口语问答","short":"Shen 等 · 单独前端 · FDB v1","title":"停顿时能否等待，说完后能否接话？","method":"表 5 按实时节奏输入 FDB v1 音频，以实质性应答判定接话。四个比例乘以 100 转为百分数。另两项为 VoiceBench 口语选择题。","sample":"Shen 等 · 表 5，配置及代理开关沿用表 4。","caveat":"停顿时抢话率越低越好。打断后的接话率及口语选择题保留实测背书，分别与 FDB v1.5 和 SD-QA 分开。"},
+      "shen-qwen-agent-tools-timing": {"tier":"扩展评测","rows":{"nem11":{"setup":"Qwen-Audio-Agent · VoiceChat-11B"},"qao30":{"setup":"Qwen-Audio-Agent · Qwen-Audio-3.0-Realtime"}},"name":"Shen 等 · Qwen Audio Agent · 话轮与口语问答","short":"Shen 等 · Qwen Audio Agent · FDB v1","title":"停顿时能否等待，说完后能否接话？","method":"表 5 按实时节奏输入 FDB v1 音频，以实质性应答判定接话。四个比例乘以 100 转为百分数。另两项为 VoiceBench 口语选择题。","sample":"Shen 等 · 表 5，配置及代理开关沿用表 4。","caveat":"停顿时抢话率越低越好。打断后的接话率及口语选择题保留实测背书，分别与 FDB v1.5 和 SD-QA 分开。"},
+      "shen-duplex-agent-tools-timing": {"tier":"扩展评测","rows":{"nem11":{"setup":"DuplexAgent · VoiceChat-11B"},"qao30":{"setup":"DuplexAgent · Qwen-Audio-3.0-Realtime"}},"name":"Shen 等 · DuplexAgent · 话轮与口语问答","short":"Shen 等 · DuplexAgent · FDB v1","title":"停顿时能否等待，说完后能否接话？","method":"表 5 按实时节奏输入 FDB v1 音频，以实质性应答判定接话。四个比例乘以 100 转为百分数。另两项为 VoiceBench 口语选择题。","sample":"Shen 等 · 表 5，配置及代理开关沿用表 4。","caveat":"停顿时抢话率越低越好。打断后的接话率及口语选择题保留实测背书，分别与 FDB v1.5 和 SD-QA 分开。"},
       "cekura-eq-dec24":{"tier":"扩展评测","name":"Cekura · CK-EQ 第二批","short":"CK-EQ · 12 月新增","title":"坐席能否理解情绪、调整语气并完成任务？","method":"每个合格片段先对评审取均值。按通话统计任务完成率。纯语气结果复用这些通话。","sample":"五个新增系统各 40 通，168 个情绪片段，其中 160 个有表达评分。","caveat":"通话中的情绪适配与指定情感合成、标签分类口径不同。这批没有公布回复间隔样本。","rows":{"gemLive1":{"setup":"Charon · 高推理 · Silero VAD"},"gemDuplex1":{"setup":"Fola · 中推理 · 连续音频"},"gptlive12":{"setup":"Marin · Astra 6.3 · 中推理"},"museVoice":{"setup":"Jade · Muse Ember 1.0 · 最高推理"},"nova25Sonic":{"setup":"Matthew · 中等端点灵敏度"}}},
       "f10-fish-open":{"tier":"核心评测","name":"Fish Audio · 开放系统 · FDB v1.0","short":"Fish 表 A1 · FDB v1.0","title":"模型何时接话、等待或响应打断？","method":"按 FDB 官方流程统计接管与耗时，未使用可选相关性裁判。","sample":"每个系统一轮，12 月 14 日首次发布。ATD 一行复用论文。","caveat":"Sophon 采用实时流。另九个开放系统按对齐文件离线推进，计时不含服务与计算。","rows":{"sophon29v2":{"setup":"实时网关 · 默认 VAD · 无 FDB 提示"},"pers":{"setup":"离线 · 0.080 秒帧"},"personaRl":{"setup":"离线 · 0.080 秒帧"},"moshikaRl":{"setup":"离线 · 0.080 秒帧"},"amphionLive9b":{"setup":"离线 · 0.080 秒帧"},"nem11":{"setup":"离线 · 0.080 秒帧"},"duplexCascade":{"setup":"离线 · 0.080 秒识别 · 0.600 秒决策"},"mini":{"setup":"离线 · 一秒一块"},"va":{"setup":"离线 · 一秒一块"},"sageInteraction":{"setup":"离线 · 一秒一块"}}},
       "f10-fish-api":{"tier":"核心评测","name":"Fish Audio · 托管系统 · FDB v1.0","short":"Fish 表 B1 · FDB v1.0","title":"模型何时接话、等待或响应打断？","method":"按 FDB 官方流程统计接管与耗时，未使用可选相关性裁判。","sample":"以 0.020 秒块进行 WebSocket 实时调用。12 月 23 日公布 Higgs 修订，重跑 1,723 个会话中的 184 个，再对全量重评分。","caveat":"Higgs 复用回复 ID，修复后客户端能保留这些回复。该批只计新版，GPT 与 MOSS 的未变结果仅保留原实验。Fish 托管端点与本地 ATD 分开。","rows":{"fishRealtimeMini":{"setup":"托管接口 · 0.160 秒检测器"},"higgs15":{"setup":"Higgs Realtime 1.5 · 关闭推理"}}},
@@ -3025,6 +3048,7 @@
       "lingx-live-bba":{"tier":"厂商报告","name":"聆芯智语 · Big Bench Audio","short":"LingX · BBA","title":"模型正确回答了多少语音推理题？","method":"厂商报告原版 Big Bench Audio 成绩。其余四行转引 AA，本场景只取 LingX。","sample":"四类共 1,000 道语音题。","caveat":"AA 尚无独立推理分。78.09% 自测使用 τ-Voice 1.0，主榜任务表现取自 AA 2.0。"}
     },
     "changes": {
+      "2026.12.26.1":"自测逐项核验，同配置的相容报告只参排一次。新增 Shen 等的话轮实测及三项公开评测。",
       "2026.12.25.2":"32 个配置的表现分完全来自自报，且计分项均无同数据集外部对照，暂缓排名。15 个系列暂时移出主榜，3 个改用合格配置，Gemini 3.1 Flash Live Preview 升至第一。保留原始成绩与计算记录。",
       "2026.12.25.1":"沿用 12 月 24 日实测，复核全部 23 个行为。背书只计入本配置，主动简短附和与肯定性反馈分开计分。仅有背书的系列移至待评测区。新增排名稳定性、延迟口径和双模型共同实测对比。",
       "2026.12.24.2":"补录 FDB 实测后，Fish Audio Realtime1-Mini 从第 67 升至第 8。客户端纠错将 Higgs 打断应答率从 86% 更正为 91%。LiveAct 首次入榜排第 32。新增 NextDuplex、AnchorSpeech 和 CK-Turn 第二版等原表。",

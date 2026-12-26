@@ -5,7 +5,9 @@ const assert = require("node:assert/strict");
 for (const file of ["data", "conditions", "transfer", "estimates", "extensions", "ranking", "families"]) {
   require("../atlas-" + file + ".js");
 }
-const data = globalThis.DUPLEX_ATLAS;
+// Exercise the native routes even when publisher review withholds a score.
+// Check the resulting public routes independently below.
+const data = {...globalThis.DUPLEX_ATLAS,rankAdmission:null};
 const runs = new Map(data.runs.map(run => [run.id, run]));
 const tables = new Map(data.publishedTables.map(table => [table.id, table]));
 const ranking = buildAtlasRanking(data);
@@ -274,8 +276,9 @@ for(const id of ["live12-video","live12-overlap","live12-tau"]){
     }
   }
 }
-assert.equal(selected("gemDuplex1","aaVoice2").raw,84.666667);
-assert.equal(selected("gemDuplex1","tau"),undefined,"no published multilingual submission");
+assert.equal(selected("gemDuplex1","tau").alternateRoutes[0].raw,84.666667);
+assert.equal(selected("gemDuplex1","tau").runId,"live12-tau");
+assert.equal(selected("gemDuplex1","tau").raw,82);
 assert.ok(!members.get("gemDuplex1").abilities.interrupt.measuredEvidence.some(
   e=>e.runId==="aa-dynamics-speed"),"disputed AA/Google interruption must be held");
 assert.equal(selected("pers","interrupt").raw,92);
@@ -332,8 +335,8 @@ assert.equal(selected("sophon29v2","sophonBbaReported").runId,"sophon29-bba-rele
 assert.equal(selected("rt2-tml-xhigh","aaSpeechReason"),undefined,"high cannot supply xhigh");
 assert.equal(selected("rt2-tml-minimal","aaVoice2").runId,"aa-speech-alt");
 for(const m of ["tauOrigReal","aaVoice2"])almost(selected("rt15",m).weight,1/80);
-assert.equal(selected("gem4","tau").alternateRoutes[0].metricId,"aaVoice2");
-assert.equal(selected("gem4","tau").raw,79.6);
+assert.equal(selected("gem4","tau"),undefined,"Two unmatched native reports cannot silently pick a winner");
+assert.equal(observed(runs.get("tau"),runs.get("tau").rows.find(r=>r.model==="gem4"),"tau"),79.6);
 const taskV1=selected("rt2-tml-xhigh","sierraPass10");
 assert.ok(taskV1.raw<taskV1.alternateRoutes[0].raw,"caller order must be independent of performance");
 almost(taskV1.raw,100*(29+54+25)/278);
@@ -484,3 +487,20 @@ const originalScores=projection(ranking);
 require("../atlas-zh.js");
 assert.deepEqual(projection(buildAtlasRanking(data)),originalScores);
 console.log("Localized scores and inputs agree for both report policies and evidence bases.");
+
+const publicBoard=buildAtlasRanking(DUPLEX_ATLAS).atlasBoard("mixed","latest");
+const publicRow=id=>publicBoard.find(x=>x.id===id);
+for(const [id,key,other,raw] of [
+  ["gptlive12-high","tau","aaVoice2",89.111111], ["gemLive1","tau","aaVoice2",86.888889],
+  ["lingLive1","lingBba","aaVoice2",80.666667], ["rt21","pass","respQual",88]
+]){
+  const r=publicRow(id);
+  assert.equal(r.inputs.find(i=>i.metricId===other)?.raw,raw,id+" preserved independent reading");
+  assert.ok(!r.inputs.some(i=>i.metricId===key),id+" provider cell leaked into performance");
+  assert.ok(r.review.withheld.some(i=>i.metricId===key&&i.reason==="unmatched"));
+}
+assert.deepEqual(publicRow("fishRealtimeMini").inputs.map(i=>i.metricId).sort(),["aaSpeechReason","aaVoice2"]);
+assert.equal(publicRow("fishRealtimeMini").review.withheld.length,6);
+assert.equal(publicRow("fishRealtimeMini").abilities.interrupt.score,5);
+const gemTau=publicRow("gem4").inputs.find(i=>i.metricId==="tau");
+assert.deepEqual([gemTau.raw,gemTau.sourceRunId,gemTau.alternateRoutes[0].metricId],[79,"live12-tau","aaVoice2"]);

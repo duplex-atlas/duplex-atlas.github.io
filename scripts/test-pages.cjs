@@ -290,7 +290,10 @@ async function main() {
           assert.ok(info.evidence.some(e=>e.runId==="tau-i18n"&&e.role==="provider"));
           assert.match(await read(tag),/Mixed|多来源/);
         }
-        if (id==="lychee") assert.ok(await has(dialog+"[data-use=estimate]"));
+        if(id==="lychee"){
+          assert.equal(await count(dialog+"[data-use=estimate]"),0);
+          assert.equal(await count(dialog+".withheld-inputs [data-reason=estimate]"),1);
+        }
         const first=dialog+".origin-team";
         await click(first+" summary");
         assert.ok(await has(first+" .origin-links a[rel~='noopener']"));
@@ -434,7 +437,9 @@ async function main() {
       assert.equal(await count("#verification [data-review=aliceLive-fdb] li a[rel~=noopener]"),7);
       await widthOK();
       await input("#verification-search","Qwen Audio 3.0");
-      assert.ok(await has("#verification [data-review=qao30]"));
+      assert.equal(await count("#verification [data-review=qao30]"),0);
+      await input("#verification-search","Qwen Audio 3.1");
+      assert.ok(await has("#verification [data-review=qaudio]"));
       await nav(prefix+"?review=aliceLive-fdb#verification",lang,"#verification");
       assert.equal(await count("#verification [data-review]:not([hidden])"),1);
       await click("[data-review=aliceLive-fdb] a[href*='issuer=alicization']");
@@ -659,11 +664,24 @@ async function main() {
   assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric=pass]').length"),1);
   assert.ok(!await has("#board-evidence [data-input-metric=daily]"));
   await click("#board-evidence .board-close");
-  await nav(prefix+"?versus=mini55-duplex,gemDuplex1-google#leaderboard",lang,"#leaderboard");
+  await nav(prefix+"?versus=mini55-duplex,aliceLive-fdb#leaderboard",lang,"#leaderboard");
   assert.equal(await count("#release-comparison[open],.versus-choice"),0);
   assert.equal(await count("#pick-warning a[href*='#verification']"),2);
   await nav(prefix+"?example=gemDuplex1-google#score-example",lang,"#score-example");
-  assert.match(await read(evidence+'[data-mean-status="floor"]'),/88\.4%/);
+  assert.equal(await ev("document.getElementById('example-record').value"),"gemDuplex1");
+  assert.equal(await count("#score-example .withheld-inputs [data-metric=f15Four]"),1);
+  assert.equal(await count("#score-example [data-mean-status=combined]"),1);
+  await nav(prefix+"?example=qao30#score-example",lang,"#score-example");
+  assert.equal(await count("#score-example .withheld-inputs [data-reason=unmatched]"),6);
+  await click("#score-example .withheld-inputs summary");
+  assert.ok(await has("#score-example .withheld-inputs [data-metric=bc] a"));
+  await widthOK();
+  await nav(prefix+"?example=qwen30PlusMoss-aa-plus#score-example",lang,"#score-example");
+  assert.equal(await ev("document.getElementById('example-record').value"),"qwen30PlusMoss");
+  assert.equal(await count("#score-example .setting-sources a"),3);
+  assert.equal(await count("#score-example [data-independent='9']"),1);
+  await nav(prefix+"?versus=qwen30PlusMoss-aa-plus,qAudio31Plus#leaderboard",lang,"#leaderboard");
+  assert.ok(await has("#release-comparison[open]"));
   await nav(prefix+"?example=aliceLive-fdb#score-example",lang,"#score-example");
       assert.match(await read(evidence+'[data-mean-status="combined"]'),/83\.5%[\s\S]*7\.312/);
       await click("#score-example .example-audit");
@@ -686,7 +704,7 @@ async function main() {
       assert.ok(!await has("#score-example [data-mean-status]"));
       assert.ok(!await has("#score-example .ledger-version"));
       await click("#score-example .example-audit");
-      for(const metric of ["aaInterruption","aaKeep","aaWait","aaTake","aaSpeechReason","tau"])
+      for(const metric of ["aaInterruption","aaKeep","aaWait","aaTake","aaSpeechReason","aaVoice2"])
         assert.equal(await ev("document.querySelectorAll('#board-evidence [data-input-metric="+metric+"]').length"),1);
       assert.ok(!await has("#board-evidence [data-input-metric=livePair],#board-evidence [data-input-metric=ckTaskCompletion]"));
       assert.ok(await has("#board-evidence [data-version-proof=extensions] [data-supporting-record=gptlive12-release] a"));
@@ -878,7 +896,10 @@ async function main() {
         assert.equal(cells[at+5],attribution.status);
         assert.equal(+cells[at+6],attribution.own.length);
         assert.equal(+cells[at+7],attribution.pairs.length);
-        assert.equal(+cells[at+8],attribution.pairs.filter(p=>p.both).length);
+        assert.equal(+cells[at+8],attribution.pairs.filter(p=>p.preferred).length);
+        assert.equal(+cells[at+12],attribution.externalInputs);
+        assert.equal(cells[at+13],attribution.externalPoints.toFixed(4));
+        assert.equal(cells[at+14],(row.review?.withheld||[]).map(c=>c.runId+"/"+c.metricId+"/"+c.reason).join(" | "));
         assert.equal(cells[at+9],[...new Set(attribution.pairs.map(p=>p.dataset))].sort().join(" / "));
         assert.equal(+cells[at+10],attribution.confirmed.length);
         assert.equal(+cells[at+11],attribution.externalCore.length);

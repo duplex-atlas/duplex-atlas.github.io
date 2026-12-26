@@ -173,7 +173,11 @@ if (!id) {
   const all = gapReview(engine, {configurations:true});
   const ranked=groupAtlasVariants(engine.atlasBoard(),engine.atlasBoard());
   assert.equal(report.records,ranked.length);
-  assert.equal(all.records,ranked.flatMap(g=>g.members).length+all.awaiting.flatMap(g=>g.records).length);
+  const covered=[...ranked.flatMap(g=>g.members.map(r=>r.id)),...all.awaiting.flatMap(g=>g.records),
+    ...all.verification.flatMap(g=>g.records)];
+  assert.equal(all.records,covered.length);
+  assert.deepEqual(covered.sort(),engine.atlasBoard().filter(r=>atlasRecordTrack(r.model)==="release"&&Number.isFinite(r.score))
+    .map(r=>r.id).sort(),"Review every setting including provisional calculations");
   for (const r of [report, all]) {
     for(const link of r.versionOnly){
       assert.equal(link.credit,0);

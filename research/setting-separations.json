@@ -1,0 +1,179 @@
+[
+  {
+    "reason": "Shen Table 4 identifies a specific agent or executable system. Matching system names in other reports do not identify its tool backend or runtime.",
+    "pairs": [
+      "gander+gander-shen-executable-tools",
+      "mini+mini-shen-executable-tools",
+      "moshiRag+moshiRag-shen-executable-tools",
+      "nem11+nem11-shen-executable-tools",
+      "qao30+qao30-shen-executable-tools",
+      "vo+vo-shen-executable-tools"
+    ]
+  },
+  {
+    "reason": "The backend or reasoning level differs. Unspecified GPT-Live-1 backends in OpenMOSS and AmphionLive cannot be identified with each other or with a named AA backend.",
+    "pairs": [
+      "gptlive-aa-astra+gptlive-aa-sol",
+      "gptlive-aa-astra+gptlive-amphion-standalone",
+      "gptlive-aa-astra+gptlive-openmoss",
+      "gptlive-aa-sol+gptlive-amphion-standalone",
+      "gptlive-aa-sol+gptlive-openmoss",
+      "gptlive-amphion-standalone+gptlive-openmoss",
+      "gptlive-roark-luna+gptlive-roark-sol"
+    ]
+  },
+  {
+    "reason": "Separate dated Gemini 2.5 live previews. Do not assign an undated result to a particular preview.",
+    "pairs": [
+      "gem25+gem25-aa-dec",
+      "gem25+gem25-aa-sep",
+      "gem25-aa-dec+gem25-aa-sep"
+    ]
+  },
+  {
+    "reason": "The CK runs use a named voice, detector, phone line or test room. The other report does not establish the same session configuration.",
+    "pairs": [
+      "elevenRtMax-aa-max+elevenRtMax-ck-task",
+      "elevenRtMini-aa-mini+elevenRtMini-ck-task",
+      "fishRealtimeMini+fishRealtimeMini-ck-task",
+      "gem38+gem38-ck-task",
+      "gem38+gem38-ck-turn",
+      "gem38Extended+gem38Extended-ck-turn",
+      "gemDuplex1+gemDuplex1-ck-task",
+      "gemLive1+gemLive1-ck-task",
+      "gptlive-aa-astra+gptlive-ck-task",
+      "gptlive-aa-astra+gptlive-ck-turn",
+      "gptlive-aa-sol+gptlive-ck-task",
+      "gptlive-aa-sol+gptlive-ck-turn",
+      "gptlive-amphion-standalone+gptlive-ck-turn",
+      "gptlive-ck-turn+gptlive-openmoss",
+      "gptlive11-ck-task+gptlive11-release",
+      "gptlive12-ck-task+gptlive12-high",
+      "grok3+grok3-ck-task",
+      "grok3+grok3-ck-turn",
+      "grok3-ck-task+grok3-openai12",
+      "higgsRt+higgsRt-ck-turn",
+      "museVoice+museVoice-ck-task",
+      "opalCk+opalCk-ck-turn",
+      "phonic1+phonic1-ck-task",
+      "phonic11+phonic11-ck-task",
+      "rt21-aa-high+rt21-ck-task",
+      "rt21-aa-high+rt21-ck-turn",
+      "rt21-aa-minimal+rt21-ck-task",
+      "rt21-aa-minimal+rt21-ck-turn",
+      "rt21-atd+rt21-ck-turn",
+      "rt21-ck-turn+rt21-openmoss",
+      "rt21mini-aa-high+rt21mini-ck-turn",
+      "rt21mini-aa-minimal+rt21mini-ck-task",
+      "rt21mini-aa-minimal+rt21mini-ck-turn"
+    ]
+  },
+  {
+    "reason": "Default thinking, fast and explicitly high thinking are different declarations.",
+    "pairs": [
+      "gem4+gem4-atd",
+      "gem4+gem4-openbmb55",
+      "gem4-atd+gem4-openbmb55"
+    ]
+  },
+  {
+    "reason": "Neither the shared Grok version name nor the OpenAI score identifies the reasoning and gateway settings used by the other report.",
+    "pairs": [
+      "grok3+grok3-openai12"
+    ]
+  },
+  {
+    "reason": "Standalone and delegated endpoints do not share a backend.",
+    "pairs": [
+      "inkling-delegated+inkling-standalone"
+    ]
+  },
+  {
+    "reason": "The reported Nano and Gemma backbones are distinct.",
+    "pairs": [
+      "kame-gemma+kame-nano"
+    ]
+  },
+  {
+    "reason": "Direct and echo session conditions are distinct.",
+    "pairs": [
+      "l3-direct+l3-echo"
+    ]
+  },
+  {
+    "reason": "The launch report omits reasoning effort. Keep it distinct from the AA and Sierra high-effort session.",
+    "pairs": [
+      "gptlive12-high+gptlive12-release"
+    ]
+  },
+  {
+    "reason": "Separate native, ASR and delegated backends.",
+    "pairs": [
+      "liveAct-asr+liveAct-ds",
+      "liveAct-asr+liveAct-native",
+      "liveAct-ds+liveAct-native"
+    ]
+  },
+  {
+    "reason": "Sage names the Flash Realtime deployment. The OpenBMB duplex report does not establish that the execution settings match.",
+    "pairs": [
+      "q38-openbmb55+q38-sage"
+    ]
+  },
+  {
+    "reason": "Separate the named GPT-Realtime-2 reasoning levels. The generic report does not identify those levels.",
+    "pairs": [
+      "rt2+rt2-aa-high",
+      "rt2+rt2-aa-medium",
+      "rt2+rt2-tml-minimal",
+      "rt2+rt2-tml-xhigh",
+      "rt2-aa-high+rt2-aa-medium",
+      "rt2-aa-high+rt2-tml-minimal",
+      "rt2-aa-high+rt2-tml-xhigh",
+      "rt2-aa-medium+rt2-tml-minimal",
+      "rt2-aa-medium+rt2-tml-xhigh",
+      "rt2-tml-minimal+rt2-tml-xhigh"
+    ]
+  },
+  {
+    "reason": "Keep high, minimal, public WebSocket with default detection, AnchorSpeech and OpenMOSS sessions separate. An unreported effort cannot identify any of them.",
+    "pairs": [
+      "rt21+rt21-aa-high",
+      "rt21+rt21-aa-minimal",
+      "rt21+rt21-anchor",
+      "rt21+rt21-atd",
+      "rt21+rt21-openmoss",
+      "rt21-aa-high+rt21-aa-minimal",
+      "rt21-aa-high+rt21-anchor",
+      "rt21-aa-high+rt21-atd",
+      "rt21-aa-high+rt21-openmoss",
+      "rt21-aa-minimal+rt21-anchor",
+      "rt21-aa-minimal+rt21-atd",
+      "rt21-aa-minimal+rt21-openmoss",
+      "rt21-anchor+rt21-atd",
+      "rt21-anchor+rt21-openmoss",
+      "rt21-atd+rt21-openmoss",
+      "rt21mini-aa-high+rt21mini-aa-minimal"
+    ]
+  },
+  {
+    "reason": "The Fish evaluation uses offline one-second chunks. It cannot supply the Sage author configuration.",
+    "pairs": [
+      "sageInteraction-fish+sageInteraction-system"
+    ]
+  },
+  {
+    "reason": "Different dated Speko call campaigns. Endpoint snapshots or call settings are not resolved as a single deployment.",
+    "pairs": [
+      "gptlive-speko-dec19+gptlive-speko-tasks",
+      "gptlive11-speko-dec19+gptlive11-speko-tasks",
+      "grok3-speko-dec04+grok3-speko-tasks"
+    ]
+  },
+  {
+    "reason": "Direct and merged variants use different inference pipelines.",
+    "pairs": [
+      "taste2-direct+taste2-merge"
+    ]
+  }
+]

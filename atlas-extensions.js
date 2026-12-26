@@ -23,6 +23,7 @@ globalThis.buildAtlasExtensions = function buildAtlasExtensions(data, zh = globa
     ["openbmb-clip-qa", "vision", ["daily", "world"]],
     ["daily-av-author", "vision", ["daily"], "dailyomni-av"],
     ["world-av-author", "vision", ["world"], "worldsense-official"],
+    ["nsv-shift", "emotionPerception", ["nsvPolarity","nsvEmotion"], "nsv-emotion"],
     ["streamingbench-er-author", "emotionPerception", ["sbEmotionAcc"], "streamingbench-omnisource"],
     ["affect-perception", "emotionPerception", ["meldEmotion"]],
     ["affect-generation", "emotionGeneration", ["esdMatchEmotion2vec", "esdMatchQwen3", "esdMatchWavlm"]],
